@@ -29,7 +29,7 @@ export default function Logo({
       imgBox: 'w-7 h-7',
       text: 'text-[14px]',
       badge: 'text-[9px] px-1.5 py-0.5',
-      subtitle: 'text-[9px]',
+      subtitle: 'text-[10px]',
     },
     md: {
       imgBox: 'w-8 h-8',
@@ -56,8 +56,8 @@ export default function Logo({
       <div
         className={`${sizeClasses.imgBox} relative flex items-center justify-center shrink-0 rounded-lg border transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
           variant === 'light'
-            ? 'bg-white/10 border-white/15 p-1'
-            : 'bg-white border-zinc-200/90 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
+            ? 'bg-white/95 border-white/20 p-1'
+            : 'bg-white border-slate-200 p-1 shadow-[0_1px_2px_rgba(10,26,54,0.05)]'
         }`}
       >
         <img
@@ -70,22 +70,22 @@ export default function Logo({
       <div className={`flex flex-col justify-center min-w-0 ${hideTextOnMobile ? 'hidden sm:flex' : ''}`}>
         <div className="flex items-center gap-1.5 leading-none whitespace-nowrap">
           <span
-            className={`font-heading font-semibold tracking-[-0.03em] whitespace-nowrap ${
-              variant === 'light' ? 'text-white' : 'text-zinc-950'
+            className={`font-heading font-bold tracking-[-0.025em] whitespace-nowrap ${
+              variant === 'light' ? 'text-white' : 'text-[#0A1A36]'
             } ${sizeClasses.text}`}
           >
             Marlins
-            <span className={variant === 'light' ? 'text-zinc-400 font-normal' : 'text-zinc-500 font-normal'}>
+            <span className={variant === 'light' ? 'text-[#38BDF8]' : 'text-[#0B56B3]'}>
               Test
             </span>
           </span>
 
           {showBadge && badgeText && (
             <span
-              className={`font-mono font-medium uppercase tracking-[0.1em] rounded border shrink-0 ${sizeClasses.badge} ${
+              className={`font-semibold uppercase tracking-wider rounded border shrink-0 ${sizeClasses.badge} ${
                 variant === 'light'
-                  ? 'bg-white/10 text-zinc-200 border-white/15'
-                  : 'bg-zinc-100 text-zinc-700 border-zinc-200'
+                  ? 'bg-white/10 text-blue-100 border-white/20'
+                  : 'bg-[#EFF6FF] text-[#0B56B3] border-[#BFDBFE]'
               }`}
             >
               {badgeText}
@@ -95,8 +95,8 @@ export default function Logo({
 
         {showSubtitle && (
           <p
-            className={`font-mono uppercase tracking-[0.09em] leading-tight whitespace-nowrap truncate mt-0.5 ${
-              variant === 'light' ? 'text-zinc-400' : 'text-zinc-500'
+            className={`font-medium leading-tight whitespace-nowrap truncate mt-0.5 ${
+              variant === 'light' ? 'text-blue-200/80' : 'text-slate-500'
             } ${sizeClasses.subtitle}`}
           >
             {subtitleText}
@@ -108,7 +108,7 @@ export default function Logo({
 
   if (href) {
     return (
-      <Link href={href} className="inline-block transition-opacity hover:opacity-85">
+      <Link href={href} className="inline-block transition-opacity hover:opacity-90">
         {content}
       </Link>
     );

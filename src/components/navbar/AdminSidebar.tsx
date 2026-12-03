@@ -52,10 +52,9 @@ export default function AdminSidebar({
     : 'Control Center';
 
   const sidebarContent = (
-    <aside className="w-64 bg-white border-r border-zinc-200/80 flex flex-col justify-between p-4 sm:p-5 select-none font-sans h-full overflow-y-auto">
+    <aside className="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between p-4 sm:p-5 select-none font-sans h-full overflow-y-auto">
       <div className="space-y-7">
-        {/* Brand */}
-        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-zinc-100">
+        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-slate-100">
           <Logo
             size="sm"
             showBadge={false}
@@ -67,7 +66,7 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-zinc-200 text-zinc-600 hover:text-zinc-950 transition-colors"
+              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#0A1A36] transition-colors"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -75,15 +74,14 @@ export default function AdminSidebar({
           )}
         </div>
 
-        {/* Navigation */}
         <div className="space-y-2">
           <div className="px-2.5">
-            <span className="font-mono text-[10px] font-medium text-zinc-400 tracking-[0.14em] uppercase">
+            <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
               {isInstructorRole ? 'Modul Pengajaran' : 'Manajemen Sistem'}
             </span>
           </div>
 
-          <nav className="space-y-0.5">
+          <nav className="space-y-1">
             {baseLinks.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -97,13 +95,13 @@ export default function AdminSidebar({
                   onClick={onCloseMobile}
                   className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-zinc-950 text-white'
-                      : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
+                      ? 'bg-[#0B56B3] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-900'
+                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0B56B3]'
                     }`}
                   />
                   <span>{item.name}</span>
@@ -114,23 +112,22 @@ export default function AdminSidebar({
         </div>
       </div>
 
-      {/* Footer & Profile */}
-      <div className="space-y-2.5 pt-4 border-t border-zinc-100">
+      <div className="space-y-2.5 pt-4 border-t border-slate-100">
         <Link
           href="/student/dashboard"
           onClick={onCloseMobile}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70 transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-zinc-400" />
+          <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
           <span>Lihat Portal Siswa</span>
         </Link>
 
-        <div className="p-3 rounded-lg bg-[#FAFAF8] border border-zinc-200/80 flex items-center justify-between gap-2">
+        <div className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-zinc-950 truncate">
+            <p className="text-xs font-semibold text-[#0A1A36] truncate">
               {profile?.full_name || 'Staff Marlins'}
             </p>
-            <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 mt-0.5">
+            <p className="text-[11px] font-medium text-[#0B56B3] mt-0.5">
               {profile?.role === 'instructor'
                 ? 'Instruktur'
                 : profile?.role === 'super_admin'
@@ -160,7 +157,7 @@ export default function AdminSidebar({
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-zinc-950/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0A1A36]/55 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

@@ -375,7 +375,7 @@ export default function AdminPaymentsPage() {
               setModalSuccess(false);
               setModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] shadow-md shadow-sky-500/20 transition-all hover:scale-[1.02] active:scale-98 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#0B56B3] hover:bg-[#08428C] shadow-md shadow-sm transition-all hover:scale-[1.02] active:scale-98 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Buka Akses Manual</span>
@@ -420,7 +420,7 @@ export default function AdminPaymentsPage() {
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <span className="px-2 py-0.5 rounded-md bg-sky-50 text-[#0284C7] font-bold text-[10px] border border-sky-100">
+                        <span className="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#0B56B3] font-bold text-[10px] border border-[#DBEAFE]">
                           Paket #{item.test_number}
                         </span>
                         <h4 className="font-bold text-slate-900 text-xs mt-1">
@@ -456,7 +456,7 @@ export default function AdminPaymentsPage() {
                       <button
                         type="button"
                         onClick={() => setPreviewProofUrl(item.proof_url || null)}
-                        className="w-full py-1.5 px-2.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-[#0284C7] font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="w-full py-1.5 px-2.5 rounded-lg bg-[#EFF6FF] hover:bg-sky-100 text-[#0B56B3] font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Lihat Bukti Struk Transfer</span>
@@ -502,7 +502,7 @@ export default function AdminPaymentsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Total Pendapatan Bruto */}
-        <div className="bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] text-white p-5 rounded-2xl shadow-md shadow-sky-500/15 space-y-2 flex flex-col justify-between">
+        <div className="bg-[#0B56B3] text-white p-5 rounded-2xl shadow-md shadow-sm space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
               Total Nilai Lisensi
@@ -543,7 +543,7 @@ export default function AdminPaymentsPage() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               Paket Berhasil Dibeli
             </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
@@ -589,7 +589,7 @@ export default function AdminPaymentsPage() {
             placeholder="Cari invoice, nama siswa, email, atau nama pengirim..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] font-medium transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] font-medium transition-all"
           />
         </div>
 
@@ -602,7 +602,7 @@ export default function AdminPaymentsPage() {
               type="button"
               onClick={() => setSourceFilter('all')}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                sourceFilter === 'all' ? 'bg-[#0284C7] text-white shadow-xs' : 'hover:text-slate-900'
+                sourceFilter === 'all' ? 'bg-[#0B56B3] text-white shadow-xs' : 'hover:text-slate-900'
               }`}
             >
               Semua Metode
@@ -611,7 +611,7 @@ export default function AdminPaymentsPage() {
               type="button"
               onClick={() => setSourceFilter('qris')}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                sourceFilter === 'qris' ? 'bg-[#0284C7] text-white shadow-xs' : 'hover:text-slate-900'
+                sourceFilter === 'qris' ? 'bg-[#0B56B3] text-white shadow-xs' : 'hover:text-slate-900'
               }`}
             >
               QRIS
@@ -620,7 +620,7 @@ export default function AdminPaymentsPage() {
               type="button"
               onClick={() => setSourceFilter('manual')}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                sourceFilter === 'manual' ? 'bg-[#0284C7] text-white shadow-xs' : 'hover:text-slate-900'
+                sourceFilter === 'manual' ? 'bg-[#0B56B3] text-white shadow-xs' : 'hover:text-slate-900'
               }`}
             >
               Manual Admin
@@ -674,7 +674,7 @@ export default function AdminPaymentsPage() {
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-slate-400 text-xs space-y-2">
-            <div className="w-8 h-8 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
+            <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto animate-pulse">
               <CreditCard className="w-4 h-4" />
             </div>
             <p className="font-bold text-slate-700">Memuat data transaksi & keuangan...</p>
@@ -751,7 +751,7 @@ export default function AdminPaymentsPage() {
                       {/* Test Package */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md bg-sky-50 text-[#0284C7] font-extrabold text-[10px] border border-sky-100">
+                          <span className="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#0B56B3] font-extrabold text-[10px] border border-[#DBEAFE]">
                             Paket #{item.test_number}
                           </span>
                           <span className="font-medium text-slate-700 truncate max-w-[150px]">
@@ -875,7 +875,7 @@ export default function AdminPaymentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-3xl border border-slate-200/90 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2 text-[#0284C7]">
+              <div className="flex items-center gap-2 text-[#0B56B3]">
                 <ShieldCheck className="w-5 h-5" />
                 <span className="font-extrabold text-slate-900 text-base">Buka Akses Ujian Siswa Manual</span>
               </div>
@@ -906,7 +906,7 @@ export default function AdminPaymentsPage() {
                     value={selectedStudentId}
                     onChange={(e) => setSelectedStudentId(e.target.value)}
                     required
-                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0B56B3]"
                   >
                     <option value="">-- Pilih Siswa Terdaftar --</option>
                     {usersList.map((u) => (
@@ -923,7 +923,7 @@ export default function AdminPaymentsPage() {
                   <select
                     value={selectedTestNum}
                     onChange={(e) => setSelectedTestNum(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0B56B3]"
                   >
                     {Object.entries(TEST_NAMES).map(([num, name]) => (
                       <option key={num} value={num}>
@@ -941,7 +941,7 @@ export default function AdminPaymentsPage() {
                     value={grantReason}
                     onChange={(e) => setGrantReason(e.target.value)}
                     placeholder="Contoh: Pembayaran Tunai Kampus, Beasiswa Instansi..."
-                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0B56B3]"
                   />
                 </div>
 
@@ -962,7 +962,7 @@ export default function AdminPaymentsPage() {
                   <button
                     type="submit"
                     disabled={granting}
-                    className="flex-1 py-2.5 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-xs shadow-xs cursor-pointer disabled:opacity-50"
+                    className="flex-1 py-2.5 rounded-xl bg-[#0B56B3] hover:bg-[#08428C] text-white font-bold text-xs shadow-xs cursor-pointer disabled:opacity-50"
                   >
                     {granting ? 'Memproses...' : 'Aktifkan Akses Sekarang'}
                   </button>

@@ -41,9 +41,9 @@ export default function SentenceReorderQuestion({
   return (
     <div className="space-y-6">
       {/* Constructed Sentence Zone */}
-      <div className="bg-white p-6 rounded-[28px] border border-slate-100 shadow-sm min-h-[120px] flex flex-col justify-between space-y-4">
+      <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm min-h-[120px] flex flex-col justify-between space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <span className="text-xs font-bold text-[#0284C7] uppercase tracking-wider">
+          <span className="text-xs font-bold text-[#0B56B3] uppercase tracking-wider">
             Susunan Kalimat Anda:
           </span>
           {selectedOrder.length > 0 && (
@@ -69,7 +69,7 @@ export default function SentenceReorderQuestion({
                 key={idx}
                 type="button"
                 onClick={() => handleRemoveWord(idx)}
-                className="group flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-[#0284C7] border border-sky-200 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all shadow-2xs cursor-pointer"
+                className="group flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all shadow-2xs cursor-pointer"
               >
                 <span>{word}</span>
                 <span className="text-[10px] text-sky-400 group-hover:text-rose-500 font-bold">✕</span>
@@ -84,7 +84,7 @@ export default function SentenceReorderQuestion({
         <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
           Pilihan Kata Tersedia:
         </h4>
-        <div className="flex flex-wrap gap-2.5 p-5 rounded-[24px] bg-[#F8FAFC] border border-slate-100">
+        <div className="flex flex-wrap gap-2.5 p-5 rounded-xl bg-[#F8FAFC] border border-slate-100">
           {remainingWords.length === 0 ? (
             <p className="text-xs text-emerald-700 font-bold py-1">
               ✓ Semua kata telah digunakan dalam susunan kalimat.
@@ -95,7 +95,7 @@ export default function SentenceReorderQuestion({
                 key={idx}
                 type="button"
                 onClick={() => handleAddWord(word)}
-                className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-200/80 hover:bg-sky-50 hover:border-sky-300 hover:text-[#0284C7] transition-all hover:scale-105 active:scale-95 shadow-2xs cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-200/80 hover:bg-[#EFF6FF] hover:border-[#0B56B3]/50 hover:text-[#0B56B3] transition-all hover:scale-105 active:scale-95 shadow-2xs cursor-pointer"
               >
                 {word}
               </button>

@@ -32,7 +32,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
     { name: 'Sertifikat Resmi', href: '/student/certificates', icon: Award },
     { name: 'Jenjang CEFR', href: '/student/level', icon: TrendingUp },
     { name: 'Riwayat Nilai', href: '/student/history', icon: History },
-    { name: 'Materi SMCP', href: '/student/articles', icon: BookOpen, badge: 'NEW' },
+    { name: 'Materi SMCP', href: '/student/articles', icon: BookOpen, badge: 'Baru' },
   ];
 
   const secondaryNav = [
@@ -41,16 +41,16 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   ];
 
   return (
-    <aside className="w-64 bg-white flex flex-col justify-between p-4 sm:p-5 border-r border-zinc-200/80 select-none h-full overflow-y-auto shrink-0 font-sans">
+    <aside className="w-64 bg-white flex flex-col justify-between p-4 sm:p-5 border-r border-slate-200/90 select-none h-full overflow-y-auto shrink-0 font-sans">
       <div className="space-y-7">
-        {/* Brand Logo & Mobile Close */}
-        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-zinc-100">
+        {/* Brand */}
+        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-slate-100">
           <Logo size="sm" showSubtitle={true} subtitleText="LTE Cruise" href="/student/dashboard" />
           {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-zinc-200 text-zinc-600 hover:text-zinc-950 transition-colors"
+              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#0A1A36] transition-colors"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -61,12 +61,12 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         {/* Main Navigation */}
         <div className="space-y-2">
           <div className="px-2.5">
-            <span className="font-mono text-[10px] font-medium text-zinc-400 tracking-[0.14em] uppercase">
+            <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
               Menu Utama
             </span>
           </div>
 
-          <nav className="space-y-0.5">
+          <nav className="space-y-1">
             {mainNav.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -81,21 +81,21 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   onClick={onCloseMobile}
                   className={`group flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-zinc-950 text-white'
-                      : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
+                      ? 'bg-[#0B56B3] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Icon
                       className={`w-4 h-4 transition-colors ${
-                        isActive ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-900'
+                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0B56B3]'
                       }`}
                     />
                     <span>{item.name}</span>
                   </div>
 
                   {item.badge && !isActive && (
-                    <span className="font-mono text-[9px] font-semibold px-1.5 py-0.5 rounded border border-zinc-200 bg-zinc-50 text-zinc-600">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE]">
                       {item.badge}
                     </span>
                   )}
@@ -107,14 +107,14 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
       </div>
 
       {/* Settings & Logout */}
-      <div className="space-y-2 pt-5 border-t border-zinc-100">
+      <div className="space-y-2 pt-5 border-t border-slate-100">
         <div className="px-2.5">
-          <span className="font-mono text-[10px] font-medium text-zinc-400 tracking-[0.14em] uppercase">
+          <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
             Pengaturan
           </span>
         </div>
 
-        <nav className="space-y-0.5">
+        <nav className="space-y-1">
           {secondaryNav.map((item) => {
             const Icon = item.icon;
             const isActive = pathname.startsWith(item.href);
@@ -125,13 +125,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                 onClick={onCloseMobile}
                 className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-zinc-950 text-white'
-                    : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
+                    ? 'bg-[#0B56B3] text-white font-semibold'
+                    : 'text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 transition-colors ${
-                    isActive ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-900'
+                    isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0B56B3]'
                   }`}
                 />
                 <span>{item.name}</span>

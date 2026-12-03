@@ -51,7 +51,7 @@ export default function QrisPaymentDisplay({
           width: 280,
           margin: 1.5,
           color: {
-            dark: '#0B192C',
+            dark: '#0A1A36',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',
@@ -92,7 +92,7 @@ export default function QrisPaymentDisplay({
     <div className="space-y-4 font-sans select-none">
       
       {/* Main QRIS Card */}
-      <div className="bg-white rounded-[26px] border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
         
         {/* Top QRIS Header Band */}
         <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 px-5 py-3.5 text-white flex items-center justify-between">
@@ -159,7 +159,7 @@ export default function QrisPaymentDisplay({
             
             {/* Center Marlins Brand Badge */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#0284C7] p-0.5">
+              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#0B56B3] p-0.5">
                 MLT
               </div>
             </div>

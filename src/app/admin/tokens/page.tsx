@@ -198,7 +198,7 @@ export default function AdminTokensPage() {
 
       {/* KPI Overview Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <div className="bg-white p-5 sm:p-6 rounded-[24px] border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
           <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Voucher Diterbitkan</span>
           <div className="flex items-center justify-between">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono">{totalIssued}</span>
@@ -208,7 +208,7 @@ export default function AdminTokensPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-[24px] border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
           <span className="text-emerald-700 text-xs font-bold uppercase tracking-wider">Token Aktif</span>
           <div className="flex items-center justify-between">
             <span className="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-mono">{totalActiveTokens}</span>
@@ -218,11 +218,11 @@ export default function AdminTokensPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-[24px] border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-[#0369A1] text-xs font-bold uppercase tracking-wider">Total Sesi Ujian Terpakai</span>
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+          <span className="text-[#08428C] text-xs font-bold uppercase tracking-wider">Total Sesi Ujian Terpakai</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-extrabold text-[#0284C7] font-mono">{totalUsedSessions}</span>
-            <div className="w-9 h-9 rounded-2xl bg-sky-50 text-[#0284C7] flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-extrabold text-[#0B56B3] font-mono">{totalUsedSessions}</span>
+            <div className="w-9 h-9 rounded-2xl bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center shadow-2xs">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function AdminTokensPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-[24px] border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -238,7 +238,7 @@ export default function AdminTokensPage() {
             placeholder="Cari prefix token, nama instansi, atau keterangan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] font-medium transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] font-medium transition-all"
           />
         </div>
 
@@ -282,14 +282,14 @@ export default function AdminTokensPage() {
 
       {/* Tokens List Cards */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-[28px] text-slate-400 text-xs shadow-2xs space-y-2">
+        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2">
           <div className="w-8 h-8 rounded-full bg-orange-50 text-[#EA580C] flex items-center justify-center mx-auto animate-pulse">
             <KeyRound className="w-4 h-4" />
           </div>
           <p className="font-bold text-slate-700">Memuat daftar token akses...</p>
         </div>
       ) : filteredTokens.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-[28px] text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
+        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
           <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#EA580C] flex items-center justify-center mx-auto border border-orange-100">
             <KeyRound className="w-6 h-6" />
           </div>
@@ -309,7 +309,7 @@ export default function AdminTokensPage() {
             return (
               <div
                 key={tok.id}
-                className={`bg-white p-5 sm:p-6 rounded-[26px] border transition-all duration-200 space-y-3.5 ${
+                className={`bg-white p-5 sm:p-6 rounded-xl border transition-all duration-200 space-y-3.5 ${
                   isExhausted
                     ? 'border-slate-200 bg-slate-50/50 opacity-75'
                     : 'border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-slate-300'
@@ -373,7 +373,7 @@ export default function AdminTokensPage() {
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        isExhausted ? 'bg-slate-400' : 'bg-gradient-to-r from-[#0284C7] to-[#EA580C]'
+                        isExhausted ? 'bg-slate-400' : 'bg-gradient-to-r from-[#0B56B3] to-[#EA580C]'
                       }`}
                       style={{ width: `${usagePercent}%` }}
                     />
@@ -486,21 +486,21 @@ export default function AdminTokensPage() {
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('single')}
-                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 hover:text-[#0284C7] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-[#EFF6FF] border border-slate-200 text-slate-700 hover:text-[#0B56B3] text-[11px] font-bold transition-colors cursor-pointer"
                     >
                       1 Siswa (1x)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('class')}
-                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 hover:text-[#0284C7] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-[#EFF6FF] border border-slate-200 text-slate-700 hover:text-[#0B56B3] text-[11px] font-bold transition-colors cursor-pointer"
                     >
                       Kelas (30x)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('institution')}
-                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-sky-50 border border-slate-200 text-slate-700 hover:text-[#0284C7] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-[#EFF6FF] border border-slate-200 text-slate-700 hover:text-[#0B56B3] text-[11px] font-bold transition-colors cursor-pointer"
                     >
                       Institusi (100x)
                     </button>
@@ -512,7 +512,7 @@ export default function AdminTokensPage() {
                   <select
                     value={planType}
                     onChange={(e) => setPlanType(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#0B56B3]"
                   >
                     <option value="full_access">Full Access (Semua Paket Tes)</option>
                     <option value="basic">Basic Plan (Tes 1-3)</option>
@@ -530,7 +530,7 @@ export default function AdminTokensPage() {
                       value={maxTestNumber}
                       onChange={(e) => setMaxTestNumber(Number(e.target.value))}
                       required
-                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0B56B3]"
                     />
                   </div>
 
@@ -543,7 +543,7 @@ export default function AdminTokensPage() {
                       value={maxUsage}
                       onChange={(e) => setMaxUsage(Number(e.target.value))}
                       required
-                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0B56B3]"
                     />
                   </div>
                 </div>
@@ -555,7 +555,7 @@ export default function AdminTokensPage() {
                     placeholder="Contoh: Politeknik Pelayaran, PT Samudera..."
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-[#0B56B3]"
                   />
                 </div>
 
@@ -566,7 +566,7 @@ export default function AdminTokensPage() {
                     placeholder="Catatan batch penerbitan token..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-[#0B56B3]"
                   />
                 </div>
 

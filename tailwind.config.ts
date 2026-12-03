@@ -10,45 +10,40 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        obsidian: {
-          950: "#07080A",
-          900: "#0A0B0E",
-          800: "#12141A",
-          700: "#1B1E26",
-        },
-        alabaster: {
-          50: "#FAFAF8",
-          100: "#F4F4F1",
-          200: "#EAEAE5",
-        },
-        signal: {
-          blue: "#0057B8",
-          sky: "#0284C7",
-          emerald: "#059669",
+        lte: {
+          navy: "#0A1A36",
+          "navy-deep": "#071226",
+          "navy-mid": "#122B59",
+          blue: "#0B56B3",
+          "blue-hover": "#08428C",
+          ocean: "#008CD2",
+          ice: "#F4F7FB",
+          mist: "#EBF2FC",
+          border: "#E2E8F0",
         },
         marine: {
-          50: "#f0f7ff",
-          100: "#e0effe",
-          200: "#b9dffd",
-          300: "#7cc4fa",
-          400: "#36a3f5",
-          500: "#0c85e5",
-          600: "#0066cc",
-          700: "#0051a3",
-          800: "#054586",
-          900: "#0b3a6f",
-          950: "#07254a",
+          50: "#eff6ff",
+          100: "#dbeafe",
+          200: "#bfdbfe",
+          300: "#93c5fd",
+          400: "#3b82f6",
+          500: "#008cd2",
+          600: "#0b56b3",
+          700: "#08428c",
+          800: "#122b59",
+          900: "#0a1a36",
+          950: "#071226",
         },
         navy: {
-          800: "#0f172a",
-          900: "#0B192C",
-          950: "#060e1a",
+          800: "#122b59",
+          900: "#0a1a36",
+          950: "#071226",
         },
         ocean: {
-          deep: "#0B192C",
-          surface: "#1E3E62",
-          light: "#00ADB5",
-          glow: "#00FFF5",
+          deep: "#0A1A36",
+          surface: "#122B59",
+          light: "#008CD2",
+          glow: "#38BDF8",
         },
         gold: {
           400: "#FBBF24",
@@ -56,10 +51,10 @@ const config: Config = {
           600: "#D97706",
         },
         surface: {
-          primary: "#08080c",
-          elevated: "#111118",
-          card: "#16161e",
-          border: "#1e1e28",
+          primary: "#071226",
+          elevated: "#0A1A36",
+          card: "#122B59",
+          border: "#1E3A6E",
         }
       },
       fontFamily: {
@@ -75,8 +70,8 @@ const config: Config = {
           "sans-serif"
         ],
         heading: [
-          "var(--font-display)",
-          "Space Grotesk",
+          "var(--font-jakarta)",
+          "Plus Jakarta Sans",
           "var(--font-inter)",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -84,8 +79,8 @@ const config: Config = {
           "sans-serif"
         ],
         display: [
-          "var(--font-display)",
-          "Space Grotesk",
+          "var(--font-jakarta)",
+          "Plus Jakarta Sans",
           "var(--font-inter)",
           "sans-serif"
         ],
@@ -111,7 +106,7 @@ const config: Config = {
       animation: {
         "pulse-slow": "pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "fade-up": "fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "marquee": "marquee-scroll 34s linear infinite",
+        "marquee": "marquee-scroll 36s linear infinite",
       },
       keyframes: {
         "fade-up": {

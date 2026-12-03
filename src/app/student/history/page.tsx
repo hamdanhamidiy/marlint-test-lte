@@ -162,7 +162,7 @@ export default function StudentHistoryPage() {
       
       {/* Staff Switch Banner */}
       {isStaffRole && (
-        <div className="p-4 rounded-2xl bg-[#0B192C] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-sm">
+        <div className="p-4 rounded-2xl bg-[#0A1A36] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-sm">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
             <div>
@@ -176,7 +176,7 @@ export default function StudentHistoryPage() {
           </div>
           <Link
             href="/admin/students"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0B192C] font-extrabold transition-all shrink-0 hover:bg-slate-100 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#0A1A36] font-extrabold transition-all shrink-0 hover:bg-slate-100 shadow-2xs"
           >
             <Users className="w-3.5 h-3.5" />
             <span>Manajemen Seluruh Siswa &rarr;</span>
@@ -187,7 +187,7 @@ export default function StudentHistoryPage() {
       {/* Header Section with Filter Tabs */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0B192C] text-white text-[11px] font-bold shadow-xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0A1A36] text-white text-[11px] font-bold shadow-xs">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Rekam Jejak Evaluasi Resmi</span>
           </div>
@@ -206,7 +206,7 @@ export default function StudentHistoryPage() {
             onClick={() => setActiveFilter('all')}
             className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
               activeFilter === 'all'
-                ? 'bg-[#0284C7] text-white shadow-xs'
+                ? 'bg-[#0B56B3] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
@@ -217,7 +217,7 @@ export default function StudentHistoryPage() {
             onClick={() => setActiveFilter('passed')}
             className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
               activeFilter === 'passed'
-                ? 'bg-[#0284C7] text-white shadow-xs'
+                ? 'bg-[#0B56B3] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
@@ -228,7 +228,7 @@ export default function StudentHistoryPage() {
             onClick={() => setActiveFilter('failed')}
             className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
               activeFilter === 'failed'
-                ? 'bg-[#0284C7] text-white shadow-xs'
+                ? 'bg-[#0B56B3] text-white shadow-xs'
                 : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
             }`}
           >
@@ -241,7 +241,7 @@ export default function StudentHistoryPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         
         {/* Card 1: Total Sesi */}
-        <div className="bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] text-white p-4 sm:p-5 rounded-2xl shadow-md shadow-sky-500/10 hover-lift flex flex-col justify-between space-y-2">
+        <div className="bg-[#0B56B3] text-white p-4 sm:p-5 rounded-2xl shadow-md shadow-xs hover-lift flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
               Total Sesi
@@ -267,7 +267,7 @@ export default function StudentHistoryPage() {
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
               Rata-Rata Skor
             </span>
-            <span className="p-1.5 rounded-lg bg-sky-50 text-[#0284C7]">
+            <span className="p-1.5 rounded-lg bg-[#EFF6FF] text-[#0B56B3]">
               <TrendingUp className="w-4 h-4" />
             </span>
           </div>
@@ -331,14 +331,14 @@ export default function StudentHistoryPage() {
       <div className="space-y-3.5">
         {loading ? (
           <div className="p-12 text-center bg-white border border-slate-200/90 rounded-2xl text-slate-400 text-xs shadow-xs space-y-2.5">
-            <div className="w-8 h-8 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center mx-auto animate-spin">
+            <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto animate-spin">
               <History className="w-4 h-4" />
             </div>
             <p className="font-bold text-slate-700">Memuat catatan riwayat ujian Anda...</p>
           </div>
         ) : filteredResults.length === 0 ? (
           <div className="p-12 text-center bg-white border border-slate-200/90 rounded-2xl text-slate-500 text-xs shadow-xs space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-sky-50 text-[#0284C7] flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto">
               <BookOpen className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-slate-900 text-base">Belum Ada Sesi Ujian</h3>
@@ -349,7 +349,7 @@ export default function StudentHistoryPage() {
             </p>
             <Link
               href="/student/tests"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] text-white font-bold text-xs transition-all cursor-pointer shadow-md shadow-sky-500/20 active:scale-95"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0B56B3] text-white font-bold text-xs transition-all cursor-pointer shadow-md shadow-sm active:scale-95"
             >
               <span>Mulai Ujian Kompetensi</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -387,7 +387,7 @@ export default function StudentHistoryPage() {
                 {/* Test Information */}
                 <div className="space-y-1 min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-[#0284C7] transition-colors truncate">
+                    <h3 className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-[#0B56B3] transition-colors truncate">
                       {item.test_name}
                     </h3>
                     <span
@@ -434,7 +434,7 @@ export default function StudentHistoryPage() {
 
                 <Link
                   href={`/student/test/result/${item.attempt_id}`}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] text-white text-xs font-bold transition-all shadow-md shadow-sky-500/20 flex items-center gap-1.5 hover:scale-[1.02] active:scale-[0.98]"
+                  className="px-4 py-2 rounded-xl bg-[#0B56B3] hover:bg-[#08428C] text-white text-xs font-bold transition-all shadow-md shadow-sm flex items-center gap-1.5 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <span>Analisis Nilai</span>
                   <ArrowRight className="w-3.5 h-3.5" />

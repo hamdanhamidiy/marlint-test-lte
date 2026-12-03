@@ -39,15 +39,15 @@ export default function ImageChoiceQuestion({
               onClick={() => onAnswer(customLabel || opt)}
               className={`group relative flex flex-col p-2.5 sm:p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer overflow-hidden ${
                 isSelected
-                  ? 'bg-sky-50/90 border-[#0284C7] ring-2 ring-[#0284C7]/25 shadow-xs font-bold'
-                  : 'bg-white border-slate-200/90 hover:border-sky-300 hover:bg-slate-50/80 shadow-2xs'
+                  ? 'bg-[#EFF6FF]/90 border-[#0B56B3] ring-2 ring-[#0B56B3]/25 shadow-xs font-bold'
+                  : 'bg-white border-slate-200/90 hover:border-[#0B56B3]/50 hover:bg-slate-50/80 shadow-2xs'
               }`}
             >
               {/* Badge label & Checkmark */}
               <div className="flex items-center justify-between mb-2 w-full">
                 <span
                   className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center transition-colors shadow-2xs ${
-                    isSelected ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white' : 'bg-slate-100 text-slate-700'
+                    isSelected ? 'bg-[#0B56B3] text-white' : 'bg-slate-100 text-slate-700'
                   }`}
                 >
                   {optionLabel}
@@ -55,7 +55,7 @@ export default function ImageChoiceQuestion({
                 <div
                   className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
                     isSelected
-                      ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] border-[#0284C7] text-white shadow-xs'
+                      ? 'bg-[#0B56B3] border-[#0B56B3] text-white shadow-xs'
                       : 'border-slate-300 bg-white'
                   }`}
                 >

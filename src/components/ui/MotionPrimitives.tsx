@@ -3,8 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 /**
- * Precision top scroll-progress hairline bar.
- * Tracks vertical document scroll smoothly via requestAnimationFrame.
+ * Precision top scroll-progress hairline bar in LTE Cruise Royal Blue.
  */
 export function ScrollProgressBar() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -49,16 +48,13 @@ export function ScrollProgressBar() {
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-zinc-950 transition-opacity duration-200 will-change-transform"
+        className="h-full w-full origin-left bg-[#0B56B3] transition-opacity duration-200 will-change-transform"
         style={{ transform: 'scaleX(0)', opacity: 0 }}
       />
     </div>
   );
 }
 
-/**
- * Editorial clipped reveal — crisp slide-up + opacity with zero cheesy blur.
- */
 interface RevealProps {
   children: React.ReactNode;
   className?: string;
@@ -71,7 +67,7 @@ export function Reveal({
   children,
   className = '',
   delay = 0,
-  y = 24,
+  y = 22,
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -98,7 +94,7 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -28px 0px' }
     );
 
     observer.observe(el);
@@ -121,9 +117,6 @@ export function Reveal({
   );
 }
 
-/**
- * Masked line-by-line typography reveal (Pacome Pertant / Antigravity editorial signature).
- */
 interface RevealTextProps {
   children: React.ReactNode;
   className?: string;
@@ -174,16 +167,13 @@ export function RevealText({ children, className = '', delay = 0 }: RevealTextPr
   );
 }
 
-/**
- * Subtle magnetic button/link wrapper for fine-pointer desktop interaction.
- */
 interface MagneticProps {
   children: React.ReactNode;
   className?: string;
   strength?: number;
 }
 
-export function Magnetic({ children, className = '', strength = 0.18 }: MagneticProps) {
+export function Magnetic({ children, className = '', strength = 0.16 }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -215,9 +205,6 @@ export function Magnetic({ children, className = '', strength = 0.18 }: Magnetic
   );
 }
 
-/**
- * Architectural surface card with restrained pointer-tracking radial sheen.
- */
 interface SpotlightCardProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   tone?: 'light' | 'dark';
@@ -249,8 +236,8 @@ export function SpotlightCard({
 
   const gradient =
     tone === 'dark'
-      ? `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(255,255,255,0.075), transparent 65%)`
-      : `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(10,10,11,0.04), transparent 65%)`;
+      ? `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(56,189,248,0.10), transparent 65%)`
+      : `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(11,86,179,0.05), transparent 65%)`;
 
   return (
     <div
@@ -273,9 +260,6 @@ export function SpotlightCard({
   );
 }
 
-/**
- * Seamless kinetic typographic marquee (Pacome Pertant inspired rhythm strip).
- */
 interface KineticMarqueeProps {
   items: string[];
   dark?: boolean;
@@ -290,20 +274,20 @@ export function KineticMarquee({ items, dark = false, className = '' }: KineticM
       data-cursor-theme={dark ? 'dark' : 'light'}
       className={`relative overflow-hidden border-y select-none ${
         dark
-          ? 'bg-[#090A0C] border-white/10 text-zinc-400'
-          : 'bg-[#F5F5F3] border-zinc-200/90 text-zinc-600'
+          ? 'bg-[#0A1A36] border-white/10 text-blue-100/75'
+          : 'bg-[#EEF3FA] border-slate-200 text-slate-600'
       } ${className}`}
     >
       <div className="flex w-max animate-marquee hover:[animation-play-state:paused] py-3.5">
         {trackItems.map((item, i) => (
           <div
             key={i}
-            className="flex items-center gap-6 pr-6 font-mono text-[11px] font-medium uppercase tracking-[0.18em] whitespace-nowrap"
+            className="flex items-center gap-6 pr-6 text-[11px] font-medium uppercase tracking-[0.16em] whitespace-nowrap"
           >
             <span>{item}</span>
             <span
               className={`h-1 w-1 rounded-full ${
-                dark ? 'bg-zinc-600' : 'bg-zinc-400'
+                dark ? 'bg-[#008CD2]' : 'bg-[#0B56B3]'
               }`}
             />
           </div>
@@ -313,9 +297,6 @@ export function KineticMarquee({ items, dark = false, className = '' }: KineticM
   );
 }
 
-/**
- * Subtle scroll-linked parallax container for editorial depth.
- */
 interface ParallaxDepthProps {
   children: React.ReactNode;
   speed?: number;
@@ -324,7 +305,7 @@ interface ParallaxDepthProps {
 
 export function ParallaxDepth({
   children,
-  speed = 0.08,
+  speed = 0.06,
   className = '',
 }: ParallaxDepthProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -341,7 +322,7 @@ export function ParallaxDepth({
       const viewportCenter = window.innerHeight / 2;
       const elCenter = rect.top + rect.height / 2;
       const offset = (elCenter - viewportCenter) * speed;
-      const clamped = Math.max(-36, Math.min(36, offset));
+      const clamped = Math.max(-32, Math.min(32, offset));
       el.style.transform = `translate3d(0, ${clamped.toFixed(1)}px, 0)`;
       rafId = null;
     };

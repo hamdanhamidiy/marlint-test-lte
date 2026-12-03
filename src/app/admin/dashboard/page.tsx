@@ -170,54 +170,53 @@ export default function AdminDashboardPage() {
   }, []);
 
   return (
-    <div className="space-y-6 sm:space-y-8 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
-      {/* Top Institutional Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-zinc-200/90">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+    <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-slate-200">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0B56B3]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span className="text-zinc-900 font-semibold">
+            <span>
               {isSuperAdmin
-                ? 'SUPER ADMIN MASTER CONTROL'
+                ? 'Super Admin Master Control'
                 : isInstructor
-                ? 'PORTAL INSTRUKTUR PENGUJI'
-                : 'ADMIN CONTROL CENTER'}
+                ? 'Portal Instruktur Penguji'
+                : 'Admin Control Center'}
             </span>
-            <span className="hidden sm:inline text-zinc-300">/</span>
-            <span className="hidden sm:inline">IMO STCW &amp; SMCP</span>
+            <span className="hidden sm:inline text-slate-300">·</span>
+            <span className="hidden sm:inline text-slate-500 font-medium">IMO STCW &amp; SMCP</span>
           </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-zinc-950 tracking-[-0.03em]">
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0A1A36] tracking-[-0.025em]">
             Ringkasan Sistem Marlins Test
           </h1>
 
-          <p className="text-xs sm:text-sm text-zinc-500 max-w-2xl leading-relaxed">
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
             {isInstructor
               ? 'Pusat pengelolaan bank soal maritim terstandar, komposisi paket ujian 1–10, dan penerbitan token akses siswa.'
               : 'Pusat kendali evaluasi maritim, bank soal terstandar, direktori siswa, dan sertifikasi digital.'}
           </p>
         </div>
 
-        {/* Quick Actions */}
         <div className="flex items-center gap-2 w-full lg:w-auto shrink-0 flex-wrap">
           <Link
             href="/admin/payments"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-white hover:border-zinc-900 text-zinc-800 border border-zinc-200 transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-[#0B56B3] hover:text-[#0B56B3] text-slate-700 border border-slate-200 transition-colors"
           >
-            <Wallet className="w-3.5 h-3.5 text-zinc-500" />
+            <Wallet className="w-3.5 h-3.5 text-[#0B56B3]" />
             <span>Keuangan &amp; QRIS</span>
           </Link>
           <Link
             href="/admin/tokens"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-white hover:border-zinc-900 text-zinc-800 border border-zinc-200 transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-[#0B56B3] hover:text-[#0B56B3] text-slate-700 border border-slate-200 transition-colors"
           >
-            <KeyRound className="w-3.5 h-3.5 text-zinc-500" />
+            <KeyRound className="w-3.5 h-3.5 text-[#0B56B3]" />
             <span>Terbitkan Token</span>
           </Link>
           <Link
             href="/admin/questions"
             data-cursor-label="NEW"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-zinc-950 hover:bg-zinc-800 text-white transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0B56B3] hover:bg-[#08428C] text-white transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Soal</span>
@@ -227,14 +226,14 @@ export default function AdminDashboardPage() {
 
       {/* Instructor Banner */}
       {isInstructor && (
-        <div className="p-4 sm:p-5 rounded-xl bg-white border border-zinc-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-9 h-9 rounded-lg bg-zinc-950 text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#0B56B3] text-white flex items-center justify-center shrink-0">
               <Shield className="w-4 h-4" />
             </div>
             <div>
-              <p className="font-semibold text-sm text-zinc-950">Mode Instruktur Aktif</p>
-              <p className="text-xs text-zinc-600 leading-relaxed">
+              <p className="font-semibold text-sm text-[#0A1A36]">Mode Instruktur Aktif</p>
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Anda memiliki akses penuh untuk mengelola <strong>Bank Soal</strong>,{' '}
                 <strong>Paket Ujian (1–10)</strong>, dan <strong>Token Akses Siswa</strong>.
               </p>
@@ -242,54 +241,50 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/questions"
-            className="self-start sm:self-auto shrink-0 px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-xs transition-colors"
+            className="self-start sm:self-auto shrink-0 px-4 py-2 rounded-lg bg-[#0B56B3] hover:bg-[#08428C] text-white font-semibold text-xs transition-colors"
           >
             Kelola Soal &rarr;
           </Link>
         </div>
       )}
 
-      {/* 4 Architectural KPI Cells */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-zinc-200 border border-zinc-200 rounded-xl overflow-hidden">
-        <div className="bg-white p-5 sm:p-6 flex flex-col justify-between min-h-[136px] group">
+      {/* 4 KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.14em]">
-              01 / Total Siswa
-            </span>
-            <Users className="w-4 h-4 text-zinc-400" />
+            <span className="text-xs font-medium text-slate-500">Total Siswa</span>
+            <Users className="w-4 h-4 text-[#0B56B3]" />
           </div>
           <div className="space-y-1">
-            <span className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-950 block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#0A1A36] tabular-nums block">
               {loading ? '—' : stats.totalUsers}
             </span>
             {canManageStudents ? (
               <Link
                 href="/admin/students"
-                className="text-xs text-zinc-600 hover:text-zinc-950 font-medium inline-flex items-center gap-1"
+                className="text-xs text-[#0B56B3] hover:underline font-medium inline-flex items-center gap-1"
               >
                 <span>Direktori Siswa</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             ) : (
-              <p className="text-xs text-zinc-400">Super Admin</p>
+              <p className="text-xs text-slate-400">Super Admin</p>
             )}
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 flex flex-col justify-between min-h-[136px] group">
+        <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.14em]">
-              02 / Bank Soal
-            </span>
-            <HelpCircle className="w-4 h-4 text-zinc-400" />
+            <span className="text-xs font-medium text-slate-500">Bank Soal</span>
+            <HelpCircle className="w-4 h-4 text-[#0B56B3]" />
           </div>
           <div className="space-y-1">
-            <span className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-950 block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#0B56B3] tabular-nums block">
               {stats.totalQuestions}
             </span>
             <Link
               href="/admin/questions"
-              className="text-xs text-zinc-600 hover:text-zinc-950 font-medium inline-flex items-center gap-1"
+              className="text-xs text-[#0B56B3] hover:underline font-medium inline-flex items-center gap-1"
             >
               <span>Kelola Soal</span>
               <ArrowRight className="w-3 h-3" />
@@ -297,20 +292,18 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 flex flex-col justify-between min-h-[136px] group">
+        <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.14em]">
-              03 / Paket Ujian
-            </span>
-            <FileCheck2 className="w-4 h-4 text-zinc-400" />
+            <span className="text-xs font-medium text-slate-500">Paket Ujian</span>
+            <FileCheck2 className="w-4 h-4 text-[#0B56B3]" />
           </div>
           <div className="space-y-1">
-            <span className="font-mono text-2xl sm:text-3xl font-semibold text-zinc-950 block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#0A1A36] tabular-nums block">
               {stats.totalTests}
             </span>
             <Link
               href="/admin/tests"
-              className="text-xs text-zinc-600 hover:text-zinc-950 font-medium inline-flex items-center gap-1"
+              className="text-xs text-[#0B56B3] hover:underline font-medium inline-flex items-center gap-1"
             >
               <span>Konfigurasi Ujian</span>
               <ArrowRight className="w-3 h-3" />
@@ -318,51 +311,48 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 flex flex-col justify-between min-h-[136px] group">
+        <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.14em]">
-              04 / Sertifikat
-            </span>
+            <span className="text-xs font-medium text-slate-500">Sertifikat Terbit</span>
             <Award className="w-4 h-4 text-emerald-600" />
           </div>
           <div className="space-y-1">
-            <span className="font-mono text-2xl sm:text-3xl font-semibold text-emerald-700 block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-emerald-700 tabular-nums block">
               {loading ? '—' : stats.totalCertificates}
             </span>
-            <p className="text-xs text-zinc-500">Dari {stats.totalAttempts} sesi ujian</p>
+            <p className="text-xs text-slate-500">Dari {stats.totalAttempts} sesi ujian</p>
           </div>
         </div>
       </div>
 
-      {/* Main 2-Column Content */}
+      {/* Main Content */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Recent Activity Log */}
         <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-semibold text-zinc-950">
+            <h2 className="font-heading text-base font-bold text-[#0A1A36]">
               Aktivitas Sesi Ujian Terbaru
             </h2>
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
               Realtime Sync
             </span>
           </div>
 
-          <div className="bg-white p-5 rounded-xl border border-zinc-200/90">
+          <div className="bg-white p-5 rounded-xl border border-slate-200">
             {recentAttempts.length === 0 ? (
-              <div className="text-center py-12 text-zinc-500 space-y-2">
-                <div className="w-10 h-10 rounded-lg bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto">
+              <div className="text-center py-12 text-slate-500 space-y-2">
+                <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto">
                   <FileCheck2 className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-zinc-900">
+                <p className="text-sm font-semibold text-[#0A1A36]">
                   Belum ada aktivitas sesi ujian tercatat.
                 </p>
-                <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+                <p className="text-xs text-slate-500 max-w-sm mx-auto">
                   Siswa yang menyelesaikan ujian akan otomatis muncul di sini secara realtime.
                 </p>
               </div>
             ) : (
-              <div className="divide-y divide-zinc-100">
+              <div className="divide-y divide-slate-100">
                 {recentAttempts.map((attempt) => {
                   const testTitle = attempt.marlint_tests?.test_name
                     ? attempt.marlint_tests.test_name.replace(/Marlint/gi, 'Marlins')
@@ -374,32 +364,32 @@ export default function AdminDashboardPage() {
                       className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-zinc-100 text-zinc-900 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center shrink-0">
                           <FileCheck2 className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-[13px] font-semibold text-zinc-950 truncate">
+                          <p className="text-xs sm:text-[13px] font-semibold text-[#0A1A36] truncate">
                             {testTitle}
                           </p>
-                          <p className="font-mono text-[10px] text-zinc-400 mt-0.5">
+                          <p className="text-[11px] text-slate-400 mt-0.5">
                             {formatDateIndo(attempt.created_at)}
                           </p>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0 space-y-0.5">
-                        <span className="font-mono font-semibold text-sm text-zinc-950 block">
+                        <span className="font-bold text-sm text-[#0A1A36] tabular-nums block">
                           {attempt.score !== null ? `${attempt.score}%` : 'Aktif'}
                         </span>
                         {attempt.is_passed !== null && (
                           <span
-                            className={`inline-block px-2 py-0.5 rounded font-mono text-[9px] font-semibold ${
+                            className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${
                               attempt.is_passed
                                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                                 : 'bg-rose-50 text-rose-700 border border-rose-200'
                             }`}
                           >
-                            {attempt.is_passed ? 'LULUS' : 'REMEDIAL'}
+                            {attempt.is_passed ? 'Lulus' : 'Remedial'}
                           </span>
                         )}
                       </div>
@@ -411,22 +401,21 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        {/* 10 Test Packages List */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-semibold text-zinc-950">
+            <h2 className="font-heading text-base font-bold text-[#0A1A36]">
               Paket Ujian Marlins
             </h2>
             <Link
               href="/admin/tests"
-              className="editorial-link text-xs font-medium text-zinc-900 inline-flex items-center gap-1"
+              className="editorial-link text-xs font-semibold text-[#0B56B3] inline-flex items-center gap-1"
             >
               <span>Kelola</span>
               <ArrowRight className="w-3 h-3" />
             </Link>
           </div>
 
-          <div className="bg-white p-4 rounded-xl border border-zinc-200/90 divide-y divide-zinc-100">
+          <div className="bg-white p-4 rounded-xl border border-slate-200 divide-y divide-slate-100">
             {testsSummary.map((test) => {
               const formattedName = test.test_name
                 ? test.test_name.replace(/Marlint/gi, 'Marlins')
@@ -438,22 +427,20 @@ export default function AdminDashboardPage() {
                   className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-zinc-950 truncate">
-                      <span className="font-mono text-zinc-400 mr-1.5">
-                        {String(test.test_number).padStart(2, '0')}
-                      </span>
+                    <p className="text-xs font-semibold text-[#0A1A36] truncate">
+                      <span className="text-[#0B56B3] mr-1.5">#{test.test_number}</span>
                       {formattedName}
                     </p>
-                    <p className="font-mono text-[10px] text-zinc-400 mt-0.5">
-                      60M · {test.total_questions || 60} SOAL
+                    <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
+                      60 Menit · {test.total_questions || 60} Soal
                     </p>
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="font-mono text-[10px] font-semibold text-zinc-900 block">
-                      {test.is_free ? 'GRATIS' : formatPriceIDR(test.price)}
+                    <span className="text-xs font-semibold text-[#0A1A36] tabular-nums block">
+                      {test.is_free ? 'Gratis' : formatPriceIDR(test.price)}
                     </span>
-                    <span className="font-mono text-[9px] text-emerald-600 uppercase">AKTIF</span>
+                    <span className="text-[10px] font-medium text-emerald-600">Aktif</span>
                   </div>
                 </div>
               );

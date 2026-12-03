@@ -219,7 +219,7 @@ export default function StudentProfilePage() {
             
             {/* Avatar Container with fixed square size */}
             <div className="relative group shrink-0 w-14 h-14 sm:w-16 sm:h-16 aspect-square">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 aspect-square rounded-2xl bg-gradient-to-tr from-[#0284C7] to-amber-500 p-0.5 shadow-2xs overflow-hidden">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 aspect-square rounded-2xl bg-gradient-to-tr from-[#0B56B3] to-amber-500 p-0.5 shadow-2xs overflow-hidden">
                 <div className="w-full h-full bg-slate-100 rounded-[14px] flex items-center justify-center font-heading text-xl font-bold text-slate-700 overflow-hidden relative">
                   {uploadingPhoto ? (
                     <div className="absolute inset-0 bg-slate-900/60 flex items-center justify-center text-white z-10">
@@ -251,7 +251,7 @@ export default function StudentProfilePage() {
                 type="button"
                 onClick={handleSelectPhoto}
                 disabled={uploadingPhoto}
-                className="absolute -bottom-1 -right-1 w-5.5 h-5.5 rounded-full bg-[#0284C7] text-white border-2 border-white flex items-center justify-center shadow-xs transition-transform hover:scale-110 cursor-pointer"
+                className="absolute -bottom-1 -right-1 w-5.5 h-5.5 rounded-full bg-[#0B56B3] text-white border-2 border-white flex items-center justify-center shadow-xs transition-transform hover:scale-110 cursor-pointer"
                 title="Unggah Foto"
               >
                 <Camera className="w-3 h-3" />
@@ -264,7 +264,7 @@ export default function StudentProfilePage() {
                 <h1 className="font-heading text-sm sm:text-base font-extrabold text-slate-900 truncate">
                   {profile?.full_name || 'Siswa LTE Cruise'}
                 </h1>
-                <span className="px-2 py-0.2 rounded-md bg-sky-50 text-[#0284C7] border border-sky-200/80 text-[9px] font-extrabold uppercase tracking-wider">
+                <span className="px-2 py-0.2 rounded-md bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE] text-[9px] font-extrabold uppercase tracking-wider">
                   {profile?.role === 'super_admin' ? 'Super Admin' : profile?.role === 'instructor' ? 'Instruktur' : 'Siswa'}
                 </span>
               </div>
@@ -349,7 +349,7 @@ export default function StudentProfilePage() {
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   placeholder="Nama Lengkap"
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-1 focus:ring-[#0284C7] font-medium transition-all"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-1 focus:ring-[#0B56B3] font-medium transition-all"
                 />
               </div>
             </div>
@@ -378,7 +378,7 @@ export default function StudentProfilePage() {
                   placeholder="Contoh: F&B Service, Housekeeping, Deck, Engine"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-1 focus:ring-[#0284C7] font-medium transition-all"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-1 focus:ring-[#0B56B3] font-medium transition-all"
                 />
               </div>
             </div>
@@ -393,7 +393,7 @@ export default function StudentProfilePage() {
                   placeholder="Contoh: 081234567890"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-1 focus:ring-[#0284C7] font-medium transition-all"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-1 focus:ring-[#0B56B3] font-medium transition-all"
                 />
               </div>
             </div>
@@ -407,7 +407,7 @@ export default function StudentProfilePage() {
                   type="date"
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-1 focus:ring-[#0284C7] font-medium transition-all"
+                  className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#F8FAFC] border border-slate-200 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-1 focus:ring-[#0B56B3] font-medium transition-all"
                 />
               </div>
             </div>
@@ -424,7 +424,7 @@ export default function StudentProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:opacity-95 shadow-md shadow-sky-500/20 transition-all duration-150 disabled:opacity-50 cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#0B56B3] hover:opacity-95 shadow-md shadow-sm transition-all duration-150 disabled:opacity-50 cursor-pointer hover:scale-[1.01] active:scale-[0.98]"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Menyimpan...' : 'Simpan Profil'}</span>

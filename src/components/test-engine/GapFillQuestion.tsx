@@ -27,7 +27,7 @@ export default function GapFillQuestion({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-6 sm:p-7 rounded-[28px] border border-slate-100 shadow-sm leading-loose text-sm sm:text-base text-slate-800">
+      <div className="bg-white p-6 sm:p-7 rounded-xl border border-slate-100 shadow-sm leading-loose text-sm sm:text-base text-slate-800">
         {parts.map((part, index) => {
           if (index % 2 === 1) {
             const gapIndex = parseInt(part, 10);
@@ -43,7 +43,7 @@ export default function GapFillQuestion({
                     onChange={(e) => handleGapChange(gapIndex, e.target.value)}
                     className={`appearance-none font-bold px-4 py-2 pr-8 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer outline-none shadow-2xs ${
                       currentVal
-                        ? 'bg-sky-50 border-[#0284C7] text-[#0284C7] shadow-xs ring-2 ring-[#0284C7]/20'
+                        ? 'bg-[#EFF6FF] border-[#0B56B3] text-[#0B56B3] shadow-xs ring-2 ring-[#0B56B3]/20'
                         : 'bg-slate-50 border-dashed border-slate-300 text-slate-500 hover:border-sky-400'
                     }`}
                   >
@@ -56,7 +56,7 @@ export default function GapFillQuestion({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-[#0284C7] absolute right-2.5 pointer-events-none" />
+                  <ChevronDown className="w-4 h-4 text-[#0B56B3] absolute right-2.5 pointer-events-none" />
                 </span>
               </span>
             );
@@ -67,7 +67,7 @@ export default function GapFillQuestion({
       </div>
 
       <p className="text-xs text-slate-500 flex items-center gap-2 font-medium">
-        <span className="w-2 h-2 rounded-full bg-[#0284C7]" />
+        <span className="w-2 h-2 rounded-full bg-[#0B56B3]" />
         <span>Pilih kata yang tepat dari menu dropdown pada setiap bagian rumpang di atas.</span>
       </p>
     </div>

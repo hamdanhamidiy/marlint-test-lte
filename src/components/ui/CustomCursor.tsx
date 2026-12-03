@@ -22,7 +22,6 @@ export default function CustomCursor() {
   const dotPos = useRef({ x: -100, y: -100 });
   const rafId = useRef<number | null>(null);
 
-  // Disable custom cursor during timed CBT exams so native pointer stays unobstructed
   const isExamMode = pathname?.includes('/student/test/take/');
 
   useEffect(() => {
@@ -67,7 +66,6 @@ export default function CustomCursor() {
       const target = e.target as HTMLElement | null;
       if (!target) return;
 
-      // Detect dark surface polarity
       const darkAncestor = target.closest('[data-cursor-theme="dark"]');
       const lightAncestor = target.closest('[data-cursor-theme="light"]');
       if (darkAncestor && (!lightAncestor || darkAncestor.contains(lightAncestor) === false)) {
@@ -76,16 +74,12 @@ export default function CustomCursor() {
         setIsDarkSurface(false);
       }
 
-      // Detect form text inputs — stay out of the way for native I-beam caret
-      if (
-        target.closest('input, textarea, select, [contenteditable="true"]')
-      ) {
+      if (target.closest('input, textarea, select, [contenteditable="true"]')) {
         setVariant('text');
         setLabel('');
         return;
       }
 
-      // Detect explicit editorial cursor label
       const labeledEl = target.closest('[data-cursor-label]') as HTMLElement | null;
       if (labeledEl) {
         const customText = labeledEl.getAttribute('data-cursor-label') || '';
@@ -96,7 +90,6 @@ export default function CustomCursor() {
         }
       }
 
-      // Detect standard interactive targets
       const interactiveEl = target.closest(
         'a, button, [role="button"], summary, label[for], [data-cursor="pointer"]'
       );
@@ -122,7 +115,6 @@ export default function CustomCursor() {
     window.addEventListener('mouseup', handleMouseUp);
 
     const animate = () => {
-      // Crisp near-instant core dot, fluid inertial outer ring
       dotPos.current.x += (mouse.current.x - dotPos.current.x) * 0.45;
       dotPos.current.y += (mouse.current.y - dotPos.current.y) * 0.45;
 
@@ -160,31 +152,29 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden no-print"
     >
-      {/* Trailing architectural ring / contextual pill */}
+      {/* Trailing architectural ring / contextual pill in LTE Cruise Maritime Blue */}
       <div
         ref={ringRef}
         className="fixed left-0 top-0 will-change-transform transition-[opacity] duration-200"
-        style={{
-          opacity: visible && !isHiddenForText ? 1 : 0,
-        }}
+        style={{ opacity: visible && !isHiddenForText ? 1 : 0 }}
       >
         <div
           className={`flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             variant === 'label'
               ? isDarkSurface
-                ? 'h-9 px-3.5 bg-white text-zinc-950 shadow-lg'
-                : 'h-9 px-3.5 bg-zinc-950 text-white shadow-lg'
+                ? 'h-9 px-3.5 bg-white text-[#0A1A36] shadow-lg'
+                : 'h-9 px-3.5 bg-[#0B56B3] text-white shadow-lg'
               : variant === 'pointer'
               ? isDarkSurface
-                ? 'h-11 w-11 border border-white/70 bg-white/10 backdrop-blur-[2px]'
-                : 'h-11 w-11 border border-zinc-900/60 bg-zinc-900/[0.04] backdrop-blur-[2px]'
+                ? 'h-11 w-11 border border-white/75 bg-white/10 backdrop-blur-[2px]'
+                : 'h-11 w-11 border border-[#0B56B3]/70 bg-[#0B56B3]/[0.06] backdrop-blur-[2px]'
               : isDarkSurface
               ? 'h-8 w-8 border border-white/40 bg-transparent'
-              : 'h-8 w-8 border border-zinc-900/25 bg-transparent'
+              : 'h-8 w-8 border border-[#0A1A36]/25 bg-transparent'
           } ${isPressed ? 'scale-90' : 'scale-100'}`}
         >
           {variant === 'label' && (
-            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap">
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap">
               {label}
             </span>
           )}
@@ -195,19 +185,17 @@ export default function CustomCursor() {
       <div
         ref={dotRef}
         className="fixed left-0 top-0 will-change-transform transition-[opacity] duration-150"
-        style={{
-          opacity: visible && !isHiddenForText && variant !== 'label' ? 1 : 0,
-        }}
+        style={{ opacity: visible && !isHiddenForText && variant !== 'label' ? 1 : 0 }}
       >
         <div
           className={`rounded-full transition-all duration-200 ease-out ${
             variant === 'pointer'
               ? isDarkSurface
                 ? 'h-1.5 w-1.5 bg-white'
-                : 'h-1.5 w-1.5 bg-zinc-950'
+                : 'h-1.5 w-1.5 bg-[#0B56B3]'
               : isDarkSurface
               ? 'h-1.5 w-1.5 bg-white'
-              : 'h-1.5 w-1.5 bg-zinc-950'
+              : 'h-1.5 w-1.5 bg-[#0A1A36]'
           } ${isPressed ? 'scale-150' : 'scale-100'}`}
         />
       </div>

@@ -10,6 +10,22 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        obsidian: {
+          950: "#07080A",
+          900: "#0A0B0E",
+          800: "#12141A",
+          700: "#1B1E26",
+        },
+        alabaster: {
+          50: "#FAFAF8",
+          100: "#F4F4F1",
+          200: "#EAEAE5",
+        },
+        signal: {
+          blue: "#0057B8",
+          sky: "#0284C7",
+          emerald: "#059669",
+        },
         marine: {
           50: "#f0f7ff",
           100: "#e0effe",
@@ -48,8 +64,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: [
-          "var(--font-jakarta)",
-          "Plus Jakarta Sans",
+          "var(--font-inter)",
+          "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
@@ -59,24 +75,31 @@ const config: Config = {
           "sans-serif"
         ],
         heading: [
-          "var(--font-jakarta)",
-          "Plus Jakarta Sans",
+          "var(--font-display)",
+          "Space Grotesk",
+          "var(--font-inter)",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
-          "Roboto",
+          "sans-serif"
+        ],
+        display: [
+          "var(--font-display)",
+          "Space Grotesk",
+          "var(--font-inter)",
           "sans-serif"
         ],
         body: [
-          "var(--font-jakarta)",
-          "Plus Jakarta Sans",
+          "var(--font-inter)",
+          "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
-          "Roboto",
           "sans-serif"
         ],
         mono: [
+          "var(--font-mono)",
+          "JetBrains Mono",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
@@ -86,34 +109,18 @@ const config: Config = {
         ],
       },
       animation: {
-        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "float": "float 4s ease-in-out infinite",
-        "float-subtle": "float-subtle 5s ease-in-out infinite",
-        "fade-up": "fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "shimmer": "shimmer 3.5s ease infinite",
-        "glow-pulse-subtle": "glow-pulse-subtle 3.5s ease-in-out infinite",
+        "pulse-slow": "pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "fade-up": "fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "marquee": "marquee-scroll 34s linear infinite",
       },
       keyframes: {
-        float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-6px)" },
-        },
-        "float-subtle": {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-3px)" },
-        },
         "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(18px)" },
+          "0%": { opacity: "0", transform: "translateY(16px)" },
           "100%": { opacity: "1", transform: "translateY(0)" },
         },
-        shimmer: {
-          "0%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-          "100%": { backgroundPosition: "0% 50%" },
-        },
-        "glow-pulse-subtle": {
-          "0%, 100%": { boxShadow: "0 0 10px rgba(2, 132, 199, 0.15)" },
-          "50%": { boxShadow: "0 0 24px rgba(2, 132, 199, 0.35)" },
+        "marquee-scroll": {
+          "0%": { transform: "translate3d(0%, 0, 0)" },
+          "100%": { transform: "translate3d(-50%, 0, 0)" },
         },
       }
     },

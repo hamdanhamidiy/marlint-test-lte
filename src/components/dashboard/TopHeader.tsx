@@ -18,27 +18,19 @@ import {
   Check,
   CheckCheck,
   Trash2,
-  ExternalLink,
-  Sparkles,
-  Layers,
   Inbox,
   X,
-  RotateCcw,
   RefreshCw,
-  BellOff,
   Clock,
   ArrowRight,
   TrendingUp,
-  Radio,
-  Compass,
-  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications, ExtendedNotificationItem } from '@/lib/context/NotificationContext';
 import { supabase } from '@/lib/supabase/client';
 import StatusDetailModal from './StatusDetailModal';
 
-// Default search items for 0ms instantaneous results
+// Default search items for instantaneous results
 const DEFAULT_TESTS_DATA = [
   { id: '1', test_number: 1, test_name: 'Marlins Test 1 - Foundation & Basic Maritime English', category: 'Foundation / General', is_free: true, price: 0, description: 'Simulasi dasar Bahasa Inggris Maritim untuk seluruh kru & pelaut pemula.' },
   { id: '2', test_number: 2, test_name: 'Marlins Test 2 - Elementary Maritime Communication', category: 'F&B Service & Bar', is_free: false, price: 49000, description: 'Komunikasi maritim level dasar untuk kru perhotelan & kapal pesiar.' },
@@ -99,10 +91,8 @@ export default function TopHeader({
     deleteNotification,
     clearAll,
     refreshRealtimeNotifications,
-    loading: notifLoading,
   } = useNotifications();
 
-  // Search state
   const [localQuery, setLocalQuery] = useState(searchValue || '');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [availableTests, setAvailableTests] = useState(DEFAULT_TESTS_DATA);
@@ -118,14 +108,12 @@ export default function TopHeader({
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
-  // Sync search value if controlled prop changes
   useEffect(() => {
     if (searchValue !== undefined && searchValue !== localQuery) {
       setLocalQuery(searchValue);
     }
   }, [searchValue]);
 
-  // Load latest tests & articles from Supabase in background
   useEffect(() => {
     async function fetchSearchDatasets() {
       try {
@@ -156,7 +144,6 @@ export default function TopHeader({
     fetchSearchDatasets();
   }, []);
 
-  // Close menus on outside click or Escape key
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -187,9 +174,14 @@ export default function TopHeader({
   }, []);
 
   const displayName = profile?.full_name || 'Pelaut Indonesia';
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join('') || 'LT';
   const levelCode = (profile?.level_code || 'A1').toUpperCase();
 
-  // Helper for human-readable relative timestamp
   const getRelativeTime = (dateStr: string) => {
     try {
       const now = Date.now();
@@ -199,16 +191,15 @@ export default function TopHeader({
       const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
       if (mins < 1) return 'Baru saja';
-      if (mins < 60) return `${mins} mnt lalu`;
-      if (hours < 24) return `${hours} jam lalu`;
+      if (mins < 60) return `${mins}m`;
+      if (hours < 24) return `${hours}j`;
       if (days === 1) return 'Kemarin';
-      return `${days} hari lalu`;
+      return `${days}h`;
     } catch {
       return 'Baru saja';
     }
   };
 
-  // Filter notifications based on tab
   const filteredNotifications = notifications.filter((n) => {
     if (notifFilter === 'unread') return !n.is_read;
     if (notifFilter === 'test') return n.category === 'test' || n.type.includes('test');
@@ -226,7 +217,6 @@ export default function TopHeader({
     }
   };
 
-  // Live Search Filtering Logic
   const queryTrimmed = localQuery.trim().toLowerCase();
 
   const matchingTests = availableTests.filter((t) => {
@@ -266,8 +256,6 @@ export default function TopHeader({
     if (!localQuery.trim()) return;
 
     setIsSearchOpen(false);
-
-    // If query looks like an article or matches only articles, navigate to articles
     if (matchingArticles.length > 0 && matchingTests.length === 0) {
       router.push(`/student/articles?search=${encodeURIComponent(localQuery.trim())}`);
     } else {
@@ -286,39 +274,38 @@ export default function TopHeader({
     setIsSearchOpen(true);
   };
 
-  // Render Category Icon with refined color styling
   const renderNotifIcon = (item: ExtendedNotificationItem) => {
     const category = item.category || 'system';
-
+    const base = 'w-8 h-8 rounded-lg border flex items-center justify-center shrink-0';
     switch (category) {
       case 'test':
         return (
-          <div className="w-8 h-8 rounded-xl bg-sky-50 text-[#0284C7] border border-sky-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className={`${base} bg-zinc-50 text-zinc-900 border-zinc-200`}>
             <FileCheck2 className="w-4 h-4" />
           </div>
         );
       case 'certificate':
         return (
-          <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className={`${base} bg-emerald-50 text-emerald-700 border-emerald-200`}>
             <Award className="w-4 h-4" />
           </div>
         );
       case 'token':
         return (
-          <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className={`${base} bg-amber-50 text-amber-700 border-amber-200`}>
             <KeyRound className="w-4 h-4" />
           </div>
         );
       case 'article':
         return (
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+          <div className={`${base} bg-zinc-50 text-zinc-700 border-zinc-200`}>
             <BookOpen className="w-4 h-4" />
           </div>
         );
       default:
         return (
-          <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs">
-            <ShieldCheck className="w-4 h-4 text-[#0284C7]" />
+          <div className={`${base} bg-zinc-100 text-zinc-700 border-zinc-200`}>
+            <ShieldCheck className="w-4 h-4" />
           </div>
         );
     }
@@ -328,50 +315,48 @@ export default function TopHeader({
     const category = item.category || 'system';
     switch (category) {
       case 'test':
-        return <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-sky-50 text-[#0284C7] border border-sky-200/60">Ujian</span>;
+        return <span className="font-mono px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-zinc-100 text-zinc-700">Ujian</span>;
       case 'certificate':
-        return <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/60">Sertifikat</span>;
+        return <span className="font-mono px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-emerald-50 text-emerald-700">Sertifikat</span>;
       case 'token':
-        return <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200/60">Akses</span>;
+        return <span className="font-mono px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-amber-50 text-amber-700">Akses</span>;
       default:
-        return <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">Sistem</span>;
+        return <span className="font-mono px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase bg-zinc-100 text-zinc-600">Sistem</span>;
     }
   };
 
   return (
     <>
-      <header className="flex items-center justify-between gap-2 sm:gap-4 py-1 select-none font-sans">
-        {/* Left: Mobile menu toggle + Interactive Live Search Bar */}
-        <div className="flex items-center gap-1.5 sm:gap-3 flex-1 max-w-2xl min-w-0" ref={searchRef}>
+      <header className="flex items-center justify-between gap-3 py-0.5 select-none font-sans">
+        {/* Left: Mobile menu + Command Search */}
+        <div className="flex items-center gap-2.5 flex-1 max-w-xl min-w-0" ref={searchRef}>
           {onOpenMobileMenu && (
             <button
               type="button"
               onClick={onOpenMobileMenu}
-              className="lg:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 flex items-center justify-center shrink-0 cursor-pointer shadow-2xs active:scale-95 transition-all"
+              className="lg:hidden w-9 h-9 rounded-lg bg-white border border-zinc-200 text-zinc-700 hover:text-zinc-950 flex items-center justify-center shrink-0 transition-colors"
               aria-label="Toggle menu"
             >
-              <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Menu className="w-4 h-4" />
             </button>
           )}
 
           <div className="relative w-full min-w-0">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
-              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 absolute left-2.5 sm:left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-              
+              <Search className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Cari ujian / materi..."
+                placeholder="Cari paket ujian, materi SMCP, atau fitur..."
                 value={localQuery}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onFocus={() => setIsSearchOpen(true)}
-                className="w-full pl-8 sm:pl-11 pr-8 sm:pr-10 py-1.5 sm:py-2.5 rounded-full bg-[#F4F6F9] border border-slate-200/70 text-xs sm:text-[13px] text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-sky-500/20 transition-all shadow-inner"
+                className="w-full pl-9 sm:pl-10 pr-8 py-2 rounded-lg bg-white border border-zinc-200/90 text-xs sm:text-[13px] text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
               />
-
               {localQuery.length > 0 && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  className="w-5 h-5 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-600 absolute right-2 sm:right-3.5 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors cursor-pointer"
+                  className="w-5 h-5 rounded bg-zinc-100 hover:bg-zinc-200 text-zinc-600 absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center justify-center transition-colors"
                   title="Hapus pencarian"
                 >
                   <X className="w-3 h-3" />
@@ -379,34 +364,28 @@ export default function TopHeader({
               )}
             </form>
 
-            {/* Live Interactive Search Results Popover */}
+            {/* Live Search Popover */}
             {isSearchOpen && (
-              <div className="absolute top-full left-0 mt-2 w-full min-w-[300px] sm:min-w-[480px] max-w-[560px] bg-white rounded-2xl sm:rounded-[22px] shadow-2xl border border-slate-200/90 overflow-hidden z-50 animate-in fade-in zoom-in-95 duration-150 font-sans">
-                
-                {/* Search Header Info */}
-                <div className="px-4 py-2.5 bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] text-white flex items-center justify-between">
+              <div className="absolute top-full left-0 mt-2 w-full min-w-[290px] sm:min-w-[460px] max-w-[540px] bg-white rounded-xl shadow-2xl border border-zinc-200 overflow-hidden z-50 font-sans">
+                <div className="px-4 py-2.5 bg-[#090A0D] text-white flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Search className="w-3.5 h-3.5 text-cyan-300" />
-                    <span className="text-xs font-bold tracking-tight">
-                      {queryTrimmed ? `Hasil Pencarian: "${localQuery}"` : 'Pencarian Cepat & Rekomendasi'}
+                    <Search className="w-3.5 h-3.5 text-zinc-400" />
+                    <span className="font-mono text-[11px] uppercase tracking-[0.12em]">
+                      {queryTrimmed ? `Hasil: "${localQuery}"` : 'Pencarian Cepat'}
                     </span>
                   </div>
                   {queryTrimmed && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-cyan-100 backdrop-blur-xs">
-                      {totalResultsCount} Ditemukan
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-zinc-200">
+                      {totalResultsCount} hasil
                     </span>
                   )}
                 </div>
 
-                {/* Popover Content Scroll Area */}
-                <div className="max-h-[380px] sm:max-h-[420px] overflow-y-auto divide-y divide-slate-100 p-2">
-                  
-                  {/* Case 1: Empty Query - Show Recommended Tags & Quick Shortcuts */}
+                <div className="max-h-[380px] overflow-y-auto divide-y divide-zinc-100 p-2">
                   {!queryTrimmed && (
-                    <div className="space-y-3.5 p-2">
-                      {/* Popular Tags */}
+                    <div className="space-y-4 p-2">
                       <div>
-                        <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2 px-1">
+                        <p className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.14em] mb-2">
                           Paling Sering Dicari
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -415,19 +394,17 @@ export default function TopHeader({
                               key={tag}
                               type="button"
                               onClick={() => handleSelectTag(tag)}
-                              className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-[#0284C7] hover:border-sky-200 border border-slate-200/60 transition-all cursor-pointer flex items-center gap-1.5"
+                              className="px-2.5 py-1 rounded-md text-xs font-medium bg-zinc-50 hover:bg-zinc-950 text-zinc-700 hover:text-white border border-zinc-200 transition-colors"
                             >
-                              <Search className="w-3 h-3 text-slate-400" />
-                              <span>{tag}</span>
+                              {tag}
                             </button>
                           ))}
                         </div>
                       </div>
 
-                      {/* Quick Shortcuts */}
                       <div>
-                        <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider mb-2 px-1">
-                          Akses & Navigasi Cepat
+                        <p className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.14em] mb-2">
+                          Navigasi Cepat
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                           {QUICK_SHORTCUTS.slice(0, 4).map((s) => {
@@ -437,18 +414,14 @@ export default function TopHeader({
                                 key={s.href}
                                 href={s.href}
                                 onClick={() => setIsSearchOpen(false)}
-                                className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-sky-50/70 border border-transparent hover:border-sky-200/70 transition-all group"
+                                className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-zinc-50 border border-transparent hover:border-zinc-200 transition-colors group"
                               >
-                                <div className="w-7 h-7 rounded-lg bg-sky-100 text-[#0284C7] group-hover:bg-[#0284C7] group-hover:text-white transition-colors flex items-center justify-center shrink-0">
+                                <div className="w-7 h-7 rounded-md bg-zinc-100 text-zinc-700 group-hover:bg-zinc-950 group-hover:text-white transition-colors flex items-center justify-center shrink-0">
                                   <IconComponent className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-bold text-slate-800 group-hover:text-[#0284C7] truncate">
-                                    {s.title}
-                                  </p>
-                                  <p className="text-[10px] text-slate-500 truncate">
-                                    {s.subtitle}
-                                  </p>
+                                  <p className="text-xs font-semibold text-zinc-900 truncate">{s.title}</p>
+                                  <p className="text-[10px] text-zinc-500 truncate">{s.subtitle}</p>
                                 </div>
                               </Link>
                             );
@@ -458,203 +431,160 @@ export default function TopHeader({
                     </div>
                   )}
 
-                  {/* Case 2: Query has matches */}
                   {queryTrimmed && totalResultsCount > 0 && (
                     <div className="space-y-3 p-1">
-                      {/* Matching Tests Group */}
                       {matchingTests.length > 0 && (
                         <div className="space-y-1">
-                          <div className="flex items-center justify-between px-2 pt-1 pb-1">
-                            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                              <FileCheck2 className="w-3 h-3 text-[#0284C7]" />
-                              <span>Paket Ujian Marlins ({matchingTests.length})</span>
+                          <div className="flex items-center justify-between px-2 py-1">
+                            <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">
+                              Paket Ujian ({matchingTests.length})
                             </span>
                             <Link
                               href={`/student/tests?search=${encodeURIComponent(queryTrimmed)}`}
                               onClick={() => setIsSearchOpen(false)}
-                              className="text-[10px] font-bold text-[#0284C7] hover:underline"
+                              className="text-[11px] font-medium text-zinc-900 hover:underline"
                             >
                               Lihat Semua
                             </Link>
                           </div>
-
-                          <div className="space-y-1">
-                            {matchingTests.map((t) => {
-                              const isTest1 = t.test_number === 1;
-                              const testTitle = (t.test_name || `Marlins Test ${t.test_number}`).replace(/marlint/gi, 'Marlins');
-
-                              return (
-                                <Link
-                                  key={t.id || t.test_number}
-                                  href={`/student/test/${t.test_number}`}
-                                  onClick={() => setIsSearchOpen(false)}
-                                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-sky-50/70 border border-transparent hover:border-sky-200/80 transition-all group"
-                                >
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#0284C7] to-[#0369A1] text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-2xs">
-                                      #{t.test_number}
-                                    </div>
-                                    <div className="min-w-0">
-                                      <p className="text-xs font-bold text-slate-900 group-hover:text-[#0284C7] truncate">
-                                        {testTitle}
-                                      </p>
-                                      <p className="text-[10px] text-slate-500 truncate">
-                                        {t.category || t.description || 'Paket asesmen bahasa Inggris maritim'}
-                                      </p>
-                                    </div>
+                          {matchingTests.map((t) => {
+                            const isTest1 = t.test_number === 1;
+                            const testTitle = (t.test_name || `Marlins Test ${t.test_number}`).replace(/marlint/gi, 'Marlins');
+                            return (
+                              <Link
+                                key={t.id || t.test_number}
+                                href={`/student/test/${t.test_number}`}
+                                onClick={() => setIsSearchOpen(false)}
+                                className="flex items-center justify-between gap-2 p-2.5 rounded-lg hover:bg-zinc-50 transition-colors group"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-7 h-7 rounded-md bg-zinc-950 text-white flex items-center justify-center font-mono text-[11px] font-semibold shrink-0">
+                                    {String(t.test_number).padStart(2, '0')}
                                   </div>
-
-                                  <div className="shrink-0 flex items-center gap-2">
-                                    {t.is_free || isTest1 ? (
-                                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200/70">
-                                        Gratis
-                                      </span>
-                                    ) : (
-                                      <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-50 text-amber-700 border border-amber-200/70">
-                                        Rp 49.000
-                                      </span>
-                                    )}
-                                    <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition-all" />
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-zinc-900 truncate">{testTitle}</p>
+                                    <p className="text-[10px] text-zinc-500 truncate">
+                                      {t.category || t.description}
+                                    </p>
                                   </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
+                                </div>
+                                <div className="shrink-0 flex items-center gap-2">
+                                  <span className="font-mono text-[10px] font-semibold text-zinc-600">
+                                    {t.is_free || isTest1 ? 'GRATIS' : 'Rp 49K'}
+                                  </span>
+                                  <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950" />
+                                </div>
+                              </Link>
+                            );
+                          })}
                         </div>
                       )}
 
-                      {/* Matching Articles Group */}
                       {matchingArticles.length > 0 && (
-                        <div className="space-y-1 pt-2 border-t border-slate-100">
-                          <div className="flex items-center justify-between px-2 pt-1 pb-1">
-                            <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
-                              <BookOpen className="w-3 h-3 text-indigo-600" />
-                              <span>Materi & Modul Pembelajaran ({matchingArticles.length})</span>
+                        <div className="space-y-1 pt-2 border-t border-zinc-100">
+                          <div className="flex items-center justify-between px-2 py-1">
+                            <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider">
+                              Materi SMCP ({matchingArticles.length})
                             </span>
                             <Link
                               href={`/student/articles?search=${encodeURIComponent(queryTrimmed)}`}
                               onClick={() => setIsSearchOpen(false)}
-                              className="text-[10px] font-bold text-[#0284C7] hover:underline"
+                              className="text-[11px] font-medium text-zinc-900 hover:underline"
                             >
                               Lihat Semua
                             </Link>
                           </div>
-
-                          <div className="space-y-1">
-                            {matchingArticles.map((a) => (
-                              <Link
-                                key={a.id}
-                                href={`/student/articles`}
-                                onClick={() => setIsSearchOpen(false)}
-                                className="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-sky-50/70 border border-transparent hover:border-sky-200/80 transition-all group"
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center shrink-0">
-                                    <BookOpen className="w-4 h-4" />
-                                  </div>
-                                  <div className="min-w-0">
-                                    <p className="text-xs font-bold text-slate-900 group-hover:text-[#0284C7] truncate">
-                                      {a.title}
-                                    </p>
-                                    <p className="text-[10px] text-slate-500 truncate">
-                                      {a.category} • {a.summary || 'Panduan bahasa Inggris maritim'}
-                                    </p>
-                                  </div>
+                          {matchingArticles.map((a) => (
+                            <Link
+                              key={a.id}
+                              href="/student/articles"
+                              onClick={() => setIsSearchOpen(false)}
+                              className="flex items-center justify-between gap-2 p-2.5 rounded-lg hover:bg-zinc-50 transition-colors group"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                <div className="w-7 h-7 rounded-md bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0">
+                                  <BookOpen className="w-3.5 h-3.5" />
                                 </div>
-                                <ArrowRight className="w-3.5 h-3.5 text-slate-300 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition-all shrink-0" />
-                              </Link>
-                            ))}
-                          </div>
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-zinc-900 truncate">{a.title}</p>
+                                  <p className="text-[10px] text-zinc-500 truncate">{a.category}</p>
+                                </div>
+                              </div>
+                              <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950 shrink-0" />
+                            </Link>
+                          ))}
                         </div>
                       )}
 
-                      {/* Matching Quick Shortcuts Group */}
                       {matchingShortcuts.length > 0 && (
-                        <div className="space-y-1 pt-2 border-t border-slate-100">
-                          <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider flex items-center gap-1.5 px-2">
-                            <Sparkles className="w-3 h-3 text-amber-500" />
-                            <span>Aksi & Fitur Cepat ({matchingShortcuts.length})</span>
+                        <div className="space-y-1 pt-2 border-t border-zinc-100">
+                          <span className="font-mono text-[10px] text-zinc-400 uppercase tracking-wider px-2 block">
+                            Fitur Cepat ({matchingShortcuts.length})
                           </span>
-
-                          <div className="space-y-1">
-                            {matchingShortcuts.map((s) => {
-                              const IconComponent = s.icon;
-                              return (
-                                <Link
-                                  key={s.href}
-                                  href={s.href}
-                                  onClick={() => setIsSearchOpen(false)}
-                                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl hover:bg-sky-50/70 border border-transparent hover:border-sky-200/80 transition-all group"
-                                >
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center shrink-0">
-                                      <IconComponent className="w-4 h-4" />
-                                    </div>
-                                    <div className="min-w-0">
-                                      <p className="text-xs font-bold text-slate-900 group-hover:text-[#0284C7] truncate">
-                                        {s.title}
-                                      </p>
-                                      <p className="text-[10px] text-slate-500 truncate">
-                                        {s.subtitle}
-                                      </p>
-                                    </div>
+                          {matchingShortcuts.map((s) => {
+                            const IconComponent = s.icon;
+                            return (
+                              <Link
+                                key={s.href}
+                                href={s.href}
+                                onClick={() => setIsSearchOpen(false)}
+                                className="flex items-center justify-between gap-2 p-2.5 rounded-lg hover:bg-zinc-50 transition-colors"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <div className="w-7 h-7 rounded-md bg-zinc-100 text-zinc-700 flex items-center justify-center shrink-0">
+                                    <IconComponent className="w-3.5 h-3.5" />
                                   </div>
-                                  <span className="px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-slate-100 text-slate-600">
-                                    {s.badge}
-                                  </span>
-                                </Link>
-                              );
-                            })}
-                          </div>
+                                  <div className="min-w-0">
+                                    <p className="text-xs font-semibold text-zinc-900 truncate">{s.title}</p>
+                                    <p className="text-[10px] text-zinc-500 truncate">{s.subtitle}</p>
+                                  </div>
+                                </div>
+                                <span className="font-mono text-[10px] text-zinc-500">{s.badge}</span>
+                              </Link>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
                   )}
 
-                  {/* Case 3: Zero results */}
                   {queryTrimmed && totalResultsCount === 0 && (
                     <div className="py-8 px-4 text-center space-y-3">
-                      <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                        <Search className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-slate-800">
-                          Tidak ada hasil untuk &quot;{localQuery}&quot;
-                        </p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          Coba cari dengan kata kunci lain seperti &quot;Test 1&quot;, &quot;SMCP&quot;, &quot;Housekeeping&quot;, atau &quot;Token&quot;.
-                        </p>
-                      </div>
-                      <div className="pt-1 flex items-center justify-center gap-2">
+                      <p className="text-xs font-semibold text-zinc-900">
+                        Tidak ada hasil untuk &quot;{localQuery}&quot;
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        Coba kata kunci seperti &quot;Test 1&quot;, &quot;SMCP&quot;, &quot;Housekeeping&quot;, atau &quot;Token&quot;.
+                      </p>
+                      <div className="flex items-center justify-center gap-2 pt-1">
                         <button
                           type="button"
                           onClick={handleClearSearch}
-                          className="px-3 py-1.5 rounded-full text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition-colors"
                         >
-                          Hapus Kata Kunci
+                          Reset
                         </button>
                         <Link
                           href="/student/tests"
                           onClick={() => setIsSearchOpen(false)}
-                          className="px-3.5 py-1.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#0284C7] to-[#0369A1] shadow-xs hover:opacity-95 transition-opacity"
+                          className="px-3.5 py-1.5 rounded-lg text-xs font-medium text-white bg-zinc-950 hover:bg-zinc-800 transition-colors"
                         >
-                          Buka Katalog Ujian
+                          Buka Katalog
                         </Link>
                       </div>
                     </div>
                   )}
                 </div>
 
-                {/* Search Footer Action */}
                 {queryTrimmed && (
-                  <div className="p-2.5 bg-[#F8FAFC] border-t border-slate-100 flex items-center justify-between text-[11px]">
-                    <span className="text-slate-500">
-                      Tekan <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-slate-700 font-mono text-[10px] shadow-2xs">Enter ↵</kbd> untuk hasil lengkap
+                  <div className="px-3 py-2 bg-[#FAFAF8] border-t border-zinc-100 flex items-center justify-between text-[11px]">
+                    <span className="text-zinc-500">
+                      Tekan <kbd className="px-1.5 py-0.5 rounded bg-white border border-zinc-200 font-mono text-[10px]">Enter</kbd>
                     </span>
                     <button
                       type="button"
                       onClick={() => handleSearchSubmit()}
-                      className="font-bold text-[#0284C7] hover:underline flex items-center gap-1 cursor-pointer"
+                      className="font-medium text-zinc-950 hover:underline flex items-center gap-1"
                     >
                       <span>Cari di Katalog</span>
                       <ArrowRight className="w-3 h-3" />
@@ -666,191 +596,118 @@ export default function TopHeader({
           </div>
         </div>
 
-        {/* Right: Actions, Token shortcut, Notification Center & Profile */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {/* Token Voucher Shortcut Button (Ocean Blue Gradient) */}
+        {/* Right: Actions, Notifications & Profile */}
+        <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/student/redeem"
-            className="hidden md:flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-white bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] transition-all duration-200 shadow-md shadow-sky-500/20 hover:scale-[1.02] active:scale-[0.98]"
+            className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-white bg-zinc-950 hover:bg-zinc-800 transition-colors"
           >
-            <KeyRound className="w-3.5 h-3.5 text-amber-300" />
+            <KeyRound className="w-3.5 h-3.5 text-zinc-400" />
             <span>Klaim Token</span>
           </Link>
 
-          {/* Learning Materials Button (Hidden on small mobile to save space) */}
           <Link
             href="/student/articles"
-            className="hidden sm:flex w-9 h-9 rounded-full bg-white border border-slate-200/80 items-center justify-center text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/80 hover:scale-105 active:scale-95 transition-all shadow-xs relative"
+            className="hidden sm:flex w-9 h-9 rounded-lg bg-white border border-zinc-200 items-center justify-center text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 transition-colors"
             title="Materi SMCP"
           >
             <BookOpen className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0284C7] ring-2 ring-white" />
           </Link>
 
-          {/* Interactive Notification Bell Popover */}
+          {/* Notifications */}
           <div className="relative" ref={notifRef}>
             <button
               type="button"
               onClick={() => setNotifOpen(!notifOpen)}
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full border transition-all duration-150 flex items-center justify-center relative cursor-pointer shadow-xs active:scale-95 ${
+              className={`w-9 h-9 rounded-lg border transition-colors flex items-center justify-center relative ${
                 notifOpen
-                  ? 'bg-sky-50 border-[#0284C7] text-[#0284C7] ring-2 ring-sky-500/20'
-                  : 'bg-white border-slate-200/80 text-slate-700 hover:text-[#0284C7] hover:bg-sky-50/70 hover:scale-105'
+                  ? 'bg-zinc-950 border-zinc-950 text-white'
+                  : 'bg-white border-zinc-200 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400'
               }`}
               title="Pusat Notifikasi"
               aria-label="Buka notifikasi"
             >
-              <Bell className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${unreadCount > 0 ? 'text-[#0284C7]' : 'text-slate-600'}`} />
-              
-              {/* Dynamic Notification Badge with pulse effect */}
-              {unreadCount > 0 ? (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] sm:min-w-[18px] sm:h-[18px] rounded-full bg-rose-500 text-white text-[9px] sm:text-[10px] font-extrabold flex items-center justify-center px-0.5 shadow-sm ring-2 ring-white animate-pulse">
+              <Bell className="w-4 h-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] rounded-full bg-rose-600 text-white font-mono text-[9px] font-semibold flex items-center justify-center px-1 ring-2 ring-[#FAFAF8]">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
-              ) : (
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-slate-300 ring-2 ring-white" />
               )}
             </button>
 
-            {/* Notification Dropdown Panel */}
             {notifOpen && (
-              <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2.5 w-auto sm:w-[420px] max-w-[calc(100vw-24px)] bg-white rounded-2xl sm:rounded-[26px] shadow-2xl border border-slate-200/90 overflow-hidden animate-in fade-in zoom-in-95 duration-150 z-50 font-sans">
-                
-                {/* Header Row */}
-                <div className="p-4 bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] text-white flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center backdrop-blur-xs">
-                      <Bell className="w-4 h-4 text-cyan-300" />
-                    </div>
-                    <div>
-                      <h3 className="font-extrabold text-sm tracking-tight text-white leading-none">
-                        Pusat Notifikasi
-                      </h3>
-                      <p className="text-[10px] text-cyan-200/90 font-medium mt-0.5">
-                        Aktivitas & Hasil Asesmen Maritim
-                      </p>
-                    </div>
+              <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] bg-white rounded-xl shadow-2xl border border-zinc-200 overflow-hidden z-50 font-sans">
+                <div className="p-4 bg-[#090A0D] text-white flex items-center justify-between">
+                  <div>
+                    <h3 className="font-heading font-semibold text-sm text-white leading-none">
+                      Pusat Notifikasi
+                    </h3>
+                    <p className="font-mono text-[10px] text-zinc-400 mt-1 uppercase tracking-wider">
+                      Aktivitas &amp; Hasil Asesmen
+                    </p>
                   </div>
-
-                  <div className="flex items-center gap-2">
-                    {unreadCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markAllAsRead}
-                        className="text-[11px] font-bold bg-white/15 hover:bg-white/25 px-2.5 py-1 rounded-lg text-white inline-flex items-center gap-1.5 transition-all cursor-pointer backdrop-blur-xs shadow-2xs"
-                        title="Tandai semua notifikasi telah dibaca"
-                      >
-                        <CheckCheck className="w-3.5 h-3.5 text-cyan-200" />
-                        <span>Baca Semua</span>
-                      </button>
-                    )}
-                  </div>
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllAsRead}
+                      className="text-[11px] font-medium bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-md text-white inline-flex items-center gap-1 transition-colors"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" />
+                      <span>Baca Semua</span>
+                    </button>
+                  )}
                 </div>
 
-                {/* Filter Tabs */}
-                <div className="px-3 pt-2.5 pb-2 bg-[#F8FAFC] border-b border-slate-100 flex items-center gap-1 overflow-x-auto text-[11px] font-bold text-slate-500">
-                  <button
-                    type="button"
-                    onClick={() => setNotifFilter('all')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                      notifFilter === 'all'
-                        ? 'bg-white text-[#0284C7] shadow-2xs font-extrabold border border-slate-200/80'
-                        : 'hover:text-slate-900'
-                    }`}
-                  >
-                    Semua ({notifications.length})
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setNotifFilter('unread')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                      notifFilter === 'unread'
-                        ? 'bg-white text-[#0284C7] shadow-2xs font-extrabold border border-slate-200/80'
-                        : 'hover:text-slate-900'
-                    }`}
-                  >
-                    Belum Dibaca ({unreadCount})
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setNotifFilter('test')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                      notifFilter === 'test'
-                        ? 'bg-white text-[#0284C7] shadow-2xs font-extrabold border border-slate-200/80'
-                        : 'hover:text-slate-900'
-                    }`}
-                  >
-                    Ujian
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setNotifFilter('cert_token')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                      notifFilter === 'cert_token'
-                        ? 'bg-white text-[#0284C7] shadow-2xs font-extrabold border border-slate-200/80'
-                        : 'hover:text-slate-900'
-                    }`}
-                  >
-                    Sertifikat & Akses
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setNotifFilter('system')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                      notifFilter === 'system'
-                        ? 'bg-white text-[#0284C7] shadow-2xs font-extrabold border border-slate-200/80'
-                        : 'hover:text-slate-900'
-                    }`}
-                  >
-                    Sistem
-                  </button>
+                <div className="px-3 py-2 bg-[#FAFAF8] border-b border-zinc-100 flex items-center gap-1 overflow-x-auto text-[11px] font-medium text-zinc-500">
+                  {(
+                    [
+                      { id: 'all', label: `Semua (${notifications.length})` },
+                      { id: 'unread', label: `Belum (${unreadCount})` },
+                      { id: 'test', label: 'Ujian' },
+                      { id: 'cert_token', label: 'Sertifikat' },
+                      { id: 'system', label: 'Sistem' },
+                    ] as const
+                  ).map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setNotifFilter(t.id)}
+                      className={`px-2.5 py-1 rounded-md whitespace-nowrap transition-colors ${
+                        notifFilter === t.id
+                          ? 'bg-zinc-950 text-white'
+                          : 'hover:text-zinc-950'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
                 </div>
 
-                {/* Notifications Scrollable List */}
-                <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100">
+                <div className="max-h-[360px] overflow-y-auto divide-y divide-zinc-100">
                   {filteredNotifications.length > 0 ? (
                     filteredNotifications.map((item) => (
                       <div
                         key={item.id}
                         onClick={() => !item.is_read && markAsRead(item.id)}
-                        className={`p-3.5 sm:p-4 hover:bg-slate-50 transition-all flex items-start gap-3 group relative cursor-pointer ${
-                          !item.is_read ? 'bg-sky-50/40 border-l-3 border-[#0284C7]' : 'bg-white'
+                        className={`p-3.5 hover:bg-zinc-50 transition-colors flex items-start gap-3 group ${
+                          !item.is_read ? 'bg-zinc-50/70' : 'bg-white'
                         }`}
                       >
-                        {/* Icon */}
                         {renderNotifIcon(item)}
-
-                        {/* Content */}
                         <div className="flex-1 min-w-0 space-y-1">
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 min-w-0">
                               {getCategoryBadge(item)}
-                              <h4
-                                className={`text-xs leading-snug truncate ${
-                                  !item.is_read
-                                    ? 'font-extrabold text-slate-950'
-                                    : 'font-semibold text-slate-800'
-                                }`}
-                              >
+                              <h4 className="text-xs font-semibold text-zinc-950 truncate">
                                 {item.title}
                               </h4>
                             </div>
-                            <span className="text-[10px] text-slate-400 shrink-0 font-medium flex items-center gap-1">
-                              <Clock className="w-3 h-3 text-slate-300" />
+                            <span className="font-mono text-[10px] text-zinc-400 shrink-0">
                               {getRelativeTime(item.created_at)}
                             </span>
                           </div>
-
-                          <p className="text-[11px] text-slate-600 leading-relaxed">
-                            {item.body}
-                          </p>
-
-                          {/* Action Button & Dismiss Controls */}
-                          <div className="pt-1.5 flex items-center justify-between">
+                          <p className="text-[11px] text-zinc-600 leading-relaxed">{item.body}</p>
+                          <div className="pt-1 flex items-center justify-between">
                             {item.action_url ? (
                               <Link
                                 href={item.action_url}
@@ -858,14 +715,15 @@ export default function TopHeader({
                                   markAsRead(item.id);
                                   setNotifOpen(false);
                                 }}
-                                className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0284C7] hover:text-[#0369A1] group/link"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-950 hover:underline"
                               >
                                 <span>{item.action_label || 'Buka Rincian'}</span>
-                                <ArrowRight className="w-3 h-3 group-hover/link:translate-x-0.5 transition-transform" />
+                                <ArrowRight className="w-3 h-3" />
                               </Link>
-                            ) : <span />}
-
-                            <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
+                            ) : (
+                              <span />
+                            )}
+                            <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100">
                               {!item.is_read && (
                                 <button
                                   type="button"
@@ -873,20 +731,19 @@ export default function TopHeader({
                                     e.stopPropagation();
                                     markAsRead(item.id);
                                   }}
-                                  className="p-1 rounded-md text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                  className="p-1 rounded text-zinc-400 hover:text-emerald-600"
                                   title="Tandai sudah dibaca"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                 </button>
                               )}
-
                               <button
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   deleteNotification(item.id);
                                 }}
-                                className="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="p-1 rounded text-zinc-400 hover:text-rose-600"
                                 title="Hapus notifikasi"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -894,180 +751,152 @@ export default function TopHeader({
                             </div>
                           </div>
                         </div>
-
-                        {/* Unread Indicator */}
-                        {!item.is_read && (
-                          <span className="w-2 h-2 rounded-full bg-[#0284C7] ring-2 ring-white shrink-0 mt-1 shadow-xs" />
-                        )}
                       </div>
                     ))
                   ) : (
                     <div className="p-8 text-center space-y-2">
-                      <div className="w-11 h-11 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto shadow-inner">
+                      <div className="w-10 h-10 rounded-lg bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto">
                         <Inbox className="w-5 h-5" />
                       </div>
-                      <p className="text-xs font-bold text-slate-800">Tidak ada notifikasi</p>
-                      <p className="text-[11px] text-slate-400 max-w-[220px] mx-auto leading-relaxed">
+                      <p className="text-xs font-semibold text-zinc-800">Tidak ada notifikasi</p>
+                      <p className="text-[11px] text-zinc-500 max-w-[220px] mx-auto">
                         Hasil evaluasi ujian maritim dan sertifikat resmi Anda akan muncul di sini.
                       </p>
                     </div>
                   )}
                 </div>
 
-                {/* Footer Controls */}
-                <div className="p-2.5 bg-[#F8FAFC] border-t border-slate-100 flex items-center justify-between text-[11px]">
+                <div className="p-2.5 bg-[#FAFAF8] border-t border-zinc-100 flex items-center justify-between text-[11px]">
                   <button
                     type="button"
                     onClick={handleRefresh}
                     disabled={refreshing}
-                    className="text-slate-600 hover:text-[#0284C7] font-semibold inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white transition-all cursor-pointer border border-transparent hover:border-slate-200"
-                    title="Muat data realtime terbaru dari database"
+                    className="text-zinc-600 hover:text-zinc-950 font-medium inline-flex items-center gap-1.5 px-2 py-1 rounded"
                   >
-                    <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin text-[#0284C7]' : ''}`} />
-                    <span>{refreshing ? 'Memperbarui...' : 'Segarkan Data'}</span>
+                    <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
+                    <span>{refreshing ? 'Memperbarui...' : 'Segarkan'}</span>
                   </button>
-
                   {notifications.length > 0 && (
                     <button
                       type="button"
                       onClick={clearAll}
-                      className="text-rose-600 hover:text-rose-700 font-semibold px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-all cursor-pointer inline-flex items-center gap-1"
+                      className="text-rose-600 hover:text-rose-700 font-medium px-2 py-1 rounded inline-flex items-center gap-1"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>Bersihkan Semua</span>
+                      <span>Bersihkan</span>
                     </button>
                   )}
                 </div>
-
               </div>
             )}
           </div>
 
-          {/* User Profile Pill with Live Status Indicator */}
+          {/* Profile Trigger */}
           <div className="relative" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center gap-2 p-0.5 sm:p-1 sm:pl-1.5 sm:pr-3.5 rounded-full bg-white hover:bg-sky-50/40 border border-slate-200/90 text-slate-800 transition-all duration-200 shadow-xs cursor-pointer hover:border-sky-300 hover:scale-[1.01]"
+              className="flex items-center gap-2.5 p-1 sm:pr-3 rounded-lg bg-white hover:border-zinc-400 border border-zinc-200 text-zinc-900 transition-colors"
             >
-              {/* Avatar with Vibrant Gradient Ring & Live Status Dot */}
-              <div className="relative">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#0284C7] via-[#0369A1] to-amber-500 p-0.5 shadow-xs">
-                  <div className="w-full h-full rounded-full bg-amber-50 flex items-center justify-center text-xs font-bold text-slate-800 overflow-hidden">
-                    {profile?.photo_url ? (
-                      <img
-                        src={profile.photo_url}
-                        alt={displayName}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <span>👨‍✈️</span>
-                    )}
-                  </div>
-                </div>
-                {/* Micro green pulse dot */}
-                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white" />
+              <div className="w-7 h-7 rounded-md bg-zinc-950 text-white flex items-center justify-center font-mono text-[11px] font-semibold overflow-hidden shrink-0">
+                {profile?.photo_url ? (
+                  <img src={profile.photo_url} alt={displayName} className="w-full h-full object-cover" />
+                ) : (
+                  <span>{initials}</span>
+                )}
               </div>
 
               <div className="text-left hidden sm:block">
-                <p className="font-bold text-xs text-slate-900 max-w-[120px] truncate leading-tight">
+                <p className="font-semibold text-xs text-zinc-950 max-w-[120px] truncate leading-tight">
                   {displayName}
                 </p>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <p className="text-[10px] font-extrabold text-[#0284C7] leading-none">
-                    Level {levelCode}
-                  </p>
-                  <span className="text-slate-300 text-[10px]">•</span>
-                  <span className="text-[9px] font-bold text-emerald-600 leading-none">
-                    Aktif
-                  </span>
-                </div>
+                <p className="font-mono text-[10px] text-zinc-500 leading-none mt-0.5">
+                  CEFR {levelCode} · AKTIF
+                </p>
               </div>
-
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+              <ChevronDown className="w-3.5 h-3.5 text-zinc-400 hidden sm:block" />
             </button>
 
-            {/* Profile Dropdown Menu */}
             {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white rounded-2xl p-2 shadow-xl border border-slate-100 animate-in fade-in zoom-in-95 duration-100 z-50">
-                <div className="px-3 py-2.5 border-b border-slate-100 bg-[#F8FAFC] rounded-xl mb-1">
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs font-bold text-slate-900 truncate">{displayName}</p>
-                    <span className="px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-extrabold">
-                      TERVERIFIKASI
+              <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl p-1.5 shadow-xl border border-zinc-200 z-50">
+                <div className="px-3 py-2.5 border-b border-zinc-100 bg-[#FAFAF8] rounded-lg mb-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-zinc-950 truncate">{displayName}</p>
+                    <span className="font-mono text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      VERIFIED
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#0284C7] font-semibold truncate mt-0.5">
-                    {profile?.job_title || 'Seafarer'} • {profile?.total_points || 320} XP
+                  <p className="text-[11px] text-zinc-600 truncate mt-0.5">
+                    {profile?.job_title || 'Seafarer'} · {profile?.total_points || 320} XP
                   </p>
-                  <p className="text-[10px] text-slate-400 font-mono truncate mt-0.5">
+                  <p className="font-mono text-[10px] text-zinc-400 truncate mt-0.5">
                     {profile?.email}
                   </p>
                 </div>
 
-                <div className="py-1">
+                <div className="py-1 space-y-0.5">
                   <button
                     type="button"
                     onClick={() => {
                       setDropdownOpen(false);
                       setStatusModalOpen(true);
                     }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-sky-50/80 hover:text-[#0284C7] transition-colors cursor-pointer text-left font-semibold"
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors text-left font-medium"
                   >
-                    <div className="flex items-center gap-2">
-                      <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <span className="flex items-center gap-2">
+                      <ShieldCheck className="w-3.5 h-3.5 text-zinc-500" />
                       <span>Status Kualifikasi STCW</span>
-                    </div>
-                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-[#0284C7]">
-                      Level {levelCode}
+                    </span>
+                    <span className="font-mono text-[10px] font-semibold text-zinc-900">
+                      {levelCode}
                     </span>
                   </button>
 
                   <Link
                     href="/student/profile"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-sky-50/80 hover:text-[#0284C7] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
                   >
-                    <User className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Profil & Biodata Pelaut</span>
+                    <User className="w-3.5 h-3.5 text-zinc-400" />
+                    <span>Profil &amp; Biodata Pelaut</span>
                   </Link>
 
                   <Link
                     href="/student/certificates"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-sky-50/80 hover:text-[#0284C7] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
                   >
-                    <Award className="w-3.5 h-3.5 text-slate-400" />
+                    <Award className="w-3.5 h-3.5 text-zinc-400" />
                     <span>Sertifikat Resmi Saya</span>
                   </Link>
 
                   <Link
                     href="/student/redeem"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-sky-50/80 hover:text-[#0284C7] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
                   >
-                    <KeyRound className="w-3.5 h-3.5 text-slate-400" />
+                    <KeyRound className="w-3.5 h-3.5 text-zinc-400" />
                     <span>Klaim Token Voucher</span>
                   </Link>
 
                   <Link
                     href="/verify"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-sky-50/80 hover:text-[#0284C7] transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-zinc-400" />
                     <span>Verifikasi Ijazah QR</span>
                   </Link>
                 </div>
 
-                <div className="p-1 border-t border-slate-100">
+                <div className="pt-1 border-t border-zinc-100">
                   <button
                     type="button"
                     onClick={() => {
                       setDropdownOpen(false);
                       signOut();
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 hover:bg-rose-50 transition-colors text-left cursor-pointer"
+                    className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Keluar Akun</span>
@@ -1079,7 +908,6 @@ export default function TopHeader({
         </div>
       </header>
 
-      {/* Status Detail Modal Triggered from Header Profile */}
       <StatusDetailModal
         isOpen={statusModalOpen}
         onClose={() => setStatusModalOpen(false)}

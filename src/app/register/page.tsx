@@ -14,6 +14,7 @@ import {
   EyeOff,
   ArrowLeft,
   ShieldCheck,
+  CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import Logo from '@/components/brand/Logo';
@@ -50,98 +51,141 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-slate-900 flex flex-col justify-between p-4 sm:p-6 lg:p-8 font-sans selection:bg-sky-500 selection:text-white">
-      {/* Top Header */}
-      <div className="max-w-6xl w-full mx-auto flex items-center justify-between">
-        <Logo size="md" showSubtitle={true} subtitleText="Maritime English Platform" href="/" />
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-[#FAFAF8] text-zinc-950 font-sans">
+      {/* Left Institutional Dark Editorial Panel */}
+      <aside
+        data-cursor-theme="dark"
+        className="hidden lg:flex lg:col-span-5 bg-[#08090C] bg-editorial-grid-dark text-white p-10 xl:p-14 flex-col justify-between border-r border-zinc-800/80"
+      >
+        <div className="flex items-center justify-between">
+          <Logo size="md" showSubtitle={true} subtitleText="LTE Cruise" variant="light" href="/" />
+          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">
+            REGISTRASI
+          </span>
+        </div>
 
-        <Link
-          href="/"
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-black transition-colors"
-        >
-          <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-          <span>Kembali ke Beranda</span>
-        </Link>
-      </div>
+        <div className="space-y-8 my-auto py-12">
+          <div className="space-y-4">
+            <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400 block">
+              02 / CANDIDATE REGISTRATION
+            </span>
+            <h2 className="font-heading text-3xl xl:text-4xl font-semibold text-white tracking-[-0.03em] leading-[1.12]">
+              Mulai Evaluasi Bahasa Inggris Maritim Anda Hari Ini.
+            </h2>
+            <p className="text-sm text-zinc-400 leading-relaxed max-w-md">
+              Daftarkan identitas sesuai paspor atau KTP untuk penerbitan lembar sertifikat kelulusan resmi yang diakui agensi kapal pesiar.
+            </p>
+          </div>
 
-      {/* Main Register Card with Smooth Entry */}
-      <div className="max-w-[460px] w-full mx-auto my-auto py-8 animate-page-enter">
-        <div className="bg-white p-7 sm:p-9 rounded-[28px] border border-slate-200/80 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-6 relative overflow-hidden">
-          
-          {/* Subtle Top Accent Line */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] opacity-90" />
+          <div className="space-y-3 pt-6 border-t border-white/10">
+            {[
+              'Gratis Paket Marlins Test #1 (60 Soal Lengkap)',
+              'Analisis Skor Per 6 Kategori Kompetensi',
+              'Rekam Jejak Riwayat Ujian & E-Sertifikat QR',
+            ].map((point) => (
+              <div key={point} className="flex items-center gap-2.5 text-xs text-zinc-300">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>{point}</span>
+              </div>
+            ))}
+          </div>
+        </div>
 
-          {/* Heading */}
-          <div className="text-center space-y-1.5 pt-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/70 text-slate-600 text-[11px] font-semibold mb-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7]" />
-              <span>Registrasi Pelaut Resmi</span>
+        <div className="flex items-center justify-between pt-6 border-t border-white/10 font-mono text-[11px] text-zinc-500">
+          <span>IMO STCW 2010 · CEFR</span>
+          <span>LTE CRUISE BOARD</span>
+        </div>
+      </aside>
+
+      {/* Right Crisp Form Area */}
+      <main className="lg:col-span-7 flex flex-col justify-between p-5 sm:p-8 lg:p-12">
+        <div className="flex items-center justify-between w-full max-w-md mx-auto lg:max-w-none">
+          <div className="lg:hidden">
+            <Logo size="sm" showSubtitle={true} subtitleText="LTE Cruise" href="/" />
+          </div>
+          <Link
+            href="/"
+            className="editorial-link inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors ml-auto"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
+        <div className="w-full max-w-[440px] mx-auto my-auto py-8 animate-page-enter space-y-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+              <ShieldCheck className="w-3.5 h-3.5 text-zinc-900" />
+              <span>REGISTRASI PELAUT RESMI</span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-[26px] font-extrabold text-slate-950 tracking-tight leading-snug">
-              Daftar Akun Pelaut
+            <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-zinc-950 tracking-[-0.03em]">
+              Daftar Akun Baru
             </h1>
-            <p className="text-xs text-slate-500 font-normal leading-relaxed">
-              Buat akun untuk mengikuti asesmen Marlins dan memperoleh sertifikat CEFR maritim resmi.
+            <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+              Buat akun peserta untuk mengikuti asesmen Marlins dan memperoleh sertifikat CEFR maritim resmi.
             </p>
           </div>
 
           {errorMessage && (
-            <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2.5 font-medium animate-shake">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+            <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2.5 font-medium">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
           )}
 
-          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Nama Lengkap (Sesuai Paspor / KTP)</label>
+              <label className="block text-xs font-medium text-zinc-700">
+                Nama Lengkap (Sesuai Paspor / KTP)
+              </label>
               <div className="relative">
-                <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Contoh: Ahmad Syahputra"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all font-normal"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white border border-zinc-200 text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Departemen & Posisi Minat di Kapal Pesiar</label>
+              <label className="block text-xs font-medium text-zinc-700">
+                Departemen &amp; Posisi Minat di Kapal Pesiar
+              </label>
               <div className="relative">
-                <Briefcase className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Briefcase className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   placeholder="Contoh: F&B Service, Cabin Steward, Culinary, Guest Service"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all font-normal"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white border border-zinc-200 text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Alamat Email</label>
+              <label className="block text-xs font-medium text-zinc-700">Alamat Email</label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="email"
                   placeholder="nama@student.lte.id"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all font-normal"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white border border-zinc-200 text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-slate-700">Kata Sandi</label>
+              <label className="block text-xs font-medium text-zinc-700">Kata Sandi</label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Minimal 6 karakter"
@@ -149,12 +193,12 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all font-normal"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-white border border-zinc-200 text-sm text-zinc-950 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 transition-colors"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -165,27 +209,29 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-full font-bold text-xs text-white bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer shadow-md shadow-sky-500/25 hover:scale-[1.01] active:scale-[0.99] mt-2"
+              data-cursor-label="REGISTER"
+              className="w-full py-3 rounded-lg font-medium text-xs sm:text-sm text-white bg-zinc-950 hover:bg-zinc-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               <span>{loading ? 'Mendaftarkan Akun...' : 'Daftar Akun Sekarang'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          {/* Bottom Switch Link */}
-          <div className="text-center pt-3 border-t border-slate-100 text-xs text-slate-500 font-normal">
-            Sudah memiliki akun?{' '}
-            <Link href="/login" className="font-bold text-[#0284C7] hover:text-[#0369A1] transition-colors">
+          <div className="pt-5 border-t border-zinc-200/80 text-xs text-zinc-500 flex items-center justify-between">
+            <span>Sudah memiliki akun?</span>
+            <Link
+              href="/login"
+              className="editorial-link font-semibold text-zinc-950 hover:text-zinc-700 transition-colors"
+            >
               Masuk di sini
             </Link>
           </div>
         </div>
-      </div>
 
-      {/* Footer */}
-      <div className="text-center text-xs text-slate-400 font-normal py-2">
-        Dengan mendaftar, Anda menyetujui Ketentuan Ujian Maritim Standar Internasional IMO STCW.
-      </div>
+        <div className="text-center lg:text-left font-mono text-[11px] text-zinc-400">
+          Dengan mendaftar, Anda menyetujui Ketentuan Ujian Maritim Standar IMO STCW.
+        </div>
+      </main>
     </div>
   );
 }

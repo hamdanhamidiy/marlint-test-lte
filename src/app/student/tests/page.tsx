@@ -9,10 +9,6 @@ import {
   Lock,
   Unlock,
   ArrowRight,
-  FileCheck2,
-  Clock,
-  Award,
-  Sparkles,
   RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
@@ -20,6 +16,7 @@ import { supabase } from '@/lib/supabase/client';
 import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
 import { getUserUnlockedTests } from '@/lib/entitlements';
+import { SpotlightCard } from '@/components/ui/MotionPrimitives';
 
 function TestsCatalogContent() {
   const searchParams = useSearchParams();
@@ -37,7 +34,12 @@ function TestsCatalogContent() {
     }
   }, [searchParams]);
 
-  const isStaff = isSuperAdmin || isInstructor || profile?.role === 'admin' || profile?.role === 'super_admin' || profile?.role === 'instructor';
+  const isStaff =
+    isSuperAdmin ||
+    isInstructor ||
+    profile?.role === 'admin' ||
+    profile?.role === 'super_admin' ||
+    profile?.role === 'instructor';
 
   const loadTestsAndEntitlements = async () => {
     try {
@@ -80,7 +82,6 @@ function TestsCatalogContent() {
         )
         .subscribe();
 
-      // Listen to cross-tab broadcast
       let broadcast: BroadcastChannel | null = null;
       try {
         broadcast = new BroadcastChannel('marlins_entitlements_sync');
@@ -118,125 +119,82 @@ function TestsCatalogContent() {
     return matchesFilter && matchesSearch;
   });
 
+  const filterOptions = [
+    { id: 'all', label: `Semua (${tests.length})` },
+    { id: 'free', label: 'Gratis' },
+    { id: 'unlocked', label: 'Terbuka' },
+    { id: 'fb', label: 'F&B Service & Bar' },
+    { id: 'housekeeping', label: 'Housekeeping' },
+    { id: 'culinary', label: 'Culinary & Galley' },
+  ] as const;
+
   return (
-    <div className="space-y-5 sm:space-y-6 min-w-0 max-w-7xl mx-auto font-sans pb-12">
-      {/* Page Header */}
-      <div className="space-y-1.5 pt-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black text-white text-xs font-bold shadow-2xs">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-          <span>Sekolah Perhotelan & Kapal Pesiar LTE Cruise</span>
+    <div className="space-y-6 min-w-0 max-w-7xl mx-auto font-sans pb-16">
+      {/* Header */}
+      <div className="space-y-2 pb-5 border-b border-zinc-200/90">
+        <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-500">
+          <ShieldCheck className="w-3.5 h-3.5 text-zinc-900" />
+          <span>LTE CRUISE · KATALOG ASESMEN RESMI</span>
         </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
+        <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-zinc-950 tracking-[-0.03em]">
           Katalog Paket Ujian Marlins (Test 1–10)
         </h1>
-        <p className="text-xs sm:text-[13px] text-slate-500 font-normal leading-relaxed max-w-xl">
-          Daftar 10 paket simulasi asesmen Bahasa Inggris standar perhotelan internasional & kru kapal pesiar LTE Cruise.
+        <p className="text-xs sm:text-sm text-zinc-500 max-w-2xl leading-relaxed">
+          Daftar 10 paket simulasi asesmen Bahasa Inggris standar perhotelan internasional &amp; kru kapal pesiar LTE Cruise.
         </p>
       </div>
 
-      {/* Search & Filter Bar */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5 pb-4 border-b border-slate-200/70">
-        {/* Search Input */}
-        <div className="relative w-full md:w-80 shrink-0">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+      {/* Search & Filters */}
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
+        <div className="relative w-full lg:w-80 shrink-0">
+          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder="Cari nomor atau judul paket ujian..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200/90 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all shadow-2xs"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-zinc-200 text-xs sm:text-[13px] text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-zinc-950 transition-colors"
           />
         </div>
 
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/20'
-                : 'bg-white text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/60 border border-slate-200/90'
-            }`}
-          >
-            Semua ({tests.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('free')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              activeFilter === 'free'
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/20'
-                : 'bg-white text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/60 border border-slate-200/90'
-            }`}
-          >
-            Gratis
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('unlocked')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              activeFilter === 'unlocked'
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/20'
-                : 'bg-white text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/60 border border-slate-200/90'
-            }`}
-          >
-            Terbuka
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('fb')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              activeFilter === 'fb'
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/20'
-                : 'bg-white text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/60 border border-slate-200/90'
-            }`}
-          >
-            F&B Service & Bar
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('housekeeping')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              activeFilter === 'housekeeping'
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/20'
-                : 'bg-white text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/60 border border-slate-200/90'
-            }`}
-          >
-            Housekeeping & Laundry
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('culinary')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              activeFilter === 'culinary'
-                ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-md shadow-sky-500/20'
-                : 'bg-white text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/60 border border-slate-200/90'
-            }`}
-          >
-            Culinary & Galley
-          </button>
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
+          {filterOptions.map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => setActiveFilter(opt.id)}
+              className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors shrink-0 ${
+                activeFilter === opt.id
+                  ? 'bg-zinc-950 text-white'
+                  : 'bg-white text-zinc-600 hover:text-zinc-950 border border-zinc-200 hover:border-zinc-400'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Tests Grid */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-[28px] text-slate-400 text-xs shadow-xs space-y-2.5">
-          <div className="w-8 h-8 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
-            <FileCheck2 className="w-4 h-4" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat katalog ujian resmi...</p>
+        <div className="p-12 text-center bg-white border border-zinc-200 rounded-xl text-zinc-500 text-xs space-y-2.5">
+          <div className="w-5 h-5 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="font-mono uppercase tracking-wider text-[11px]">
+            Memuat katalog ujian resmi...
+          </p>
         </div>
       ) : filteredTests.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-[28px] text-slate-500 text-xs shadow-xs space-y-3">
-          <p className="font-medium text-slate-700">Tidak ada paket ujian yang sesuai dengan kriteria pencarian.</p>
+        <div className="p-12 text-center bg-white border border-zinc-200 rounded-xl text-zinc-500 text-xs space-y-3">
+          <p className="font-medium text-zinc-700">
+            Tidak ada paket ujian yang sesuai dengan kriteria pencarian.
+          </p>
           <button
             type="button"
             onClick={() => {
               setActiveFilter('all');
               setSearchQuery('');
             }}
-            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white font-bold text-xs transition-colors cursor-pointer shadow-md shadow-sky-500/20"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white font-medium text-xs transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset Pencarian</span>
@@ -247,89 +205,106 @@ function TestsCatalogContent() {
           {filteredTests.map((test) => {
             const hasAccess = test.is_free || entitlements.has(test.test_number);
             const isTest1 = test.test_number === 1;
-            const formattedTestName = test.test_name ? test.test_name.replace(/Marlint/gi, 'Marlins') : `Marlins Test ${test.test_number}`;
+            const formattedTestName = test.test_name
+              ? test.test_name.replace(/Marlint/gi, 'Marlins')
+              : `Marlins Test ${test.test_number}`;
 
             return (
-              <div
+              <SpotlightCard
                 key={test.id}
-                className={`bg-white rounded-[26px] p-5 sm:p-6 border transition-all duration-300 ease-out flex flex-col justify-between h-full group relative overflow-hidden ${
+                tone="light"
+                className={`bg-white rounded-xl p-6 border transition-all duration-300 flex flex-col justify-between h-full group ${
                   isTest1
-                    ? 'border-sky-300/80 shadow-[0_4px_20px_rgba(2,132,199,0.08)] hover:shadow-xl hover:border-[#0284C7] hover:-translate-y-1'
-                    : 'border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-slate-400 hover:-translate-y-1'
+                    ? 'border-zinc-900'
+                    : 'border-zinc-200/90 hover:border-zinc-400'
                 }`}
               >
-                {/* Top Header Row */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-tight ${
-                        isTest1 ? 'bg-sky-50 text-[#0284C7] border border-sky-100' : 'bg-slate-100 text-slate-700'
-                      }`}>
-                        Paket #{test.test_number}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-zinc-100">
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="font-mono text-xs font-semibold text-zinc-950">
+                        {String(test.test_number).padStart(2, '0')}
                       </span>
-                      <span className="text-[10px] font-semibold text-slate-400">
+                      <span className="text-zinc-300">/</span>
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
                         IMO STCW
                       </span>
                     </div>
 
                     {hasAccess ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200/80 shrink-0 shadow-2xs">
-                        <Unlock className="w-3 h-3 text-emerald-600" />
-                        <span>{test.is_free ? 'Gratis' : 'Akses Terbuka'}</span>
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200 shrink-0">
+                        <Unlock className="w-3 h-3" />
+                        <span>{test.is_free ? 'GRATIS' : 'TERBUKA'}</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] text-[11px] font-bold border border-orange-200 shrink-0 shadow-2xs">
-                        <Lock className="w-3 h-3 text-[#EA580C]" />
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 text-zinc-800 font-mono text-[10px] font-semibold border border-zinc-200 shrink-0">
+                        <Lock className="w-3 h-3 text-zinc-500" />
                         <span>{formatPriceIDR(test.price)}</span>
                       </span>
                     )}
                   </div>
 
-                  {/* Title & Description */}
-                  <div className="space-y-1">
-                    <h3 className={`font-heading text-base font-bold text-slate-900 transition-colors leading-snug line-clamp-1 ${
-                      isTest1 ? 'group-hover:text-[#0284C7]' : 'group-hover:text-[#EA580C]'
-                    }`}>
+                  <div className="space-y-2">
+                    <h3 className="font-heading text-[16px] font-semibold text-zinc-950 leading-snug line-clamp-2 min-h-[42px]">
                       {formattedTestName}
                     </h3>
-                    <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed font-normal min-h-[2.25rem]">
-                      {test.description || 'Evaluasi standar kompetensi Bahasa Inggris Maritim IMO STCW untuk perwira dan rating kapal.'}
+                    <p className="text-xs text-zinc-500 line-clamp-2 leading-relaxed min-h-[2.25rem]">
+                      {test.description ||
+                        'Evaluasi standar kompetensi Bahasa Inggris Maritim IMO STCW untuk perwira dan rating kapal.'}
                     </p>
                   </div>
                 </div>
 
-                {/* Details Row (Specs) & CTA Button */}
-                <div className="pt-4 mt-4 border-t border-slate-100 space-y-3.5">
-                  {/* Inline specs with clean typography */}
-                  <div className="grid grid-cols-3 gap-1.5 py-2 px-2.5 rounded-2xl bg-slate-50/90 border border-slate-100/90 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider block">Waktu</span>
-                      <span className="text-xs font-extrabold text-amber-600 mt-0.5">Stopwatch</span>
+                <div className="pt-5 mt-5 border-t border-zinc-100 space-y-3.5">
+                  <div className="grid grid-cols-3 border border-zinc-200/80 rounded-lg divide-x divide-zinc-200/80 bg-[#FAFAF8] text-center">
+                    <div className="py-2 px-1">
+                      <span className="font-mono text-[9px] text-zinc-400 uppercase block">
+                        Waktu
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-zinc-900">
+                        60m CBT
+                      </span>
                     </div>
-                    <div className="flex flex-col items-center justify-center border-x border-slate-200/70 px-1">
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider block">Soal</span>
-                      <span className="text-xs font-extrabold text-slate-800 mt-0.5">{test.total_questions >= 60 ? test.total_questions : 60} Soal</span>
+                    <div className="py-2 px-1">
+                      <span className="font-mono text-[9px] text-zinc-400 uppercase block">
+                        Soal
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-zinc-900">
+                        {test.total_questions >= 60 ? test.total_questions : 60}
+                      </span>
                     </div>
-                    <div className="flex flex-col items-center justify-center">
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold tracking-wider block">Passing</span>
-                      <span className="text-xs font-extrabold text-emerald-600 mt-0.5">{test.passing_grade}%</span>
+                    <div className="py-2 px-1">
+                      <span className="font-mono text-[9px] text-zinc-400 uppercase block">
+                        Passing
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-emerald-700">
+                        {test.passing_grade}%
+                      </span>
                     </div>
                   </div>
 
-                  {/* Action Button */}
                   <Link
-                    href={hasAccess ? `/student/test/${test.test_number}` : `/student/checkout/${test.test_number}`}
-                    className={`w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full text-xs font-bold transition-all duration-200 cursor-pointer shadow-md hover:scale-[1.02] active:scale-[0.98] ${
+                    href={
                       hasAccess
-                        ? 'bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] text-white shadow-sky-500/25'
-                        : 'bg-gradient-to-r from-[#0B192C] via-[#1E293B] to-[#0B192C] hover:from-[#0369A1] hover:to-[#0284C7] text-white border border-slate-700/30'
+                        ? `/student/test/${test.test_number}`
+                        : `/student/checkout/${test.test_number}`
+                    }
+                    data-cursor-label={hasAccess ? 'START' : 'UNLOCK'}
+                    className={`w-full flex items-center justify-between py-2.5 px-4 rounded-lg text-xs font-medium transition-colors ${
+                      hasAccess
+                        ? 'bg-zinc-950 hover:bg-zinc-800 text-white'
+                        : 'bg-white hover:bg-zinc-950 text-zinc-900 hover:text-white border border-zinc-300 hover:border-zinc-950'
                     }`}
                   >
-                    <span>{hasAccess ? 'Mulai Ujian Sekarang' : `Beli Akses (${formatPriceIDR(test.price)})`}</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                    <span>
+                      {hasAccess
+                        ? 'Mulai Ujian Sekarang'
+                        : `Beli Akses (${formatPriceIDR(test.price)})`}
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </Link>
                 </div>
-              </div>
+              </SpotlightCard>
             );
           })}
         </div>
@@ -342,11 +317,9 @@ export default function StudentTestsCatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-[28px] text-slate-400 text-xs shadow-xs space-y-2.5">
-          <div className="w-8 h-8 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
-            <FileCheck2 className="w-4 h-4" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat katalog ujian...</p>
+        <div className="p-12 text-center bg-white border border-zinc-200 rounded-xl text-zinc-500 text-xs space-y-2.5">
+          <div className="w-5 h-5 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto" />
+          <p className="font-mono uppercase tracking-wider text-[11px]">Memuat katalog ujian...</p>
         </div>
       }
     >

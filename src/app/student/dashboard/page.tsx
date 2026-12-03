@@ -6,15 +6,10 @@ import {
   ArrowRight,
   ArrowUpRight,
   FileCheck2,
-  ShieldCheck,
   BookOpen,
   Lock,
   Unlock,
-  Sparkles,
-  Award,
-  Clock,
   Compass,
-  CheckCircle,
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
@@ -23,7 +18,7 @@ import { supabase } from '@/lib/supabase/client';
 import { MarlintTest, StudentResult, Article } from '@/lib/supabase/types';
 import { formatPriceIDR, formatDateIndo } from '@/lib/utils';
 import RightStatsPanel from '@/components/dashboard/RightStatsPanel';
-
+import { SpotlightCard } from '@/components/ui/MotionPrimitives';
 import { getUserUnlockedTests } from '@/lib/entitlements';
 
 const TYPEWRITER_PHRASES = [
@@ -40,7 +35,12 @@ export default function StudentDashboardPage() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const isStaff = isSuperAdmin || isInstructor || profile?.role === 'admin' || profile?.role === 'super_admin' || profile?.role === 'instructor';
+  const isStaff =
+    isSuperAdmin ||
+    isInstructor ||
+    profile?.role === 'admin' ||
+    profile?.role === 'super_admin' ||
+    profile?.role === 'instructor';
 
   // Typewriter Animation State
   const [currentText, setCurrentText] = useState('');
@@ -52,10 +52,8 @@ export default function StudentDashboardPage() {
     let timer: NodeJS.Timeout;
 
     if (!isDeleting && currentText === currentPhrase) {
-      // Pause when full text is typed
       timer = setTimeout(() => setIsDeleting(true), 2600);
     } else if (isDeleting && currentText === '') {
-      // Move to next phrase
       setIsDeleting(false);
       setPhraseIndex((prev) => (prev + 1) % TYPEWRITER_PHRASES.length);
     } else {
@@ -77,7 +75,6 @@ export default function StudentDashboardPage() {
       if (!silent) setLoading(true);
       const activeId = user?.id || profile?.id;
 
-      // Parallelize all queries into 1 single network trip
       const [testsRes, resultsRes, unlockedTests, articlesRes] = await Promise.all([
         supabase
           .from('marlint_tests')
@@ -108,7 +105,10 @@ export default function StudentDashboardPage() {
 
       if (resultsRes.data && resultsRes.data.length > 0) {
         const resList = [...(resultsRes.data as StudentResult[])];
-        resList.sort((a, b) => new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime());
+        resList.sort(
+          (a, b) =>
+            new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime()
+        );
         setRecentResults(resList.slice(0, 5));
 
         if (typeof window !== 'undefined' && activeId) {
@@ -128,20 +128,23 @@ export default function StudentDashboardPage() {
   useEffect(() => {
     loadData();
 
-    // Realtime subscription for live sync with Admin / Payment changes
     if (user?.id) {
       const channel = supabase
         .channel(`dashboard_realtime_${user.id}`)
         .on(
           'postgres_changes',
-          { event: '*', schema: 'public', table: 'test_entitlements', filter: `user_id=eq.${user.id}` },
+          {
+            event: '*',
+            schema: 'public',
+            table: 'test_entitlements',
+            filter: `user_id=eq.${user.id}`,
+          },
           () => {
             loadData(true);
           }
         )
         .subscribe();
 
-      // Listen to cross-tab broadcast
       let broadcast: BroadcastChannel | null = null;
       try {
         broadcast = new BroadcastChannel('marlins_entitlements_sync');
@@ -172,8 +175,12 @@ export default function StudentDashboardPage() {
 
   const avgScore =
     recentResults.length > 0
-      ? Math.round(recentResults.reduce((acc, curr) => acc + (curr.score || 0), 0) / recentResults.length)
-      : (profile?.total_points ? Math.min(Math.round((profile.total_points / 800) * 100), 92) : 78);
+      ? Math.round(
+          recentResults.reduce((acc, curr) => acc + (curr.score || 0), 0) / recentResults.length
+        )
+      : profile?.total_points
+      ? Math.min(Math.round((profile.total_points / 800) * 100), 92)
+      : 78;
 
   const defaultSampleRows = [
     {
@@ -209,170 +216,170 @@ export default function StudentDashboardPage() {
   ];
 
   return (
-    <div className="flex flex-col lg:flex-row gap-4 sm:gap-5 lg:gap-6 items-start max-w-7xl mx-auto font-sans pb-16">
-      {/* Center Main Content Area */}
-      <div className="flex-1 w-full space-y-3.5 sm:space-y-5 min-w-0">
-
-        {/* Executive Maritime Hero Card - Well-Proportioned & Mobile Ergonomic */}
-        <div className="relative overflow-hidden rounded-2xl sm:rounded-[26px] bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] p-4 sm:p-6 lg:p-7 text-white shadow-md sm:shadow-lg shadow-sky-500/15">
-          {/* Decorative Star Watermark */}
-          <div className="absolute right-8 top-1/2 -translate-y-1/2 pointer-events-none opacity-25 hidden sm:block">
-            <svg width="200" height="200" viewBox="0 0 100 100" fill="none">
-              <path
-                d="M50 0C50 27.6142 27.6142 50 0 50C27.6142 50 50 72.3858 50 100C50 72.3858 72.3858 50 100 50C72.3858 50 50 27.6142 50 0Z"
-                fill="white"
-                fillOpacity="0.25"
-              />
-            </svg>
-          </div>
-
-          <div className="relative z-10 space-y-2.5 sm:space-y-4">
-            {/* Top Subtitle Badge */}
-            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[10px] sm:text-[11px] font-bold text-slate-100 backdrop-blur-xs w-fit max-w-full">
-              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="truncate">LTE Cruise Training Center</span>
-              <span className="text-white/30 hidden sm:inline">•</span>
-              <span className="text-slate-200 font-medium hidden sm:inline">Perhotelan & Kapal Pesiar</span>
+    <div className="flex flex-col lg:flex-row gap-6 items-start max-w-7xl mx-auto font-sans pb-16">
+      {/* Main Content */}
+      <div className="flex-1 w-full space-y-6 min-w-0">
+        {/* Executive Obsidian Hero Banner */}
+        <SpotlightCard
+          tone="dark"
+          data-cursor-theme="dark"
+          className="rounded-xl bg-[#090A0D] bg-editorial-grid-dark border border-zinc-800 p-6 sm:p-8 text-white"
+        >
+          <div className="space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+              <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="text-zinc-200">LTE CRUISE TRAINING CENTER</span>
+                <span className="text-zinc-600 hidden sm:inline">/</span>
+                <span className="hidden sm:inline">PORTAL ASESMEN SISWA</span>
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+                IMO STCW 2010
+              </span>
             </div>
 
-            {/* Main Greeting & Dynamic Typewriter */}
-            <div className="space-y-1 sm:space-y-1.5">
-              <h1 className="font-heading text-lg sm:text-2xl lg:text-3xl font-extrabold text-white tracking-tight leading-tight flex items-center gap-2">
-                <span>Halo, {greetingName}!</span>
-                <span className="animate-wave inline-block text-xl sm:text-3xl ml-0.5">👋</span>
+            <div className="space-y-2">
+              <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-white tracking-[-0.03em] leading-tight">
+                Selamat datang, {greetingName}.
               </h1>
-
-              <div className="min-h-[32px] sm:min-h-[24px] flex items-center">
-                <p className="text-xs sm:text-sm text-slate-100 font-normal leading-relaxed max-w-2xl line-clamp-2 sm:line-clamp-none">
+              <div className="min-h-[36px] sm:min-h-[24px] flex items-center">
+                <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-2xl">
                   <span>{currentText}</span>
-                  <span className="font-bold text-amber-300 animate-pulse ml-0.5">|</span>
+                  <span className="font-mono text-white animate-cursor ml-0.5">_</span>
                 </p>
               </div>
             </div>
 
-            {/* Quick Action Buttons - Ergonomic Touch Friendly */}
-            <div className="pt-1.5 grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5">
+            <div className="pt-1 flex flex-col sm:flex-row sm:items-center gap-2.5">
               <Link
                 href="/student/tests"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-950 text-xs font-bold transition-all shadow-md hover:scale-[1.02] active:scale-[0.98]"
+                data-cursor-label="EXPLORE"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-xs font-medium transition-colors"
               >
-                <Compass className="w-3.5 h-3.5 text-[#0284C7]" />
+                <Compass className="w-3.5 h-3.5" />
                 <span>Pilih Paket Ujian Marlins</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
 
               <Link
                 href="/student/history"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-all backdrop-blur-xs hover:scale-[1.02] active:scale-[0.98]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 border border-white/15 text-xs font-medium transition-colors"
               >
                 <span>Lihat Riwayat Nilai</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-slate-200" />
+                <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400" />
               </Link>
             </div>
           </div>
-        </div>
+        </SpotlightCard>
 
-        {/* Featured Marlins Test Cards Grid (3 Paket Utama) */}
-        <div className="space-y-2.5 sm:space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3">
+        {/* Featured Marlins Test Cards */}
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-zinc-200/80">
             <div className="space-y-0.5">
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-extrabold text-slate-950 tracking-tight">
+              <div className="flex items-center gap-2.5">
+                <h2 className="font-heading text-lg font-semibold text-zinc-950 tracking-tight">
                   Paket Ujian Marlins
                 </h2>
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/90 shadow-2xs shrink-0">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>10 Paket</span>
+                <span className="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-zinc-100 text-zinc-700 border border-zinc-200">
+                  10 PAKET
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-500 font-normal">
-                Pilihan paket asesmen kompetensi maritim standar perwira & rating kapal
+              <p className="text-xs text-zinc-500">
+                Pilihan paket asesmen kompetensi maritim standar perwira &amp; kru kapal pesiar
               </p>
             </div>
+
             <Link
               href="/student/tests"
-              className="inline-flex items-center gap-1 text-xs font-bold text-[#0284C7] hover:text-[#0369A1] transition-colors shrink-0 self-start sm:self-auto pt-0.5"
+              className="editorial-link inline-flex items-center gap-1 text-xs font-medium text-zinc-900 shrink-0 self-start sm:self-auto"
             >
               <span>Lihat Semua (10)</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {loading ? (
-              <div className="col-span-full p-8 text-center bg-white border border-slate-200/80 rounded-2xl text-slate-400 text-xs shadow-xs space-y-2">
-                <div className="w-7 h-7 rounded-full bg-sky-50 text-[#0284C7] flex items-center justify-center mx-auto animate-spin">
-                  <Sparkles className="w-3.5 h-3.5" />
-                </div>
-                <p className="font-semibold text-slate-700">Memuat paket ujian resmi...</p>
+              <div className="col-span-full p-8 text-center bg-white border border-zinc-200 rounded-xl text-zinc-500 text-xs space-y-2.5">
+                <div className="w-5 h-5 border-2 border-zinc-900 border-t-transparent rounded-full animate-spin mx-auto" />
+                <p className="font-mono uppercase tracking-wider text-[11px]">
+                  Memuat paket ujian resmi...
+                </p>
               </div>
             ) : (
               tests.slice(0, 3).map((test) => {
                 const hasAccess = test.is_free || entitlements.has(test.test_number);
-                const isTest1 = test.test_number === 1;
-                const formattedTestName = test.test_name ? test.test_name.replace(/Marlint/gi, 'Marlins') : `Marlins Test ${test.test_number}`;
+                const formattedTestName = test.test_name
+                  ? test.test_name.replace(/Marlint/gi, 'Marlins')
+                  : `Marlins Test ${test.test_number}`;
 
                 return (
-                  <div
+                  <SpotlightCard
                     key={test.id}
-                    className="bg-white rounded-2xl p-4 sm:p-4.5 border border-slate-200/80 hover-lift shadow-xs flex flex-col justify-between h-full group"
+                    tone="light"
+                    className="bg-white rounded-xl p-5 border border-zinc-200/90 hover:border-zinc-400 transition-colors flex flex-col justify-between h-full group"
                   >
-                    {/* Top Tag & Access Indicator */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold tracking-tight ${
-                          isTest1 ? 'bg-sky-50 text-[#0284C7] border border-sky-100' : 'bg-slate-100 text-slate-700'
-                        }`}>
-                          Paket #{test.test_number}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100">
+                        <span className="font-mono text-xs font-semibold text-zinc-950">
+                          {String(test.test_number).padStart(2, '0')} / PAKET
                         </span>
 
                         {hasAccess ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200 shrink-0">
-                            <Unlock className="w-3 h-3 text-emerald-600" />
-                            <span>{test.is_free ? 'Gratis' : 'Akses Terbuka'}</span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200 shrink-0">
+                            <Unlock className="w-3 h-3" />
+                            <span>{test.is_free ? 'GRATIS' : 'TERBUKA'}</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-bold border border-amber-200 shrink-0">
-                            <Lock className="w-3 h-3 text-amber-600" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-100 text-zinc-800 font-mono text-[10px] font-semibold border border-zinc-200 shrink-0">
+                            <Lock className="w-3 h-3 text-zinc-500" />
                             <span>{formatPriceIDR(test.price)}</span>
                           </span>
                         )}
                       </div>
 
-                      {/* Title & Description */}
-                      <div className="space-y-1">
-                        <h3 className="font-extrabold text-slate-950 text-sm leading-snug group-hover:text-[#0284C7] transition-colors line-clamp-1">
+                      <div className="space-y-1.5">
+                        <h3 className="font-heading font-semibold text-zinc-950 text-sm leading-snug line-clamp-2 min-h-[38px]">
                           {formattedTestName}
                         </h3>
-                        <p className="text-[11px] text-slate-500 line-clamp-2 leading-relaxed font-normal min-h-[2rem]">
-                          {test.description || 'Evaluasi standar kompetensi Bahasa Inggris Maritim IMO STCW untuk perwira dan rating kapal.'}
+                        <p className="text-xs text-zinc-500 line-clamp-2 leading-relaxed min-h-[2.2rem]">
+                          {test.description ||
+                            'Evaluasi standar kompetensi Bahasa Inggris Maritim IMO STCW untuk perwira dan rating kapal.'}
                         </p>
                       </div>
                     </div>
 
-                    {/* Meta Specs & Action Button */}
-                    <div className="pt-2.5 mt-2.5 border-t border-slate-100 space-y-2.5">
-                      <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold px-0.5">
-                        <span>{test.total_questions >= 60 ? test.total_questions : 60} Soal</span>
-                        <span>•</span>
-                        <span className="text-emerald-600 font-bold">Pass: {test.passing_grade}%</span>
-                        <span>•</span>
-                        <span className="text-slate-600">Stopwatch</span>
+                    <div className="pt-4 mt-4 border-t border-zinc-100 space-y-3">
+                      <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+                        <span>{test.total_questions >= 60 ? test.total_questions : 60} SOAL</span>
+                        <span>·</span>
+                        <span className="text-emerald-700 font-semibold">
+                          PASS {test.passing_grade}%
+                        </span>
+                        <span>·</span>
+                        <span>60M CBT</span>
                       </div>
 
                       <Link
-                        href={hasAccess ? `/student/test/${test.test_number}` : `/student/checkout/${test.test_number}`}
-                        className={`w-full flex items-center justify-center gap-1.5 py-2.5 sm:py-2 px-3.5 rounded-xl text-xs font-bold transition-all duration-150 cursor-pointer shadow-md hover:scale-[1.01] active:scale-[0.99] ${
+                        href={
                           hasAccess
-                            ? 'bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] text-white shadow-sky-500/25'
-                            : 'bg-gradient-to-r from-[#0B192C] via-[#1E293B] to-[#0B192C] hover:from-[#0369A1] hover:to-[#0284C7] text-white border border-slate-700/30'
+                            ? `/student/test/${test.test_number}`
+                            : `/student/checkout/${test.test_number}`
+                        }
+                        data-cursor-label={hasAccess ? 'START' : 'UNLOCK'}
+                        className={`w-full flex items-center justify-between py-2.5 px-3.5 rounded-lg text-xs font-medium transition-colors ${
+                          hasAccess
+                            ? 'bg-zinc-950 hover:bg-zinc-800 text-white'
+                            : 'bg-white hover:bg-zinc-950 text-zinc-900 hover:text-white border border-zinc-300 hover:border-zinc-950'
                         }`}
                       >
-                        <span>{hasAccess ? 'Mulai Ujian' : `Beli Akses (${formatPriceIDR(test.price)})`}</span>
-                        <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                        <span>
+                          {hasAccess ? 'Mulai Ujian' : `Beli Akses (${formatPriceIDR(test.price)})`}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </Link>
                     </div>
-                  </div>
+                  </SpotlightCard>
                 );
               })
             )}
@@ -380,74 +387,84 @@ export default function StudentDashboardPage() {
         </div>
 
         {/* Riwayat Hasil & Modul Pembelajaran */}
-        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 space-y-3.5 sm:space-y-4 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+        <div className="bg-white rounded-xl p-5 sm:p-6 border border-zinc-200/90 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-100">
             <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-slate-950">
-                Riwayat Hasil & Modul Pembelajaran
+              <h2 className="font-heading text-base sm:text-lg font-semibold text-zinc-950">
+                Riwayat Hasil &amp; Modul Pembelajaran
               </h2>
-              <p className="text-[11px] sm:text-xs text-slate-500 mt-0.5 font-normal">Hasil evaluasi tes dan materi referensi maritim Anda</p>
+              <p className="text-xs text-zinc-500 mt-0.5">
+                Rekam jejak hasil evaluasi tes dan materi referensi maritim Anda
+              </p>
             </div>
             <Link
               href="/student/history"
-              className="text-xs font-bold text-[#0284C7] hover:text-[#0369A1] shrink-0 self-start sm:self-auto inline-flex items-center gap-1"
+              className="editorial-link text-xs font-medium text-zinc-900 shrink-0 self-start sm:self-auto inline-flex items-center gap-1"
             >
               <span>Lihat Semua</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          {/* Desktop Table View (md+ screens only) */}
+          {/* Desktop Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left">
               <thead>
-                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                  <th className="pb-3 font-semibold">Ujian / Materi</th>
-                  <th className="pb-3 font-semibold">Kategori</th>
-                  <th className="pb-3 font-semibold">Status / Nilai</th>
-                  <th className="pb-3 font-semibold text-right">Aksi</th>
+                <tr className="font-mono text-[10px] font-medium text-zinc-400 uppercase tracking-[0.12em] border-b border-zinc-100">
+                  <th className="pb-3">Ujian / Materi</th>
+                  <th className="pb-3">Kategori</th>
+                  <th className="pb-3">Status / Nilai</th>
+                  <th className="pb-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
+              <tbody className="divide-y divide-zinc-100 text-xs">
                 {recentResults.length > 0 ? (
                   recentResults.map((res) => {
-                    const testTitle = res.test_name ? res.test_name.replace(/Marlint/gi, 'Marlins') : 'Marlins Test';
+                    const testTitle = res.test_name
+                      ? res.test_name.replace(/Marlint/gi, 'Marlins')
+                      : 'Marlins Test';
                     return (
-                      <tr key={res.attempt_id || res.id} className="hover:bg-slate-50/70 transition-colors">
+                      <tr key={res.attempt_id || res.id} className="table-row-hover">
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#0284C7] border border-sky-100 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                            <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-900 border border-zinc-200 flex items-center justify-center shrink-0">
                               <FileCheck2 className="w-4 h-4" />
                             </div>
                             <div>
-                              <p className="font-extrabold text-slate-900 leading-tight">{testTitle}</p>
-                              <p className="text-[10px] text-slate-400 mt-0.5">{formatDateIndo(res.created_at)}</p>
+                              <p className="font-semibold text-zinc-950 leading-tight">
+                                {testTitle}
+                              </p>
+                              <p className="font-mono text-[10px] text-zinc-400 mt-0.5">
+                                {formatDateIndo(res.created_at)}
+                              </p>
                             </div>
                           </div>
                         </td>
                         <td className="py-3.5 pr-4">
-                          <span className="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-sky-50 text-[#0284C7] border border-sky-100 uppercase tracking-wider">
+                          <span className="font-mono inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 uppercase">
                             STANDAR CEFR
                           </span>
                         </td>
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-black text-slate-900 text-xs">{res.score}%</span>
+                            <span className="font-mono font-semibold text-zinc-950 text-xs">
+                              {res.score}%
+                            </span>
                             <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase shadow-2xs ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[10px] font-semibold uppercase ${
                                 res.is_passed
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200/90'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200/90'
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
                               }`}
                             >
                               {res.is_passed ? (
                                 <>
-                                  <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                                  <CheckCircle2 className="w-3 h-3" />
                                   <span>LULUS</span>
                                 </>
                               ) : (
                                 <>
-                                  <AlertCircle className="w-3 h-3 text-rose-600" />
+                                  <AlertCircle className="w-3 h-3" />
                                   <span>REMEDIAL</span>
                                 </>
                               )}
@@ -457,7 +474,7 @@ export default function StudentDashboardPage() {
                         <td className="py-3.5 text-right">
                           <Link
                             href={`/student/test/result/${res.attempt_id || res.id}`}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200 hover:border-[#0284C7] text-slate-400 hover:text-[#0284C7] hover:bg-sky-50 transition-all shadow-2xs"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors"
                             title="Lihat Rincian Hasil"
                           >
                             <ArrowUpRight className="w-4 h-4" />
@@ -468,33 +485,35 @@ export default function StudentDashboardPage() {
                   })
                 ) : articles.length > 0 ? (
                   articles.map((art) => (
-                    <tr key={art.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={art.id} className="table-row-hover">
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                          <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center shrink-0">
                             <BookOpen className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="font-extrabold text-slate-900 leading-tight">{art.title}</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">{formatDateIndo(art.created_at)}</p>
+                            <p className="font-semibold text-zinc-950 leading-tight">{art.title}</p>
+                            <p className="font-mono text-[10px] text-zinc-400 mt-0.5">
+                              {formatDateIndo(art.created_at)}
+                            </p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-block px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 uppercase tracking-wider">
+                        <span className="font-mono inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 uppercase">
                           {art.category || 'IMO SMCP'}
                         </span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-[#0284C7] border border-sky-200/80">
-                          <BookOpen className="w-3 h-3 text-[#0284C7]" />
+                        <span className="font-mono inline-flex items-center gap-1.5 text-[10px] font-medium text-zinc-600">
+                          <BookOpen className="w-3 h-3 text-zinc-500" />
                           <span>Modul Terverifikasi</span>
                         </span>
                       </td>
                       <td className="py-3.5 text-right">
                         <Link
                           href={`/student/articles/${art.id}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-slate-200 hover:border-black text-slate-500 hover:text-black hover:bg-slate-100 transition-colors shadow-2xs"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors"
                           title="Baca Modul"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -504,34 +523,36 @@ export default function StudentDashboardPage() {
                   ))
                 ) : (
                   defaultSampleRows.map((row) => (
-                    <tr key={row.id} className="hover:bg-slate-50/70 transition-colors">
+                    <tr key={row.id} className="table-row-hover">
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold text-xs shrink-0 shadow-2xs">
+                          <div className="w-8 h-8 rounded-lg bg-zinc-100 text-zinc-800 flex items-center justify-center shrink-0">
                             <FileCheck2 className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="font-bold text-slate-800 leading-tight">{row.title}</p>
-                            <p className="text-[10px] text-slate-400 mt-0.5">{row.date}</p>
+                            <p className="font-semibold text-zinc-900 leading-tight">{row.title}</p>
+                            <p className="font-mono text-[10px] text-zinc-400 mt-0.5">{row.date}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 uppercase tracking-wider">
+                        <span className="font-mono inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200 uppercase">
                           {row.type}
                         </span>
                       </td>
                       <td className="py-3.5 pr-4">
                         {row.isPassed ? (
                           <div className="flex items-center gap-2">
-                            <span className="font-mono font-black text-slate-900 text-xs">{row.score}%</span>
-                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200/90 shadow-2xs">
-                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            <span className="font-mono font-semibold text-zinc-950 text-xs">
+                              {row.score}%
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[10px] font-semibold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <CheckCircle2 className="w-3 h-3" />
                               <span>LULUS</span>
                             </span>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-[#0284C7] border border-sky-200/80">
+                          <span className="font-mono inline-flex items-center gap-1.5 text-[10px] font-medium text-zinc-600">
                             <BookOpen className="w-3 h-3" />
                             <span>{row.statusText}</span>
                           </span>
@@ -540,7 +561,7 @@ export default function StudentDashboardPage() {
                       <td className="py-3.5 text-right">
                         <Link
                           href={row.href}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-slate-200 hover:border-black text-slate-500 hover:text-black hover:bg-slate-100 transition-colors shadow-2xs"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-zinc-200 hover:border-zinc-950 text-zinc-500 hover:text-zinc-950 transition-colors"
                           title="Buka"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -553,60 +574,46 @@ export default function StudentDashboardPage() {
             </table>
           </div>
 
-          {/* Mobile Card List (< md screens only) */}
+          {/* Mobile Card List */}
           <div className="block md:hidden space-y-3">
             {recentResults.length > 0 ? (
               recentResults.map((res) => {
-                const testTitle = res.test_name ? res.test_name.replace(/Marlint/gi, 'Marlins') : 'Marlins Test';
+                const testTitle = res.test_name
+                  ? res.test_name.replace(/Marlint/gi, 'Marlins')
+                  : 'Marlins Test';
                 return (
                   <div
                     key={res.attempt_id || res.id}
-                    className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 shadow-xs hover:border-sky-300 transition-all"
+                    className="p-4 rounded-lg bg-[#FAFAF8] border border-zinc-200/90 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2.5">
-                      <div className="flex items-start gap-3 min-w-0 flex-1">
-                        <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#0284C7] border border-sky-100 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-                          <FileCheck2 className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-extrabold text-slate-900 text-xs leading-snug break-words">{testTitle}</p>
-                          <p className="text-[10px] text-slate-400 mt-1 font-medium">{formatDateIndo(res.created_at)}</p>
-                        </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-zinc-950 text-xs leading-snug break-words">
+                          {testTitle}
+                        </p>
+                        <p className="font-mono text-[10px] text-zinc-400 mt-1">
+                          {formatDateIndo(res.created_at)}
+                        </p>
                       </div>
-                      <div className="text-right shrink-0">
-                        <span className="font-mono font-black text-slate-900 text-sm">{res.score}%</span>
-                      </div>
+                      <span className="font-mono font-semibold text-zinc-950 text-sm shrink-0">
+                        {res.score}%
+                      </span>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-sky-50 text-[#0284C7] border border-sky-100 uppercase tracking-wider">
-                          STANDAR CEFR
-                        </span>
-                        <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold ${
-                            res.is_passed
-                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                              : 'bg-rose-50 text-rose-700 border border-rose-200'
-                          }`}
-                        >
-                          {res.is_passed ? (
-                            <>
-                              <CheckCircle2 className="w-2.5 h-2.5 text-emerald-600" />
-                              <span>LULUS</span>
-                            </>
-                          ) : (
-                            <>
-                              <AlertCircle className="w-2.5 h-2.5 text-rose-600" />
-                              <span>REMEDIAL</span>
-                            </>
-                          )}
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-200/70">
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-[10px] font-semibold ${
+                          res.is_passed
+                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                        }`}
+                      >
+                        {res.is_passed ? 'LULUS' : 'REMEDIAL'}
+                      </span>
 
                       <Link
                         href={`/student/test/result/${res.attempt_id || res.id}`}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284C7] hover:text-[#0369A1] shrink-0"
+                        className="inline-flex items-center gap-1 text-xs font-medium text-zinc-900"
                       >
                         <span>Lihat Hasil</span>
                         <ArrowRight className="w-3 h-3" />
@@ -619,34 +626,21 @@ export default function StudentDashboardPage() {
               articles.map((art) => (
                 <div
                   key={art.id}
-                  className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 shadow-xs hover:border-sky-300 transition-all"
+                  className="p-4 rounded-lg bg-[#FAFAF8] border border-zinc-200/90 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-                        <BookOpen className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-extrabold text-slate-900 text-xs leading-snug break-words">{art.title}</p>
-                        <p className="text-[10px] text-slate-400 mt-1 font-medium">{formatDateIndo(art.created_at)}</p>
-                      </div>
-                    </div>
+                  <div>
+                    <p className="font-semibold text-zinc-950 text-xs leading-snug">{art.title}</p>
+                    <p className="font-mono text-[10px] text-zinc-400 mt-1">
+                      {formatDateIndo(art.created_at)}
+                    </p>
                   </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-slate-100 text-slate-800 border border-slate-200 uppercase tracking-wider">
-                        {art.category || 'IMO SMCP'}
-                      </span>
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-sky-50 text-[#0284C7] border border-sky-200/80">
-                        <BookOpen className="w-2.5 h-2.5" />
-                        <span>Modul Terverifikasi</span>
-                      </span>
-                    </div>
-
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-200/70">
+                    <span className="font-mono text-[10px] uppercase text-zinc-600">
+                      {art.category || 'IMO SMCP'}
+                    </span>
                     <Link
                       href={`/student/articles/${art.id}`}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284C7] hover:text-[#0369A1] shrink-0"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-zinc-900"
                     >
                       <span>Baca Modul</span>
                       <ArrowRight className="w-3 h-3" />
@@ -658,30 +652,26 @@ export default function StudentDashboardPage() {
               defaultSampleRows.map((row) => (
                 <div
                   key={row.id}
-                  className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 shadow-xs"
+                  className="p-4 rounded-lg bg-[#FAFAF8] border border-zinc-200/90 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2.5">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
-                      <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#0284C7] border border-sky-100 flex items-center justify-center font-bold text-xs shrink-0 mt-0.5">
-                        <FileCheck2 className="w-4 h-4" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="font-extrabold text-slate-900 text-xs leading-snug break-words">{row.title}</p>
-                        <p className="text-[10px] text-slate-400 mt-1">{row.date}</p>
-                      </div>
+                    <div>
+                      <p className="font-semibold text-zinc-950 text-xs leading-snug">
+                        {row.title}
+                      </p>
+                      <p className="font-mono text-[10px] text-zinc-400 mt-1">{row.date}</p>
                     </div>
                     {row.score !== null && (
-                      <span className="font-mono font-black text-slate-900 text-sm shrink-0">{row.score}%</span>
+                      <span className="font-mono font-semibold text-zinc-950 text-sm shrink-0">
+                        {row.score}%
+                      </span>
                     )}
                   </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100">
-                    <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-slate-100 text-slate-700 uppercase tracking-wider">
-                      {row.type}
-                    </span>
+                  <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-zinc-200/70">
+                    <span className="font-mono text-[10px] uppercase text-zinc-600">{row.type}</span>
                     <Link
                       href={row.href}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0284C7] hover:text-[#0369A1] shrink-0"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-zinc-900"
                     >
                       <span>Buka</span>
                       <ArrowRight className="w-3 h-3" />
@@ -692,10 +682,9 @@ export default function StudentDashboardPage() {
             )}
           </div>
         </div>
-
       </div>
 
-      {/* Right Sidebar Widgets Panel */}
+      {/* Right Sidebar Panel */}
       <RightStatsPanel scoreAverage={avgScore} totalTestsCompleted={recentResults.length} />
     </div>
   );

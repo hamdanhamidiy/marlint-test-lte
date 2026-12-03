@@ -27,60 +27,65 @@ export default function Logo({
   const sizeClasses = {
     sm: {
       imgBox: 'w-7 h-7',
-      text: 'text-sm',
+      text: 'text-[14px]',
       badge: 'text-[9px] px-1.5 py-0.5',
       subtitle: 'text-[9px]',
     },
     md: {
-      imgBox: 'w-9 h-9',
+      imgBox: 'w-8 h-8',
       text: 'text-[15px]',
       badge: 'text-[10px] px-2 py-0.5',
       subtitle: 'text-[10px]',
     },
     lg: {
-      imgBox: 'w-11 h-11',
-      text: 'text-lg sm:text-xl',
-      badge: 'text-xs px-2.5 py-0.5',
-      subtitle: 'text-xs',
+      imgBox: 'w-10 h-10',
+      text: 'text-lg',
+      badge: 'text-[10px] px-2 py-0.5',
+      subtitle: 'text-[11px]',
     },
     xl: {
-      imgBox: 'w-14 h-14',
-      text: 'text-2xl',
-      badge: 'text-xs px-3 py-1',
-      subtitle: 'text-xs sm:text-sm',
+      imgBox: 'w-12 h-12',
+      text: 'text-xl sm:text-2xl',
+      badge: 'text-xs px-2.5 py-0.5',
+      subtitle: 'text-xs',
     },
   }[size];
 
   const content = (
-    <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      {/* Official LTE Cruise Logo Icon */}
+    <div className={`inline-flex items-center gap-2.5 select-none group ${className}`}>
       <div
-        className={`${sizeClasses.imgBox} relative flex items-center justify-center shrink-0 transition-transform duration-200 hover:scale-105`}
+        className={`${sizeClasses.imgBox} relative flex items-center justify-center shrink-0 rounded-lg border transition-transform duration-300 ease-out group-hover:scale-[1.03] ${
+          variant === 'light'
+            ? 'bg-white/10 border-white/15 p-1'
+            : 'bg-white border-zinc-200/90 p-1 shadow-[0_1px_2px_rgba(0,0,0,0.03)]'
+        }`}
       >
         <img
           src="/images/lte-cruise-logo.png"
           alt="Marlins Test - LTE Cruise"
-          className="w-full h-full object-contain filter drop-shadow-2xs"
+          className="w-full h-full object-contain"
         />
       </div>
 
-      {/* Clean Horizontal Modern Typography: MarlinsTest with LTE Cruise subline */}
       <div className={`flex flex-col justify-center min-w-0 ${hideTextOnMobile ? 'hidden sm:flex' : ''}`}>
-        <div className="flex items-center gap-1.5 leading-tight whitespace-nowrap">
+        <div className="flex items-center gap-1.5 leading-none whitespace-nowrap">
           <span
-            className={`font-heading font-extrabold tracking-tight whitespace-nowrap ${
-              variant === 'light' ? 'text-white' : 'text-slate-950'
+            className={`font-heading font-semibold tracking-[-0.03em] whitespace-nowrap ${
+              variant === 'light' ? 'text-white' : 'text-zinc-950'
             } ${sizeClasses.text}`}
           >
-            Marlins<span className="text-[#0284C7]">Test</span>
+            Marlins
+            <span className={variant === 'light' ? 'text-zinc-400 font-normal' : 'text-zinc-500 font-normal'}>
+              Test
+            </span>
           </span>
 
           {showBadge && badgeText && (
             <span
-              className={`font-mono font-bold uppercase tracking-wider rounded-full shrink-0 ${sizeClasses.badge} ${
+              className={`font-mono font-medium uppercase tracking-[0.1em] rounded border shrink-0 ${sizeClasses.badge} ${
                 variant === 'light'
-                  ? 'bg-sky-500/20 text-[#38BDF8] border border-sky-400/30'
-                  : 'bg-orange-50 text-[#C2410C] border border-orange-200/90 shadow-2xs'
+                  ? 'bg-white/10 text-zinc-200 border-white/15'
+                  : 'bg-zinc-100 text-zinc-700 border-zinc-200'
               }`}
             >
               {badgeText}
@@ -90,8 +95,8 @@ export default function Logo({
 
         {showSubtitle && (
           <p
-            className={`font-semibold tracking-tight leading-tight whitespace-nowrap truncate ${
-              variant === 'light' ? 'text-slate-300' : 'text-slate-500'
+            className={`font-mono uppercase tracking-[0.09em] leading-tight whitespace-nowrap truncate mt-0.5 ${
+              variant === 'light' ? 'text-zinc-400' : 'text-zinc-500'
             } ${sizeClasses.subtitle}`}
           >
             {subtitleText}
@@ -103,7 +108,7 @@ export default function Logo({
 
   if (href) {
     return (
-      <Link href={href} className="inline-block transition-opacity hover:opacity-90">
+      <Link href={href} className="inline-block transition-opacity hover:opacity-85">
         {content}
       </Link>
     );

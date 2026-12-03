@@ -5,39 +5,40 @@ import Link from 'next/link';
 import {
   ShieldCheck,
   ArrowRight,
-  LayoutDashboard,
-  Award,
-  CheckCircle2,
-  Utensils,
+  ArrowUpRight,
   QrCode,
   Clock,
-  ArrowUpRight,
-  ChevronRight,
-  Radio,
-  Sparkles,
-  Zap,
-  Check,
-  Compass,
-  ChevronDown,
-  HelpCircle,
   BookOpen,
-  FileCheck2,
-  Anchor,
+  Award,
+  Plus,
+  Utensils,
+  Radio,
+  CheckCircle2,
+  Compass,
 } from 'lucide-react';
 import PublicNavbar from '@/components/navbar/PublicNavbar';
 import Logo from '@/components/brand/Logo';
+import {
+  Reveal,
+  RevealText,
+  Magnetic,
+  SpotlightCard,
+  KineticMarquee,
+  ParallaxDepth,
+} from '@/components/ui/MotionPrimitives';
 import { supabase } from '@/lib/supabase/client';
 import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
 import { useAuth } from '@/lib/context/AuthContext';
 
-// Standard 6 official packages
+// Standard 6 official packages (fallback when Supabase catalog is empty)
 const DEFAULT_6_TESTS: MarlintTest[] = [
   {
     id: 'test-1',
     test_number: 1,
     test_name: 'Marlins Test 1 – Cruise Hospitality & Maritime English',
-    description: 'Placement & Diagnostic assessment untuk departemen Food & Beverage, Housekeeping, dan Guest Service.',
+    description:
+      'Placement & Diagnostic assessment untuk departemen Food & Beverage, Housekeeping, dan Guest Service.',
     duration: 60,
     total_questions: 60,
     passing_grade: 70,
@@ -50,7 +51,8 @@ const DEFAULT_6_TESTS: MarlintTest[] = [
     id: 'test-2',
     test_number: 2,
     test_name: 'Marlins Test 2 – Deck & Engine Operations',
-    description: 'Komunikasi operasional dek kapal, perintah keselamatan, dan terminologi kamar mesin standar IMO STCW.',
+    description:
+      'Komunikasi operasional dek kapal, perintah keselamatan, dan terminologi kamar mesin standar IMO STCW.',
     duration: 60,
     total_questions: 60,
     passing_grade: 70,
@@ -63,7 +65,8 @@ const DEFAULT_6_TESTS: MarlintTest[] = [
     id: 'test-3',
     test_number: 3,
     test_name: 'Marlins Test 3 – Bridge Watchkeeping & COLREGs',
-    description: 'Protokol radio komunikasi VHF, prosedur lookout, navigasi anjungan, dan koordinasi alur pelayaran.',
+    description:
+      'Protokol radio komunikasi VHF, prosedur lookout, navigasi anjungan, dan koordinasi alur pelayaran.',
     duration: 60,
     total_questions: 60,
     passing_grade: 70,
@@ -76,7 +79,8 @@ const DEFAULT_6_TESTS: MarlintTest[] = [
     id: 'test-4',
     test_number: 4,
     test_name: 'Marlins Test 4 – Tanker Operations & IMDG Cargo Handling',
-    description: 'Komunikasi penanganan kargo berbahaya, protokol gas inert, lembar MSDS, dan keselamatan transfer muatan.',
+    description:
+      'Komunikasi penanganan kargo berbahaya, protokol gas inert, lembar MSDS, dan keselamatan transfer muatan.',
     duration: 60,
     total_questions: 60,
     passing_grade: 70,
@@ -89,7 +93,8 @@ const DEFAULT_6_TESTS: MarlintTest[] = [
     id: 'test-5',
     test_number: 5,
     test_name: 'Marlins Test 5 – Offshore & Dynamic Positioning',
-    description: 'Logistik kapal pendukung lepas pantai, komunikasi station-keeping DP, dan prosedur helideck maritim.',
+    description:
+      'Logistik kapal pendukung lepas pantai, komunikasi station-keeping DP, dan prosedur helideck maritim.',
     duration: 60,
     total_questions: 60,
     passing_grade: 70,
@@ -102,7 +107,8 @@ const DEFAULT_6_TESTS: MarlintTest[] = [
     id: 'test-6',
     test_number: 6,
     test_name: 'Marlins Test 6 – Container & Bulk Operations',
-    description: 'Kepatuhan kode IMSBC bulk carrier, komunikasi lashing kontainer, dan protokol terminal pelabuhan.',
+    description:
+      'Kepatuhan kode IMSBC bulk carrier, komunikasi lashing kontainer, dan protokol terminal pelabuhan.',
     duration: 60,
     total_questions: 60,
     passing_grade: 70,
@@ -113,10 +119,49 @@ const DEFAULT_6_TESTS: MarlintTest[] = [
   } as MarlintTest,
 ];
 
+const EVALUATION_DOMAINS = [
+  { label: 'Grammar', count: 15, weight: 25 },
+  { label: 'Vocabulary', count: 15, weight: 25 },
+  { label: 'Pronunciation', count: 9, weight: 15 },
+  { label: 'Reading', count: 8, weight: 13.3 },
+  { label: 'Listening Audio', count: 7, weight: 11.7 },
+  { label: 'Time & Numbers', count: 6, weight: 10 },
+];
+
+const PILLARS = [
+  {
+    index: '01',
+    tag: 'HOSPITALITY & SERVICE',
+    title: 'Cruise Hospitality & Pelayanan Tamu',
+    description:
+      'Kosakata operasional dan dialog terstruktur untuk departemen Food & Beverage, Housekeeping, Galley, serta pelayanan tamu kapal pesiar internasional.',
+    metric: 'Simulasi percakapan operasional',
+    icon: Utensils,
+  },
+  {
+    index: '02',
+    tag: 'IMO SMCP & SAFETY',
+    title: 'Keselamatan & Standar IMO SMCP',
+    description:
+      'Evaluasi pemahaman instruksi darurat maritim, protokol komunikasi radio VHF, terminologi SOLAS, dan komando keselamatan di atas kapal.',
+    metric: 'Format audio & visual listening',
+    icon: Radio,
+  },
+  {
+    index: '03',
+    tag: 'VERIFIED CREDENTIAL',
+    title: 'Sertifikasi & Verifikasi Instan',
+    description:
+      'Penerbitan e-Sertifikat kelulusan ber-QR Code dengan pemetaan level CEFR (A1–C1) yang dapat divalidasi langsung oleh agensi pelayaran 24/7.',
+    metric: 'Otentikasi QR Code terpusat',
+    icon: Award,
+  },
+];
+
 const FAQS = [
   {
     q: 'Apakah sertifikat hasil ujian dapat diverifikasi oleh agensi kapal pesiar?',
-    a: 'Ya! Setiap sertifikat yang diterbitkan memiliki Kode Unik & QR Code resmi yang dapat dipindai (scan) atau dicek secara langsung melalui menu Verifikasi Sertifikat selama 24/7.',
+    a: 'Ya. Setiap sertifikat yang diterbitkan memiliki Kode Unik & QR Code resmi yang dapat dipindai (scan) atau dicek secara langsung melalui menu Verifikasi Sertifikat selama 24/7.',
   },
   {
     q: 'Bagaimana pembagian materi 60 soal dalam setiap simulasi ujian?',
@@ -138,7 +183,7 @@ export default function LandingPage() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'free' | 'specialist'>('all');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // 1. Fetch Test Catalog from Supabase
+  // Fetch Test Catalog from Supabase (logic unchanged)
   useEffect(() => {
     async function loadTests() {
       try {
@@ -163,41 +208,6 @@ export default function LandingPage() {
     loadTests();
   }, []);
 
-  // 2. High-Performance IntersectionObserver for Scroll Reveal Transitions
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            entry.target.setAttribute('data-revealed', 'true');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      {
-        threshold: 0.05,
-        rootMargin: '0px 0px -20px 0px',
-      }
-    );
-
-    const revealElements = document.querySelectorAll(
-      '.scroll-reveal, .scroll-reveal-scale, .scroll-reveal-left, .scroll-reveal-right'
-    );
-
-    revealElements.forEach((el) => {
-      if (el.getAttribute('data-revealed') === 'true') {
-        el.classList.add('is-visible');
-      } else {
-        observer.observe(el);
-      }
-    });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [tests, activeFilter]);
-
   const filteredTests = tests.filter((t) => {
     if (activeFilter === 'free') return t.is_free || t.test_number === 1;
     if (activeFilter === 'specialist') return !t.is_free && t.test_number > 1;
@@ -205,506 +215,629 @@ export default function LandingPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#FAFCFF] text-slate-900 selection:bg-[#0284C7] selection:text-white flex flex-col font-sans antialiased overflow-x-hidden">
+    <div className="min-h-screen bg-[#FAFAF8] text-zinc-950 flex flex-col font-sans antialiased overflow-x-clip">
       <PublicNavbar />
 
       {/* =========================================================================
-          HERO SECTION — Modern Ambient Glow, Smooth Entrance & Clean Typography
+          01 / EDITORIAL HERO — Architectural Precision & Clipped Typography
           ========================================================================= */}
-      <section className="relative pt-12 pb-16 sm:pt-20 sm:pb-24 overflow-hidden">
-        {/* Soft Ambient Background Elements with Floating Motion */}
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[550px] bg-[radial-gradient(ellipse_at_top,rgba(2,132,199,0.14),transparent_70%)] pointer-events-none" />
-        <div className="absolute top-16 right-[12%] w-80 h-80 bg-sky-400/15 rounded-full blur-3xl pointer-events-none animate-float-glow" />
-        <div className="absolute top-36 left-[8%] w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none animate-pulse-subtle" />
+      <section className="relative bg-editorial-grid border-b border-zinc-200/80">
+        {/* Subtle radial fade over architectural grid so center stays crisp */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_65%_at_50%_20%,rgba(250,250,248,0.12),rgba(250,250,248,0.92))]"
+        />
 
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-6 relative z-10">
-          
-          {/* Animated Institutional Pill */}
-          <div className="scroll-reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-sky-200/90 text-slate-800 text-xs font-bold shadow-sm backdrop-blur-md hover:scale-[1.02] transition-transform duration-300">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[#0284C7] font-extrabold tracking-wide">LTE CRUISE</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-slate-700 font-medium">Standardized Marlins Assessment</span>
-          </div>
-
-          {/* Heading with Gradient Accent */}
-          <div className="space-y-3.5 scroll-reveal stagger-1">
-            <h1 className="font-heading text-3xl sm:text-5xl lg:text-[54px] font-extrabold text-slate-950 tracking-tight leading-[1.14]">
-              Standardized Marlins Test <br className="hidden sm:inline" />
-              <span className="bg-gradient-to-r from-slate-950 via-[#0369A1] to-[#0284C7] bg-clip-text text-transparent">
-                Perhotelan & Kapal Pesiar
-              </span>
-            </h1>
-
-            <p className="text-xs sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed font-normal">
-              Platform evaluasi kecakapan Bahasa Inggris standar internasional Marlins Test untuk peserta didik sekolah perhotelan dan calon kru kapal pesiar dunia.
-            </p>
-          </div>
-
-          {/* Action Buttons with Micro-interactions */}
-          <div className="scroll-reveal stagger-2 flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-            <Link
-              href={user ? (isAdmin ? '/admin/dashboard' : '/student/dashboard') : '/student/test/1'}
-              className="w-full sm:w-auto group flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-2xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] shadow-lg shadow-sky-500/25 hover:shadow-xl hover:shadow-sky-500/35 transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
-            >
-              <LayoutDashboard className="w-4 h-4 text-cyan-200" />
-              <span>{user ? (isAdmin ? 'Buka Portal Admin' : 'Buka Dashboard Siswa') : 'Mulai Ujian Gratis (Paket #1)'}</span>
-              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-            </Link>
-
-            <Link
-              href="/verify"
-              className="w-full sm:w-auto group flex items-center justify-center gap-2 px-7 py-3.5 rounded-2xl font-bold text-xs sm:text-sm text-slate-800 bg-white/95 hover:bg-white border border-slate-200/90 hover:border-sky-300 hover:text-[#0284C7] shadow-sm hover:shadow-md transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
-            >
-              <QrCode className="w-4 h-4 text-[#0284C7] transition-transform duration-300 group-hover:rotate-6" />
-              <span>Verifikasi Sertifikat</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0284C7] transition-colors" />
-            </Link>
-          </div>
-
-          {/* 4 Clean Interactive Trust Metrics */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-6 text-left">
-            <div className="scroll-reveal stagger-1 p-3.5 sm:p-4 rounded-2xl bg-white/90 border border-slate-200/80 shadow-2xs backdrop-blur-xs hover:border-sky-300 hover:shadow-md transition-all duration-300 group hover:-translate-y-1">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center shrink-0 border border-sky-100 group-hover:scale-110 transition-transform">
-                  <ShieldCheck className="w-4.5 h-4.5" />
-                </div>
-                <div className="min-w-0">
-                  <span className="font-extrabold text-slate-950 text-xs sm:text-sm block truncate">IMO STCW 2010</span>
-                  <span className="text-[11px] text-slate-500 block truncate">Standar Resmi</span>
-                </div>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pt-20 sm:pb-24">
+          {/* Top Institutional Metadata Strip */}
+          <Reveal delay={0} y={12}>
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-8 mb-10 border-b border-zinc-200/90">
+              <div className="inline-flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-zinc-600">
+                <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                <span className="text-zinc-950 font-semibold">LTE CRUISE</span>
+                <span className="text-zinc-300">/</span>
+                <span>MARITIME ENGLISH ASSESSMENT BOARD</span>
+              </div>
+              <div className="hidden sm:flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                <span>IMO STCW 2010</span>
+                <span className="text-zinc-300">·</span>
+                <span>CEFR A1–C1</span>
+                <span className="text-zinc-300">·</span>
+                <span>60 ITEMS CBT</span>
               </div>
             </div>
+          </Reveal>
 
-            <div className="scroll-reveal stagger-2 p-3.5 sm:p-4 rounded-2xl bg-white/90 border border-slate-200/80 shadow-2xs backdrop-blur-xs hover:border-emerald-300 hover:shadow-md transition-all duration-300 group hover:-translate-y-1">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-100 group-hover:scale-110 transition-transform">
-                  <Award className="w-4.5 h-4.5" />
-                </div>
-                <div className="min-w-0">
-                  <span className="font-extrabold text-slate-950 text-xs sm:text-sm block truncate">CEFR A1–C1</span>
-                  <span className="text-[11px] text-slate-500 block truncate">Peta Kemahiran</span>
-                </div>
+          {/* Main 12-Col Editorial Split */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Left 7 Cols: Display Headline + Lead + Primary CTAs */}
+            <div className="lg:col-span-7 space-y-8">
+              <div className="space-y-5">
+                <h1 className="font-heading text-[40px] sm:text-[56px] lg:text-[66px] font-semibold text-zinc-950 tracking-[-0.04em] leading-[1.03]">
+                  <RevealText delay={40}>Standardized</RevealText>
+                  <br />
+                  <RevealText delay={110}>Marlins Test</RevealText>
+                  <br />
+                  <RevealText delay={180} className="text-zinc-500">
+                    Perhotelan &amp; Kapal Pesiar.
+                  </RevealText>
+                </h1>
+
+                <Reveal delay={240} y={16}>
+                  <p className="text-sm sm:text-base text-zinc-600 max-w-xl leading-relaxed">
+                    Platform resmi evaluasi kecakapan Bahasa Inggris standar internasional Marlins Test untuk peserta didik sekolah perhotelan dan calon kru kapal pesiar dunia di lingkungan LTE Cruise Training Center.
+                  </p>
+                </Reveal>
               </div>
+
+              {/* Action Controls */}
+              <Reveal delay={300} y={16}>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                  <Magnetic>
+                    <Link
+                      href={user ? (isAdmin ? '/admin/dashboard' : '/student/dashboard') : '/student/test/1'}
+                      data-cursor-label="START"
+                      className="w-full sm:w-auto group inline-flex items-center justify-center gap-3 px-7 py-3.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-[13px] font-medium transition-colors"
+                    >
+                      <span>
+                        {user
+                          ? isAdmin
+                            ? 'Buka Portal Admin'
+                            : 'Buka Dashboard Siswa'
+                          : 'Mulai Ujian Gratis (Paket #1)'}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-white group-hover:translate-x-1 transition-all" />
+                    </Link>
+                  </Magnetic>
+
+                  <Magnetic>
+                    <Link
+                      href="/verify"
+                      data-cursor-label="VERIFY"
+                      className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-white hover:bg-zinc-100/80 text-zinc-900 border border-zinc-300/90 hover:border-zinc-900 text-[13px] font-medium transition-colors"
+                    >
+                      <QrCode className="w-4 h-4 text-zinc-600" />
+                      <span>Verifikasi Sertifikat</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                    </Link>
+                  </Magnetic>
+                </div>
+              </Reveal>
             </div>
 
-            <div className="scroll-reveal stagger-3 p-3.5 sm:p-4 rounded-2xl bg-white/90 border border-slate-200/80 shadow-2xs backdrop-blur-xs hover:border-blue-300 hover:shadow-md transition-all duration-300 group hover:-translate-y-1">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-100 group-hover:scale-110 transition-transform">
-                  <Clock className="w-4.5 h-4.5" />
-                </div>
-                <div className="min-w-0">
-                  <span className="font-extrabold text-slate-950 text-xs sm:text-sm block truncate">60 Menit CBT</span>
-                  <span className="text-[11px] text-slate-500 block truncate">Simulasi Waktu</span>
-                </div>
-              </div>
-            </div>
+            {/* Right 5 Cols: Dark Obsidian Architectural Assessment Dossier Card */}
+            <div className="lg:col-span-5">
+              <ParallaxDepth speed={-0.04}>
+                <Reveal delay={220} y={24}>
+                  <SpotlightCard
+                    tone="dark"
+                    data-cursor-theme="dark"
+                    className="rounded-2xl bg-[#090A0D] border border-zinc-800/90 text-white p-6 sm:p-7 shadow-[0_24px_60px_-24px_rgba(9,9,11,0.45)]"
+                  >
+                    <div className="space-y-6">
+                      {/* Dossier Header */}
+                      <div className="flex items-start justify-between gap-4 pb-5 border-b border-white/10">
+                        <div className="space-y-1">
+                          <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400 block">
+                            SPECIMEN / PROTOCOL 01
+                          </span>
+                          <h2 className="font-heading text-lg font-medium text-white tracking-tight">
+                            Struktur Asesmen Marlins
+                          </h2>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-emerald-500/30 bg-emerald-500/10 font-mono text-[10px] uppercase tracking-wider text-emerald-300">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                          ACTIVE CBT
+                        </span>
+                      </div>
 
-            <div className="scroll-reveal stagger-4 p-3.5 sm:p-4 rounded-2xl bg-white/90 border border-slate-200/80 shadow-2xs backdrop-blur-xs hover:border-amber-300 hover:shadow-md transition-all duration-300 group hover:-translate-y-1">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-100 group-hover:scale-110 transition-transform">
-                  <QrCode className="w-4.5 h-4.5" />
-                </div>
-                <div className="min-w-0">
-                  <span className="font-extrabold text-slate-950 text-xs sm:text-sm block truncate">QR Digital</span>
-                  <span className="text-[11px] text-slate-500 block truncate">Validasi 24/7</span>
-                </div>
-              </div>
+                      {/* 6 Domains Breakdown */}
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
+                          <span>Domain Kompetensi</span>
+                          <span>Alokasi Butir</span>
+                        </div>
+                        <div className="space-y-2.5">
+                          {EVALUATION_DOMAINS.map((item) => (
+                            <div key={item.label} className="space-y-1">
+                              <div className="flex items-center justify-between text-xs">
+                                <span className="text-zinc-200 font-medium">{item.label}</span>
+                                <span className="font-mono text-zinc-400">{item.count} soal</span>
+                              </div>
+                              <div className="h-[3px] w-full bg-white/10 rounded-full overflow-hidden">
+                                <div
+                                  className="h-full bg-white/85 rounded-full"
+                                  style={{ width: `${(item.count / 15) * 100}%` }}
+                                />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Footer Specs */}
+                      <div className="grid grid-cols-3 gap-3 pt-5 border-t border-white/10">
+                        <div>
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 block">
+                            Total
+                          </span>
+                          <span className="font-mono text-base font-semibold text-white">60 Soal</span>
+                        </div>
+                        <div className="border-x border-white/10 px-3">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 block">
+                            Durasi
+                          </span>
+                          <span className="font-mono text-base font-semibold text-white">60 Mnt</span>
+                        </div>
+                        <div className="pl-1">
+                          <span className="font-mono text-[10px] uppercase tracking-wider text-zinc-500 block">
+                            Passing
+                          </span>
+                          <span className="font-mono text-base font-semibold text-emerald-400">70%</span>
+                        </div>
+                      </div>
+                    </div>
+                  </SpotlightCard>
+                </Reveal>
+              </ParallaxDepth>
             </div>
           </div>
 
+          {/* Architectural 4-Column Verification & Specification Bar */}
+          <Reveal delay={360} y={18}>
+            <div className="mt-14 pt-8 border-t border-zinc-200/90 grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
+              <div className="space-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                  01 / REGULASI
+                </span>
+                <p className="font-heading text-base font-semibold text-zinc-950">IMO STCW 2010</p>
+                <p className="text-xs text-zinc-500">Standar kelayakan pelaut internasional</p>
+              </div>
+              <div className="space-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                  02 / SKALA KEMAHIRAN
+                </span>
+                <p className="font-heading text-base font-semibold text-zinc-950">CEFR A1 – C1</p>
+                <p className="text-xs text-zinc-500">Pemetaan level otomatis berbasis skor</p>
+              </div>
+              <div className="space-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                  03 / ENGINE UJIAN
+                </span>
+                <p className="font-heading text-base font-semibold text-zinc-950">60 Menit CBT</p>
+                <p className="text-xs text-zinc-500">Simulasi waktu & proteksi layar penuh</p>
+              </div>
+              <div className="space-y-1">
+                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400">
+                  04 / VALIDASI
+                </span>
+                <p className="font-heading text-base font-semibold text-zinc-950">QR Digital 24/7</p>
+                <p className="text-xs text-zinc-500">Terverifikasi untuk agensi pengawakan</p>
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* =========================================================================
-          CORE EVALUATION PILLARS — 3 Elegant Cards with Hover Animations
+          KINETIC MARQUEE — Pacome Pertant Rhythm Strip
           ========================================================================= */}
-      <section id="features" className="py-16 sm:py-24 bg-white border-y border-slate-200/70">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-          <div className="scroll-reveal text-center space-y-2 max-w-lg mx-auto">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
-              <Compass className="w-3.5 h-3.5 text-[#0284C7]" />
-              <span>Keunggulan Platform</span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-              Standar Evaluasi Kompetensi Maritim
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 font-normal">
-              Dirancang untuk mengukur kecakapan bahasa dan kesiapan kerja kru kapal pesiar internasional.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Card 1 */}
-            <div className="scroll-reveal stagger-1 card-modern-hover bg-[#F8FAFC] p-6 sm:p-7 rounded-[24px] border border-slate-200/80 flex flex-col justify-between space-y-4 group">
-              <div className="space-y-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-white text-[#0284C7] border border-slate-200/90 flex items-center justify-center shadow-2xs group-hover:scale-110 group-hover:bg-[#0284C7] group-hover:text-white transition-all duration-300">
-                  <Utensils className="w-5.5 h-5.5" />
-                </div>
-                <h3 className="font-heading text-base font-bold text-slate-950 group-hover:text-[#0284C7] transition-colors">
-                  Cruise Hospitality & Pelayanan Tamu
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                  Kosakata praktis dan dialog interaktif departemen Food & Beverage, Housekeeping, dan pelayanan tamu kapal pesiar internasional.
-                </p>
-              </div>
-              <div className="pt-3.5 border-t border-slate-200/60 flex items-center gap-2 text-xs font-bold text-[#0284C7]">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Simulasi percakapan operasional</span>
-              </div>
-            </div>
-
-            {/* Card 2 */}
-            <div className="scroll-reveal stagger-2 card-modern-hover bg-[#F8FAFC] p-6 sm:p-7 rounded-[24px] border border-slate-200/80 flex flex-col justify-between space-y-4 group">
-              <div className="space-y-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-white text-[#0284C7] border border-slate-200/90 flex items-center justify-center shadow-2xs group-hover:scale-110 group-hover:bg-[#0284C7] group-hover:text-white transition-all duration-300">
-                  <Radio className="w-5.5 h-5.5" />
-                </div>
-                <h3 className="font-heading text-base font-bold text-slate-950 group-hover:text-[#0284C7] transition-colors">
-                  Keselamatan & Standar IMO SMCP
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                  Uji pemahaman instruksi darurat maritim, protokol komunikasi radio VHF, terminologi SOLAS, dan komando evakuasi keselamatan kapal.
-                </p>
-              </div>
-              <div className="pt-3.5 border-t border-slate-200/60 flex items-center gap-2 text-xs font-bold text-[#0284C7]">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Format audio & visual listening</span>
-              </div>
-            </div>
-
-            {/* Card 3 */}
-            <div className="scroll-reveal stagger-3 card-modern-hover bg-[#F8FAFC] p-6 sm:p-7 rounded-[24px] border border-slate-200/80 flex flex-col justify-between space-y-4 group">
-              <div className="space-y-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-white text-[#0284C7] border border-slate-200/90 flex items-center justify-center shadow-2xs group-hover:scale-110 group-hover:bg-[#0284C7] group-hover:text-white transition-all duration-300">
-                  <Award className="w-5.5 h-5.5" />
-                </div>
-                <h3 className="font-heading text-base font-bold text-slate-950 group-hover:text-[#0284C7] transition-colors">
-                  Sertifikasi & Verifikasi Instan
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                  Penerbitan e-Sertifikat kelulusan ber-QR Code dengan pemetaan level CEFR (A1–C1) yang dapat divalidasi langsung oleh agensi pelayaran.
-                </p>
-              </div>
-              <div className="pt-3.5 border-t border-slate-200/60 flex items-center gap-2 text-xs font-bold text-[#0284C7]">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Otentikasi QR Code resmi</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+      <KineticMarquee
+        dark
+        items={[
+          'IMO STCW 2010 COMPLIANT',
+          'MARLINS ENGLISH ASSESSMENT',
+          'CEFR A1 TO C1 MAPPING',
+          'CRUISE HOSPITALITY & MARINE',
+          'SMCP RADIO PROTOCOLS',
+          'QR CODE VERIFICATION 24/7',
+          'LTE CRUISE TRAINING CENTER',
+        ]}
+      />
 
       {/* =========================================================================
-          EXAM CATALOG SHOWCASE — 6 Test Packages
+          02 / DARK EDITORIAL CHAPTER — Core Evaluation Pillars (Jupiter-inspired)
           ========================================================================= */}
-      <section id="tests" className="py-16 sm:py-24 bg-[#F8FAFC] border-b border-slate-200/70">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
-          {/* Header & Interactive Filter Bar */}
-          <div className="scroll-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 text-[#0284C7] border border-sky-100 text-[10px] font-bold uppercase tracking-wider">
-                <BookOpen className="w-3.5 h-3.5" />
-                <span>Katalog Asesmen</span>
-              </div>
-              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-                Paket Ujian Marlins Test Pilihan
+      <section
+        id="features"
+        data-cursor-theme="dark"
+        className="relative bg-[#08090C] text-white bg-editorial-grid-dark py-20 sm:py-28 border-b border-white/10"
+      >
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+          {/* Section Header */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end pb-10 border-b border-white/10">
+            <div className="lg:col-span-7 space-y-3">
+              <Reveal>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
+                  <Compass className="w-3.5 h-3.5 text-zinc-300" />
+                  <span>01 / STANDAR EVALUASI</span>
+                </span>
+              </Reveal>
+              <h2 className="font-heading text-3xl sm:text-4xl lg:text-[42px] font-semibold text-white tracking-[-0.03em] leading-[1.1]">
+                <RevealText>Standar Evaluasi Kompetensi Maritim</RevealText>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-500 font-normal">
+            </div>
+            <Reveal delay={120} className="lg:col-span-5">
+              <p className="text-sm text-zinc-400 leading-relaxed">
+                Dirancang secara formal untuk mengukur kecakapan komunikasi operasional dan kesiapan kerja kru perhotelan serta kapal pesiar internasional.
+              </p>
+            </Reveal>
+          </div>
+
+          {/* 3-Column Architectural Dark Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/10 border border-white/10 rounded-2xl overflow-hidden">
+            {PILLARS.map((pillar, index) => {
+              const Icon = pillar.icon;
+              return (
+                <Reveal key={pillar.index} delay={index * 90} className="h-full bg-[#0A0B0F]">
+                  <SpotlightCard
+                    tone="dark"
+                    className="h-full p-7 sm:p-8 flex flex-col justify-between space-y-10 group"
+                  >
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-zinc-500 tracking-[0.14em]">
+                          {pillar.index} / {pillar.tag}
+                        </span>
+                        <div className="w-9 h-9 rounded-lg border border-white/10 bg-white/[0.03] text-zinc-300 flex items-center justify-center group-hover:border-white/30 group-hover:text-white transition-colors">
+                          <Icon className="w-4 h-4" />
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        <h3 className="font-heading text-xl font-medium text-white tracking-tight leading-snug">
+                          {pillar.title}
+                        </h3>
+                        <p className="text-[13px] text-zinc-400 leading-relaxed">
+                          {pillar.description}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="pt-5 border-t border-white/10 flex items-center gap-2 font-mono text-[11px] text-zinc-300">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{pillar.metric}</span>
+                    </div>
+                  </SpotlightCard>
+                </Reveal>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          03 / ASSESSMENT CATALOG — Swiss Editorial Grid (6 Test Packages)
+          ========================================================================= */}
+      <section id="tests" className="py-20 sm:py-28 bg-[#FAFAF8] border-b border-zinc-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Header & Sharp Filter Controls */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-zinc-200/90">
+            <div className="space-y-2.5 max-w-xl">
+              <Reveal>
+                <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+                  <BookOpen className="w-3.5 h-3.5 text-zinc-700" />
+                  <span>02 / KATALOG ASESMEN</span>
+                </span>
+              </Reveal>
+              <h2 className="font-heading text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-[-0.03em]">
+                <RevealText>Paket Ujian Marlins Test</RevealText>
+              </h2>
+              <p className="text-sm text-zinc-600">
                 Pilih paket evaluasi kompetensi sesuai divisi kerja dan jenjang karier pelayaran Anda.
               </p>
             </div>
 
-            {/* Filter Buttons */}
-            <div className="flex items-center gap-1 p-1 bg-white border border-slate-200/90 rounded-2xl self-start sm:self-auto shadow-2xs">
-              <button
-                type="button"
-                onClick={() => setActiveFilter('all')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
-                  activeFilter === 'all'
-                    ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
-              >
-                Semua (6)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('free')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
-                  activeFilter === 'free'
-                    ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
-              >
-                Gratis
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveFilter('specialist')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
-                  activeFilter === 'specialist'
-                    ? 'bg-gradient-to-r from-[#0284C7] to-[#0369A1] text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                }`}
-              >
-                Spesialisasi
-              </button>
-            </div>
+            {/* Minimal Architectural Filter Tabs */}
+            <Reveal delay={100}>
+              <div className="inline-flex items-center p-1 rounded-lg bg-zinc-200/60 border border-zinc-200/90 self-start">
+                {(
+                  [
+                    { id: 'all', label: 'Semua (6)' },
+                    { id: 'free', label: 'Gratis' },
+                    { id: 'specialist', label: 'Spesialisasi' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveFilter(tab.id)}
+                    className={`px-4 py-1.5 rounded-md text-xs font-medium transition-all ${
+                      activeFilter === tab.id
+                        ? 'bg-zinc-950 text-white shadow-xs'
+                        : 'text-zinc-600 hover:text-zinc-950'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </Reveal>
           </div>
 
-          {/* Cards Grid — Pixel-perfect & Balanced */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* 3-Column Editorial Package Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredTests.slice(0, 6).map((test, idx) => {
               const isFree = test.is_free || test.test_number === 1;
               const formattedName = test.test_name
                 ? test.test_name.replace(/marlint/gi, 'Marlins')
                 : `Marlins Test ${test.test_number}`;
+              const paddedNum = String(test.test_number).padStart(2, '0');
 
               return (
-                <div
-                  key={test.id}
-                  className={`scroll-reveal-scale stagger-${(idx % 3) + 1} relative rounded-[24px] p-6 border transition-all duration-300 flex flex-col justify-between h-full group bg-white ${
-                    isFree
-                      ? 'border-sky-300/90 shadow-[0_4px_20px_rgba(2,132,199,0.08)] hover:shadow-xl hover:border-[#0284C7] hover:-translate-y-1'
-                      : 'border-slate-200/90 shadow-[0_2px_12px_rgba(15,23,42,0.03)] hover:shadow-xl hover:border-sky-300 hover:-translate-y-1'
-                  }`}
-                >
-                  <div className="space-y-4">
-                    {/* Header Row: Badge & Price */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-[11px] font-extrabold">
-                          Paket #{test.test_number}
-                        </span>
-                        {isFree && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200/80 text-[10px] font-extrabold uppercase">
-                            <Sparkles className="w-3 h-3 text-amber-500" />
-                            Starter
-                          </span>
-                        )}
-                      </div>
-
-                      <span
-                        className={`text-xs font-extrabold px-3 py-1 rounded-lg border ${
-                          isFree
-                            ? 'text-emerald-700 bg-emerald-50 border-emerald-200/90'
-                            : 'text-[#0284C7] bg-sky-50 border-sky-200/80'
-                        }`}
-                      >
-                        {isFree ? 'GRATIS' : formatPriceIDR(test.price || 49000)}
-                      </span>
-                    </div>
-
-                    {/* Test Title & Description */}
-                    <div className="space-y-2">
-                      <h3 className="font-heading text-base font-extrabold text-slate-900 group-hover:text-[#0284C7] transition-colors leading-snug line-clamp-2 min-h-[44px]">
-                        {formattedName}
-                      </h3>
-                      <p className="text-xs text-slate-500 font-normal leading-relaxed line-clamp-2 min-h-[34px]">
-                        {test.description || 'Simulasi ujian standar Marlins untuk evaluasi kecakapan bahasa maritim.'}
-                      </p>
-                    </div>
-
-                    {/* Structured Specs Metric Box */}
-                    <div className="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50/90 border border-slate-100 text-center">
-                      <div className="flex flex-col items-center justify-center">
-                        <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-slate-400" />
-                          Durasi
-                        </span>
-                        <span className="text-xs font-extrabold text-slate-800">
-                          {test.duration || 60} Menit
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center justify-center border-x border-slate-200/60">
-                        <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1">
-                          <BookOpen className="w-3 h-3 text-slate-400" />
-                          Soal
-                        </span>
-                        <span className="text-xs font-extrabold text-slate-800">
-                          {test.total_questions || 60} Butir
-                        </span>
-                      </div>
-                      <div className="flex flex-col items-center justify-center">
-                        <span className="text-[10px] text-slate-400 font-medium flex items-center gap-1">
-                          <Award className="w-3 h-3 text-slate-400" />
-                          Passing
-                        </span>
-                        <span className="text-xs font-extrabold text-emerald-700">
-                          {test.passing_grade || 70}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Card Bottom CTA Button */}
-                  <div className="pt-4 mt-2">
-                    <Link
-                      href={`/student/test/${test.test_number}`}
-                      className={`w-full flex items-center justify-center gap-2 py-3 rounded-xl text-xs font-bold transition-all duration-200 shadow-xs hover:shadow-md cursor-pointer ${
-                        isFree
-                          ? 'text-white bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:opacity-95 hover:scale-[1.01] active:scale-[0.98]'
-                          : 'text-slate-800 bg-slate-100 hover:bg-[#0284C7] hover:text-white border border-slate-200/70 hover:border-transparent hover:scale-[1.01] active:scale-[0.98]'
-                      }`}
-                    >
-                      <span>{isFree ? 'Mulai Ujian Gratis' : 'Mulai Ujian'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Banner link to all 10 with Clean Styling */}
-          <div className="scroll-reveal p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left hover:border-sky-200 transition-colors">
-            <div className="space-y-0.5">
-              <span className="text-xs font-bold text-slate-900 flex items-center justify-center sm:justify-start gap-1.5">
-                <Sparkles className="w-4 h-4 text-[#0284C7]" />
-                <span>Tersedia 10 Paket Ujian Lengkap di Portal Siswa</span>
-              </span>
-              <p className="text-[11px] text-slate-500">
-                Akses katalog lengkap untuk persiapan wawancara kapal pesiar dan sertifikasi kompetensi.
-              </p>
-            </div>
-
-            <Link
-              href="/student/tests"
-              className="inline-flex items-center gap-1.5 px-4.5 py-2 rounded-xl bg-slate-100 hover:bg-[#0284C7] hover:text-white text-slate-800 text-xs font-bold transition-all duration-200 shrink-0"
-            >
-              <span>Lihat Semua (10 Paket)</span>
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          FAQ ACCORDION SECTION — Interactive, Smooth & Always Visible
-          ========================================================================= */}
-      <section className="py-16 sm:py-24 bg-white border-b border-slate-200/70">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="scroll-reveal text-center space-y-2 max-w-lg mx-auto">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-bold uppercase tracking-wider">
-              <HelpCircle className="w-3.5 h-3.5 text-[#0284C7]" />
-              <span>Tanya Jawab</span>
-            </div>
-            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-              Pertanyaan yang Sering Diajukan
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 font-normal">
-              Informasi lengkap seputar mekanisme asesmen dan validitas sertifikat Marlins.
-            </p>
-          </div>
-
-          <div className="scroll-reveal space-y-3.5">
-            {FAQS.map((faq, index) => {
-              const isOpen = openFaq === index;
-              return (
-                <div
-                  key={index}
-                  className={`rounded-2xl border transition-all duration-300 overflow-hidden ${
-                    isOpen
-                      ? 'bg-sky-50/40 border-sky-300/90 shadow-md shadow-sky-500/5 ring-1 ring-sky-300/30'
-                      : 'bg-white border-slate-200/80 hover:border-slate-300 hover:shadow-xs'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="w-full px-5 sm:px-6 py-4 sm:py-4.5 text-left flex items-center justify-between gap-4 cursor-pointer group select-none"
-                    aria-expanded={isOpen}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <span
-                        className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 transition-colors ${
-                          isOpen
-                            ? 'bg-[#0284C7] text-white shadow-xs'
-                            : 'bg-slate-100 text-slate-500 group-hover:bg-sky-50 group-hover:text-[#0284C7]'
-                        }`}
-                      >
-                        0{index + 1}
-                      </span>
-                      <span
-                        className={`text-xs sm:text-sm font-bold transition-colors ${
-                          isOpen ? 'text-[#0284C7]' : 'text-slate-900 group-hover:text-slate-950'
-                        }`}
-                      >
-                        {faq.q}
-                      </span>
-                    </div>
-                    <div
-                      className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${
-                        isOpen
-                          ? 'bg-sky-100 text-[#0284C7] rotate-180'
-                          : 'bg-slate-50 text-slate-400 group-hover:bg-slate-100 group-hover:text-slate-600'
-                      }`}
-                    >
-                      <ChevronDown className="w-4 h-4 transition-transform" />
-                    </div>
-                  </button>
-
-                  <div
-                    className={`transition-all duration-300 ease-in-out overflow-hidden ${
-                      isOpen ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                <Reveal key={test.id} delay={(idx % 3) * 80} className="h-full">
+                  <SpotlightCard
+                    tone="light"
+                    className={`h-full rounded-xl bg-white border transition-all duration-300 flex flex-col justify-between p-6 group ${
+                      isFree
+                        ? 'border-zinc-900 shadow-[0_8px_28px_-18px_rgba(9,9,11,0.22)]'
+                        : 'border-zinc-200/90 hover:border-zinc-400'
                     }`}
                   >
-                    <div className="px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-sky-100/80">
-                      <div className="flex items-start gap-2.5 pt-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <p>{faq.a}</p>
+                    <div className="space-y-5">
+                      {/* Top Index & Price Row */}
+                      <div className="flex items-center justify-between gap-2 pb-4 border-b border-zinc-100">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-zinc-950">
+                            {paddedNum}
+                          </span>
+                          <span className="text-zinc-300">/</span>
+                          <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-zinc-500">
+                            {isFree ? 'STARTER PACKAGE' : 'SPECIALIST'}
+                          </span>
+                        </div>
+
+                        <span
+                          className={`font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded border ${
+                            isFree
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                              : 'bg-zinc-50 text-zinc-800 border-zinc-200'
+                          }`}
+                        >
+                          {isFree ? 'GRATIS' : formatPriceIDR(test.price || 49000)}
+                        </span>
+                      </div>
+
+                      {/* Title & Description */}
+                      <div className="space-y-2">
+                        <h3 className="font-heading text-[17px] font-semibold text-zinc-950 leading-snug line-clamp-2 min-h-[46px] group-hover:text-signal-blue transition-colors">
+                          {formattedName}
+                        </h3>
+                        <p className="text-xs text-zinc-500 leading-relaxed line-clamp-2 min-h-[36px]">
+                          {test.description ||
+                            'Simulasi ujian standar Marlins untuk evaluasi kecakapan bahasa maritim.'}
+                        </p>
+                      </div>
+
+                      {/* Tabular Specs Strip */}
+                      <div className="grid grid-cols-3 border border-zinc-200/80 rounded-lg divide-x divide-zinc-200/80 bg-[#FAFAF8]">
+                        <div className="py-2.5 px-2 text-center">
+                          <span className="font-mono text-[10px] uppercase text-zinc-400 block">
+                            Durasi
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-zinc-900">
+                            {test.duration || 60}m
+                          </span>
+                        </div>
+                        <div className="py-2.5 px-2 text-center">
+                          <span className="font-mono text-[10px] uppercase text-zinc-400 block">
+                            Soal
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-zinc-900">
+                            {test.total_questions || 60}
+                          </span>
+                        </div>
+                        <div className="py-2.5 px-2 text-center">
+                          <span className="font-mono text-[10px] uppercase text-zinc-400 block">
+                            Passing
+                          </span>
+                          <span className="font-mono text-xs font-semibold text-emerald-700">
+                            {test.passing_grade || 70}%
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </div>
+
+                    {/* Action Button */}
+                    <div className="pt-5 mt-5 border-t border-zinc-100">
+                      <Link
+                        href={`/student/test/${test.test_number}`}
+                        data-cursor-label="START"
+                        className={`w-full inline-flex items-center justify-between px-4 py-2.5 rounded-lg text-xs font-medium transition-all ${
+                          isFree
+                            ? 'bg-zinc-950 text-white hover:bg-zinc-800'
+                            : 'bg-white text-zinc-900 border border-zinc-300 hover:bg-zinc-950 hover:text-white hover:border-zinc-950'
+                        }`}
+                      >
+                        <span>{isFree ? 'Mulai Ujian Gratis' : 'Mulai Asesmen'}</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </Link>
+                    </div>
+                  </SpotlightCard>
+                </Reveal>
               );
             })}
           </div>
+
+          {/* Full 10-Package Directory Link Bar */}
+          <Reveal>
+            <div className="p-5 sm:p-6 rounded-xl bg-white border border-zinc-200/90 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">
+                  <span>DIREKTORI LENGKAP</span>
+                  <span>·</span>
+                  <span className="text-zinc-900 font-semibold">10 PAKET TERSEDIA</span>
+                </div>
+                <p className="text-sm text-zinc-700">
+                  Akses seluruh 10 paket ujian Marlins untuk persiapan wawancara kapal pesiar dan sertifikasi kompetensi di Portal Siswa.
+                </p>
+              </div>
+              <Link
+                href="/student/tests"
+                data-cursor-label="EXPLORE"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium transition-colors shrink-0"
+              >
+                <span>Lihat Semua (10 Paket)</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* =========================================================================
-          VERIFICATION SPOTLIGHT — Executive Dark Oceanic Banner
+          04 / EDITORIAL FAQ — Asymmetric Sticky Layout & Smooth Grid Accordion
           ========================================================================= */}
-      <section className="py-16 sm:py-20 bg-[#F8FAFC]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <div className="scroll-reveal-scale relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] p-7 sm:p-11 text-white shadow-xl shadow-sky-950/15 flex flex-col md:flex-row items-center justify-between gap-6 sm:gap-8">
-            <div className="space-y-3 max-w-lg text-center md:text-left">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-cyan-200 text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Otentikasi Dokumen Resmi</span>
-              </div>
-              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-white leading-tight">
-                Verifikasi Keaslian Sertifikat Marlins
+      <section className="py-20 sm:py-28 bg-white border-b border-zinc-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+            {/* Left Sticky Column */}
+            <div className="lg:col-span-4 lg:sticky lg:top-24 self-start space-y-4">
+              <Reveal>
+                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 block">
+                  03 / INFORMASI UMUM
+                </span>
+              </Reveal>
+              <h2 className="font-heading text-3xl sm:text-4xl font-semibold text-zinc-950 tracking-[-0.03em]">
+                <RevealText>Pertanyaan yang Sering Diajukan</RevealText>
               </h2>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal">
-                Perusahaan pelayaran dan agensi pengawakan kapal (*crewing agencies*) dapat langsung memvalidasi keaslian dokumen kelulusan kandidat secara instan melalui sistem QR terpusat.
+              <p className="text-sm text-zinc-500 leading-relaxed">
+                Penjelasan resmi seputar mekanisme asesmen, komposisi 60 soal, batas kelulusan CEFR, dan otentikasi sertifikat digital.
               </p>
             </div>
 
-            <div className="shrink-0 w-full md:w-auto">
-              <Link
-                href="/verify"
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-2xl font-bold text-xs sm:text-sm text-slate-950 bg-white hover:bg-slate-100 shadow-lg transition-all duration-300 hover:scale-[1.03] active:scale-[0.98]"
-              >
-                <QrCode className="w-4 h-4 text-[#0284C7]" />
-                <span>Buka Portal Verifikasi</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+            {/* Right Hairline Accordion */}
+            <div className="lg:col-span-8 divide-y divide-zinc-200 border-y border-zinc-200">
+              {FAQS.map((faq, index) => {
+                const isOpen = openFaq === index;
+                return (
+                  <Reveal key={index} delay={index * 60}>
+                    <div className="py-5 sm:py-6">
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaq(isOpen ? null : index)}
+                        aria-expanded={isOpen}
+                        className="w-full flex items-start justify-between gap-6 text-left group"
+                      >
+                        <div className="flex items-baseline gap-4 sm:gap-5">
+                          <span className="font-mono text-xs text-zinc-400 shrink-0">
+                            0{index + 1}
+                          </span>
+                          <span
+                            className={`font-heading text-base sm:text-lg font-medium transition-colors ${
+                              isOpen ? 'text-zinc-950' : 'text-zinc-800 group-hover:text-zinc-950'
+                            }`}
+                          >
+                            {faq.q}
+                          </span>
+                        </div>
+                        <span
+                          className={`mt-1 w-7 h-7 rounded-full border border-zinc-200 flex items-center justify-center shrink-0 transition-all duration-300 ${
+                            isOpen
+                              ? 'bg-zinc-950 border-zinc-950 text-white rotate-45'
+                              : 'text-zinc-500 group-hover:border-zinc-900 group-hover:text-zinc-950'
+                          }`}
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </span>
+                      </button>
+
+                      {/* Smooth CSS Grid Row Collapse */}
+                      <div
+                        className="grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+                        style={{
+                          gridTemplateRows: isOpen ? '1fr' : '0fr',
+                          opacity: isOpen ? 1 : 0,
+                        }}
+                      >
+                        <div className="overflow-hidden">
+                          <p className="pl-8 sm:pl-9 pt-3.5 pr-4 text-sm text-zinc-600 leading-relaxed">
+                            {faq.a}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          FOOTER — Clean, Formal, Enterprise
+          05 / VERIFICATION SPOTLIGHT — Obsidian Institutional Banner
           ========================================================================= */}
-      <footer className="border-t border-slate-200 bg-white py-6 mt-auto">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 font-medium">
-          <Logo size="sm" showSubtitle={true} subtitleText="LTE Cruise Training Center" variant="dark" />
-          <p className="text-center sm:text-right">
-            &copy; {new Date().getFullYear()} LTE Cruise Training Center. Standardized Marlins Test System.
+      <section className="py-16 sm:py-24 bg-[#FAFAF8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <SpotlightCard
+              tone="dark"
+              data-cursor-theme="dark"
+              className="rounded-2xl bg-[#090A0D] bg-editorial-grid-dark border border-zinc-800 p-8 sm:p-12 lg:p-14 text-white"
+            >
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div className="lg:col-span-8 space-y-4">
+                  <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-400">
+                    <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                    <span>04 / OTENTIKASI DOKUMEN RESMI</span>
+                  </div>
+                  <h2 className="font-heading text-2xl sm:text-4xl font-semibold text-white tracking-[-0.03em] leading-tight">
+                    Verifikasi Keaslian Sertifikat Marlins Secara Instan
+                  </h2>
+                  <p className="text-sm text-zinc-400 leading-relaxed max-w-2xl">
+                    Perusahaan pelayaran dan agensi pengawakan kapal (crewing agencies) dapat memvalidasi keaslian dokumen kelulusan kandidat melalui nomor sertifikat atau pemindaian QR Code terpusat.
+                  </p>
+                </div>
+
+                <div className="lg:col-span-4 flex lg:justify-end">
+                  <Magnetic>
+                    <Link
+                      href="/verify"
+                      data-cursor-label="VERIFY"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-lg bg-white hover:bg-zinc-200 text-zinc-950 text-[13px] font-medium transition-colors"
+                    >
+                      <QrCode className="w-4 h-4" />
+                      <span>Buka Portal Verifikasi</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </Link>
+                  </Magnetic>
+                </div>
+              </div>
+            </SpotlightCard>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          FOOTER — Clean Architectural Institution Footer
+          ========================================================================= */}
+      <footer className="border-t border-zinc-200/90 bg-white mt-auto">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <Logo
+            size="sm"
+            showSubtitle={true}
+            subtitleText="LTE Cruise Training Center"
+            variant="dark"
+          />
+
+          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-zinc-500">
+            <Link href="/#features" className="hover:text-zinc-950 transition-colors">
+              Standar Evaluasi
+            </Link>
+            <Link href="/#tests" className="hover:text-zinc-950 transition-colors">
+              Paket Ujian
+            </Link>
+            <Link href="/verify" className="hover:text-zinc-950 transition-colors">
+              Verifikasi Sertifikat
+            </Link>
+            <Link href="/login" className="hover:text-zinc-950 transition-colors">
+              Portal Masuk
+            </Link>
+          </div>
+
+          <p className="font-mono text-[11px] text-zinc-400">
+            &copy; {new Date().getFullYear()} LTE Cruise · Standardized Marlins Test
           </p>
         </div>
       </footer>

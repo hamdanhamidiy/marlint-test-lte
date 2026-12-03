@@ -14,7 +14,6 @@ import {
   User,
   LogOut,
   X,
-  Sparkles,
 } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import { useAuth } from '@/lib/context/AuthContext';
@@ -28,50 +27,30 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   const { signOut } = useAuth();
 
   const mainNav = [
-    {
-      name: 'Dashboard',
-      href: '/student/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      name: 'Paket Ujian',
-      href: '/student/tests',
-      icon: FileCheck2,
-    },
-    {
-      name: 'Sertifikat Resmi',
-      href: '/student/certificates',
-      icon: Award,
-    },
-    {
-      name: 'Jenjang CEFR',
-      href: '/student/level',
-      icon: TrendingUp,
-    },
-    {
-      name: 'Riwayat Nilai',
-      href: '/student/history',
-      icon: History,
-    },
-    {
-      name: 'Materi SMCP',
-      href: '/student/articles',
-      icon: BookOpen,
-      badge: 'Baru',
-    },
+    { name: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
+    { name: 'Paket Ujian', href: '/student/tests', icon: FileCheck2 },
+    { name: 'Sertifikat Resmi', href: '/student/certificates', icon: Award },
+    { name: 'Jenjang CEFR', href: '/student/level', icon: TrendingUp },
+    { name: 'Riwayat Nilai', href: '/student/history', icon: History },
+    { name: 'Materi SMCP', href: '/student/articles', icon: BookOpen, badge: 'NEW' },
+  ];
+
+  const secondaryNav = [
+    { name: 'Aktivasi Token', href: '/student/redeem', icon: KeyRound },
+    { name: 'Profil Pelaut', href: '/student/profile', icon: User },
   ];
 
   return (
-    <aside className="w-full sm:w-64 bg-white/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-5 border-r border-slate-200/80 select-none h-full overflow-y-auto shrink-0 font-sans shadow-xs">
-      <div className="space-y-6">
-        {/* Brand Logo & Mobile Close Button */}
-        <div className="flex items-center justify-between px-1 pt-1 pb-1">
-          <Logo size="md" showSubtitle={true} subtitleText="LTE Cruise Training Center" href="/student/dashboard" />
+    <aside className="w-64 bg-white flex flex-col justify-between p-4 sm:p-5 border-r border-zinc-200/80 select-none h-full overflow-y-auto shrink-0 font-sans">
+      <div className="space-y-7">
+        {/* Brand Logo & Mobile Close */}
+        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-zinc-100">
+          <Logo size="sm" showSubtitle={true} subtitleText="LTE Cruise" href="/student/dashboard" />
           {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+              className="lg:hidden p-1.5 rounded-lg border border-zinc-200 text-zinc-600 hover:text-zinc-950 transition-colors"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -80,15 +59,14 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         </div>
 
         {/* Main Navigation */}
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between px-3 mb-2">
-            <span className="text-[10px] font-extrabold text-slate-400 tracking-wider uppercase">
+        <div className="space-y-2">
+          <div className="px-2.5">
+            <span className="font-mono text-[10px] font-medium text-zinc-400 tracking-[0.14em] uppercase">
               Menu Utama
             </span>
-            <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7]/40" />
           </div>
 
-          <nav className="space-y-1">
+          <nav className="space-y-0.5">
             {mainNav.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -101,31 +79,26 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   key={item.name}
                   href={item.href}
                   onClick={onCloseMobile}
-                  className={`group relative flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all duration-200 ease-out active:scale-[0.98] ${
+                  className={`group flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] text-white shadow-md shadow-sky-500/25 translate-x-1'
-                      : 'text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/80 hover:translate-x-1.5'
+                      ? 'bg-zinc-950 text-white'
+                      : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
                   }`}
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2.5">
                     <Icon
-                      className={`w-4 h-4 transition-all duration-200 ${
-                        isActive
-                          ? 'text-cyan-200'
-                          : 'text-slate-400 group-hover:text-[#0284C7] group-hover:scale-110'
+                      className={`w-4 h-4 transition-colors ${
+                        isActive ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-900'
                       }`}
                     />
-                    <span className="tracking-tight">{item.name}</span>
+                    <span>{item.name}</span>
                   </div>
 
-                  {/* Active glowing indicator or badge */}
-                  {isActive ? (
-                    <span className="w-2 h-2 rounded-full bg-cyan-300 shadow-xs shadow-cyan-300/80 animate-pulse" />
-                  ) : item.badge ? (
-                    <span className="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-xs group-hover:scale-105 transition-transform">
+                  {item.badge && !isActive && (
+                    <span className="font-mono text-[9px] font-semibold px-1.5 py-0.5 rounded border border-zinc-200 bg-zinc-50 text-zinc-600">
                       {item.badge}
                     </span>
-                  ) : null}
+                  )}
                 </Link>
               );
             })}
@@ -134,41 +107,50 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
       </div>
 
       {/* Settings & Logout */}
-      <div className="space-y-1.5 pt-4 border-t border-slate-100">
-        <div className="px-3 mb-1">
-          <span className="text-[10px] font-extrabold text-slate-400 tracking-wider uppercase">
+      <div className="space-y-2 pt-5 border-t border-zinc-100">
+        <div className="px-2.5">
+          <span className="font-mono text-[10px] font-medium text-zinc-400 tracking-[0.14em] uppercase">
             Pengaturan
           </span>
         </div>
 
-        <Link
-          href="/student/redeem"
-          onClick={onCloseMobile}
-          className="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:text-amber-600 hover:bg-amber-50/70 hover:translate-x-1.5 transition-all duration-200 ease-out"
-        >
-          <KeyRound className="w-4 h-4 text-slate-400 group-hover:text-amber-600 group-hover:scale-110 transition-all" />
-          <span>Aktivasi Token</span>
-        </Link>
+        <nav className="space-y-0.5">
+          {secondaryNav.map((item) => {
+            const Icon = item.icon;
+            const isActive = pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={onCloseMobile}
+                className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                  isActive
+                    ? 'bg-zinc-950 text-white'
+                    : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100/80'
+                }`}
+              >
+                <Icon
+                  className={`w-4 h-4 transition-colors ${
+                    isActive ? 'text-white' : 'text-zinc-400 group-hover:text-zinc-900'
+                  }`}
+                />
+                <span>{item.name}</span>
+              </Link>
+            );
+          })}
 
-        <Link
-          href="/student/profile"
-          onClick={onCloseMobile}
-          className="group flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-slate-600 hover:text-[#0284C7] hover:bg-sky-50/80 hover:translate-x-1.5 transition-all duration-200 ease-out"
-        >
-          <User className="w-4 h-4 text-slate-400 group-hover:text-[#0284C7] group-hover:scale-110 transition-all" />
-          <span>Profil Pelaut</span>
-        </Link>
-
-        <button
-          onClick={() => {
-            if (onCloseMobile) onCloseMobile();
-            signOut();
-          }}
-          className="group w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold text-rose-600 hover:bg-rose-50 hover:translate-x-1.5 transition-all duration-200 ease-out text-left cursor-pointer mt-1"
-        >
-          <LogOut className="w-4 h-4 text-rose-500 group-hover:scale-110 transition-transform" />
-          <span>Keluar Akun</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => {
+              if (onCloseMobile) onCloseMobile();
+              signOut();
+            }}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left mt-1"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Keluar Akun</span>
+          </button>
+        </nav>
       </div>
     </aside>
   );

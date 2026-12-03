@@ -2,17 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  Award,
-  TrendingUp,
-  ArrowRight,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  ExternalLink,
-  Sparkles,
-  Info,
-} from 'lucide-react';
+import { TrendingUp, ArrowRight, ShieldCheck, Info } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import StatusDetailModal from './StatusDetailModal';
 
@@ -32,37 +22,31 @@ export default function RightStatsPanel({
   const levelCode = (profile?.level_code || 'A1').toUpperCase();
   const isPassedSTCW = scoreAverage >= 70;
 
-  // Competency score bars for maritime English skills
   const chartBars = [
-    { label: 'Grammar', value: 75, color: 'from-slate-700 to-slate-900', keyCategory: false },
-    { label: 'Listen', value: 85, color: 'from-[#0284C7] to-[#0369A1]', keyCategory: true },
-    { label: 'Vocab', value: 65, color: 'from-slate-700 to-slate-900', keyCategory: false },
-    { label: 'SMCP', value: 90, color: 'from-emerald-500 to-teal-700', keyCategory: true },
-    { label: 'Read', value: 70, color: 'from-slate-700 to-slate-900', keyCategory: false },
+    { label: 'Gram', value: 75, keyCategory: false },
+    { label: 'List', value: 85, keyCategory: true },
+    { label: 'Vocab', value: 65, keyCategory: false },
+    { label: 'SMCP', value: 90, keyCategory: true },
+    { label: 'Read', value: 70, keyCategory: false },
   ];
 
   return (
     <>
-      <aside className="w-full lg:w-72 xl:w-80 space-y-3.5 sm:space-y-4 select-none shrink-0 font-sans">
-        
-        {/* Widget 1: Status Sertifikasi & Kualifikasi Pelaut (Modern Executive Card) */}
-        <div className="bg-white rounded-2xl sm:rounded-[24px] p-4 sm:p-5 border border-slate-200/90 space-y-3 sm:space-y-3.5 shadow-2xs hover-lift relative overflow-hidden">
-          {/* Subtle Ambient Accent Top Bar */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C]" />
-
-          {/* Header Row */}
-          <div className="flex items-center justify-between gap-2 pt-0.5">
-            <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-[#0284C7]" />
-              <h3 className="text-xs font-extrabold text-slate-950 uppercase tracking-wider">
+      <aside className="w-full lg:w-72 xl:w-80 space-y-4 select-none shrink-0 font-sans">
+        {/* Widget 1: Status Sertifikasi & Kualifikasi Pelaut */}
+        <div className="bg-white rounded-xl p-5 border border-zinc-200/90 space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-zinc-900" />
+              <h3 className="font-mono text-[11px] font-semibold text-zinc-950 uppercase tracking-[0.12em]">
                 Status Sertifikasi
               </h3>
             </div>
-            
+
             <button
               type="button"
               onClick={() => setIsStatusModalOpen(true)}
-              className="text-[11px] font-bold text-[#0284C7] hover:text-[#0369A1] inline-flex items-center gap-0.5 cursor-pointer transition-colors"
+              className="text-[11px] font-medium text-zinc-500 hover:text-zinc-950 inline-flex items-center gap-1 transition-colors"
               title="Lihat Rincian Status"
             >
               <span>Detail</span>
@@ -70,52 +54,46 @@ export default function RightStatsPanel({
             </button>
           </div>
 
-          {/* Live Status Badge Container */}
-          <div className="p-3 sm:p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 space-y-2.5 sm:space-y-3">
-            
-            {/* Live Indicator Strip */}
+          <div className="p-3.5 rounded-lg bg-[#FAFAF8] border border-zinc-200/80 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80 text-[10px] font-extrabold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Terverifikasi & Aktif</span>
+              <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-emerald-700">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                <span>Terverifikasi</span>
               </div>
-              
-              <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 shadow-2xs">
+              <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-white border border-zinc-200 text-zinc-700">
                 STCW 2010
               </span>
             </div>
 
-            {/* Standard & Threshold Details */}
-            <div className="space-y-1.5 pt-1 border-t border-slate-200/60">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium text-[11px]">Standar Kelulusan:</span>
-                <span className={`font-bold px-2 py-0.5 rounded-md text-[10px] ${
-                  isPassedSTCW
-                    ? 'bg-emerald-100/80 text-emerald-800'
-                    : 'bg-amber-100/80 text-amber-800'
-                }`}>
-                  Passing 70%
+            <div className="space-y-2 pt-2 border-t border-zinc-200/70 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500">Standar Kelulusan</span>
+                <span
+                  className={`font-mono font-semibold text-[11px] ${
+                    isPassedSTCW ? 'text-emerald-700' : 'text-amber-700'
+                  }`}
+                >
+                  PASS 70%
                 </span>
               </div>
 
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500 font-medium text-[11px]">Jenjang Kemahiran:</span>
-                <span className="font-extrabold text-[#0284C7] text-xs">
-                  Level {levelCode} Operational
+              <div className="flex items-center justify-between">
+                <span className="text-zinc-500">Jenjang Kemahiran</span>
+                <span className="font-mono font-semibold text-zinc-950 text-xs">
+                  CEFR {levelCode}
                 </span>
               </div>
             </div>
 
-            {/* Progress status meter */}
-            <div className="space-y-1 pt-1">
-              <div className="flex items-center justify-between text-[10px] text-slate-500">
-                <span>Rata-Rata Asesmen</span>
-                <span className="font-bold text-slate-900">{scoreAverage}%</span>
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500">
+                <span>RATA-RATA SKOR</span>
+                <span className="font-semibold text-zinc-950">{scoreAverage}%</span>
               </div>
-              <div className="w-full h-1.5 rounded-full bg-slate-200 overflow-hidden">
+              <div className="w-full h-1.5 rounded-full bg-zinc-200 overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${
-                    isPassedSTCW ? 'bg-gradient-to-r from-emerald-500 to-[#0284C7]' : 'bg-gradient-to-r from-amber-500 to-[#0284C7]'
+                    isPassedSTCW ? 'bg-zinc-950' : 'bg-amber-600'
                   }`}
                   style={{ width: `${Math.min(scoreAverage, 100)}%` }}
                 />
@@ -123,47 +101,44 @@ export default function RightStatsPanel({
             </div>
           </div>
 
-          {/* Quick Action Buttons */}
-          <div className="space-y-2 pt-0.5">
+          <div className="space-y-2">
             <button
               type="button"
               onClick={() => setIsStatusModalOpen(true)}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-[#0B192C] hover:from-[#0369A1] hover:to-[#075985] text-white text-xs font-bold transition-all shadow-md shadow-sky-500/20 hover:scale-[1.01] active:scale-[0.99] cursor-pointer group"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-medium transition-colors group"
             >
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-3.5 h-3.5 text-cyan-300" />
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="w-3.5 h-3.5 text-zinc-400" />
                 <span>Rincian Status Pelaut</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-white/80 group-hover:translate-x-0.5 transition-transform" />
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
             </button>
 
             <Link
               href="/student/level"
-              className="w-full flex items-center justify-between px-3.5 py-2 rounded-xl border border-slate-200/90 hover:bg-sky-50/50 hover:border-sky-300 transition-all text-xs font-bold text-slate-700 hover:text-[#0284C7] shadow-2xs group"
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-lg border border-zinc-200 hover:border-zinc-900 bg-white transition-colors text-xs font-medium text-zinc-700 hover:text-zinc-950 group"
             >
-              <div className="flex items-center gap-2">
-                <TrendingUp className="w-3.5 h-3.5 text-[#0284C7]" />
-                <span className="group-hover:text-[#0284C7] transition-colors">Matriks Jenjang CEFR</span>
-              </div>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition-all" />
+              <span className="flex items-center gap-2">
+                <TrendingUp className="w-3.5 h-3.5 text-zinc-500" />
+                <span>Matriks Jenjang CEFR</span>
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:text-zinc-950 group-hover:translate-x-0.5 transition-all" />
             </Link>
           </div>
         </div>
 
-        {/* Widget 2: Maritime Competency Chart Widget (Clean & Modern Bar Chart) */}
-        <div className="bg-white rounded-2xl sm:rounded-[24px] p-4 sm:p-5 border border-slate-200/90 space-y-3 shadow-2xs hover-lift">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-[#0284C7]" />
-              <span className="text-xs font-extrabold text-slate-950 tracking-tight">Kompetensi Maritim</span>
-            </div>
-            <span className="text-[10px] text-emerald-700 font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200">
-              {scoreAverage}% Rata-rata
+        {/* Widget 2: Maritime Competency Chart */}
+        <div className="bg-white rounded-xl p-5 border border-zinc-200/90 space-y-4">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-zinc-100">
+            <span className="font-mono text-[11px] font-semibold text-zinc-950 uppercase tracking-[0.12em]">
+              Kompetensi Maritim
+            </span>
+            <span className="font-mono text-[11px] font-semibold text-emerald-700">
+              {scoreAverage}% AVG
             </span>
           </div>
 
-          {/* Dynamic Visual Bar Chart with Smooth Transitions */}
-          <div className="h-24 flex items-end justify-between px-1 pt-2">
+          <div className="h-24 flex items-end justify-between px-1 pt-3">
             <div className="w-full flex items-end justify-around h-full gap-2">
               {chartBars.map((bar, idx) => {
                 const isHovered = activeHoverBar === idx;
@@ -172,24 +147,24 @@ export default function RightStatsPanel({
                     key={idx}
                     onMouseEnter={() => setActiveHoverBar(idx)}
                     onMouseLeave={() => setActiveHoverBar(null)}
-                    className="flex-1 flex flex-col items-center justify-end h-full group relative cursor-pointer"
+                    className="flex-1 flex flex-col items-center justify-end h-full relative"
                   >
-                    {/* Tooltip on hover */}
                     <span
-                      className={`transition-all duration-150 absolute -top-6 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md shadow-md pointer-events-none z-20 ${
+                      className={`transition-all duration-150 absolute -top-6 font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded pointer-events-none z-20 ${
                         isHovered
-                          ? 'opacity-100 -translate-y-0.5 bg-slate-950 text-white'
-                          : 'opacity-0 bg-slate-950 text-white'
+                          ? 'opacity-100 -translate-y-0.5 bg-zinc-950 text-white'
+                          : 'opacity-0 bg-zinc-950 text-white'
                       }`}
                     >
                       {bar.value}%
                     </span>
 
-                    {/* Animated colored bar */}
                     <div
-                      className={`w-full max-w-[22px] rounded-t-md bg-gradient-to-t transition-all duration-300 ${bar.color} ${
-                        isHovered ? 'scale-105 shadow-sm' : 'opacity-90'
-                      }`}
+                      className={`w-full max-w-[20px] rounded-t-sm transition-all duration-300 ${
+                        bar.keyCategory
+                          ? 'bg-zinc-950'
+                          : 'bg-zinc-300 hover:bg-zinc-500'
+                      } ${isHovered ? 'opacity-100' : 'opacity-90'}`}
                       style={{ height: `${bar.value}%` }}
                     />
                   </div>
@@ -198,13 +173,12 @@ export default function RightStatsPanel({
             </div>
           </div>
 
-          {/* X-axis competency labels */}
-          <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold px-0.5 pt-2 border-t border-slate-100">
+          <div className="flex items-center justify-between font-mono text-[10px] text-zinc-500 pt-2.5 border-t border-zinc-100">
             {chartBars.map((bar, idx) => (
               <span
                 key={idx}
-                className={`text-center flex-1 transition-colors ${
-                  bar.keyCategory ? 'font-extrabold text-slate-900' : 'font-medium text-slate-500'
+                className={`text-center flex-1 ${
+                  bar.keyCategory ? 'font-semibold text-zinc-950' : 'text-zinc-400'
                 }`}
               >
                 {bar.label}
@@ -212,10 +186,8 @@ export default function RightStatsPanel({
             ))}
           </div>
         </div>
-
       </aside>
 
-      {/* Status Detail Modal */}
       <StatusDetailModal
         isOpen={isStatusModalOpen}
         onClose={() => setIsStatusModalOpen(false)}

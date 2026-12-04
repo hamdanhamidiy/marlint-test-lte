@@ -50,8 +50,8 @@ export default function AdminSidebar({
   const subtitleText = isSuperAdminRole
     ? 'Master Control'
     : isInstructorRole
-    ? 'Instructor Portal'
-    : 'Control Center';
+      ? 'Instructor Portal'
+      : 'Control Center';
 
   const sidebarContent = (
     <aside className="w-[248px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between px-4 py-5 select-none font-sans h-full overflow-y-auto">
@@ -68,7 +68,7 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#081B32] transition-colors"
+              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#0A1A36] transition-colors"
               aria-label="Tutup menu"
             >
               <X className="w-4 h-4" />
@@ -133,15 +133,15 @@ export default function AdminSidebar({
 
         <div className="px-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#081B32] truncate">
+            <p className="text-xs font-semibold text-[#0A1A36] truncate">
               {profile?.full_name || 'Staff Marlins'}
             </p>
-            <p className="text-[11px] font-medium text-[#0284C7] mt-0.5">
+            <p className="text-[11px] font-medium text-[#0B56B3] mt-0.5">
               {profile?.role === 'instructor'
                 ? 'Instruktur'
                 : profile?.role === 'super_admin'
-                ? 'Super Admin'
-                : profile?.role || 'Admin'}
+                  ? 'Super Admin'
+                  : profile?.role || 'Admin'}
             </p>
           </div>
           <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" title="Online" />

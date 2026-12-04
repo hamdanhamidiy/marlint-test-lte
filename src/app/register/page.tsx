@@ -55,7 +55,7 @@ export default function RegisterPage() {
       {/* Left Photographic Maritime Navy Panel */}
       <aside
         data-cursor-theme="dark"
-        className="hidden lg:flex lg:col-span-5 relative bg-[#0A1A36] text-white p-10 xl:p-14 flex-col justify-between overflow-hidden"
+        className="hidden lg:flex lg:col-span-5 relative bg-[#081B32] text-white p-10 xl:p-14 flex-col justify-between overflow-hidden"
       >
         <div aria-hidden="true" className="absolute inset-0">
           <img
@@ -63,7 +63,7 @@ export default function RegisterPage() {
             alt=""
             className="w-full h-full object-cover opacity-35"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#071226]/92 via-[#0A1A36]/82 to-[#071226]/95" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#071226]/92 via-[#081B32]/82 to-[#071226]/95" />
         </div>
 
         <div className="relative z-10 flex items-center justify-between">
@@ -112,7 +112,7 @@ export default function RegisterPage() {
           </div>
           <Link
             href="/"
-            className="editorial-link inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#0B56B3] transition-colors ml-auto"
+            className="editorial-link inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#0284C7] transition-colors ml-auto"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Beranda</span>
@@ -121,11 +121,11 @@ export default function RegisterPage() {
 
         <div className="w-full max-w-[440px] mx-auto my-auto py-8 animate-page-enter space-y-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0B56B3]">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7]">
               <ShieldCheck className="w-4 h-4" />
               <span>Registrasi Pelaut Resmi</span>
             </div>
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#0A1A36] tracking-[-0.025em]">
+            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#081B32] tracking-[-0.025em]">
               Daftar Akun Baru
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">
@@ -153,7 +153,7 @@ export default function RegisterPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-2 focus:ring-[#0B56B3]/15 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
                 />
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function RegisterPage() {
                   placeholder="Contoh: F&B Service, Cabin Steward, Culinary, Guest Service"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-2 focus:ring-[#0B56B3]/15 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
                 />
               </div>
             </div>
@@ -184,7 +184,7 @@ export default function RegisterPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-2 focus:ring-[#0B56B3]/15 transition-all"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
                 />
               </div>
             </div>
@@ -200,7 +200,7 @@ export default function RegisterPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-2 focus:ring-[#0B56B3]/15 transition-all"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-sm text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
                 />
                 <button
                   type="button"
@@ -217,7 +217,7 @@ export default function RegisterPage() {
               type="submit"
               disabled={loading}
               data-cursor-label="REGISTER"
-              className="w-full py-3 rounded-lg font-semibold text-sm text-white bg-[#0B56B3] hover:bg-[#08428C] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
+              className="w-full py-3 rounded-lg font-semibold text-sm text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 mt-2"
             >
               <span>{loading ? 'Mendaftarkan Akun...' : 'Daftar Akun Sekarang'}</span>
               <ArrowRight className="w-4 h-4" />
@@ -228,7 +228,7 @@ export default function RegisterPage() {
             <span>Sudah memiliki akun?</span>
             <Link
               href="/login"
-              className="editorial-link font-semibold text-[#0B56B3] hover:text-[#08428C] transition-colors"
+              className="editorial-link font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors"
             >
               Masuk di sini
             </Link>

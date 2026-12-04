@@ -50,7 +50,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#0A1A36] transition-colors"
+              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#081B32] transition-colors"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -81,21 +81,21 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   onClick={onCloseMobile}
                   className={`group flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#0B56B3] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70'
+                      ? 'bg-[#0284C7] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <Icon
                       className={`w-4 h-4 transition-colors ${
-                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0B56B3]'
+                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0284C7]'
                       }`}
                     />
                     <span>{item.name}</span>
                   </div>
 
                   {item.badge && !isActive && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE]">
+                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#0284C7] border border-[#BFDBFE]">
                       {item.badge}
                     </span>
                   )}
@@ -125,13 +125,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                 onClick={onCloseMobile}
                 className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
                   isActive
-                    ? 'bg-[#0B56B3] text-white font-semibold'
-                    : 'text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70'
+                    ? 'bg-[#0284C7] text-white font-semibold'
+                    : 'text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70'
                 }`}
               >
                 <Icon
                   className={`w-4 h-4 transition-colors ${
-                    isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0B56B3]'
+                    isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0284C7]'
                   }`}
                 />
                 <span>{item.name}</span>

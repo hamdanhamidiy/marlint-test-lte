@@ -1,14 +1,19 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 /**
- * Precision top scroll-progress hairline bar in LTE Cruise Royal Blue.
+ * Precision top scroll-progress hairline bar — scoped strictly to public routes.
  */
 export function ScrollProgressBar() {
+  const pathname = usePathname();
   const barRef = useRef<HTMLDivElement>(null);
+  const isPublicRoute = pathname === '/' || pathname === '/verify';
 
   useEffect(() => {
+    if (!isPublicRoute) return;
+
     let rafId: number | null = null;
 
     const update = () => {
@@ -39,7 +44,9 @@ export function ScrollProgressBar() {
       window.removeEventListener('resize', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [isPublicRoute]);
+
+  if (!isPublicRoute) return null;
 
   return (
     <div
@@ -48,7 +55,7 @@ export function ScrollProgressBar() {
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-[#0B56B3] transition-opacity duration-200 will-change-transform"
+        className="h-full w-full origin-left bg-[#0284C7] transition-opacity duration-200 will-change-transform"
         style={{ transform: 'scaleX(0)', opacity: 0 }}
       />
     </div>
@@ -67,7 +74,7 @@ export function Reveal({
   children,
   className = '',
   delay = 0,
-  y = 22,
+  y = 20,
   once = true,
 }: RevealProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -94,7 +101,7 @@ export function Reveal({
           }
         });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -28px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
     );
 
     observer.observe(el);
@@ -108,7 +115,7 @@ export function Reveal({
       style={{
         opacity: visible ? 1 : 0,
         transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${y}px, 0)`,
-        transition: `opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.72s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+        transition: `opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 0.68s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
         willChange: 'transform, opacity',
       }}
     >
@@ -158,7 +165,7 @@ export function RevealText({ children, className = '', delay = 0 }: RevealTextPr
         style={{
           transform: visible ? 'translate3d(0, 0%, 0)' : 'translate3d(0, 108%, 0)',
           opacity: visible ? 1 : 0,
-          transition: `transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+          transition: `transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
         }}
       >
         {children}
@@ -173,13 +180,14 @@ interface MagneticProps {
   strength?: number;
 }
 
-export function Magnetic({ children, className = '', strength = 0.16 }: MagneticProps) {
+export function Magnetic({ children, className = '', strength = 0.15 }: MagneticProps) {
   const ref = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = ref.current;
     if (!el) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
 
     const rect = el.getBoundingClientRect();
     const x = (e.clientX - rect.left - rect.width / 2) * strength;
@@ -236,8 +244,8 @@ export function SpotlightCard({
 
   const gradient =
     tone === 'dark'
-      ? `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(56,189,248,0.10), transparent 65%)`
-      : `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(11,86,179,0.05), transparent 65%)`;
+      ? `radial-gradient(400px circle at ${coords.x}px ${coords.y}px, rgba(56,189,248,0.09), transparent 65%)`
+      : `radial-gradient(400px circle at ${coords.x}px ${coords.y}px, rgba(2,132,199,0.045), transparent 65%)`;
 
   return (
     <div
@@ -274,8 +282,8 @@ export function KineticMarquee({ items, dark = false, className = '' }: KineticM
       data-cursor-theme={dark ? 'dark' : 'light'}
       className={`relative overflow-hidden border-y select-none ${
         dark
-          ? 'bg-[#0A1A36] border-white/10 text-blue-100/75'
-          : 'bg-[#EEF3FA] border-slate-200 text-slate-600'
+          ? 'bg-[#081B32] border-white/10 text-slate-300'
+          : 'bg-[#F6F8FB] border-slate-200 text-slate-600'
       } ${className}`}
     >
       <div className="flex w-max animate-marquee hover:[animation-play-state:paused] py-3.5">
@@ -287,63 +295,12 @@ export function KineticMarquee({ items, dark = false, className = '' }: KineticM
             <span>{item}</span>
             <span
               className={`h-1 w-1 rounded-full ${
-                dark ? 'bg-[#008CD2]' : 'bg-[#0B56B3]'
+                dark ? 'bg-[#0284C7]' : 'bg-[#0284C7]'
               }`}
             />
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-interface ParallaxDepthProps {
-  children: React.ReactNode;
-  speed?: number;
-  className?: string;
-}
-
-export function ParallaxDepth({
-  children,
-  speed = 0.06,
-  className = '',
-}: ParallaxDepthProps) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    let rafId: number | null = null;
-
-    const update = () => {
-      const rect = el.getBoundingClientRect();
-      const viewportCenter = window.innerHeight / 2;
-      const elCenter = rect.top + rect.height / 2;
-      const offset = (elCenter - viewportCenter) * speed;
-      const clamped = Math.max(-32, Math.min(32, offset));
-      el.style.transform = `translate3d(0, ${clamped.toFixed(1)}px, 0)`;
-      rafId = null;
-    };
-
-    const onScroll = () => {
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(update);
-      }
-    };
-
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== null) window.cancelAnimationFrame(rafId);
-    };
-  }, [speed]);
-
-  return (
-    <div ref={ref} className={`will-change-transform ${className}`}>
-      {children}
     </div>
   );
 }

@@ -970,10 +970,10 @@ export default function TestTakingPage() {
             <div className="h-4 w-px bg-slate-200 hidden sm:block" />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <span className="hidden md:inline-block px-2 py-0.5 rounded bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE] text-[10px] font-semibold uppercase tracking-wider">
+                <span className="hidden md:inline-block px-2 py-0.5 rounded bg-[#EFF6FF] text-[#0284C7] border border-[#BFDBFE] text-[10px] font-semibold uppercase tracking-wider">
                   IMO STCW
                 </span>
-                <h1 className="font-heading text-xs sm:text-sm font-semibold text-[#0A1A36] truncate" title={attempt.test_name}>
+                <h1 className="font-heading text-xs sm:text-sm font-semibold text-[#081B32] truncate" title={attempt.test_name}>
                   {attempt.test_name || 'Marlins Test'}
                 </h1>
               </div>
@@ -982,7 +982,7 @@ export default function TestTakingPage() {
 
           {/* Right: Stopwatch, Navigator Button & Exit */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-[#0A1A36] font-mono text-xs sm:text-[13px] font-semibold tabular-nums">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F8FAFC] border border-slate-200 text-[#081B32] font-mono text-xs sm:text-[13px] font-semibold tabular-nums">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <Clock className="w-3.5 h-3.5 text-slate-400" />
               <span>{formatStopwatch(elapsedSeconds)}</span>
@@ -991,11 +991,11 @@ export default function TestTakingPage() {
             <button
               type="button"
               onClick={() => setNavigatorModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#0B56B3] text-xs font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#0284C7] text-xs font-semibold transition-colors cursor-pointer"
             >
               <Grid className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Daftar Soal</span>
-              <span className="px-1.5 py-0.5 rounded bg-[#0B56B3] text-white text-[10px] font-semibold tabular-nums">
+              <span className="px-1.5 py-0.5 rounded bg-[#0284C7] text-white text-[10px] font-semibold tabular-nums">
                 {answeredCount}/{totalQuestionsCount}
               </span>
             </button>
@@ -1020,7 +1020,7 @@ export default function TestTakingPage() {
             {/* Question Header */}
             <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="px-3 py-1 rounded-md bg-[#0A1A36] text-white text-xs font-semibold tabular-nums">
+                <span className="px-3 py-1 rounded-md bg-[#081B32] text-white text-xs font-semibold tabular-nums">
                   Soal {currentIndex + 1}
                 </span>
 
@@ -1037,7 +1037,7 @@ export default function TestTakingPage() {
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer border ${
                   flaggedQuestions.has(currentIndex)
                     ? 'bg-amber-50 text-amber-800 border-amber-300 font-semibold'
-                    : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-[#0A1A36] border-slate-200'
+                    : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-[#081B32] border-slate-200'
                 }`}
               >
                 <Flag className={`w-3.5 h-3.5 ${flaggedQuestions.has(currentIndex) ? 'fill-amber-600 text-amber-600' : ''}`} />
@@ -1047,7 +1047,7 @@ export default function TestTakingPage() {
 
             {/* Instruction Strip */}
             <div className="px-3.5 py-2.5 rounded-lg bg-[#F4F7FB] border border-slate-200/80 text-xs text-slate-700 font-medium flex items-center gap-2">
-              <HelpCircle className="w-4 h-4 text-[#0B56B3] shrink-0" />
+              <HelpCircle className="w-4 h-4 text-[#0284C7] shrink-0" />
               <p className="leading-snug">{getInstructionText(currentQuestion)}</p>
             </div>
 
@@ -1066,7 +1066,7 @@ export default function TestTakingPage() {
 
             {/* Question Text */}
             {currentQuestion.question_type !== 'paragraph_title_match' && (
-              <h2 className="font-heading text-base sm:text-lg font-semibold text-[#0A1A36] leading-relaxed break-words">
+              <h2 className="font-heading text-base sm:text-lg font-semibold text-[#081B32] leading-relaxed break-words">
                 {currentQuestion.question_text}
               </h2>
             )}
@@ -1133,7 +1133,7 @@ export default function TestTakingPage() {
           {/* Progress Bar */}
           <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#0B56B3] rounded-full transition-all duration-300 ease-out"
+              className="h-full bg-[#0284C7] rounded-full transition-all duration-300 ease-out"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -1151,7 +1151,7 @@ export default function TestTakingPage() {
             </button>
 
             <div className="text-center">
-              <span className="text-xs sm:text-sm font-semibold text-[#0A1A36] tabular-nums block">
+              <span className="text-xs sm:text-sm font-semibold text-[#081B32] tabular-nums block">
                 Soal {currentIndex + 1} / {totalQuestionsCount}
               </span>
               <span className="text-[11px] text-slate-500 hidden sm:block tabular-nums">
@@ -1164,7 +1164,7 @@ export default function TestTakingPage() {
                 <button
                   type="button"
                   onClick={() => setCurrentIndex((prev) => prev + 1)}
-                  className="inline-flex items-center justify-center gap-1.5 h-10 px-5 sm:px-6 rounded-lg bg-[#0B56B3] hover:bg-[#08428C] text-white font-semibold text-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 h-10 px-5 sm:px-6 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors cursor-pointer"
                 >
                   <span>Berikutnya</span>
                   <ChevronRight className="w-4 h-4" />
@@ -1186,11 +1186,11 @@ export default function TestTakingPage() {
 
       {/* MODAL: 60 Question Grid Navigator */}
       {navigatorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0A1A36]/55 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#081B32]/55 backdrop-blur-sm">
           <div className="bg-white text-[#0F172A] rounded-xl p-5 sm:p-6 max-w-xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border border-slate-200">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="font-heading text-base font-bold text-[#0A1A36]">
+                <h3 className="font-heading text-base font-bold text-[#081B32]">
                   Daftar Soal ({totalQuestionsCount} Soal)
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1217,7 +1217,7 @@ export default function TestTakingPage() {
               </div>
               <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-center">
                 <span className="text-[11px] font-medium text-slate-600 block">Belum</span>
-                <span className="text-base font-bold text-[#0A1A36] tabular-nums">{unansweredCount}</span>
+                <span className="text-base font-bold text-[#081B32] tabular-nums">{unansweredCount}</span>
               </div>
             </div>
 
@@ -1240,12 +1240,12 @@ export default function TestTakingPage() {
                     }}
                     className={`h-9 sm:h-10 rounded-lg text-xs font-semibold tabular-nums transition-colors cursor-pointer relative flex items-center justify-center ${
                       isCurrent
-                        ? 'ring-2 ring-[#0B56B3] ring-offset-1 bg-[#0B56B3] text-white z-10'
+                        ? 'ring-2 ring-[#0284C7] ring-offset-1 bg-[#0284C7] text-white z-10'
                         : isFlagged
                         ? 'bg-amber-400 text-amber-950 hover:bg-amber-500'
                         : isAnswered
                         ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-[#0A1A36]'
+                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-[#081B32]'
                     }`}
                   >
                     <span>{idx + 1}</span>
@@ -1262,7 +1262,7 @@ export default function TestTakingPage() {
                 <button
                   type="button"
                   onClick={handleJumpToFirstUnanswered}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#0B56B3] font-semibold text-xs border border-[#BFDBFE] transition-colors cursor-pointer"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] text-[#0284C7] font-semibold text-xs border border-[#BFDBFE] transition-colors cursor-pointer"
                 >
                   <span>Lompat ke Soal Kosong &rarr;</span>
                 </button>
@@ -1276,7 +1276,7 @@ export default function TestTakingPage() {
               <button
                 type="button"
                 onClick={() => setNavigatorModalOpen(false)}
-                className="w-full sm:w-auto px-5 py-2 rounded-lg bg-[#0A1A36] hover:bg-[#122B59] text-white font-semibold text-xs transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2 rounded-lg bg-[#081B32] hover:bg-[#102A43] text-white font-semibold text-xs transition-colors cursor-pointer"
               >
                 Tutup
               </button>
@@ -1287,19 +1287,19 @@ export default function TestTakingPage() {
 
       {/* MODAL: Submit Confirmation */}
       {submitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1A36]/55 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#081B32]/55 backdrop-blur-sm">
           <div className="bg-white text-[#0F172A] rounded-xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-center border border-slate-200">
-            <div className="w-12 h-12 rounded-lg bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto border border-[#BFDBFE]">
+            <div className="w-12 h-12 rounded-lg bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto border border-[#BFDBFE]">
               <FileCheck2 className="w-6 h-6" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="font-heading text-base font-bold text-[#0A1A36]">
+              <h3 className="font-heading text-base font-bold text-[#081B32]">
                 Selesaikan Ujian Sekarang?
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Anda telah menjawab <strong className="text-[#0B56B3]">{answeredCount}</strong> dari{' '}
-                <strong className="text-[#0A1A36]">{totalQuestionsCount}</strong> soal.
+                Anda telah menjawab <strong className="text-[#0284C7]">{answeredCount}</strong> dari{' '}
+                <strong className="text-[#081B32]">{totalQuestionsCount}</strong> soal.
                 {unansweredCount > 0 && (
                   <span className="block text-amber-800 font-medium mt-2.5 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-left">
                     Masih ada {unansweredCount} soal yang belum Anda isi.
@@ -1322,7 +1322,7 @@ export default function TestTakingPage() {
                 type="button"
                 onClick={handleFinalSubmit}
                 disabled={submitting}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-[#0B56B3] hover:bg-[#08428C] text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 {submitting ? (
                   <>
@@ -1343,14 +1343,14 @@ export default function TestTakingPage() {
 
       {/* MODAL: Exit Confirmation */}
       {exitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A1A36]/55 backdrop-blur-sm">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#081B32]/55 backdrop-blur-sm">
           <div className="bg-white text-[#0F172A] rounded-xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-center border border-slate-200">
             <div className="w-12 h-12 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
               <AlertTriangle className="w-6 h-6" />
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="font-heading text-base font-bold text-[#0A1A36]">
+              <h3 className="font-heading text-base font-bold text-[#081B32]">
                 Keluar dari Sesi Ujian?
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">

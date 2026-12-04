@@ -9,7 +9,6 @@ import {
   BookOpen,
   Lock,
   Unlock,
-  Compass,
   CheckCircle2,
   AlertCircle,
   ShieldCheck,
@@ -24,14 +23,13 @@ import { MarlintTest, StudentResult, Article } from '@/lib/supabase/types';
 import { formatPriceIDR, formatDateIndo } from '@/lib/utils';
 import RightStatsPanel from '@/components/dashboard/RightStatsPanel';
 import StatusDetailModal from '@/components/dashboard/StatusDetailModal';
-import { SpotlightCard } from '@/components/ui/MotionPrimitives';
 import { getUserUnlockedTests } from '@/lib/entitlements';
 
-const TYPEWRITER_PHRASES = [
-  'Siap mengikuti evaluasi Marlins Test standar perhotelan & kapal pesiar hari ini?',
-  'Uji kecakapan bahasa Inggris departemen Food & Beverage, Housekeeping, Guest Service & Maritim.',
-  'Raih sertifikat resmi Marlins Test untuk lolos seleksi hotel & kapal pesiar internasional.',
-];
+const DASHBOARD_TEST_THUMBS: Record<number, string> = {
+  1: '/images/assessments/test-1-hospitality.jpg',
+  2: '/images/assessments/test-2-deck-engine.jpg',
+  3: '/images/assessments/test-3-bridge.jpg',
+};
 
 export default function StudentDashboardPage() {
   const { profile, user, isSuperAdmin, isInstructor } = useAuth();
@@ -48,33 +46,6 @@ export default function StudentDashboardPage() {
     profile?.role === 'admin' ||
     profile?.role === 'super_admin' ||
     profile?.role === 'instructor';
-
-  const [currentText, setCurrentText] = useState('');
-  const [phraseIndex, setPhraseIndex] = useState(0);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentPhrase = TYPEWRITER_PHRASES[phraseIndex];
-    let timer: NodeJS.Timeout;
-
-    if (!isDeleting && currentText === currentPhrase) {
-      timer = setTimeout(() => setIsDeleting(true), 2600);
-    } else if (isDeleting && currentText === '') {
-      setIsDeleting(false);
-      setPhraseIndex((prev) => (prev + 1) % TYPEWRITER_PHRASES.length);
-    } else {
-      const speed = isDeleting ? 20 : 38;
-      timer = setTimeout(() => {
-        setCurrentText(
-          isDeleting
-            ? currentPhrase.substring(0, currentText.length - 1)
-            : currentPhrase.substring(0, currentText.length + 1)
-        );
-      }, speed);
-    }
-
-    return () => clearTimeout(timer);
-  }, [currentText, isDeleting, phraseIndex]);
 
   const loadData = async (silent: boolean = false) => {
     try {
@@ -227,102 +198,55 @@ export default function StudentDashboardPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 font-sans pb-16">
       {/* =========================================================================
-          ROW 1 — Full-Width Photographic Maritime Hero Banner (LTE Cruise Navy)
+          ROW 1 — Clean Enterprise Greeting Header (Linear / Vercel Clarity)
           ========================================================================= */}
-      <section
-        data-cursor-theme="dark"
-        className="relative rounded-2xl overflow-hidden bg-[#0A1A36] border border-[#1E3A6E]/50 text-white"
-      >
-        <div aria-hidden="true" className="absolute inset-0">
-          <img
-            src="/images/cruise-hero.jpg"
-            alt=""
-            className="w-full h-full object-cover object-right opacity-30"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#071226] via-[#0A1A36]/92 to-[#0B56B3]/45" />
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200">
+        <div className="space-y-1">
+          <p className="text-xs font-semibold text-[#0284C7]">
+            LTE Cruise Training Center · Portal Siswa
+          </p>
+          <h1 className="font-heading text-dashboard-title font-bold text-[#081B32]">
+            Selamat datang, {greetingName}
+          </h1>
+          <p className="text-sm text-slate-600">
+            Pantau progres asesmen Bahasa Inggris maritim, akses paket ujian, dan sertifikat Anda.
+          </p>
         </div>
 
-        <div className="relative z-10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-[#7DD3FC]">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              <span>LTE Cruise Training Center</span>
-              <span className="text-white/25">·</span>
-              <span className="text-blue-200/80">Portal Asesmen Siswa</span>
-            </div>
-
-            <h1 className="font-heading text-2xl sm:text-3xl font-bold text-white tracking-[-0.025em] leading-tight">
-              Selamat datang, {greetingName}
-            </h1>
-
-            <div className="min-h-[36px] sm:min-h-[22px] flex items-center">
-              <p className="text-xs sm:text-sm text-blue-100/80 leading-relaxed">
-                <span>{currentText}</span>
-                <span className="font-mono text-[#7DD3FC] animate-cursor ml-0.5">|</span>
-              </p>
-            </div>
-
-            <div className="pt-2 flex flex-wrap items-center gap-2.5">
-              <Link
-                href="/student/tests"
-                data-cursor-label="START"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0B56B3] hover:bg-[#0D66D4] text-white text-xs sm:text-[13px] font-semibold transition-colors shadow-md shadow-black/20"
-              >
-                <Compass className="w-4 h-4 text-blue-200" />
-                <span>Pilih Paket Ujian Marlins</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-
-              <Link
-                href="/student/history"
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/18 text-white border border-white/15 text-xs sm:text-[13px] font-medium transition-colors"
-              >
-                <span>Lihat Riwayat Nilai</span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-blue-200" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Right Quick Status Badge */}
-          <div className="lg:w-64 shrink-0 rounded-xl bg-white/[0.07] backdrop-blur-md border border-white/15 p-4 space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-blue-200/80">Status Sertifikasi</span>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                STCW 2010
-              </span>
-            </div>
-            <div className="flex items-baseline justify-between">
-              <span className="font-heading text-2xl font-bold text-white">Level {levelCode}</span>
-              <span className="text-xs font-semibold text-[#7DD3FC] tabular-nums">{avgScore}% Avg</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setStatusModalOpen(true)}
-              className="w-full py-2 px-3 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition-colors flex items-center justify-between"
-            >
-              <span>Rincian Status Pelaut</span>
-              <ArrowRight className="w-3.5 h-3.5 text-blue-200" />
-            </button>
-          </div>
+        <div className="flex items-center gap-2.5 shrink-0">
+          <Link
+            href="/student/history"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors"
+          >
+            <span>Riwayat Nilai</span>
+            <ArrowUpRight className="w-3.5 h-3.5 text-slate-400" />
+          </Link>
+          <Link
+            href="/student/tests"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#081B32] hover:bg-[#0284C7] text-white text-xs font-semibold transition-colors"
+          >
+            <span>Mulai Asesmen</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
-      </section>
+      </header>
 
       {/* =========================================================================
-          ROW 2 — Clean 4-Column Executive KPI Strip (Balanced & Spacious)
+          ROW 2 — 4-Column Compact Metrics Strip (Single Source, Zero Repetition)
           ========================================================================= */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label="Ringkasan progres" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 space-y-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Rata-rata Skor</span>
-            <Award className="w-4 h-4 text-[#0B56B3]" />
+            <Award className="w-4 h-4 text-[#0284C7]" />
           </div>
           <div className="flex items-baseline justify-between">
-            <span className="font-heading text-2xl font-bold text-[#0A1A36] tabular-nums">
+            <span className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
               {avgScore}%
             </span>
             <span
               className={`text-[11px] font-semibold ${
-                isPassedSTCW ? 'text-emerald-600' : 'text-amber-600'
+                isPassedSTCW ? 'text-[#15803D]' : 'text-[#B45309]'
               }`}
             >
               {isPassedSTCW ? 'Memenuhi Pass' : 'Target 70%'}
@@ -331,7 +255,7 @@ export default function StudentDashboardPage() {
           <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
             <div
               className={`h-full rounded-full transition-all duration-500 ${
-                isPassedSTCW ? 'bg-[#0B56B3]' : 'bg-amber-500'
+                isPassedSTCW ? 'bg-[#0284C7]' : 'bg-[#B45309]'
               }`}
               style={{ width: `${Math.min(avgScore, 100)}%` }}
             />
@@ -341,15 +265,15 @@ export default function StudentDashboardPage() {
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Jenjang Kemahiran</span>
-            <TrendingUp className="w-4 h-4 text-[#0B56B3]" />
+            <TrendingUp className="w-4 h-4 text-[#0284C7]" />
           </div>
           <div>
-            <span className="font-heading text-2xl font-bold text-[#0A1A36] block">
+            <span className="font-heading text-2xl font-bold text-[#081B32] block">
               CEFR {levelCode}
             </span>
             <Link
               href="/student/level"
-              className="text-xs font-medium text-[#0B56B3] hover:underline inline-flex items-center gap-1 mt-1"
+              className="text-xs font-medium text-[#0284C7] hover:underline inline-flex items-center gap-1 mt-1"
             >
               <span>Matriks CEFR</span>
               <ArrowRight className="w-3 h-3" />
@@ -359,19 +283,19 @@ export default function StudentDashboardPage() {
 
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Kualifikasi Akun</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <span className="text-xs font-medium text-slate-500">Status Kualifikasi</span>
+            <ShieldCheck className="w-4 h-4 text-[#15803D]" />
           </div>
           <div>
-            <span className="font-heading text-lg font-bold text-emerald-700 block leading-snug">
+            <span className="font-heading text-lg font-bold text-[#15803D] block leading-snug">
               Terverifikasi
             </span>
             <button
               type="button"
               onClick={() => setStatusModalOpen(true)}
-              className="text-xs font-medium text-slate-600 hover:text-[#0B56B3] inline-flex items-center gap-1 mt-1"
+              className="text-xs font-medium text-slate-600 hover:text-[#0284C7] inline-flex items-center gap-1 mt-1"
             >
-              <span>Standar STCW 2010</span>
+              <span>Rincian Status</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -380,16 +304,16 @@ export default function StudentDashboardPage() {
         <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200 flex flex-col justify-between space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Akses Paket Ujian</span>
-            <KeyRound className="w-4 h-4 text-[#0B56B3]" />
+            <KeyRound className="w-4 h-4 text-[#0284C7]" />
           </div>
           <div>
-            <span className="font-heading text-2xl font-bold text-[#0A1A36] tabular-nums block">
+            <span className="font-heading text-2xl font-bold text-[#081B32] tabular-nums block">
               {entitlements.size}{' '}
               <span className="text-sm font-medium text-slate-400">/ 10 Paket</span>
             </span>
             <Link
               href="/student/redeem"
-              className="text-xs font-medium text-[#0B56B3] hover:underline inline-flex items-center gap-1 mt-1"
+              className="text-xs font-medium text-[#0284C7] hover:underline inline-flex items-center gap-1 mt-1"
             >
               <span>Aktivasi Token</span>
               <ArrowRight className="w-3 h-3" />
@@ -399,27 +323,22 @@ export default function StudentDashboardPage() {
       </section>
 
       {/* =========================================================================
-          ROW 3 — Full-Width Spacious Marlins Test Packages (Zero Cramping!)
+          ROW 3 — Recommended Marlins Assessments (Full Width, Uncramped)
           ========================================================================= */}
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h2 className="font-heading text-lg sm:text-xl font-bold text-[#0A1A36]">
-                Paket Ujian Marlins Pilihan
-              </h2>
-              <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-md bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE]">
-                10 Paket Tersedia
-              </span>
-            </div>
+            <h2 className="font-heading text-lg font-bold text-[#081B32]">
+              Paket Ujian Rekomendasi
+            </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Simulasi asesmen kompetensi maritim standar perhotelan &amp; kapal pesiar internasional
+              Pilih paket simulasi aktif untuk memulai evaluasi kompetensi Bahasa Inggris maritim.
             </p>
           </div>
 
           <Link
             href="/student/tests"
-            className="editorial-link inline-flex items-center gap-1 text-xs font-semibold text-[#0B56B3] shrink-0 self-start sm:self-auto"
+            className="editorial-link inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7] shrink-0 self-start sm:self-auto"
           >
             <span>Lihat Semua (10 Paket)</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -429,7 +348,7 @@ export default function StudentDashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {loading ? (
             <div className="col-span-full p-10 text-center bg-white border border-slate-200 rounded-xl text-slate-500 text-xs space-y-2.5">
-              <div className="w-5 h-5 border-2 border-[#0B56B3] border-t-transparent rounded-full animate-spin mx-auto" />
+              <div className="w-5 h-5 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto" />
               <p className="font-medium">Memuat paket ujian resmi...</p>
             </div>
           ) : (
@@ -438,38 +357,43 @@ export default function StudentDashboardPage() {
               const formattedTestName = test.test_name
                 ? test.test_name.replace(/Marlint/gi, 'Marlins')
                 : `Marlins Test ${test.test_number}`;
+              const thumb =
+                DASHBOARD_TEST_THUMBS[test.test_number] || DASHBOARD_TEST_THUMBS[1];
 
               return (
-                <SpotlightCard
+                <article
                   key={test.id}
-                  tone="light"
-                  className={`bg-white rounded-xl p-6 border transition-all flex flex-col justify-between h-full group ${
-                    hasAccess
-                      ? 'border-[#0B56B3]/40 shadow-[0_6px_24px_-16px_rgba(11,86,179,0.2)]'
-                      : 'border-slate-200 hover:border-[#0B56B3]/40'
-                  }`}
+                  className="bg-white rounded-xl border border-slate-200 hover:border-[#0284C7]/50 transition-colors overflow-hidden flex flex-col justify-between h-full group"
                 >
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-                      <span className="text-xs font-semibold text-[#0B56B3] bg-[#EFF6FF] px-2.5 py-1 rounded-md">
-                        Paket #{test.test_number}
-                      </span>
-
-                      {hasAccess ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200 shrink-0">
-                          <Unlock className="w-3 h-3" />
-                          <span>{test.is_free ? 'Gratis' : 'Terbuka'}</span>
+                  <div>
+                    <div className="relative h-32 w-full overflow-hidden bg-[#081B32]">
+                      <img
+                        src={thumb}
+                        alt={formattedTestName}
+                        loading="lazy"
+                        className="w-full h-full object-cover opacity-85 transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#081B32]/80 via-[#081B32]/20 to-transparent" />
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-white bg-[#081B32]/80 px-2.5 py-0.5 rounded">
+                          Paket #{test.test_number}
                         </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-50 text-[#0A1A36] text-xs font-semibold border border-slate-200 shrink-0 tabular-nums">
-                          <Lock className="w-3 h-3 text-slate-400" />
-                          <span>{formatPriceIDR(test.price)}</span>
-                        </span>
-                      )}
+                        {hasAccess ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#15803D] text-white text-[11px] font-semibold">
+                            <Unlock className="w-3 h-3" />
+                            <span>{test.is_free ? 'Gratis' : 'Terbuka'}</span>
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/95 text-[#081B32] text-[11px] font-semibold tabular-nums">
+                            <Lock className="w-3 h-3 text-slate-500" />
+                            <span>{formatPriceIDR(test.price)}</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <h3 className="font-heading font-semibold text-[#0A1A36] text-base leading-snug group-hover:text-[#0B56B3] transition-colors line-clamp-2 min-h-[44px]">
+                    <div className="p-5 space-y-1.5">
+                      <h3 className="font-heading font-semibold text-[#081B32] text-[15px] leading-snug group-hover:text-[#0284C7] transition-colors line-clamp-2 min-h-[40px]">
                         {formattedTestName}
                       </h3>
                       <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed min-h-[36px]">
@@ -479,13 +403,13 @@ export default function StudentDashboardPage() {
                     </div>
                   </div>
 
-                  <div className="pt-4 mt-4 border-t border-slate-100 space-y-3.5">
-                    <div className="flex items-center justify-between text-xs text-slate-500 tabular-nums">
+                  <div className="px-5 pb-5 space-y-3.5">
+                    <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs text-slate-500 tabular-nums">
                       <span className="inline-flex items-center gap-1">
                         <BookOpen className="w-3.5 h-3.5 text-slate-400" />
                         {test.total_questions >= 60 ? test.total_questions : 60} Soal
                       </span>
-                      <span className="text-emerald-700 font-semibold">
+                      <span className="text-[#15803D] font-semibold">
                         Pass {test.passing_grade}%
                       </span>
                       <span className="inline-flex items-center gap-1">
@@ -500,11 +424,10 @@ export default function StudentDashboardPage() {
                           ? `/student/test/${test.test_number}`
                           : `/student/checkout/${test.test_number}`
                       }
-                      data-cursor-label={hasAccess ? 'START' : 'UNLOCK'}
                       className={`w-full flex items-center justify-between py-2.5 px-4 rounded-lg text-xs font-semibold transition-colors ${
                         hasAccess
-                          ? 'bg-[#0B56B3] hover:bg-[#08428C] text-white'
-                          : 'bg-white hover:bg-[#0A1A36] text-[#0A1A36] hover:text-white border border-slate-300 hover:border-[#0A1A36]'
+                          ? 'bg-[#081B32] hover:bg-[#0284C7] text-white'
+                          : 'bg-[#F6F8FB] hover:bg-[#081B32] text-[#081B32] hover:text-white border border-slate-200 hover:border-[#081B32]'
                       }`}
                     >
                       <span>
@@ -513,7 +436,7 @@ export default function StudentDashboardPage() {
                       <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </Link>
                   </div>
-                </SpotlightCard>
+                </article>
               );
             })
           )}
@@ -521,23 +444,22 @@ export default function StudentDashboardPage() {
       </section>
 
       {/* =========================================================================
-          ROW 4 — Balanced 8/4 Split: Results/Modules Table + Competency Panel
+          ROW 4 — Balanced 8/4 Grid: Recent Activity + Competency Breakdown
           ========================================================================= */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left 8 Cols: History & Modules Table */}
         <div className="lg:col-span-8 bg-white rounded-xl p-5 sm:p-6 border border-slate-200 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
-              <h2 className="font-heading text-base sm:text-lg font-bold text-[#0A1A36]">
+              <h2 className="font-heading text-base font-bold text-[#081B32]">
                 Riwayat Hasil &amp; Modul Pembelajaran
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Rekam jejak evaluasi asesmen dan materi referensi maritim terbaru Anda
+                Hasil evaluasi tes terbaru dan modul referensi maritim Anda
               </p>
             </div>
             <Link
               href="/student/history"
-              className="editorial-link text-xs font-semibold text-[#0B56B3] shrink-0 self-start sm:self-auto inline-flex items-center gap-1"
+              className="editorial-link text-xs font-semibold text-[#0284C7] shrink-0 self-start sm:self-auto inline-flex items-center gap-1"
             >
               <span>Lihat Semua</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -565,11 +487,11 @@ export default function StudentDashboardPage() {
                       <tr key={res.attempt_id || res.id} className="table-row-hover">
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE] flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#0284C7] border border-sky-200 flex items-center justify-center shrink-0">
                               <FileCheck2 className="w-4 h-4" />
                             </div>
                             <div>
-                              <p className="font-semibold text-[#0A1A36] leading-tight">
+                              <p className="font-semibold text-[#081B32] leading-tight">
                                 {testTitle}
                               </p>
                               <p className="text-[11px] text-slate-400 mt-0.5">
@@ -579,20 +501,20 @@ export default function StudentDashboardPage() {
                           </div>
                         </td>
                         <td className="py-3.5 pr-4">
-                          <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">
+                          <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">
                             Standar CEFR
                           </span>
                         </td>
                         <td className="py-3.5 pr-4">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-[#0A1A36] text-xs tabular-nums">
+                            <span className="font-bold text-[#081B32] text-xs tabular-nums">
                               {res.score}%
                             </span>
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                                 res.is_passed
-                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                                  : 'bg-rose-50 text-rose-700 border border-rose-200'
+                                  ? 'bg-emerald-50 text-[#15803D] border border-emerald-200'
+                                  : 'bg-rose-50 text-[#B91C1C] border border-rose-200'
                               }`}
                             >
                               {res.is_passed ? (
@@ -612,7 +534,7 @@ export default function StudentDashboardPage() {
                         <td className="py-3.5 text-right">
                           <Link
                             href={`/student/test/result/${res.attempt_id || res.id}`}
-                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-[#0B56B3] text-slate-500 hover:text-[#0B56B3] transition-colors"
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-[#0284C7] text-slate-500 hover:text-[#0284C7] transition-colors"
                             title="Lihat Rincian Hasil"
                           >
                             <ArrowUpRight className="w-4 h-4" />
@@ -626,11 +548,11 @@ export default function StudentDashboardPage() {
                     <tr key={art.id} className="table-row-hover">
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#0284C7] flex items-center justify-center shrink-0">
                             <BookOpen className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="font-semibold text-[#0A1A36] leading-tight">{art.title}</p>
+                            <p className="font-semibold text-[#081B32] leading-tight">{art.title}</p>
                             <p className="text-[11px] text-slate-400 mt-0.5">
                               {formatDateIndo(art.created_at)}
                             </p>
@@ -638,12 +560,12 @@ export default function StudentDashboardPage() {
                         </div>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">
+                        <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">
                           {art.category || 'IMO SMCP'}
                         </span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0B56B3]">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0284C7]">
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>Modul Terverifikasi</span>
                         </span>
@@ -651,7 +573,7 @@ export default function StudentDashboardPage() {
                       <td className="py-3.5 text-right">
                         <Link
                           href={`/student/articles/${art.id}`}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-[#0B56B3] text-slate-500 hover:text-[#0B56B3] transition-colors"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-[#0284C7] text-slate-500 hover:text-[#0284C7] transition-colors"
                           title="Baca Modul"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -664,33 +586,33 @@ export default function StudentDashboardPage() {
                     <tr key={row.id} className="table-row-hover">
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-[#F0F9FF] text-[#0284C7] flex items-center justify-center shrink-0">
                             <FileCheck2 className="w-4 h-4" />
                           </div>
                           <div>
-                            <p className="font-semibold text-[#0A1A36] leading-tight">{row.title}</p>
+                            <p className="font-semibold text-[#081B32] leading-tight">{row.title}</p>
                             <p className="text-[11px] text-slate-400 mt-0.5">{row.date}</p>
                           </div>
                         </div>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">
+                        <span className="inline-block px-2.5 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">
                           {row.type}
                         </span>
                       </td>
                       <td className="py-3.5 pr-4">
                         {row.isPassed ? (
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-[#0A1A36] text-xs tabular-nums">
+                            <span className="font-bold text-[#081B32] text-xs tabular-nums">
                               {row.score}%
                             </span>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-[#15803D] border border-emerald-200">
                               <CheckCircle2 className="w-3 h-3" />
                               <span>Lulus</span>
                             </span>
                           </div>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0B56B3]">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0284C7]">
                             <BookOpen className="w-3.5 h-3.5" />
                             <span>{row.statusText}</span>
                           </span>
@@ -699,7 +621,7 @@ export default function StudentDashboardPage() {
                       <td className="py-3.5 text-right">
                         <Link
                           href={row.href}
-                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-[#0B56B3] text-slate-500 hover:text-[#0B56B3] transition-colors"
+                          className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 hover:border-[#0284C7] text-slate-500 hover:text-[#0284C7] transition-colors"
                           title="Buka"
                         >
                           <ArrowUpRight className="w-4 h-4" />
@@ -722,18 +644,18 @@ export default function StudentDashboardPage() {
                 return (
                   <div
                     key={res.attempt_id || res.id}
-                    className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 space-y-3"
+                    className="p-4 rounded-lg bg-[#F6F8FB] border border-slate-200 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2.5">
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-[#0A1A36] text-xs leading-snug break-words">
+                        <p className="font-semibold text-[#081B32] text-xs leading-snug break-words">
                           {testTitle}
                         </p>
                         <p className="text-[11px] text-slate-400 mt-1">
                           {formatDateIndo(res.created_at)}
                         </p>
                       </div>
-                      <span className="font-bold text-[#0A1A36] text-sm shrink-0 tabular-nums">
+                      <span className="font-bold text-[#081B32] text-sm shrink-0 tabular-nums">
                         {res.score}%
                       </span>
                     </div>
@@ -742,8 +664,8 @@ export default function StudentDashboardPage() {
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold ${
                           res.is_passed
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
+                            ? 'bg-emerald-50 text-[#15803D] border border-emerald-200'
+                            : 'bg-rose-50 text-[#B91C1C] border border-rose-200'
                         }`}
                       >
                         {res.is_passed ? 'Lulus' : 'Remedial'}
@@ -751,7 +673,7 @@ export default function StudentDashboardPage() {
 
                       <Link
                         href={`/student/test/result/${res.attempt_id || res.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B56B3]"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7]"
                       >
                         <span>Lihat Hasil</span>
                         <ArrowRight className="w-3 h-3" />
@@ -764,10 +686,10 @@ export default function StudentDashboardPage() {
               articles.map((art) => (
                 <div
                   key={art.id}
-                  className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 space-y-3"
+                  className="p-4 rounded-lg bg-[#F6F8FB] border border-slate-200 space-y-3"
                 >
                   <div>
-                    <p className="font-semibold text-[#0A1A36] text-xs leading-snug">{art.title}</p>
+                    <p className="font-semibold text-[#081B32] text-xs leading-snug">{art.title}</p>
                     <p className="text-[11px] text-slate-400 mt-1">
                       {formatDateIndo(art.created_at)}
                     </p>
@@ -778,7 +700,7 @@ export default function StudentDashboardPage() {
                     </span>
                     <Link
                       href={`/student/articles/${art.id}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B56B3]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7]"
                     >
                       <span>Baca Modul</span>
                       <ArrowRight className="w-3 h-3" />
@@ -790,17 +712,17 @@ export default function StudentDashboardPage() {
               defaultSampleRows.map((row) => (
                 <div
                   key={row.id}
-                  className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 space-y-3"
+                  className="p-4 rounded-lg bg-[#F6F8FB] border border-slate-200 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2.5">
                     <div>
-                      <p className="font-semibold text-[#0A1A36] text-xs leading-snug">
+                      <p className="font-semibold text-[#081B32] text-xs leading-snug">
                         {row.title}
                       </p>
                       <p className="text-[11px] text-slate-400 mt-1">{row.date}</p>
                     </div>
                     {row.score !== null && (
-                      <span className="font-bold text-[#0A1A36] text-sm shrink-0 tabular-nums">
+                      <span className="font-bold text-[#081B32] text-sm shrink-0 tabular-nums">
                         {row.score}%
                       </span>
                     )}
@@ -809,7 +731,7 @@ export default function StudentDashboardPage() {
                     <span className="text-[11px] font-medium text-slate-600">{row.type}</span>
                     <Link
                       href={row.href}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0B56B3]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7]"
                     >
                       <span>Buka</span>
                       <ArrowRight className="w-3 h-3" />
@@ -821,7 +743,6 @@ export default function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* Right 4 Cols: Competency Chart + Certification Dossier */}
         <div className="lg:col-span-4">
           <RightStatsPanel scoreAverage={avgScore} totalTestsCompleted={recentResults.length} />
         </div>

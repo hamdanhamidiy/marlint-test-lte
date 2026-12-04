@@ -11,39 +11,44 @@ const config: Config = {
     extend: {
       colors: {
         lte: {
-          navy: "#0A1A36",
-          "navy-deep": "#071226",
-          "navy-mid": "#122B59",
-          blue: "#0B56B3",
-          "blue-hover": "#08428C",
-          ocean: "#008CD2",
-          ice: "#F4F7FB",
-          mist: "#EBF2FC",
+          navy: "#081B32",
+          "navy-deep": "#051222",
+          "navy-mid": "#102A43",
+          blue: "#0284C7",
+          "blue-hover": "#0369A1",
+          ocean: "#0284C7",
+          ice: "#F6F8FB",
+          mist: "#EFF6FF",
           border: "#E2E8F0",
         },
         marine: {
-          50: "#eff6ff",
-          100: "#dbeafe",
-          200: "#bfdbfe",
-          300: "#93c5fd",
-          400: "#3b82f6",
-          500: "#008cd2",
-          600: "#0b56b3",
-          700: "#08428c",
-          800: "#122b59",
-          900: "#0a1a36",
-          950: "#071226",
+          50: "#f0f9ff",
+          100: "#e0f2fe",
+          200: "#bae6fd",
+          300: "#7dd3fc",
+          400: "#38bdf8",
+          500: "#0ea5e9",
+          600: "#0284c7",
+          700: "#0369a1",
+          800: "#102a43",
+          900: "#081b32",
+          950: "#051222",
         },
         navy: {
-          800: "#122b59",
-          900: "#0a1a36",
-          950: "#071226",
+          800: "#102A43",
+          900: "#081B32",
+          950: "#051222",
         },
         ocean: {
-          deep: "#0A1A36",
-          surface: "#122B59",
-          light: "#008CD2",
+          deep: "#081B32",
+          surface: "#102A43",
+          light: "#0284C7",
           glow: "#38BDF8",
+        },
+        semantic: {
+          success: "#15803D",
+          warning: "#B45309",
+          error: "#B91C1C",
         },
         gold: {
           400: "#FBBF24",
@@ -51,11 +56,11 @@ const config: Config = {
           600: "#D97706",
         },
         surface: {
-          primary: "#071226",
-          elevated: "#0A1A36",
-          card: "#122B59",
-          border: "#1E3A6E",
-        }
+          primary: "#051222",
+          elevated: "#081B32",
+          card: "#102A43",
+          border: "#1E3A5F",
+        },
       },
       fontFamily: {
         sans: [
@@ -67,7 +72,7 @@ const config: Config = {
           "Roboto",
           "Helvetica Neue",
           "Arial",
-          "sans-serif"
+          "sans-serif",
         ],
         heading: [
           "var(--font-jakarta)",
@@ -76,13 +81,13 @@ const config: Config = {
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
-          "sans-serif"
+          "sans-serif",
         ],
         display: [
           "var(--font-jakarta)",
           "Plus Jakarta Sans",
           "var(--font-inter)",
-          "sans-serif"
+          "sans-serif",
         ],
         body: [
           "var(--font-inter)",
@@ -90,23 +95,27 @@ const config: Config = {
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
-          "sans-serif"
+          "sans-serif",
         ],
         mono: [
-          "var(--font-mono)",
-          "JetBrains Mono",
           "ui-monospace",
           "SFMono-Regular",
           "Menlo",
           "Monaco",
           "Consolas",
-          "monospace"
+          "monospace",
         ],
+      },
+      fontSize: {
+        "editorial-hero": ["clamp(3.15rem, 6.8vw, 5.75rem)", { lineHeight: "1.02", letterSpacing: "-0.035em" }],
+        "editorial-section": ["clamp(2rem, 4vw, 3.25rem)", { lineHeight: "1.1", letterSpacing: "-0.03em" }],
+        "editorial-sub": ["clamp(1.25rem, 2vw, 1.75rem)", { lineHeight: "1.25", letterSpacing: "-0.02em" }],
+        "dashboard-title": ["clamp(1.5rem, 2.2vw, 1.875rem)", { lineHeight: "1.2", letterSpacing: "-0.025em" }],
       },
       animation: {
         "pulse-slow": "pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
         "fade-up": "fade-up 0.65s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "marquee": "marquee-scroll 36s linear infinite",
+        "marquee": "marquee-scroll 38s linear infinite",
       },
       keyframes: {
         "fade-up": {
@@ -117,7 +126,7 @@ const config: Config = {
           "0%": { transform: "translate3d(0%, 0, 0)" },
           "100%": { transform: "translate3d(-50%, 0, 0)" },
         },
-      }
+      },
     },
   },
   plugins: [],

@@ -31,7 +31,7 @@ export default function StudentLayout({
         <div className="p-6 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-3.5 shadow-sm">
           <Logo size="md" showSubtitle={false} />
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="w-3.5 h-3.5 border-2 border-[#0B56B3] border-t-transparent rounded-full animate-spin" />
+            <span className="w-3.5 h-3.5 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin" />
             <span>Memuat Portal Siswa...</span>
           </div>
         </div>
@@ -56,7 +56,7 @@ export default function StudentLayout({
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#0A1A36]/55 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-[#081B32]/55 backdrop-blur-xs transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 w-64 max-w-[85vw] h-full bg-white shadow-2xl">

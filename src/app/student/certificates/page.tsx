@@ -81,8 +81,8 @@ export default function StudentCertificatesPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#08428C] text-xs font-bold border border-[#BFDBFE] shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0B56B3]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#0369A1] text-xs font-bold border border-[#BFDBFE] shadow-2xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7]" />
             <span>Verifikasi QR Resmi STCW 2010</span>
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
@@ -96,9 +96,9 @@ export default function StudentCertificatesPage() {
         {/* Verification Link Button */}
         <Link
           href="/verify"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-[#EFF6FF]/50 hover:border-[#0B56B3] hover:text-[#0B56B3] text-slate-700 text-xs font-bold transition-all shadow-2xs self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-[#EFF6FF]/50 hover:border-[#0284C7] hover:text-[#0284C7] text-slate-700 text-xs font-bold transition-all shadow-2xs self-start sm:self-auto"
         >
-          <QrCode className="w-4 h-4 text-[#0B56B3]" />
+          <QrCode className="w-4 h-4 text-[#0284C7]" />
           <span>Verifikasi Sertifikat</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
@@ -107,7 +107,7 @@ export default function StudentCertificatesPage() {
       {/* Main Content */}
       {loading ? (
         <div className="p-16 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2.5">
-          <div className="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto animate-pulse">
+          <div className="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
             <Award className="w-5 h-5" />
           </div>
           <p className="font-bold text-slate-700">Memuat sertifikat resmi Anda...</p>
@@ -115,9 +115,9 @@ export default function StudentCertificatesPage() {
       ) : certificates.length === 0 ? (
         <div className="bg-white border border-slate-200/90 rounded-xl p-8 sm:p-12 text-center space-y-5 shadow-2xs max-w-xl mx-auto relative overflow-hidden">
           {/* Top Decorative Gradient Accent */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0B56B3] via-[#08428C] to-slate-900 opacity-90" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-slate-900 opacity-90" />
 
-          <div className="w-16 h-16 rounded-full bg-[#EFF6FF] text-[#0B56B3] flex items-center justify-center mx-auto shadow-xs">
+          <div className="w-16 h-16 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto shadow-xs">
             <Award className="w-8 h-8" />
           </div>
 
@@ -150,7 +150,7 @@ export default function StudentCertificatesPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
             <Link
               href="/student/tests"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0B56B3] hover:bg-[#08428C] text-white text-xs font-bold shadow-md shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-md shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
               <span>Mulai Ujian Sekarang</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -170,10 +170,10 @@ export default function StudentCertificatesPage() {
           {certificates.map((cert) => (
             <div
               key={cert.id}
-              className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-[#0B56B3] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4 group relative overflow-hidden"
+              className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-[#0284C7] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4 group relative overflow-hidden"
             >
               {/* Top Accent Line */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0B56B3] to-emerald-500 opacity-90" />
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] to-emerald-500 opacity-90" />
 
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -182,13 +182,13 @@ export default function StudentCertificatesPage() {
                     <span>LULUS ({cert.grade || 'Merit'})</span>
                   </span>
 
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#0B56B3] font-bold text-[10px] border border-[#BFDBFE]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#0284C7] font-bold text-[10px] border border-[#BFDBFE]">
                     Level {cert.level || 'B2'}
                   </span>
                 </div>
 
                 <div>
-                  <h3 className="font-heading font-bold text-slate-900 text-base leading-snug group-hover:text-[#0B56B3] transition-colors line-clamp-1">
+                  <h3 className="font-heading font-bold text-slate-900 text-base leading-snug group-hover:text-[#0284C7] transition-colors line-clamp-1">
                     {cert.test_name}
                   </h3>
                   <p className="font-mono text-xs text-slate-500 mt-1">
@@ -200,7 +200,7 @@ export default function StudentCertificatesPage() {
                 <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/70 flex items-center justify-between text-xs">
                   <div>
                     <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Skor Kelulusan:</span>
-                    <span className="font-mono font-extrabold text-[#0B56B3] text-lg">{cert.score}%</span>
+                    <span className="font-mono font-extrabold text-[#0284C7] text-lg">{cert.score}%</span>
                   </div>
                   <div className="text-right">
                     <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Tanggal Ujian:</span>
@@ -219,7 +219,7 @@ export default function StudentCertificatesPage() {
 
                 <Link
                   href={`/student/certificates/${cert.id}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0B56B3] hover:bg-[#08428C] text-white text-xs font-bold transition-all shadow-md shadow-sm hover:scale-[1.02] active:scale-[0.98]"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-all shadow-md shadow-sm hover:scale-[1.02] active:scale-[0.98]"
                 >
                   <span>Lihat e-Sertifikat</span>
                   <ArrowRight className="w-3.5 h-3.5" />

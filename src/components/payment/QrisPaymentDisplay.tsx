@@ -6,7 +6,7 @@ import {
   Download,
   Clock,
   CheckCircle2,
-  Sparkles,
+  ShieldCheck,
 } from 'lucide-react';
 import {
   DEFAULT_STATIC_QRIS,
@@ -51,7 +51,7 @@ export default function QrisPaymentDisplay({
           width: 280,
           margin: 1.5,
           color: {
-            dark: '#0A1A36',
+            dark: '#081B32',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',
@@ -95,24 +95,24 @@ export default function QrisPaymentDisplay({
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
         
         {/* Top QRIS Header Band */}
-        <div className="bg-gradient-to-r from-red-600 via-rose-600 to-red-700 px-5 py-3.5 text-white flex items-center justify-between">
+        <div className="bg-[#081B32] px-5 py-3.5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="bg-white px-2 py-0.5 rounded-md flex items-center shadow-xs">
-              <span className="font-heading font-black text-red-600 text-sm tracking-tight">QRIS</span>
+            <div className="bg-white px-2 py-0.5 rounded flex items-center">
+              <span className="font-heading font-bold text-[#B91C1C] text-xs tracking-tight">QRIS</span>
             </div>
             <div>
-              <span className="text-xs font-extrabold text-white block leading-tight">
-                QRIS DINAMIS
+              <span className="text-xs font-semibold text-white block leading-tight">
+                QRIS Dinamis
               </span>
-              <span className="text-[10px] text-white/80 font-medium">
-                Bank Indonesia & ASPI
+              <span className="text-[11px] text-slate-300">
+                Standar Pembayaran Nasional
               </span>
             </div>
           </div>
 
           {/* Countdown Clock */}
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-mono font-bold backdrop-blur-xs">
-            <Clock className="w-3.5 h-3.5 text-rose-100" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/10 border border-white/15 text-white text-xs font-mono font-semibold tabular-nums">
+            <Clock className="w-3.5 h-3.5 text-sky-300" />
             <span>{formatTime(timeLeft)}</span>
           </div>
         </div>
@@ -159,7 +159,7 @@ export default function QrisPaymentDisplay({
             
             {/* Center Marlins Brand Badge */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#0B56B3] p-0.5">
+              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#0284C7] p-0.5">
                 MLT
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function QrisPaymentDisplay({
               type="button"
               onClick={onPaymentSuccess}
               disabled={processing}
-              className="w-full py-3.5 px-6 rounded-2xl font-extrabold text-sm text-white bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-700 hover:from-emerald-500 hover:to-teal-600 transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-lg shadow-emerald-600/25 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50"
+              className="w-full py-3.5 px-6 rounded-lg font-semibold text-sm text-white bg-[#15803D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {processing ? (
                 <>
@@ -204,7 +204,7 @@ export default function QrisPaymentDisplay({
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4 text-emerald-200" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-200" />
                   <span>Saya Sudah Bayar / Konfirmasi Pembayaran</span>
                 </>
               )}

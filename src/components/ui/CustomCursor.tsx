@@ -2,9 +2,16 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import gsap from 'gsap';
 
 type CursorVariant = 'default' | 'pointer' | 'label' | 'text';
 
+/**
+ * Maritime Editorial Custom Cursor powered by GSAP quickTo (zero duplicate RAF loops).
+ * Scoped strictly to public editorial pages ('/' and '/verify'):
+ * - Automatically disabled on touchscreens, prefers-reduced-motion, dashboard, admin, auth forms, and exam room.
+ * - Never intercepts pointer events or alters hit targets.
+ */
 export default function CustomCursor() {
   const pathname = usePathname();
   const [enabled, setEnabled] = useState(false);
@@ -17,16 +24,13 @@ export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
 
-  const mouse = useRef({ x: -100, y: -100 });
-  const ringPos = useRef({ x: -100, y: -100 });
-  const dotPos = useRef({ x: -100, y: -100 });
-  const rafId = useRef<number | null>(null);
-
-  const isExamMode = pathname?.includes('/student/test/take/');
+  // Scoped strictly to public editorial routes (never active in exam, dashboard, admin, or auth forms)
+  const isPublicEditorialRoute = pathname === '/' || pathname === '/verify';
 
   useEffect(() => {
-    if (typeof window === 'undefined' || isExamMode) {
+    if (typeof window === 'undefined' || !isPublicEditorialRoute) {
       setEnabled(false);
+      setVisible(false);
       document.documentElement.classList.remove('has-custom-cursor');
       return;
     }
@@ -53,14 +57,23 @@ export default function CustomCursor() {
       reducedMotion.removeEventListener('change', evaluate);
       document.documentElement.classList.remove('has-custom-cursor');
     };
-  }, [isExamMode]);
+  }, [isPublicEditorialRoute]);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !dotRef.current || !ringRef.current) return;
+
+    // Single GSAP quickTo interpolation engine — zero manual requestAnimationFrame loop
+    gsap.set([dotRef.current, ringRef.current], { xPercent: -50, yPercent: -50 });
+    const dotX = gsap.quickTo(dotRef.current, 'x', { duration: 0.12, ease: 'power3.out' });
+    const dotY = gsap.quickTo(dotRef.current, 'y', { duration: 0.12, ease: 'power3.out' });
+    const ringX = gsap.quickTo(ringRef.current, 'x', { duration: 0.34, ease: 'power3.out' });
+    const ringY = gsap.quickTo(ringRef.current, 'y', { duration: 0.34, ease: 'power3.out' });
 
     const handleMouseMove = (e: MouseEvent) => {
-      mouse.current.x = e.clientX;
-      mouse.current.y = e.clientY;
+      dotX(e.clientX);
+      dotY(e.clientY);
+      ringX(e.clientX);
+      ringY(e.clientY);
       setVisible(true);
 
       const target = e.target as HTMLElement | null;
@@ -68,7 +81,7 @@ export default function CustomCursor() {
 
       const darkAncestor = target.closest('[data-cursor-theme="dark"]');
       const lightAncestor = target.closest('[data-cursor-theme="light"]');
-      if (darkAncestor && (!lightAncestor || darkAncestor.contains(lightAncestor) === false)) {
+      if (darkAncestor && (!lightAncestor || !darkAncestor.contains(lightAncestor))) {
         setIsDarkSurface(true);
       } else {
         setIsDarkSurface(false);
@@ -114,32 +127,12 @@ export default function CustomCursor() {
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
 
-    const animate = () => {
-      dotPos.current.x += (mouse.current.x - dotPos.current.x) * 0.45;
-      dotPos.current.y += (mouse.current.y - dotPos.current.y) * 0.45;
-
-      ringPos.current.x += (mouse.current.x - ringPos.current.x) * 0.16;
-      ringPos.current.y += (mouse.current.y - ringPos.current.y) * 0.16;
-
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${dotPos.current.x}px, ${dotPos.current.y}px, 0) translate(-50%, -50%)`;
-      }
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringPos.current.x}px, ${ringPos.current.y}px, 0) translate(-50%, -50%)`;
-      }
-
-      rafId.current = window.requestAnimationFrame(animate);
-    };
-
-    rafId.current = window.requestAnimationFrame(animate);
-
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
-      if (rafId.current) window.cancelAnimationFrame(rafId.current);
     };
   }, [enabled]);
 
@@ -152,50 +145,50 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden no-print"
     >
-      {/* Trailing architectural ring / contextual pill in LTE Cruise Maritime Blue */}
+      {/* Trailing Ring / Contextual Editorial Pill */}
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 will-change-transform transition-[opacity] duration-200"
+        className="fixed left-0 top-0 will-change-transform transition-opacity duration-200"
         style={{ opacity: visible && !isHiddenForText ? 1 : 0 }}
       >
         <div
           className={`flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             variant === 'label'
               ? isDarkSurface
-                ? 'h-9 px-3.5 bg-white text-[#0A1A36] shadow-lg'
-                : 'h-9 px-3.5 bg-[#0B56B3] text-white shadow-lg'
+                ? 'h-9 px-4 bg-white text-[#081B32] shadow-lg'
+                : 'h-9 px-4 bg-[#081B32] text-white shadow-lg'
               : variant === 'pointer'
               ? isDarkSurface
-                ? 'h-11 w-11 border border-white/75 bg-white/10 backdrop-blur-[2px]'
-                : 'h-11 w-11 border border-[#0B56B3]/70 bg-[#0B56B3]/[0.06] backdrop-blur-[2px]'
+                ? 'h-10 w-10 border border-white/80 bg-white/10 backdrop-blur-[2px]'
+                : 'h-10 w-10 border border-[#0284C7]/75 bg-[#0284C7]/[0.06] backdrop-blur-[2px]'
               : isDarkSurface
-              ? 'h-8 w-8 border border-white/40 bg-transparent'
-              : 'h-8 w-8 border border-[#0A1A36]/25 bg-transparent'
+              ? 'h-7 w-7 border border-white/40 bg-transparent'
+              : 'h-7 w-7 border border-[#081B32]/25 bg-transparent'
           } ${isPressed ? 'scale-90' : 'scale-100'}`}
         >
           {variant === 'label' && (
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] whitespace-nowrap">
+            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap">
               {label}
             </span>
           )}
         </div>
       </div>
 
-      {/* Precision core dot */}
+      {/* Precision Core Dot */}
       <div
         ref={dotRef}
-        className="fixed left-0 top-0 will-change-transform transition-[opacity] duration-150"
+        className="fixed left-0 top-0 will-change-transform transition-opacity duration-150"
         style={{ opacity: visible && !isHiddenForText && variant !== 'label' ? 1 : 0 }}
       >
         <div
-          className={`rounded-full transition-all duration-200 ease-out ${
+          className={`rounded-full transition-transform duration-200 ease-out ${
             variant === 'pointer'
               ? isDarkSurface
                 ? 'h-1.5 w-1.5 bg-white'
-                : 'h-1.5 w-1.5 bg-[#0B56B3]'
+                : 'h-1.5 w-1.5 bg-[#0284C7]'
               : isDarkSurface
               ? 'h-1.5 w-1.5 bg-white'
-              : 'h-1.5 w-1.5 bg-[#0A1A36]'
+              : 'h-1.5 w-1.5 bg-[#081B32]'
           } ${isPressed ? 'scale-150' : 'scale-100'}`}
         />
       </div>

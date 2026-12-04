@@ -4,18 +4,49 @@
 
 @layer base {
   :root {
+    --color-navy: #081B32;
+    --color-navy-secondary: #102A43;
+    --color-ocean: #0284C7;
+    --color-surface: #F6F8FB;
+    --color-text: #0F172A;
+    --color-text-muted: #64748B;
+    --color-border: #E2E8F0;
+    --color-success: #15803D;
+    --color-warning: #B45309;
+    --color-error: #B91C1C;
     --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-heading: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: var(--font-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-family: var(--font-sans);
     background-color: #F6F8FB;
+  }
+
+  /* Native smooth scroll only when Lenis is NOT controlling scroll */
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
   }
 
   body {
@@ -32,31 +63,18 @@
   h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: var(--font-heading);
     letter-spacing: -0.025em;
-    line-height: 1.18;
+    line-height: 1.15;
     font-weight: 700;
-    color: #0A1A36;
-  }
-
-  h1 {
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    font-weight: 700;
-  }
-
-  h2 {
-    letter-spacing: -0.025em;
-    line-height: 1.18;
-    font-weight: 700;
-  }
-
-  h3 {
-    letter-spacing: -0.018em;
-    line-height: 1.28;
-    font-weight: 600;
+    color: #081B32;
   }
 
   button, input, textarea, select {
     font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid #0284C7;
+    outline-offset: 2px;
   }
 
   .font-mono {
@@ -69,7 +87,7 @@
   }
 }
 
-/* Custom Cursor Mode — hides native pointer on fine desktop devices except inside form controls */
+/* Public Custom Cursor — hides native cursor cleanly only on enabled fine-pointer public routes */
 @media (hover: hover) and (pointer: fine) {
   html.has-custom-cursor,
   html.has-custom-cursor body,
@@ -91,11 +109,11 @@
   }
 }
 
-/* Architectural Hairline Grid Textures (Subtle Maritime Blue Tint) */
+/* Architectural Grid Textures */
 .bg-editorial-grid {
   background-image:
-    linear-gradient(to right, rgba(10, 26, 54, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(10, 26, 54, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(8, 27, 50, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(8, 27, 50, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
@@ -106,7 +124,7 @@
   background-size: 64px 64px;
 }
 
-/* Formal Institutional Card */
+/* Institutional Card Surface */
 .pro-card {
   background: #ffffff;
   border: 1px solid #E2E8F0;
@@ -117,43 +135,10 @@
 }
 
 .pro-card:hover {
-  border-color: rgba(11, 86, 179, 0.38);
-  box-shadow: 0 12px 30px -16px rgba(10, 26, 54, 0.14);
+  border-color: rgba(2, 132, 199, 0.38);
+  box-shadow: 0 12px 30px -16px rgba(8, 27, 50, 0.14);
   transform: translateY(-2px);
 }
-
-/* Crisp Architectural Scroll Reveal */
-.scroll-reveal {
-  opacity: 0;
-  transform: translate3d(0, 20px, 0);
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
-}
-
-.scroll-reveal.is-visible,
-.scroll-reveal[data-revealed="true"] {
-  opacity: 1 !important;
-  transform: translate3d(0, 0, 0) !important;
-}
-
-.scroll-reveal-scale {
-  opacity: 0;
-  transform: scale(0.98) translate3d(0, 14px, 0);
-  transition: opacity 0.68s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.scroll-reveal-scale.is-visible,
-.scroll-reveal-scale[data-revealed="true"] {
-  opacity: 1 !important;
-  transform: scale(1) translate3d(0, 0, 0) !important;
-}
-
-.stagger-1 { transition-delay: 50ms !important; }
-.stagger-2 { transition-delay: 105ms !important; }
-.stagger-3 { transition-delay: 160ms !important; }
-.stagger-4 { transition-delay: 215ms !important; }
 
 /* Subtle Editorial Hover Lift */
 .hover-lift,
@@ -161,14 +146,13 @@
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
               box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
               border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
 }
 
 .hover-lift:hover,
 .card-modern-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -16px rgba(10, 26, 54, 0.14);
-  border-color: rgba(11, 86, 179, 0.35);
+  box-shadow: 0 12px 28px -16px rgba(8, 27, 50, 0.14);
+  border-color: rgba(2, 132, 199, 0.38);
 }
 
 /* Table Row Hover */
@@ -187,14 +171,14 @@
 }
 
 .animate-marquee {
-  animation: marquee-scroll 36s linear infinite;
+  animation: marquee-scroll 38s linear infinite;
 }
 
 /* Page & View Transitions */
 @keyframes page-enter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 6px, 0);
   }
   100% {
     opacity: 1;
@@ -203,8 +187,7 @@
 }
 
 .animate-page-enter {
-  animation: page-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
+  animation: page-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes cursor-blink {
@@ -216,7 +199,7 @@
   animation: cursor-blink 0.9s infinite;
 }
 
-/* Smooth Editorial Link Underline */
+/* Editorial Link Underline */
 .editorial-link {
   position: relative;
 }
@@ -250,22 +233,17 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(10, 26, 54, 0.16);
+  background: rgba(8, 27, 50, 0.18);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(11, 86, 179, 0.36);
+  background: rgba(2, 132, 199, 0.42);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation: none; }
-  .scroll-reveal,
-  .scroll-reveal-scale {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+  .animate-page-enter { animation: none; }
 }
 
 /* Print Specific Certificate Styling & Anti-Print Exam Protection */

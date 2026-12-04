@@ -33,7 +33,7 @@ export default function CertificateTemplate({
             <button
               type="button"
               onClick={handlePrint}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white shadow-md shadow-blue-500/20 transition-all"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs sm:text-sm font-semibold bg-[#081B32] hover:bg-[#0284C7] text-white transition-colors"
             >
               <Printer className="w-4 h-4" />
               <span>Cetak / Simpan PDF</span>

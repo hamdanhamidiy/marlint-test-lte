@@ -92,7 +92,7 @@ export default function SingleCertificatePage() {
         <p className="text-xs text-slate-600">{errorMsg || 'Data sertifikat tidak valid.'}</p>
         <Link
           href="/student/certificates"
-          className="inline-block px-5 py-2.5 rounded-full bg-[#0B56B3] text-white font-bold text-xs shadow-md shadow-sm"
+          className="inline-block px-5 py-2.5 rounded-full bg-[#0284C7] text-white font-bold text-xs shadow-md shadow-sm"
         >
           Kembali ke Daftar Sertifikat
         </Link>
@@ -105,7 +105,7 @@ export default function SingleCertificatePage() {
       <div className="no-print">
         <Link
           href="/student/certificates"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#0B56B3] transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#0284C7] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Koleksi Sertifikat</span>

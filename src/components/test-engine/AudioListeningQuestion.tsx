@@ -161,7 +161,7 @@ export default function AudioListeningQuestion({
   const remainingPlays = Math.max(0, maxPlays - playCount);
 
   return (
-    <div className="bg-slate-50/90 border border-slate-200 rounded-2xl p-4 max-w-xl mx-auto transition-all shadow-xs space-y-3 select-none font-sans">
+    <div className="bg-[#F6F8FB] border border-slate-200 rounded-xl p-4 max-w-xl mx-auto space-y-3 select-none font-sans">
       {audioUrl && (
         <audio
           ref={audioRef}
@@ -180,11 +180,11 @@ export default function AudioListeningQuestion({
             type="button"
             onClick={togglePlay}
             disabled={remainingPlays <= 0 && !isPlaying}
-            className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0 ${
+            className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
               isPlaying
-                ? 'bg-amber-500 text-white animate-pulse ring-4 ring-amber-500/20'
+                ? 'bg-[#0284C7] text-white ring-2 ring-[#0284C7]/25'
                 : remainingPlays > 0
-                ? 'bg-slate-900 text-white hover:bg-slate-800 hover:scale-105 active:scale-95 shadow-slate-900/20'
+                ? 'bg-[#081B32] text-white hover:bg-[#102A43]'
                 : 'bg-slate-200 text-slate-400 cursor-not-allowed'
             }`}
             title={isPlaying ? 'Jeda Audio' : 'Putar Rekaman Audio'}
@@ -199,15 +199,15 @@ export default function AudioListeningQuestion({
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[#0B56B3] shrink-0" />
+                <Radio className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
                 <span>{isPlaying ? 'Memutar Audio Maritim...' : 'Audio Soal Listening & SMCP'}</span>
               </span>
               {isPlaying && (
                 <div className="flex items-center gap-0.5 h-3">
-                  <span className="w-1 bg-[#0B56B3] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
-                  <span className="w-1 bg-[#0B56B3] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
-                  <span className="w-1 bg-[#0B56B3] rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
-                  <span className="w-1 bg-[#0B56B3] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
+                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
+                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
+                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
+                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
                 </div>
               )}
             </div>
@@ -226,7 +226,7 @@ export default function AudioListeningQuestion({
           <span
             className={`text-xs font-bold px-3 py-1 rounded-xl border ${
               remainingPlays > 0
-                ? 'bg-[#EFF6FF] text-[#0B56B3] border-[#BFDBFE]'
+                ? 'bg-[#EFF6FF] text-[#0284C7] border-[#BFDBFE]'
                 : 'bg-slate-100 text-slate-500 border-slate-200'
             }`}
           >
@@ -268,24 +268,24 @@ export default function AudioListeningQuestion({
           <button
             type="button"
             onClick={() => setVoiceAccent('gb')}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
               voiceAccent === 'gb'
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#081B32] text-white'
+                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#081B32]'
             }`}
           >
-            🇬🇧 British (IMO)
+            EN-GB (IMO)
           </button>
           <button
             type="button"
             onClick={() => setVoiceAccent('us')}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
               voiceAccent === 'us'
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                ? 'bg-[#081B32] text-white'
+                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#081B32]'
             }`}
           >
-            🇺🇸 International
+            EN-US (Int&apos;l)
           </button>
         </div>
       </div>

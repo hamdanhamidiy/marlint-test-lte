@@ -96,11 +96,11 @@ function RedeemContent() {
       <div className="bg-white p-6 sm:p-8 rounded-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.03)] space-y-6 relative overflow-hidden text-center">
         
         {/* Subtle Top Ambient Gradient Line */}
-        <div className="absolute top-0 left-0 right-0 h-1 bg-[#0B56B3] opacity-90" />
+        <div className="absolute top-0 left-0 right-0 h-1 bg-[#0284C7] opacity-90" />
 
         {/* Icon & Title */}
         <div className="space-y-2 pt-1">
-          <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#0B56B3] border border-[#BFDBFE]/70 flex items-center justify-center mx-auto shadow-2xs">
+          <div className="w-14 h-14 rounded-2xl bg-[#EFF6FF] text-[#0284C7] border border-[#BFDBFE]/70 flex items-center justify-center mx-auto shadow-2xs">
             <KeyRound className="w-6 h-6" />
           </div>
           <h1 className="font-heading text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -124,7 +124,7 @@ function RedeemContent() {
                 value={tokenCode}
                 onChange={(e) => setTokenCode(e.target.value.toUpperCase())}
                 required
-                className="w-full px-4 py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 font-mono font-bold text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0B56B3] focus:ring-2 focus:ring-sky-500/20 uppercase tracking-widest text-center transition-all shadow-inner"
+                className="w-full px-4 py-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 font-mono font-bold text-sm sm:text-base text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-sky-500/20 uppercase tracking-widest text-center transition-all shadow-inner"
               />
             </div>
           </div>
@@ -140,7 +140,7 @@ function RedeemContent() {
                   key={st.code}
                   type="button"
                   onClick={() => setTokenCode(st.code)}
-                  className="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-sky-100 border border-[#BFDBFE] text-[11px] font-mono font-bold text-[#0B56B3] transition-all cursor-pointer inline-flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-sky-100 border border-[#BFDBFE] text-[11px] font-mono font-bold text-[#0284C7] transition-all cursor-pointer inline-flex items-center gap-1"
                   title={`Klik untuk mengisi ${st.label}`}
                 >
                   <span>{st.code}</span>
@@ -180,7 +180,7 @@ function RedeemContent() {
           <button
             type="submit"
             disabled={loading || !tokenCode.trim()}
-            className="w-full py-3 rounded-full font-bold text-xs sm:text-sm text-white bg-[#0B56B3] hover:bg-[#08428C] transition-all disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-sm hover:scale-[1.01] active:scale-[0.99]"
+            className="w-full py-3 rounded-full font-bold text-xs sm:text-sm text-white bg-[#0284C7] hover:bg-[#0369A1] transition-all disabled:opacity-40 flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-sm hover:scale-[1.01] active:scale-[0.99]"
           >
             {loading ? (
               <>

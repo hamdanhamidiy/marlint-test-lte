@@ -286,7 +286,7 @@ export default function CheckoutPage() {
   if (loading) {
     return (
       <div className="max-w-4xl mx-auto py-16 text-center space-y-3 font-sans">
-        <div className="w-10 h-10 border-3 border-[#0B56B3] border-t-transparent rounded-full animate-spin mx-auto" />
+        <div className="w-10 h-10 border-3 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto" />
         <p className="text-xs font-semibold text-slate-600">Menyiapkan QRIS pembayaran dinamis resmi...</p>
       </div>
     );
@@ -338,7 +338,7 @@ export default function CheckoutPage() {
           <div className="space-y-2.5 pt-2">
             <Link
               href={`/student/test/${testNumber}`}
-              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl text-sm font-extrabold text-white bg-[#0B56B3] hover:bg-[#08428C] transition-all shadow-md shadow-sm active:scale-98"
+              className="w-full flex items-center justify-center gap-2 py-3.5 px-6 rounded-2xl text-sm font-extrabold text-white bg-[#0284C7] hover:bg-[#0369A1] transition-all shadow-md shadow-sm active:scale-98"
             >
               <Unlock className="w-4 h-4 text-cyan-200" />
               <span>Mulai Ujian #{testNumber} Sekarang</span>
@@ -441,7 +441,7 @@ export default function CheckoutPage() {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <Link
           href={`/student/test/${testNumber}`}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0B56B3] transition-colors group"
+          className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-600 hover:text-[#0284C7] transition-colors group"
         >
           <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
           <span>Kembali ke Detail Ujian</span>
@@ -482,7 +482,7 @@ export default function CheckoutPage() {
 
             {/* Test Info Box */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
-              <span className="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#0B56B3] border border-[#DBEAFE] text-[10px] font-bold">
+              <span className="px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#0284C7] border border-[#DBEAFE] text-[10px] font-bold">
                 Paket #{testNumber}
               </span>
               <h3 className="font-extrabold text-slate-900 text-sm">
@@ -510,14 +510,14 @@ export default function CheckoutPage() {
               
               <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-sm">
                 <span className="font-extrabold text-slate-900">Total Pembayaran</span>
-                <span className="font-black text-xl text-[#0B56B3]">{formatPriceIDR(price)}</span>
+                <span className="font-black text-xl text-[#0284C7]">{formatPriceIDR(price)}</span>
               </div>
             </div>
 
             {/* Step Guide */}
             <div className="p-4 rounded-2xl bg-[#EFF6FF]/60 border border-[#DBEAFE] space-y-2 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-sky-900">
-                <Zap className="w-4 h-4 text-[#0B56B3]" />
+                <Zap className="w-4 h-4 text-[#0284C7]" />
                 <span>3 Langkah Pembayaran:</span>
               </div>
               <ol className="list-decimal list-inside space-y-1.5 text-[11px] text-sky-800 leading-relaxed font-normal">
@@ -531,7 +531,7 @@ export default function CheckoutPage() {
             <div className="text-center pt-2 border-t border-slate-100">
               <Link
                 href="/student/redeem"
-                className="text-xs font-bold text-[#0B56B3] hover:underline"
+                className="text-xs font-bold text-[#0284C7] hover:underline"
               >
                 Punya voucher token akademi? Klaim di sini &rarr;
               </Link>

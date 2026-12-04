@@ -66,7 +66,7 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#0A1A36] transition-colors"
+              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#081B32] transition-colors"
               aria-label="Close menu"
             >
               <X className="w-4 h-4" />
@@ -95,13 +95,13 @@ export default function AdminSidebar({
                   onClick={onCloseMobile}
                   className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#0B56B3] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70'
+                      ? 'bg-[#0284C7] text-white font-semibold'
+                      : 'text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70'
                   }`}
                 >
                   <Icon
                     className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0B56B3]'
+                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0284C7]'
                     }`}
                   />
                   <span>{item.name}</span>
@@ -116,7 +116,7 @@ export default function AdminSidebar({
         <Link
           href="/student/dashboard"
           onClick={onCloseMobile}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0B56B3] hover:bg-[#EFF6FF]/70 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
           <span>Lihat Portal Siswa</span>
@@ -124,10 +124,10 @@ export default function AdminSidebar({
 
         <div className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0A1A36] truncate">
+            <p className="text-xs font-semibold text-[#081B32] truncate">
               {profile?.full_name || 'Staff Marlins'}
             </p>
-            <p className="text-[11px] font-medium text-[#0B56B3] mt-0.5">
+            <p className="text-[11px] font-medium text-[#0284C7] mt-0.5">
               {profile?.role === 'instructor'
                 ? 'Instruktur'
                 : profile?.role === 'super_admin'
@@ -157,7 +157,7 @@ export default function AdminSidebar({
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#0A1A36]/55 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#081B32]/55 backdrop-blur-xs"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

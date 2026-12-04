@@ -29,7 +29,7 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F8FB] text-[#0F172A]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F7FA] text-[#0F172A]">
         <div className="p-6 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-3.5 shadow-sm">
           <Logo size="md" showSubtitle={false} />
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
@@ -50,7 +50,7 @@ export default function AdminLayout({
   const badgeText = isSuperAdminRole ? 'Super Admin' : isInstructorRole ? 'Instruktur' : 'Admin';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F8FB] text-[#0F172A] font-sans">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F5F7FA] text-[#0F172A] font-sans">
       <header className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button

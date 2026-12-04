@@ -1,161 +1,172 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import {
-  TrendingUp,
-  Sparkles,
-  CheckCircle2,
-  ShieldCheck,
-  Award,
-  ArrowRight,
-  Compass,
-  FileCheck2,
-  Anchor,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
-import { supabase } from '@/lib/supabase/client';
-import { LevelInfo } from '@/lib/supabase/types';
+import { PageHeader, LearningJourney } from '@/components/student';
+import { MaritimeAnchorIcon } from '@/components/icons/maritime';
+
+const CEFR_LEVELS = [
+  {
+    code: 'A1',
+    name: 'Beginner (Foundation)',
+    min_score: 0,
+    desc: 'Memahami instruksi dasar keselamatan, pengenalan diri, serta kosakata operasional awal di atas kapal.',
+    rank: 'Trainee / Cadets',
+  },
+  {
+    code: 'A2',
+    name: 'Elementary',
+    min_score: 40,
+    desc: 'Mampu berkomunikasi untuk tugas rutin di area hotel, layanan dasar tamu, dan peralatan kerja harian.',
+    rank: 'Junior Rating / Utility Staff',
+  },
+  {
+    code: 'B1',
+    name: 'Intermediate',
+    min_score: 55,
+    desc: 'Menangani percakapan operasional harian antar kru, laporan sederhana, dan prosedur kerja standar.',
+    rank: 'Able Seafarer / Assistant Steward',
+  },
+  {
+    code: 'B1+',
+    name: 'Strong Intermediate',
+    min_score: 65,
+    desc: 'Menggunakan kosakata departemen secara efektif termasuk pemahaman instruksi keselamatan dan darurat.',
+    rank: 'Senior Rating / Waiter / Cabin Steward',
+  },
+  {
+    code: 'B2',
+    name: 'Upper Intermediate',
+    min_score: 70,
+    desc: 'Memenuhi standar kelulusan utama Marlins (70%+). Fasih menangani keluhan tamu, koordinasi lintas departemen, dan prosedur SMCP.',
+    rank: 'Supervisor / Junior Officer / Cruise Staff',
+  },
+  {
+    code: 'C1',
+    name: 'Advanced',
+    min_score: 85,
+    desc: 'Penguasaan profesional tingkat tinggi untuk situasi krisis, audit keselamatan, dan kepemimpinan tim internasional.',
+    rank: 'Head Waiter / Senior Officer / Chief Steward',
+  },
+  {
+    code: 'C2',
+    name: 'Proficient (Mastery)',
+    min_score: 95,
+    desc: 'Kemahiran eksekutif menyeluruh dalam bahasa Inggris maritim, manajemen layanan, dan komunikasi otoritas pelabuhan.',
+    rank: 'Department Head / Senior Maritime Officer',
+  },
+];
+
+const ROLE_BENCHMARKS = [
+  {
+    rank: 'Manajemen & Senior Officer',
+    standard: 'Min. 85% (C1)',
+    roles: 'Hotel Director, Chief Officer, Chief Engineer, F&B Manager',
+  },
+  {
+    rank: 'Supervisor & Junior Officer',
+    standard: 'Min. 75% (B2)',
+    roles: 'Assistant Maitre D, Housekeeping Supervisor, OOW',
+  },
+  {
+    rank: 'Kru Operasional & Hospitality',
+    standard: 'Min. 70% (B2)',
+    roles: 'F&B Server, Bartender, Cabin Steward, Commis Chef',
+  },
+  {
+    rank: 'Trainee & Kadet',
+    standard: 'Min. 55% (B1)',
+    roles: 'Hospitality Trainee, Galley Utility, Deck/Engine Cadet',
+  },
+];
 
 export default function StudentLevelPage() {
   const { profile } = useAuth();
-  const [levels, setLevels] = useState<LevelInfo[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadLevels() {
-      try {
-        setLoading(true);
-        const { data, error } = await supabase
-          .from('levels')
-          .select('*')
-          .order('order_index', { ascending: true });
-
-        if (data && data.length > 0) {
-          setLevels(data as LevelInfo[]);
-        } else {
-          setLevels([
-            { code: 'A1', name: 'Beginner (Trainee)', description: 'Kosakata dasar maritim dan komunikasi sederhana. Mampu memahami perintah kerja dasar di atas kapal.', order_index: 1, min_score: 0 },
-            { code: 'A2', name: 'Elementary (Ordinary Seaman)', description: 'Ekspresi rutin harian kapal. Mampu berkomunikasi dalam tugas rutin geladak (Deck) dan kamar mesin (Engine).', order_index: 2, min_score: 45 },
-            { code: 'B1', name: 'Intermediate (Able Seafarer Deck/Engine)', description: 'Bahasa Inggris maritim operasional standar. Memahami instruksi radio VHF dan prosedur keselamatan kerja.', order_index: 3, min_score: 55 },
-            { code: 'B1+', name: 'Competent (Officer of the Watch - OOW)', description: 'Perintah komando operasional untuk perwira jaga navigasi anjungan dan kamar mesin (ANT/ATT III).', order_index: 4, min_score: 65 },
-            { code: 'B2', name: 'Upper Intermediate (Chief Officer / 2nd Eng)', description: 'Pemahaman teks teknis, regulasi SOLAS/MARPOL, serta komunikasi darurat dan koordinasi bongkar muat.', order_index: 5, min_score: 75 },
-            { code: 'C1', name: 'Advanced / Master Mariner (Management Level)', description: 'Kelancaran penuh komando operasional dan manajerial kapal untuk Nakhoda dan Kepala Kamar Mesin (ANT/ATT I).', order_index: 6, min_score: 85 },
-          ]);
-        }
-      } catch (err) {
-        console.error('Error loading levels:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadLevels();
-  }, []);
 
   const currentLevelCode = (profile?.level_code || 'A1').toUpperCase();
-  const currentPoints = profile?.total_points || 0;
-  const progressPercent = Math.min(Math.max(Math.round((currentPoints / 800) * 100), 35), 95);
-
-  const radius = 42;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
-
-  const officerQualifications = [
-    { rank: 'Management Level', standard: 'C1 / B2', roles: 'Master, Chief Mate, Chief Engineer, 2nd Engineer' },
-    { rank: 'Operational Level', standard: 'B1+ / B1', roles: 'Officer in Charge of Navigational / Engineering Watch' },
-    { rank: 'Support Level', standard: 'A2 / A1', roles: 'Able Seafarer, Ordinary Seaman, Wiper, Cook, Cadet' },
-  ];
+  const currentPoints = profile?.total_points ?? 0;
 
   return (
-    <div className="space-y-6">
-      {/* Top Banner Hero */}
-      <div className="relative overflow-hidden rounded-xl bg-[#0284C7] p-6 sm:p-8 text-white shadow-lg shadow-sm">
-        <div className="absolute right-10 top-1/2 -translate-y-1/2 pointer-events-none opacity-30 hidden sm:block">
-          <svg width="220" height="220" viewBox="0 0 100 100" fill="none">
-            <path
-              d="M50 0C50 27.6142 27.6142 50 0 50C27.6142 50 50 72.3858 50 100C50 72.3858 72.3858 50 100 50C72.3858 50 50 27.6142 50 0Z"
-              fill="white"
-              fillOpacity="0.25"
-            />
-          </svg>
-        </div>
+    <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
+      <PageHeader
+        eyebrow="Standar Kompetensi"
+        title="Jenjang CEFR"
+        description="Pemetaan tingkat kemahiran Bahasa Inggris maritim dan perhotelan kapal pesiar berdasarkan skor evaluasi Marlins Test."
+        actions={
+          <Link
+            href="/student/tests"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors"
+          >
+            <span>Ikuti Asesmen</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        }
+      />
 
-        <div className="relative z-10 max-w-xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-cyan-300 text-[10px] font-bold uppercase tracking-wider backdrop-blur-xs">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>STANDAR CEFR MARITIM INTERNASIONAL IMO STCW</span>
-          </div>
+      {/* Nautical CEFR Progression Track */}
+      <LearningJourney
+        currentLevel={currentLevelCode}
+        totalPoints={currentPoints}
+        showCta={false}
+      />
 
-          <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-tight">
-            Level Kemahiran Bahasa Inggris Anda
-          </h1>
+      {/* Main 2-Column Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Level Ladder (8 cols) */}
+        <div className="lg:col-span-8 space-y-3">
+          <h2 className="font-heading text-base font-bold text-[#081B32]">
+            Tingkatan Kemahiran (A1 – C2)
+          </h2>
 
-          <p className="text-xs sm:text-sm text-slate-200 font-normal leading-relaxed">
-            Penjenjangan kompetensi bahasa Inggris pelaut berdasarkan standar Common European Framework of Reference (CEFR) untuk sertifikasi perwira dan rating kapal.
-          </p>
-        </div>
-      </div>
-
-      {/* Main 2-Column Layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {/* Left Column: CEFR Ladder Cards (2 Cols) */}
-        <div className="lg:col-span-2 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base sm:text-lg font-extrabold text-slate-900">
-              Jenjang Kompetensi & Persyaratan Level
-            </h2>
-            <span className="text-xs text-slate-400 font-medium">6 Jenjang Standar</span>
-          </div>
-
-          <div className="space-y-3">
-            {levels.map((lvl) => {
-              const isCurrent = lvl.code.toUpperCase() === currentLevelCode;
-
+          <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-slate-100 overflow-hidden">
+            {CEFR_LEVELS.map((lvl) => {
+              const isCurrent = lvl.code === currentLevelCode;
               return (
                 <div
                   key={lvl.code}
-                  className={`p-4 sm:p-5 rounded-xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                    isCurrent
-                      ? 'border-[#0284C7] bg-[#EFF6FF]/50 shadow-xs ring-2 ring-[#0284C7]/20'
-                      : 'border-slate-100 hover:border-slate-200 bg-white shadow-2xs'
+                  className={`p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors ${
+                    isCurrent ? 'bg-[#EBF5FF]/55' : 'bg-white'
                   }`}
                 >
-                  <div className="flex items-start sm:items-center gap-3.5">
+                  <div className="flex items-start gap-4 min-w-0">
                     <div
-                      className={`w-11 h-11 rounded-2xl font-mono text-sm font-extrabold flex items-center justify-center shrink-0 shadow-2xs ${
+                      className={`w-11 h-11 rounded-lg font-mono text-sm font-bold flex items-center justify-center shrink-0 border ${
                         isCurrent
-                          ? 'bg-[#0284C7] text-white shadow-sm scale-105'
-                          : 'bg-slate-100 text-slate-700'
+                          ? 'bg-[#0284C7] text-white border-[#0284C7]'
+                          : 'bg-[#F5F7FA] text-[#081B32] border-[#E2E8F0]'
                       }`}
                     >
                       {lvl.code}
                     </div>
 
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-heading text-sm font-extrabold text-slate-900">{lvl.name}</h3>
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="font-heading text-sm font-bold text-[#081B32]">
+                          {lvl.name}
+                        </h3>
                         {isCurrent && (
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#0284C7] text-white text-[9px] font-bold uppercase tracking-wider">
-                            Level Anda
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#0284C7] text-white text-[10px] font-semibold">
+                            <CheckCircle2 className="w-3 h-3" />
+                            <span>Level Anda</span>
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 mt-0.5 max-w-xl font-normal leading-relaxed">{lvl.description}</p>
+                      <p className="text-xs text-[#475569] leading-relaxed">{lvl.desc}</p>
+                      <p className="text-[11px] font-medium text-[#64748B]">
+                        Posisi terkait: <span className="text-[#081B32]">{lvl.rank}</span>
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                    <div className="text-left sm:text-right">
-                      <span className="text-[10px] text-slate-400 uppercase font-semibold block">SKOR MINIMAL</span>
-                      <span className="font-mono text-xs font-bold text-slate-900">{lvl.min_score}%</span>
-                    </div>
-
-                    {isCurrent && (
-                      <div className="w-8 h-8 rounded-full bg-sky-100 text-[#0284C7] flex items-center justify-center">
-                        <CheckCircle2 className="w-4 h-4" />
-                      </div>
-                    )}
+                  <div className="sm:text-right shrink-0 pl-15 sm:pl-0">
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                      Min. Skor
+                    </span>
+                    <span className="font-mono text-sm font-bold text-[#081B32] tabular-nums">
+                      {lvl.min_score}%
+                    </span>
                   </div>
                 </div>
               );
@@ -163,73 +174,67 @@ export default function StudentLevelPage() {
           </div>
         </div>
 
-        {/* Right Column: Active Level Summary & STCW Matrix (1 Col) */}
-        <div className="space-y-5 lg:sticky lg:top-6">
-          {/* Current Level Card */}
-          <div className="bg-white rounded-xl p-6 border border-slate-100 shadow-2xs text-center space-y-4">
-            <h3 className="font-heading text-sm font-extrabold text-slate-900">
-              Pencapaian Level Saat Ini
-            </h3>
-
-            {/* Circular Progress Ring */}
-            <div className="relative flex items-center justify-center mx-auto">
-              <svg className="w-28 h-28 -rotate-90 transform" viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r={radius} stroke="#F1F5F9" strokeWidth="6" fill="transparent" />
-                <circle
-                  cx="50"
-                  cy="50"
-                  r={radius}
-                  stroke="#0284C7"
-                  strokeWidth="6"
-                  strokeDasharray={circumference}
-                  strokeDashoffset={strokeDashoffset}
-                  strokeLinecap="round"
-                  fill="transparent"
-                  className="transition-all duration-1000 ease-out"
-                />
-              </svg>
-
-              <div className="absolute flex flex-col items-center justify-center">
-                <span className="font-mono text-2xl font-black text-slate-900">{currentLevelCode}</span>
-                <span className="text-[10px] font-bold text-[#0284C7]">{currentPoints} XP</span>
-              </div>
+        {/* Right: Student Snapshot & Role Benchmark Table (4 cols) */}
+        <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-4">
+            <div className="pb-3 border-b border-slate-100">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#0284C7]">
+                Profil Kemahiran
+              </p>
+              <p className="font-heading text-base font-bold text-[#081B32] mt-0.5">
+                {profile?.full_name || 'Peserta LTE Cruise'}
+              </p>
+              <p className="text-xs text-[#64748B]">
+                {profile?.job_title || 'Calon Kru Kapal Pesiar'}
+              </p>
             </div>
 
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-slate-800">
-                {profile?.full_name || 'Capt. Budi Santoso'}
-              </p>
-              <p className="text-[11px] text-slate-400">
-                {profile?.job_title || 'Chief Officer'} • Standar STCW
-              </p>
+            <div className="grid grid-cols-2 gap-3 text-center">
+              <div className="p-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0]">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                  Level Saat Ini
+                </span>
+                <span className="font-mono text-xl font-bold text-[#081B32] mt-0.5 block">
+                  {currentLevelCode}
+                </span>
+              </div>
+              <div className="p-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0]">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                  Total Poin
+                </span>
+                <span className="font-mono text-xl font-bold text-[#0284C7] mt-0.5 block tabular-nums">
+                  {currentPoints}
+                </span>
+              </div>
             </div>
 
             <Link
               href="/student/tests"
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-bold text-white bg-[#0284C7] hover:bg-[#0369A1] transition-all shadow-md shadow-sm hover:scale-[1.01] active:scale-98"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#081B32] hover:bg-[#0284C7] text-white text-xs font-semibold transition-colors"
             >
-              <span>Tingkatkan Level Ujian</span>
+              <span>Tingkatkan Level Asesmen</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          {/* STCW Standard Matrix Card */}
-          <div className="bg-white rounded-xl p-5 border border-slate-100 shadow-2xs space-y-3">
-            <h3 className="font-heading text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-1.5">
-              <Anchor className="w-3.5 h-3.5 text-[#0284C7]" />
-              <span>Matriks Standar Jabatan STCW</span>
-            </h3>
+          <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 space-y-3.5">
+            <div className="flex items-center gap-2">
+              <MaritimeAnchorIcon size={16} className="text-[#0284C7]" />
+              <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-[#081B32]">
+                Acuan Skor Jabatan
+              </h3>
+            </div>
 
-            <div className="space-y-2.5">
-              {officerQualifications.map((item, idx) => (
-                <div key={idx} className="p-3 rounded-2xl bg-[#F8FAFC] border border-slate-100 space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900">{item.rank}</span>
-                    <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-[#EFF6FF] text-[#0284C7]">
+            <div className="divide-y divide-slate-100">
+              {ROLE_BENCHMARKS.map((item) => (
+                <div key={item.rank} className="py-3 first:pt-0 last:pb-0 space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#081B32]">{item.rank}</span>
+                    <span className="font-mono text-[11px] font-semibold text-[#0284C7] shrink-0">
                       {item.standard}
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400 leading-tight">{item.roles}</p>
+                  <p className="text-[11px] text-[#64748B] leading-relaxed">{item.roles}</p>
                 </div>
               ))}
             </div>

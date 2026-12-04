@@ -632,7 +632,7 @@ export default function TestReviewPage() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-6">
-        <div className="p-8 text-center bg-white border border-slate-200 rounded-2xl max-w-sm w-full mx-auto space-y-3 shadow-xs">
+        <div className="p-8 text-center bg-white border border-[#E2E8F0] rounded-xl max-w-sm w-full mx-auto space-y-3">
           <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto">
             <BookOpen className="w-6 h-6 animate-pulse text-[#0284C7]" />
           </div>
@@ -646,7 +646,7 @@ export default function TestReviewPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-5 font-sans pb-16 px-3 sm:px-6 text-sm">
       {/* Top Header Card (Clean & Compact) */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white p-5 rounded-xl border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
             <Link href={`/student/test/result/${attemptId}`} className="hover:text-[#0284C7] flex items-center gap-1 transition-colors">

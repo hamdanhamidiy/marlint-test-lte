@@ -2,27 +2,20 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Calendar,
-  ArrowRight,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  TrendingUp,
-  FileCheck2,
-  BookOpen,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  Layers,
-  History,
-  Check,
-  Award,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { StudentResult } from '@/lib/supabase/types';
-import { formatDateIndo, formatDuration } from '@/lib/utils';
+import { formatDateIndo } from '@/lib/utils';
+import { PageHeader, EmptyState } from '@/components/student';
+import { VoyageHistoryIcon } from '@/components/icons/maritime';
+
+function formatDuration(seconds: number): string {
+  if (!seconds || seconds <= 0) return '—';
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}m ${s}d`;
+}
 
 export default function StudentHistoryPage() {
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
@@ -30,94 +23,88 @@ export default function StudentHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<'all' | 'passed' | 'failed'>('all');
 
-  const isStaffRole = isSuperAdmin || isInstructor || profile?.role === 'admin' || profile?.role === 'super_admin' || profile?.role === 'instructor';
+  const isStaffRole =
+    isSuperAdmin ||
+    isInstructor ||
+    profile?.role === 'super_admin' ||
+    profile?.role === 'instructor' ||
+    profile?.role === 'admin';
 
-  useEffect(() => {
-    async function loadHistory() {
-      try {
-        setLoading(true);
-        let resList: StudentResult[] = [];
+  const loadHistory = async () => {
+    const activeId = user?.id || profile?.id;
+    if (!activeId) return;
 
-        if (!user && !profile) {
-          setResults([]);
-          return;
-        }
+    try {
+      setLoading(true);
+      const { data: dbResults } = await supabase
+        .from('student_results')
+        .select('*')
+        .eq('student_id', activeId)
+        .order('created_at', { ascending: false });
 
-        const activeId = user?.id || profile?.id;
+      let mergedResults: StudentResult[] = [];
+      if (dbResults && dbResults.length > 0) {
+        mergedResults = [...(dbResults as StudentResult[])];
+      }
 
-        // 1. Fetch from Supabase student_results table for THIS USER ONLY
-        const isValidUuid = (str?: string | null): boolean =>
-          !!str && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
-
-        const targetUuid = isValidUuid(activeId) ? activeId : null;
-
-        if (targetUuid) {
-          try {
-            const { data: dbData } = await supabase
-              .from('student_results')
-              .select('*')
-              .eq('student_id', targetUuid)
-              .order('created_at', { ascending: false });
-
-            if (dbData && dbData.length > 0) {
-              resList = dbData.map((d: any) => normalizeHistoryItem(d, targetUuid));
-            }
-          } catch (err) {
-            console.warn('Supabase load history note:', err);
+      // Merge any locally stored offline/demo attempt results
+      if (typeof window !== 'undefined') {
+        for (let i = 0; i < localStorage.length; i++) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith('marlins_result_')) {
+            try {
+              const raw = JSON.parse(localStorage.getItem(key) || '{}');
+              const attemptId = raw.attempt_id || key.replace('marlins_result_', '');
+              if (
+                attemptId &&
+                !mergedResults.some((r) => r.attempt_id === attemptId || r.id === raw.id)
+              ) {
+                mergedResults.push({
+                  id: raw.id || `local-${attemptId}`,
+                  student_id: activeId,
+                  attempt_id: attemptId,
+                  score: raw.overall_score !== undefined ? raw.overall_score : raw.score || 0,
+                  correct_answers:
+                    raw.total_score !== undefined ? raw.total_score : raw.correct_answers || 0,
+                  total_questions: raw.total_questions || 60,
+                  level:
+                    raw.level ||
+                    ((raw.overall_score || raw.score || 0) >= 85
+                      ? 'C1'
+                      : (raw.overall_score || raw.score || 0) >= 70
+                      ? 'B2'
+                      : 'B1'),
+                  category_scores: raw.category_scores || {},
+                  start_time: raw.start_time || raw.completed_at || new Date().toISOString(),
+                  end_time: raw.completed_at || raw.end_time || new Date().toISOString(),
+                  is_passed: raw.is_passed ?? (raw.overall_score || raw.score || 0) >= 70,
+                  test_name: raw.test_name || `Marlins Test ${raw.test_number || 1}`,
+                  marlint_test_number: raw.test_number || 1,
+                  test_mode: 'standard',
+                  points_earned: raw.points_earned || 0,
+                  time_spent_seconds: raw.time_spent_seconds || 0,
+                  created_at: raw.completed_at || new Date().toISOString(),
+                });
+              }
+            } catch {}
           }
         }
-
-        // Supabase is the SINGLE SOURCE OF TRUTH
-        if (typeof window !== 'undefined' && activeId) {
-          localStorage.setItem(`marlins_history_results_${activeId}`, JSON.stringify(resList));
-        }
-
-        // Sort descending by completion date
-        resList.sort((a, b) => new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime());
-        setResults(resList);
-      } catch (err) {
-        console.error('Error loading history:', err);
-      } finally {
-        setLoading(false);
       }
+
+      mergedResults.sort(
+        (a, b) =>
+          new Date(b.created_at || '').getTime() - new Date(a.created_at || '').getTime()
+      );
+
+      setResults(mergedResults);
+    } catch (err) {
+      console.error('Error loading history:', err);
+    } finally {
+      setLoading(false);
     }
+  };
 
-    function normalizeHistoryItem(item: any, currentUserId: string): StudentResult {
-      const aid = item.attempt_id || item.id || `att-${Date.now()}`;
-      const overallScore = item.overall_score !== undefined ? item.overall_score : item.score !== undefined ? item.score : 0;
-      const totalScore = item.total_score !== undefined ? item.total_score : item.correct_answers !== undefined ? item.correct_answers : 0;
-      const totalQ = item.total_questions || 60;
-      const isPassed = item.is_passed !== undefined ? item.is_passed : overallScore >= (item.passing_grade || 70);
-      const levelCode =
-        item.level ||
-        (overallScore >= 90 ? 'C2' : overallScore >= 80 ? 'C1' : overallScore >= 70 ? 'B2' : overallScore >= 55 ? 'B1+' : overallScore >= 40 ? 'B1' : 'A2');
-
-      const rawName = item.test_name || `Marlins Test #${item.marlint_test_number || item.test_number || 1} – Cruise Hospitality & Maritime English`;
-      const cleanName = rawName.replace(/Marlint/gi, 'Marlins');
-
-      return {
-        id: item.id || `res-${aid}`,
-        student_id: item.student_id || currentUserId,
-        attempt_id: aid,
-        score: overallScore,
-        correct_answers: totalScore,
-        total_questions: totalQ,
-        level: levelCode,
-        category_scores: Array.isArray(item.category_scores)
-          ? Object.fromEntries(item.category_scores.map((cs: any) => [cs.category, { correct: cs.correct, total: cs.total }]))
-          : item.category_scores || {},
-        time_spent_seconds: item.time_spent_seconds || 1800,
-        is_passed: isPassed,
-        start_time: item.start_time || new Date().toISOString(),
-        end_time: item.end_time || new Date().toISOString(),
-        created_at: item.completed_at || item.created_at || new Date().toISOString(),
-        test_name: cleanName,
-        marlint_test_number: item.test_number || item.marlint_test_number || 1,
-        test_mode: item.test_mode || 'standard',
-        points_earned: item.points_earned || 50,
-      };
-    }
-
+  useEffect(() => {
     loadHistory();
 
     const activeId = user?.id || profile?.id;
@@ -126,7 +113,12 @@ export default function StudentHistoryPage() {
         .channel(`history_realtime_${activeId}`)
         .on(
           'postgres_changes',
-          { event: '*', schema: 'public', table: 'student_results', filter: `student_id=eq.${activeId}` },
+          {
+            event: '*',
+            schema: 'public',
+            table: 'student_results',
+            filter: `student_id=eq.${activeId}`,
+          },
           () => {
             loadHistory();
           }
@@ -140,312 +132,216 @@ export default function StudentHistoryPage() {
   }, [user, profile]);
 
   const totalSessions = results.length;
-  const passedSessions = results.filter((r) => r.is_passed).length;
+  const passedSessions = results.filter((r) => r.is_passed || r.score >= 70).length;
   const avgScore =
     totalSessions > 0
-      ? Math.round(results.reduce((acc, curr) => acc + (curr.score || 0), 0) / totalSessions)
-      : 0;
-  const passRate = totalSessions > 0 ? Math.round((passedSessions / totalSessions) * 100) : 0;
+      ? Math.round(results.reduce((acc, r) => acc + (r.score || 0), 0) / totalSessions)
+      : null;
+  const passRate = totalSessions > 0 ? Math.round((passedSessions / totalSessions) * 100) : null;
   const highestLevel =
     results.length > 0
       ? results.find((r) => r.level)?.level || profile?.level_code || 'A1'
-      : (profile?.level_code || 'A1');
+      : profile?.level_code || 'A1';
 
   const filteredResults = results.filter((r) => {
-    if (activeFilter === 'passed') return r.is_passed;
-    if (activeFilter === 'failed') return !r.is_passed;
+    const passed = r.is_passed || r.score >= 70;
+    if (activeFilter === 'passed') return passed;
+    if (activeFilter === 'failed') return !passed;
     return true;
   });
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto font-sans pb-16 min-w-0">
-      
+    <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
       {/* Staff Switch Banner */}
       {isStaffRole && (
-        <div className="p-4 rounded-2xl bg-[#081B32] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
+        <div className="px-5 py-4 rounded-xl bg-[#081B32] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-3">
+            <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" />
             <div>
-              <span className="font-extrabold block text-xs sm:text-sm">
-                Akses sebagai {profile?.role === 'super_admin' ? 'Super Administrator' : 'Instruktur'}
+              <span className="font-semibold block text-white">
+                Mode {profile?.role === 'super_admin' ? 'Super Administrator' : 'Instruktur'}
               </span>
-              <span className="text-slate-300 font-normal">
-                Halaman ini menampilkan riwayat sesi ujian pribadi Anda.
+              <span className="text-slate-300">
+                Halaman ini menampilkan riwayat sesi asesmen pribadi Anda.
               </span>
             </div>
           </div>
           <Link
             href="/admin/students"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white text-[#081B32] font-extrabold transition-all shrink-0 hover:bg-slate-100 shadow-2xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#081B32] font-semibold shrink-0 hover:bg-slate-100 transition-colors"
           >
             <Users className="w-3.5 h-3.5" />
-            <span>Manajemen Seluruh Siswa &rarr;</span>
+            <span>Data Seluruh Siswa</span>
           </Link>
         </div>
       )}
 
-      {/* Header Section with Filter Tabs */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#081B32] text-white text-[11px] font-bold shadow-xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Rekam Jejak Evaluasi Resmi</span>
+      <PageHeader
+        eyebrow="Rekam Jejak Asesmen"
+        title="Riwayat Nilai"
+        description="Catatan skor, status kelulusan, serta akses pembahasan soal dari setiap sesi Marlins Test yang telah Anda selesaikan."
+        actions={
+          <div
+            className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+            role="tablist"
+            aria-label="Filter status riwayat"
+          >
+            {(
+              [
+                { id: 'all', label: `Semua (${totalSessions})` },
+                { id: 'passed', label: `Lulus (${passedSessions})` },
+                { id: 'failed', label: `Remedial (${totalSessions - passedSessions})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeFilter === tab.id}
+                onClick={() => setActiveFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
+                  activeFilter === tab.id
+                    ? 'bg-[#081B32] text-white'
+                    : 'text-[#64748B] hover:text-[#081B32]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
-            Riwayat Ujian Marlins
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed max-w-2xl">
-            Catatan rekapitulasi skor kompetensi, analisis sub-kategori, dan riwayat evaluasi Bahasa Inggris Perhotelan & Kapal Pesiar LTE Cruise.
+        }
+      />
+
+      {/* Unified 4-Column Honest Summary Strip */}
+      <div className="bg-white border border-[#E2E8F0] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#E2E8F0]">
+        <div className="p-5 space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Total Sesi
+          </p>
+          <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+            {totalSessions}
+          </p>
+          <p className="text-xs text-[#64748B]">Sesi ujian selesai</p>
+        </div>
+        <div className="p-5 space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Rata-rata Skor
+          </p>
+          <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+            {avgScore !== null ? `${avgScore}%` : '—'}
+          </p>
+          <p className="text-xs text-[#64748B]">Standar lulus 70%</p>
+        </div>
+        <div className="p-5 space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Tingkat Lulus
+          </p>
+          <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+            {passRate !== null ? `${passRate}%` : '—'}
+          </p>
+          <p className="text-xs text-[#64748B]">
+            {totalSessions > 0 ? `${passedSessions} dari ${totalSessions} sesi` : 'Belum ada data'}
           </p>
         </div>
-
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-bold text-slate-600 shrink-0 self-start md:self-auto">
-          <button
-            type="button"
-            onClick={() => setActiveFilter('all')}
-            className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
-              activeFilter === 'all'
-                ? 'bg-[#0284C7] text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-            }`}
-          >
-            Semua ({totalSessions})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('passed')}
-            className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
-              activeFilter === 'passed'
-                ? 'bg-[#0284C7] text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-            }`}
-          >
-            Lulus ({passedSessions})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveFilter('failed')}
-            className={`px-4 py-2 rounded-xl transition-all cursor-pointer ${
-              activeFilter === 'failed'
-                ? 'bg-[#0284C7] text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-            }`}
-          >
-            Remedial ({totalSessions - passedSessions})
-          </button>
+        <div className="p-5 space-y-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            Jenjang CEFR
+          </p>
+          <p className="font-heading text-2xl font-bold text-[#0284C7]">{highestLevel}</p>
+          <p className="text-xs text-[#64748B]">Level tercatat</p>
         </div>
       </div>
 
-      {/* 4 Summary Stat Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        
-        {/* Card 1: Total Sesi */}
-        <div className="bg-[#0284C7] text-white p-4 sm:p-5 rounded-2xl shadow-md shadow-xs hover-lift flex flex-col justify-between space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
-              Total Sesi
-            </span>
-            <span className="p-1.5 rounded-lg bg-white/10 text-white">
-              <Layers className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                {totalSessions}
-              </span>
-              <span className="text-xs text-cyan-100 font-medium">sesi</span>
-            </div>
-            <p className="text-[11px] text-cyan-100/90 mt-0.5 font-medium">Sesi Ujian Selesai</p>
-          </div>
+      {/* Results List */}
+      {loading ? (
+        <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 space-y-3 animate-pulse">
+          <div className="h-5 w-1/2 bg-slate-200 rounded" />
+          <div className="h-4 w-1/3 bg-slate-100 rounded" />
+          <div className="h-5 w-2/3 bg-slate-200 rounded mt-4" />
         </div>
+      ) : filteredResults.length === 0 ? (
+        <EmptyState
+          illustration={
+            <div className="w-12 h-12 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center">
+              <VoyageHistoryIcon size={24} />
+            </div>
+          }
+          title="Belum ada riwayat asesmen"
+          description={
+            activeFilter === 'all'
+              ? 'Anda belum menyelesaikan sesi simulasi Marlins Test. Mulai paket pertama untuk melihat skor dan analisis kompetensi.'
+              : `Tidak ditemukan riwayat ujian dengan status "${activeFilter === 'passed' ? 'Lulus' : 'Remedial'}".`
+          }
+          actionLabel="Buka Paket Ujian"
+          actionHref="/student/tests"
+        />
+      ) : (
+        <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-slate-100 overflow-hidden">
+          {filteredResults.map((item) => {
+            const passed = item.is_passed || item.score >= 70;
+            const cleanName = (item.test_name || `Marlins Test ${item.marlint_test_number || 1}`).replace(
+              /Marlint/gi,
+              'Marlins'
+            );
 
-        {/* Card 2: Rata-Rata Skor */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover-lift flex flex-col justify-between space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-              Rata-Rata Skor
-            </span>
-            <span className="p-1.5 rounded-lg bg-[#EFF6FF] text-[#0284C7]">
-              <TrendingUp className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                {avgScore}%
-              </span>
-              <span className="text-xs text-slate-400 font-medium">rata-rata</span>
-            </div>
-            <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Standar Kelulusan 70%</p>
-          </div>
-        </div>
-
-        {/* Card 3: Tingkat Kelulusan */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover-lift flex flex-col justify-between space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-              Kelulusan
-            </span>
-            <span className="p-1.5 rounded-lg bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                {passRate}%
-              </span>
-              <span className="text-xs text-slate-400 font-medium">tingkat lulus</span>
-            </div>
-            <p className="text-[11px] text-emerald-600 mt-0.5 font-bold">
-              {passedSessions} dari {totalSessions} Sesi Lulus
-            </p>
-          </div>
-        </div>
-
-        {/* Card 4: Level CEFR Tertinggi */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover-lift flex flex-col justify-between space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-              Level Tertinggi
-            </span>
-            <span className="p-1.5 rounded-lg bg-purple-50 text-purple-600">
-              <Award className="w-4 h-4" />
-            </span>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                {highestLevel}
-              </span>
-              <span className="text-xs text-purple-600 font-bold">CEFR</span>
-            </div>
-            <p className="text-[11px] text-slate-500 mt-0.5 font-medium">Standar STCW Maritim</p>
-          </div>
-        </div>
-      </div>
-
-      {/* History Items Container */}
-      <div className="space-y-3.5">
-        {loading ? (
-          <div className="p-12 text-center bg-white border border-slate-200/90 rounded-2xl text-slate-400 text-xs shadow-xs space-y-2.5">
-            <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-spin">
-              <History className="w-4 h-4" />
-            </div>
-            <p className="font-bold text-slate-700">Memuat catatan riwayat ujian Anda...</p>
-          </div>
-        ) : filteredResults.length === 0 ? (
-          <div className="p-12 text-center bg-white border border-slate-200/90 rounded-2xl text-slate-500 text-xs shadow-xs space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto">
-              <BookOpen className="w-6 h-6" />
-            </div>
-            <h3 className="font-extrabold text-slate-900 text-base">Belum Ada Sesi Ujian</h3>
-            <p className="max-w-md mx-auto text-slate-500 leading-relaxed font-normal">
-              {activeFilter === 'all'
-                ? 'Anda belum pernah menyelesaikan sesi simulasi Marlins Test. Mulai sekarang untuk mendapatkan skor dan sertifikat resmi!'
-                : `Tidak ada catatan riwayat ujian dengan kategori "${activeFilter === 'passed' ? 'Lulus' : 'Remedial'}".`}
-            </p>
-            <Link
-              href="/student/tests"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0284C7] text-white font-bold text-xs transition-all cursor-pointer shadow-md shadow-sm active:scale-95"
-            >
-              <span>Mulai Ujian Kompetensi</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-        ) : (
-          filteredResults.map((item) => (
-            <div
-              key={item.id}
-              className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover-lift flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
-            >
-              {/* Left Score Box & Details */}
-              <div className="flex items-center gap-3.5 sm:gap-4.5 min-w-0">
-                
-                {/* Score Pill Card */}
-                <div
-                  className={`w-14 h-14 sm:w-16 sm:h-16 rounded-2xl flex flex-col items-center justify-center border shadow-xs shrink-0 select-none ${
-                    item.is_passed
-                      ? 'bg-emerald-50/60 border-emerald-200 text-emerald-700'
-                      : 'bg-rose-50/60 border-rose-200 text-rose-600'
-                  }`}
-                >
-                  <span className="text-base sm:text-lg font-black tracking-tight leading-none">
-                    {item.score}%
-                  </span>
-                  <span
-                    className={`text-[9px] font-extrabold uppercase tracking-wider mt-1 px-1.5 py-0.5 rounded-md ${
-                      item.is_passed ? 'bg-emerald-600 text-white' : 'bg-rose-500 text-white'
+            return (
+              <div
+                key={item.id}
+                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F5F7FA]/60 transition-colors"
+              >
+                <div className="flex items-start sm:items-center gap-4 min-w-0">
+                  <div
+                    className={`w-14 h-14 rounded-lg flex flex-col items-center justify-center border shrink-0 ${
+                      passed
+                        ? 'bg-emerald-50/70 border-emerald-200 text-[#15803D]'
+                        : 'bg-amber-50/70 border-amber-200 text-[#B45309]'
                     }`}
                   >
-                    {item.is_passed ? 'LULUS' : 'REMED'}
-                  </span>
-                </div>
-
-                {/* Test Information */}
-                <div className="space-y-1 min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-[#0284C7] transition-colors truncate">
-                      {item.test_name}
-                    </h3>
-                    <span
-                      className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${
-                        item.is_passed
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-rose-50 text-rose-700 border border-rose-200'
-                      }`}
-                    >
-                      {item.is_passed ? 'Lulus' : 'Remedial'}
+                    <span className="font-heading text-base font-bold leading-none tabular-nums">
+                      {item.score}%
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-extrabold text-[10px] border border-slate-200">
-                      Level {item.level || 'A1'}
+                    <span className="text-[9px] font-semibold uppercase tracking-wider mt-1">
+                      {passed ? 'Lulus' : 'Remedial'}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5 sm:gap-3 text-xs text-slate-500 flex-wrap font-medium">
-                    <span className="flex items-center gap-1 text-slate-600">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{formatDateIndo(item.created_at)}</span>
-                    </span>
-                    <span className="text-slate-300">•</span>
-                    <span>
-                      Jawaban Benar: <strong className="text-slate-900 font-bold">{item.correct_answers}/{item.total_questions}</strong>
-                    </span>
-                    <span className="text-slate-300">•</span>
-                    <span className="flex items-center gap-1 text-slate-600">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{formatDuration(item.time_spent_seconds || 1800)}</span>
-                    </span>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-heading text-sm sm:text-[15px] font-bold text-[#081B32] truncate">
+                        {cleanName}
+                      </h3>
+                      <span className="px-2 py-0.5 rounded bg-[#F5F7FA] border border-[#E2E8F0] font-mono text-[10px] font-semibold text-[#081B32]">
+                        CEFR {item.level || 'A1'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[#64748B] tabular-nums">
+                      {formatDateIndo(item.created_at)} · Benar {item.correct_answers}/{item.total_questions} · Durasi{' '}
+                      {formatDuration(item.time_spent_seconds || 0)}
+                    </p>
                   </div>
                 </div>
+
+                <div className="flex items-center gap-2.5 shrink-0 justify-end">
+                  <Link
+                    href={`/student/test/review/${item.attempt_id}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#081B32] transition-colors"
+                  >
+                    <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                    <span>Pembahasan</span>
+                  </Link>
+                  <Link
+                    href={`/student/test/result/${item.attempt_id}`}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors"
+                  >
+                    <span>Analisis</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </div>
-
-              {/* Action Buttons */}
-              <div className="flex items-center gap-2.5 pt-2 sm:pt-0 border-t sm:border-0 border-slate-100 justify-end sm:justify-center shrink-0">
-                <Link
-                  href={`/student/test/review/${item.attempt_id}`}
-                  className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs active:scale-95"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Review Jawaban</span>
-                </Link>
-
-                <Link
-                  href={`/student/test/result/${item.attempt_id}`}
-                  className="px-4 py-2 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-all shadow-md shadow-sm flex items-center gap-1.5 hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <span>Analisis Nilai</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-            </div>
-          ))
-        )}
-      </div>
-
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
-

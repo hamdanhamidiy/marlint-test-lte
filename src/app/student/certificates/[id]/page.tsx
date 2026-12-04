@@ -77,22 +77,22 @@ export default function SingleCertificatePage() {
 
   if (loading) {
     return (
-      <div className="p-16 text-center bg-white border border-slate-200 rounded-3xl max-w-md mx-auto space-y-4 shadow-sm">
-        <Award className="w-12 h-12 text-amber-500 mx-auto animate-pulse" />
-        <h2 className="text-lg font-bold text-slate-900">Memuat Sertifikat Resmi...</h2>
+      <div className="p-14 text-center bg-white border border-[#E2E8F0] rounded-xl max-w-md mx-auto space-y-3">
+        <div className="w-8 h-8 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto" />
+        <h2 className="font-heading text-base font-bold text-[#081B32]">Memuat Sertifikat...</h2>
       </div>
     );
   }
 
   if (!certificate) {
     return (
-      <div className="p-10 text-center bg-white border border-slate-200 rounded-3xl max-w-lg mx-auto space-y-4 shadow-sm">
-        <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-        <h2 className="text-lg font-bold text-slate-900">Sertifikat Tidak Ditemukan</h2>
-        <p className="text-xs text-slate-600">{errorMsg || 'Data sertifikat tidak valid.'}</p>
+      <div className="p-10 text-center bg-white border border-[#E2E8F0] rounded-xl max-w-lg mx-auto space-y-4">
+        <AlertCircle className="w-10 h-10 text-[#B91C1C] mx-auto" />
+        <h2 className="font-heading text-base font-bold text-[#081B32]">Sertifikat Tidak Ditemukan</h2>
+        <p className="text-xs text-[#64748B]">{errorMsg || 'Data sertifikat tidak valid.'}</p>
         <Link
           href="/student/certificates"
-          className="inline-block px-5 py-2.5 rounded-full bg-[#0284C7] text-white font-bold text-xs shadow-md shadow-sm"
+          className="inline-block px-5 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors"
         >
           Kembali ke Daftar Sertifikat
         </Link>

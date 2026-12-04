@@ -7,9 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
   FileCheck2,
-  Clock,
   AlertCircle,
-  CheckCircle2,
   ArrowRight,
   ShieldCheck,
   ArrowLeft,
@@ -18,19 +16,16 @@ import {
   Volume2,
   Calendar,
   Layers,
-  Award,
   Lock,
   Unlock,
-  KeyRound,
-  Info,
-  Sparkles,
-  Zap,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { MarlintTest } from '@/lib/supabase/types';
 import { getCategoryInfo, formatPriceIDR } from '@/lib/utils';
 import { getUserUnlockedTests } from '@/lib/entitlements';
+import { getAssessmentMedia } from '@/components/student';
+import { AccessTokenIcon } from '@/components/icons/maritime';
 
 export default function TestOverviewPage() {
   const params = useParams();
@@ -44,7 +39,12 @@ export default function TestOverviewPage() {
   const [starting, setStarting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const isStaff = isSuperAdmin || isInstructor || profile?.role === 'admin' || profile?.role === 'super_admin' || profile?.role === 'instructor';
+  const isStaff =
+    isSuperAdmin ||
+    isInstructor ||
+    profile?.role === 'admin' ||
+    profile?.role === 'super_admin' ||
+    profile?.role === 'instructor';
 
   useEffect(() => {
     async function loadTest() {
@@ -120,38 +120,41 @@ export default function TestOverviewPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto p-12 text-center bg-white border border-slate-200/90 rounded-3xl shadow-xs space-y-3 font-sans">
-        <div className="w-10 h-10 rounded-2xl bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
-          <FileCheck2 className="w-5 h-5" />
+      <div className="max-w-4xl mx-auto bg-white border border-[#E2E8F0] rounded-xl overflow-hidden animate-pulse">
+        <div className="h-48 bg-slate-200/70" />
+        <div className="p-8 space-y-4">
+          <div className="h-6 w-2/3 bg-slate-200 rounded" />
+          <div className="h-4 w-full bg-slate-100 rounded" />
         </div>
-        <p className="text-sm font-bold text-slate-800">Menyiapkan Informasi Ujian #{testNumber}...</p>
-        <p className="text-xs text-slate-400">Sinkronisasi data standar IMO STCW Marlins...</p>
       </div>
     );
   }
 
   if (!test) {
     return (
-      <div className="p-8 text-center bg-white border border-slate-200/90 rounded-3xl max-w-md mx-auto space-y-4 shadow-xs font-sans">
-        <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto">
-          <AlertCircle className="w-6 h-6" />
+      <div className="p-10 text-center bg-white border border-[#E2E8F0] rounded-xl max-w-md mx-auto space-y-4 font-sans">
+        <div className="w-11 h-11 rounded-lg bg-rose-50 text-[#B91C1C] flex items-center justify-center mx-auto">
+          <AlertCircle className="w-5 h-5" />
         </div>
-        <h2 className="text-base font-bold text-slate-900">Ujian Tidak Ditemukan</h2>
-        <p className="text-xs text-slate-500">{errorMsg || 'Ujian yang Anda cari tidak tersedia.'}</p>
+        <h2 className="font-heading text-base font-bold text-[#081B32]">Ujian Tidak Ditemukan</h2>
+        <p className="text-xs text-[#64748B]">{errorMsg || 'Ujian yang Anda cari tidak tersedia.'}</p>
         <Link
           href="/student/tests"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0284C7] text-white font-bold text-xs transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Kembali ke Katalog</span>
+          <span>Kembali ke Paket Ujian</span>
         </Link>
       </div>
     );
   }
 
-  const displayTotalQuestions = test.total_questions && test.total_questions >= 60 ? test.total_questions : 60;
+  const displayTotalQuestions =
+    test.total_questions && test.total_questions >= 60 ? test.total_questions : 60;
   const composition =
-    test.question_composition && Object.keys(test.question_composition).length > 0 && test.total_questions >= 60
+    test.question_composition &&
+    Object.keys(test.question_composition).length > 0 &&
+    test.total_questions >= 60
       ? test.question_composition
       : {
           grammar: 15,
@@ -182,97 +185,129 @@ export default function TestOverviewPage() {
     }
   };
 
-  const formattedTestName = test.test_name ? test.test_name.replace(/Marlint/gi, 'Marlins') : `Marlins Test ${test.test_number}`;
+  const formattedTestName = test.test_name
+    ? test.test_name.replace(/Marlint/gi, 'Marlins')
+    : `Marlins Test ${test.test_number}`;
+  const media = getAssessmentMedia(test.test_number);
+  const CategoryIcon = media.icon;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5 font-sans pb-16 min-w-0">
-      
-      {/* Top Header Navigation */}
+    <div className="max-w-4xl mx-auto space-y-6 font-sans pb-16 min-w-0">
+      {/* Top Breadcrumb */}
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/student/tests"
-          className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-bold text-slate-600 hover:text-[#0284C7] transition-colors group"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0284C7] transition-colors"
         >
-          <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span>Kembali ke Katalog Ujian</span>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kembali ke Paket Ujian</span>
         </Link>
-
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-2xs">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-          <span>Standar STCW 2010</span>
-        </div>
+        <span className="text-xs font-mono font-semibold text-[#64748B]">
+          PAKET {String(test.test_number).padStart(2, '0')} / 10
+        </span>
       </div>
 
       {/* Main Card Container */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden divide-y divide-slate-100">
-        
-        {/* Header Section */}
-        <div className="p-6 sm:p-8 space-y-5">
-          <div className="flex flex-col md:flex-row md:items-start justify-between gap-5">
-            
-            {/* Title and Badges */}
-            <div className="space-y-2.5 flex-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#0284C7] border border-[#DBEAFE] text-xs font-extrabold">
-                  Paket #{test.test_number}
-                </span>
+      <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden divide-y divide-[#E2E8F0]">
+        {/* Matched Editorial Visual Header */}
+        <div
+          data-cursor-area="editorial"
+          data-cursor-theme="dark"
+          data-cursor-label={test.is_free || hasEntitlement ? 'MULAI' : 'AKSES'}
+          className="relative h-48 sm:h-56 bg-[#081B32] overflow-hidden"
+        >
+          <img
+            src={media.image}
+            alt={media.alt}
+            className="w-full h-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#081B32]/85 via-[#081B32]/40 to-transparent"
+          />
 
-                {test.is_free ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 shadow-2xs">
-                    <Unlock className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Akses Gratis</span>
-                  </span>
-                ) : hasEntitlement ? (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200 shadow-2xs">
-                    <Unlock className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Akses Terbuka</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-[#C2410C] text-xs font-bold border border-orange-200 shadow-2xs">
-                    <Lock className="w-3.5 h-3.5 text-[#EA580C]" />
-                    <span>{formatPriceIDR(test.price)}</span>
-                  </span>
-                )}
+          <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-300">
+                <CategoryIcon size={14} />
+                <span>{media.categoryLabel}</span>
               </div>
-
-              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-snug">
+              <h1 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-bold text-white tracking-[-0.02em] leading-snug">
                 {formattedTestName}
               </h1>
-
-              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-normal max-w-2xl">
-                {test.description ||
-                  'Evaluasi standar kompetensi Bahasa Inggris Maritim IMO STCW untuk menguji pemahaman tata bahasa, kosakata kapal, angka & waktu maritim, instruksi keselamatan, serta simulasi percakapan radio VHF.'}
-              </p>
             </div>
 
-            {/* 3 Metric Badges */}
-            <div className="grid grid-cols-3 gap-2.5 shrink-0 self-start md:self-auto w-full md:w-auto">
-              <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center min-w-[80px]">
-                <span className="text-[10px] text-slate-400 uppercase font-extrabold tracking-wider block">Waktu</span>
-                <span className="text-xs sm:text-sm font-extrabold text-amber-600 mt-0.5 block">Stopwatch</span>
-              </div>
-              <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center min-w-[80px]">
-                <span className="text-[10px] text-slate-400 uppercase font-extrabold tracking-wider block">Soal</span>
-                <span className="text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5 block">{displayTotalQuestions} Soal</span>
-              </div>
-              <div className="px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-center min-w-[80px]">
-                <span className="text-[10px] text-slate-400 uppercase font-extrabold tracking-wider block">Passing</span>
-                <span className="text-xs sm:text-sm font-extrabold text-emerald-600 mt-0.5 block">{test.passing_grade}%</span>
-              </div>
-            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold shrink-0 w-fit ${
+                test.is_free
+                  ? 'bg-emerald-950/85 text-emerald-200 border border-emerald-400/30'
+                  : hasEntitlement
+                  ? 'bg-[#081B32]/85 text-sky-200 border border-sky-400/30'
+                  : 'bg-white text-[#081B32]'
+              }`}
+            >
+              {test.is_free ? (
+                <>
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Akses Gratis</span>
+                </>
+              ) : hasEntitlement ? (
+                <>
+                  <Unlock className="w-3.5 h-3.5" />
+                  <span>Akses Terbuka</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3.5 h-3.5 text-slate-500" />
+                  <span className="tabular-nums">{formatPriceIDR(test.price)}</span>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
 
+        {/* Description & Inline Metrics */}
+        <div className="p-6 sm:p-8 space-y-5">
+          <p className="text-sm text-[#475569] leading-relaxed">
+            {test.description || media.focusSummary}
+          </p>
+
+          <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] py-3.5 text-center">
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                Mode Waktu
+              </span>
+              <span className="font-heading text-sm sm:text-base font-bold text-[#081B32] mt-0.5 block">
+                Stopwatch
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                Jumlah Soal
+              </span>
+              <span className="font-heading text-sm sm:text-base font-bold text-[#081B32] mt-0.5 block tabular-nums">
+                {displayTotalQuestions} Soal
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                Passing Grade
+              </span>
+              <span className="font-heading text-sm sm:text-base font-bold text-[#15803D] mt-0.5 block tabular-nums">
+                {test.passing_grade}%
+              </span>
+            </div>
           </div>
         </div>
 
         {/* Category Breakdown */}
         <div className="p-6 sm:p-8 space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-              <Layers className="w-4 h-4 text-[#0284C7]" />
-              <span>Komposisi Kategori Soal:</span>
-            </h3>
-            <span className="text-xs font-semibold text-slate-400">
-              Total {displayTotalQuestions} Soal Terstandar
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="font-heading text-sm font-bold text-[#081B32]">
+              Komposisi Kategori Soal
+            </h2>
+            <span className="text-xs text-[#64748B] tabular-nums">
+              Total {displayTotalQuestions} soal
             </span>
           </div>
 
@@ -284,20 +319,17 @@ export default function TestOverviewPage() {
               return (
                 <div
                   key={cat}
-                  className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3 hover:bg-slate-50 transition-colors"
+                  className="p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F5F7FA]/60 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-8 h-8 rounded-xl ${info.bg} ${info.color} flex items-center justify-center shrink-0 shadow-2xs`}>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] text-[#0284C7] flex items-center justify-center shrink-0">
                       <CatIcon className="w-4 h-4" />
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800 leading-tight truncate">{info.name}</p>
-                      <p className="text-[10px] text-slate-400 mt-0.5">Standar IMO Marlins</p>
-                    </div>
+                    <p className="text-xs font-semibold text-[#081B32] truncate">{info.name}</p>
                   </div>
 
-                  <span className="text-xs font-extrabold text-slate-700 bg-white px-2.5 py-1 rounded-lg border border-slate-200 shrink-0 shadow-2xs">
-                    {count} Soal
+                  <span className="font-mono text-xs font-semibold text-[#081B32] shrink-0 tabular-nums">
+                    {count}
                   </span>
                 </div>
               );
@@ -305,108 +337,83 @@ export default function TestOverviewPage() {
           </div>
         </div>
 
-        {/* Instructions Section */}
-        <div className="p-6 sm:p-8 space-y-3.5 bg-slate-50/50">
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wider flex items-center gap-2">
+        {/* Instructions */}
+        <div className="p-6 sm:p-8 space-y-3 bg-[#F5F7FA]/50">
+          <h2 className="font-heading text-sm font-bold text-[#081B32] flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#0284C7]" />
-            <span>Petunjuk Pelaksanaan Ujian:</span>
-          </h3>
-
-          <ul className="space-y-2.5 text-xs text-slate-600 font-normal leading-relaxed">
-            <li className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] mt-1.5 shrink-0" />
-              <span>
-                Tes berlangsung dengan <strong className="text-slate-900 font-bold">Stopwatch Penghitung Waktu</strong>. Catatan durasi penyelesaian akan dicantumkan pada hasil evaluasi.
-              </span>
+            <span>Petunjuk Pelaksanaan</span>
+          </h2>
+          <ul className="space-y-2 text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+            <li>
+              • Tes berlangsung menggunakan <strong className="text-[#081B32]">Stopwatch Penghitung Waktu</strong> yang tercatat pada hasil evaluasi.
             </li>
-            <li className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] mt-1.5 shrink-0" />
-              <span>
-                Pertanyaan tipe audio (Listening & Pronunciation) dapat diputar ulang hingga <strong className="text-slate-900 font-bold">2 kali pemutaran</strong>.
-              </span>
+            <li>
+              • Soal bertipe audio (Listening &amp; Pronunciation) dapat diputar hingga <strong className="text-[#081B32]">2 kali pemutaran</strong>.
             </li>
-            <li className="flex items-start gap-2.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0284C7] mt-1.5 shrink-0" />
-              <span>
-                Hasil asesmen kompetensi, diagram radar 5-kategori, dan sertifikat kelulusan diterbitkan langsung setelah Anda menekan tombol submit.
-              </span>
+            <li>
+              • Hasil evaluasi, pembahasan lengkap, dan sertifikat digital (untuk skor ≥ 70%) diterbitkan segera setelah pengumpulan.
             </li>
           </ul>
         </div>
 
-        {/* Error Alert */}
         {errorMsg && (
-          <div className="p-4 bg-rose-50 border-t border-b border-rose-100 text-rose-800 text-xs flex items-center justify-between gap-3">
+          <div className="p-4 bg-rose-50 text-[#B91C1C] text-xs flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-medium">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
-            {errorMsg.includes('voucher') || errorMsg.includes('token') || errorMsg.includes('Redeem') ? (
+            {(errorMsg.includes('voucher') ||
+              errorMsg.includes('token') ||
+              errorMsg.includes('Redeem')) && (
               <Link
                 href="/student/redeem"
-                className="px-3 py-1 rounded-md bg-amber-500 text-white font-semibold text-xs shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-[#081B32] text-white font-semibold text-xs shrink-0"
               >
                 Aktivasi Token
               </Link>
-            ) : null}
+            )}
           </div>
         )}
 
-        {/* Clean Responsive Footer CTA Bar */}
-        <div className="p-5 sm:p-6 bg-white flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Info className="w-4 h-4 text-slate-400 shrink-0" />
-            <span>Evaluasi Kompetensi Maritim • Sekolah Perhotelan & Kapal Pesiar LTE Cruise</span>
-          </div>
+        {/* Footer CTA Bar */}
+        <div className="p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <p className="text-xs text-[#64748B]">
+            LTE Cruise Training Center · Maritime English Assessment
+          </p>
 
-          {/* Action Buttons Container */}
-          <div className="flex items-center gap-3 w-full md:w-auto shrink-0 flex-wrap sm:flex-nowrap">
-            
-            {/* If test is locked */}
+          <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
             {!test.is_free && !hasEntitlement ? (
               <>
                 <Link
                   href="/student/redeem"
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-800 transition-all border border-slate-200 shadow-2xs active:scale-95"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg font-semibold text-xs bg-white hover:bg-slate-50 text-[#081B32] border border-[#E2E8F0] transition-colors"
                 >
-                  <KeyRound className="w-4 h-4 text-amber-600" />
+                  <AccessTokenIcon size={15} className="text-[#0284C7]" />
                   <span>Klaim Token</span>
                 </Link>
 
                 <Link
                   href={`/student/checkout/${test.test_number}`}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-[#0284C7] hover:bg-[#0369A1] transition-all cursor-pointer shadow-md shadow-sm hover:scale-[1.02] active:scale-98"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors"
                 >
-                  <Lock className="w-4 h-4 text-amber-300" />
-                  <span>Beli Akses Ujian ({formatPriceIDR(test.price)})</span>
+                  <span>Buka Akses ({formatPriceIDR(test.price)})</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </>
             ) : (
-              /* If test is free or already unlocked */
               <button
                 type="button"
                 onClick={handleStartAttempt}
                 disabled={starting}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-extrabold text-xs sm:text-sm text-white bg-[#0284C7] hover:bg-[#0369A1] transition-all cursor-pointer shadow-md shadow-sm hover:scale-[1.02] active:scale-98 disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors cursor-pointer disabled:opacity-50"
               >
-                {starting ? (
-                  <span>Menyiapkan Lembar Ujian...</span>
-                ) : (
-                  <>
-                    <Unlock className="w-4 h-4 text-cyan-200" />
-                    <span>Mulai Ujian Sekarang</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
+                <span>{starting ? 'Menyiapkan Lembar Ujian...' : 'Mulai Ujian Sekarang'}</span>
+                {!starting && <ArrowRight className="w-4 h-4" />}
               </button>
             )}
-
           </div>
         </div>
-
       </div>
     </div>
   );
 }
-

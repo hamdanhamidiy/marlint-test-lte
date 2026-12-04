@@ -385,7 +385,7 @@ export default function AdminPaymentsPage() {
 
       {/* PENDING CONFIRMATION QUEUE BANNER */}
       {pendingRequests.length > 0 && (
-        <div className="bg-amber-50/80 border-2 border-amber-300 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm animate-in fade-in">
+        <div className="bg-amber-50/80 border-2 border-amber-300 rounded-xl p-5 sm:p-6 space-y-4 shadow-sm animate-in fade-in">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
@@ -845,7 +845,7 @@ export default function AdminPaymentsPage() {
       {/* MODAL PREVIEW BUKTI TRANSFER */}
       {previewProofUrl && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 rounded-3xl border border-slate-200 space-y-4 shadow-2xl">
+          <div className="bg-white max-w-lg w-full p-6 rounded-xl border border-slate-200 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-extrabold text-slate-900 text-sm">Bukti Struk Transfer Siswa</h3>
               <button
@@ -873,7 +873,7 @@ export default function AdminPaymentsPage() {
       {/* Modal Buka Akses Manual */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-3xl border border-slate-200/90 space-y-4 shadow-2xl">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-xl border border-slate-200/90 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-[#0284C7]">
                 <ShieldCheck className="w-5 h-5" />
@@ -977,7 +977,7 @@ export default function AdminPaymentsPage() {
       {/* Modal Revoke Confirmation */}
       {revokeConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 rounded-3xl border border-slate-200/90 space-y-4 shadow-2xl text-center">
+          <div className="bg-white max-w-sm w-full p-6 rounded-xl border border-slate-200/90 space-y-4 shadow-2xl text-center">
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
               <AlertCircle className="w-6 h-6" />
             </div>

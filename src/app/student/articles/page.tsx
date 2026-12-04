@@ -3,30 +3,18 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-  BookOpen,
-  Clock,
-  ArrowRight,
-  Search,
-  Sparkles,
-  Radio,
-  Compass,
-  ShieldAlert,
-  Layers,
-  CheckCircle2,
-  Bookmark,
-  Award,
-  Filter,
-  Volume2,
-} from 'lucide-react';
+import { ArrowRight, Clock, Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
+import { PageHeader, EmptyState, getArticleImage } from '@/components/student';
+import { SMCPBookIcon } from '@/components/icons/maritime';
 
 const DEFAULT_ARTICLES: Article[] = [
   {
     id: 'art-1',
     title: 'Standard Marine Communication Phrases (SMCP) Essentials',
-    summary: 'Panduan lengkap frasa komunikasi standar IMO untuk percakapan radio VHF antar kapal, VTS, dan stasiun pandu pelabuhan.',
+    summary:
+      'Panduan lengkap frasa komunikasi standar IMO untuk percakapan radio VHF antar kapal, VTS, dan stasiun pandu pelabuhan.',
     content: `Standard Marine Communication Phrases (SMCP) merupakan instrumen penting keselamatan maritim internasional yang ditetapkan oleh International Maritime Organization (IMO).
 
 Dalam komunikasi navigasi maritim, kejelasan informasi dan penggunaan frasa yang seragam adalah kunci utama untuk mencegah salah pengertian dan bahaya tabrakan di laut.
@@ -57,7 +45,8 @@ Pelajari dan praktikkan frasa ini secara teratur untuk memastikan kesiapan penuh
   {
     id: 'art-2',
     title: 'Essential Maritime Vocabulary: Deck & Engine Terminology',
-    summary: 'Daftar istilah kunci kosakata maritim seputar peralatan geladak kapal, kamar mesin, tali-temali, dan penataan kargo.',
+    summary:
+      'Daftar istilah kunci kosakata maritim seputar peralatan geladak kapal, kamar mesin, tali-temali, dan penataan kargo.',
     content: `Penguasaan kosakata teknis geladak (*deck*) dan kamar mesin (*engine room*) adalah fondasi mutlak bagi setiap pelaut yang bekerja di armada niaga maupun kapal pesiar internasional.
 
 ### 1. Istilah Geladak & Olah Gerak (Deck Terminology)
@@ -83,7 +72,8 @@ Istilah penting permesinan kapal:
   {
     id: 'art-3',
     title: 'Mastering Prepositions and Directions at Sea',
-    summary: 'Memahami preposisi arah navigasi kapal: Ahead, Astern, Abeam, Port side, Starboard side, Forward, dan Aft.',
+    summary:
+      'Memahami preposisi arah navigasi kapal: Ahead, Astern, Abeam, Port side, Starboard side, Forward, dan Aft.',
     content: `Bahasa Inggris Maritim memiliki tata cara penunjukan arah dan posisi spasial yang sangat spesifik untuk mencegah kesalahan navigasi antar perwira jaga di anjungan (*bridge*).
 
 ### 1. Kuadran Posisi Kapal (Relative Bearings)
@@ -109,7 +99,8 @@ Pergerakan di atas kapal:
   {
     id: 'art-4',
     title: 'Emergency Drill Commands and Life-Saving Appliances (LSA)',
-    summary: 'Perintah baku saat latihan darurat kapal: Fire Drill, Abandon Ship, Man Overboard (MOB), dan pengoperasian LSA.',
+    summary:
+      'Perintah baku saat latihan darurat kapal: Fire Drill, Abandon Ship, Man Overboard (MOB), dan pengoperasian LSA.',
     content: `Kesiapan menghadapi situasi darurat di laut diatur secara ketat oleh konvensi SOLAS (*Safety of Life at Sea*). Setiap kru kapal wajib memahami komando audio dan terminologi keselamatan internasional.
 
 ### 1. Isyarat Darurat Umum (Alarm Signals)
@@ -137,8 +128,12 @@ function ArticlesContent() {
   const searchParams = useSearchParams();
   const [articles, setArticles] = useState<Article[]>(DEFAULT_ARTICLES);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || searchParams.get('q') || '');
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'radio' | 'vocab' | 'grammar' | 'safety'>('all');
+  const [searchQuery, setSearchQuery] = useState(
+    searchParams.get('search') || searchParams.get('q') || ''
+  );
+  const [selectedCategory, setSelectedCategory] = useState<
+    'all' | 'radio' | 'vocab' | 'grammar' | 'safety'
+  >('all');
 
   useEffect(() => {
     const q = searchParams.get('search') || searchParams.get('q');
@@ -151,7 +146,7 @@ function ArticlesContent() {
     async function loadArticles() {
       try {
         setLoading(true);
-        const { data, error } = await supabase
+        const { data } = await supabase
           .from('articles')
           .select('*')
           .eq('is_published', true)
@@ -173,20 +168,6 @@ function ArticlesContent() {
     loadArticles();
   }, []);
 
-  const getCategoryIcon = (category?: string) => {
-    const cat = (category || '').toLowerCase();
-    if (cat.includes('radio') || cat.includes('communication')) {
-      return <Radio className="w-4 h-4 text-sky-600" />;
-    }
-    if (cat.includes('vocab') || cat.includes('vocabulary')) {
-      return <BookOpen className="w-4 h-4 text-indigo-600" />;
-    }
-    if (cat.includes('grammar') || cat.includes('navig')) {
-      return <Compass className="w-4 h-4 text-emerald-600" />;
-    }
-    return <ShieldAlert className="w-4 h-4 text-amber-600" />;
-  };
-
   const filteredArticles = articles.filter((art) => {
     const matchesSearch =
       art.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -198,206 +179,164 @@ function ArticlesContent() {
 
     if (selectedCategory === 'radio') return art.category?.toLowerCase().includes('radio');
     if (selectedCategory === 'vocab') return art.category?.toLowerCase().includes('vocab');
-    if (selectedCategory === 'grammar') return art.category?.toLowerCase().includes('grammar') || art.category?.toLowerCase().includes('navig');
-    if (selectedCategory === 'safety') return art.category?.toLowerCase().includes('safe') || art.category?.toLowerCase().includes('emerg');
+    if (selectedCategory === 'grammar')
+      return (
+        art.category?.toLowerCase().includes('grammar') ||
+        art.category?.toLowerCase().includes('navig')
+      );
+    if (selectedCategory === 'safety')
+      return (
+        art.category?.toLowerCase().includes('safe') ||
+        art.category?.toLowerCase().includes('emerg')
+      );
 
     return true;
   });
 
+  const categories = [
+    { id: 'all', label: `Semua (${articles.length})` },
+    { id: 'radio', label: 'Radio SMCP' },
+    { id: 'vocab', label: 'Vocabulary' },
+    { id: 'grammar', label: 'Navigasi & Arah' },
+    { id: 'safety', label: 'Keselamatan SOLAS' },
+  ] as const;
+
   return (
-    <div className="space-y-6 sm:space-y-7 max-w-7xl mx-auto font-sans pb-16 min-w-0">
-      
-      {/* Top Hero Banner — Rich Executive Maritime Styling */}
-      <div className="relative overflow-hidden rounded-xl bg-[#0284C7] p-6 sm:p-8 text-white shadow-lg shadow-sm">
-        <div className="relative z-10 space-y-3 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold text-cyan-200 backdrop-blur-xs w-fit">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Pusat Pembelajaran Maritim</span>
-            <span className="text-white/30">•</span>
-            <span className="text-slate-200 font-medium">Standar IMO SMCP & STCW</span>
-          </div>
+    <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
+      <PageHeader
+        eyebrow="Perpustakaan Maritim"
+        title="Materi SMCP"
+        description="Modul referensi Bahasa Inggris maritim, komunikasi radio VHF, kosakata teknis, serta komando keselamatan kapal lengkap dengan fitur pelafalan audio."
+      />
 
-          <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight leading-tight">
-            Modul & Referensi Bahasa Inggris Pelaut
-          </h1>
-
-          <p className="text-xs sm:text-sm text-slate-200 font-normal leading-relaxed">
-            Tingkatkan penguasaan kosakata teknis, dialog radio VHF maritim, komando darurat SOLAS, dan tata bahasa navigasi untuk persiapan ujian Marlins Test dan wawancara kapal pesiar internasional.
-          </p>
-
-          {/* Quick Metrics */}
-          <div className="flex flex-wrap items-center gap-3 pt-2 text-xs font-semibold text-cyan-100">
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-white/15">
-              <BookOpen className="w-3.5 h-3.5 text-cyan-300" />
-              <span>{articles.length} Modul Terstruktur</span>
-            </span>
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-white/15">
-              <Volume2 className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Fitur Audio Pronunciation</span>
-            </span>
-            <span className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 border border-white/15">
-              <Award className="w-3.5 h-3.5 text-amber-300" />
-              <span>Persiapan Marlins Test B2-C1</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
+      {/* Filter Tabs & Search */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
-        {/* Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('all')}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedCategory === 'all'
-                ? 'bg-[#0284C7] text-white shadow-md shadow-sm'
-                : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 hover:bg-slate-50'
-            }`}
-          >
-            Semua Modul ({articles.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('radio')}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedCategory === 'radio'
-                ? 'bg-[#0284C7] text-white shadow-md shadow-sm'
-                : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 hover:bg-slate-50'
-            }`}
-          >
-            Radio SMCP
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('vocab')}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedCategory === 'vocab'
-                ? 'bg-[#0284C7] text-white shadow-md shadow-sm'
-                : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 hover:bg-slate-50'
-            }`}
-          >
-            Vocabulary Dek & Mesin
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('grammar')}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedCategory === 'grammar'
-                ? 'bg-[#0284C7] text-white shadow-md shadow-sm'
-                : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 hover:bg-slate-50'
-            }`}
-          >
-            Arah & Navigasi
-          </button>
-          <button
-            type="button"
-            onClick={() => setSelectedCategory('safety')}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedCategory === 'safety'
-                ? 'bg-[#0284C7] text-white shadow-md shadow-sm'
-                : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200/90 hover:bg-slate-50'
-            }`}
-          >
-            Keselamatan (LSA/SOLAS)
-          </button>
+        <div
+          className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none"
+          role="tablist"
+          aria-label="Filter kategori materi SMCP"
+        >
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={selectedCategory === cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                selectedCategory === cat.id
+                  ? 'bg-[#081B32] text-white'
+                  : 'bg-white text-[#475569] border border-[#E2E8F0] hover:border-[#0284C7]/50 hover:text-[#081B32]'
+              }`}
+            >
+              {cat.label}
+            </button>
+          ))}
         </div>
 
-        {/* Search Box */}
         <div className="relative w-full md:w-72 shrink-0">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="Cari kata kunci, topik, frasa..."
+            placeholder="Cari topik atau frasa SMCP..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-slate-200/90 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all shadow-2xs"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
           />
         </div>
       </div>
 
-      {/* Grid of Learning Articles */}
+      {/* Editorial Article Grid */}
       {loading ? (
-        <div className="p-16 text-center bg-white border border-slate-200/80 rounded-3xl text-slate-400 text-xs shadow-2xs space-y-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-spin">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat modul pembelajaran maritim...</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden animate-pulse"
+            >
+              <div className="aspect-[16/9] bg-slate-200/70" />
+              <div className="p-5 space-y-3">
+                <div className="h-3 w-24 bg-slate-200 rounded" />
+                <div className="h-5 w-3/4 bg-slate-200 rounded" />
+                <div className="h-3 w-full bg-slate-100 rounded" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : filteredArticles.length === 0 ? (
-        <div className="p-14 text-center bg-white border border-slate-200/80 rounded-3xl text-slate-500 text-xs shadow-2xs space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto">
-            <BookOpen className="w-6 h-6" />
-          </div>
-          <h3 className="font-extrabold text-slate-900 text-base">Materi Tidak Ditemukan</h3>
-          <p className="text-slate-500 max-w-sm mx-auto">
-            Tidak ada modul yang cocok dengan pencarian "{searchQuery}". Coba kata kunci lain atau reset filter.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setSearchQuery('');
-              setSelectedCategory('all');
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
-          >
-            Reset Filter
-          </button>
-        </div>
+        <EmptyState
+          illustration={
+            <div className="w-12 h-12 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center">
+              <SMCPBookIcon size={24} />
+            </div>
+          }
+          title="Materi tidak ditemukan"
+          description={`Tidak ada modul yang cocok dengan pencarian "${searchQuery}".`}
+          actionLabel="Reset Filter"
+          onAction={() => {
+            setSearchQuery('');
+            setSelectedCategory('all');
+          }}
+        />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {filteredArticles.map((art) => (
-            <Link
-              key={art.id}
-              href={`/student/articles/${art.id}`}
-              className="bg-white p-6 sm:p-7 rounded-xl border border-slate-200/90 hover-lift shadow-2xs flex flex-col justify-between space-y-4 group relative overflow-hidden"
-            >
-              {/* Subtle Ambient Color Line */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-[#0284C7] opacity-90" />
-
-              <div className="space-y-3.5">
-                {/* Header Tag and Module Type */}
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    <span className="p-1.5 rounded-lg bg-[#EFF6FF] border border-[#DBEAFE] shrink-0">
-                      {getCategoryIcon(art.category)}
-                    </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#0284C7] border border-[#DBEAFE] text-[11px] font-bold tracking-tight">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {filteredArticles.map((art) => {
+            const img = getArticleImage(art.category, art.id);
+            return (
+              <article
+                key={art.id}
+                className="group bg-white border border-[#E2E8F0] hover:border-[#0284C7]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_14px_32px_-18px_rgba(8,27,50,0.2)]"
+              >
+                <div>
+                  <Link
+                    href={`/student/articles/${art.id}`}
+                    data-cursor-area="editorial"
+                    data-cursor-theme="dark"
+                    data-cursor-label="BACA"
+                    className="relative block aspect-[16/9] overflow-hidden bg-[#081B32]"
+                  >
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-[#081B32]/50 via-transparent to-transparent"
+                    />
+                    <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded bg-[#081B32]/85 backdrop-blur-xs text-white text-[11px] font-semibold">
                       {art.category || 'IMO SMCP'}
                     </span>
-                  </div>
+                  </Link>
 
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider bg-slate-100 px-2.5 py-0.5 rounded-full">
-                    Modul Mandiri
-                  </span>
+                  <div className="p-5 sm:p-6 space-y-2.5">
+                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#081B32] group-hover:text-[#0284C7] transition-colors leading-snug">
+                      <Link href={`/student/articles/${art.id}`}>{art.title}</Link>
+                    </h2>
+                    <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed line-clamp-2">
+                      {art.summary || art.content}
+                    </p>
+                  </div>
                 </div>
 
-                {/* Article Title */}
-                <h2 className="font-heading text-base sm:text-lg font-bold text-slate-950 group-hover:text-[#0284C7] transition-colors leading-snug">
-                  {art.title}
-                </h2>
+                <div className="px-5 sm:px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                  <span className="inline-flex items-center gap-1.5 text-[#64748B] tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <span>{art.read_time_minutes || 5} menit baca</span>
+                  </span>
 
-                {/* Summary */}
-                <p className="text-xs text-slate-500 leading-relaxed line-clamp-2 font-normal">
-                  {art.summary || art.content}
-                </p>
-              </div>
-
-              {/* Bottom Card Footer */}
-              <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
-                <span className="flex items-center gap-1.5 text-slate-400">
-                  <Clock className="w-3.5 h-3.5 text-[#0284C7]" />
-                  <span>{art.read_time_minutes || 5} menit membaca</span>
-                </span>
-
-                <span className="font-bold text-slate-900 group-hover:text-[#0284C7] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  <span>Pelajari Modul</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
+                  <Link
+                    href={`/student/articles/${art.id}`}
+                    className="inline-flex items-center gap-1 font-semibold text-[#081B32] group-hover:text-[#0284C7] transition-colors"
+                  >
+                    <span>Pelajari modul</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>
@@ -408,11 +347,8 @@ export default function StudentArticlesPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-xs space-y-2.5">
-          <div className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto animate-pulse">
-            <BookOpen className="w-4 h-4" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat materi maritim...</p>
+        <div className="max-w-6xl mx-auto p-12 text-center text-xs text-slate-500">
+          Memuat materi SMCP...
         </div>
       }
     >

@@ -547,7 +547,7 @@ export default function AdminInstructorsPage() {
               {/* Identity & Details */}
               <div className="space-y-3">
                 <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#0284C7] via-[#0369A1] to-[#081B32] text-white font-heading font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-11 h-11 rounded-xl bg-[#081B32] text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">
                     {inst.full_name.charAt(0)}
                   </div>
                   <div className="space-y-0.5 min-w-0">

@@ -29,6 +29,12 @@ import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications, ExtendedNotificationItem } from '@/lib/context/NotificationContext';
 import { supabase } from '@/lib/supabase/client';
 import StatusDetailModal from './StatusDetailModal';
+import {
+  AccessTokenIcon,
+  SMCPBookIcon,
+  MaritimeCertificateIcon,
+  SeafarerProfileIcon,
+} from '@/components/icons/maritime';
 
 const DEFAULT_TESTS_DATA = [
   { id: '1', test_number: 1, test_name: 'Marlins Test 1 - Foundation & Basic Maritime English', category: 'Foundation / General', is_free: true, price: 0, description: 'Simulasi dasar Bahasa Inggris Maritim untuk seluruh kru & pelaut pemula.' },
@@ -350,7 +356,7 @@ export default function TopHeader({
                 value={localQuery}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onFocus={() => setIsSearchOpen(true)}
-                className="w-full pl-10 pr-8 py-2 rounded-lg bg-[#F6F8FB] border border-slate-200/90 text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+                className="w-full pl-10 pr-8 py-2 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
               />
               {localQuery.length > 0 && (
                 <button
@@ -599,16 +605,17 @@ export default function TopHeader({
             href="/student/redeem"
             className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors"
           >
-            <KeyRound className="w-3.5 h-3.5 text-blue-200" />
+            <AccessTokenIcon size={15} className="text-blue-200" />
             <span>Klaim Token</span>
           </Link>
 
           <Link
             href="/student/articles"
-            className="hidden sm:flex w-9 h-9 rounded-lg bg-white border border-slate-200 items-center justify-center text-slate-600 hover:text-[#0284C7] hover:border-[#BFDBFE] transition-colors"
+            className="hidden sm:flex w-9 h-9 rounded-lg bg-white border border-[#E2E8F0] items-center justify-center text-slate-600 hover:text-[#0284C7] hover:border-[#BFDBFE] transition-colors"
             title="Materi SMCP"
+            aria-label="Buka Materi SMCP"
           >
-            <BookOpen className="w-4 h-4" />
+            <SMCPBookIcon size={17} />
           </Link>
 
           {/* Notifications */}
@@ -819,12 +826,12 @@ export default function TopHeader({
                 <div className="px-3 py-2.5 border-b border-slate-100 bg-[#F8FAFC] rounded-lg mb-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-semibold text-[#081B32] truncate">{displayName}</p>
-                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      Terverifikasi
+                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-[#EBF5FF] text-[#0284C7] border border-[#BFDBFE]">
+                      Level {levelCode}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#0284C7] font-medium truncate mt-0.5">
-                    {profile?.job_title || 'Seafarer'} · {profile?.total_points || 320} XP
+                  <p className="text-[11px] text-slate-600 font-medium truncate mt-0.5">
+                    {profile?.job_title || 'Peserta LTE Cruise'} · {profile?.total_points ?? 0} XP
                   </p>
                   <p className="text-[10px] text-slate-400 truncate mt-0.5">
                     {profile?.email}
@@ -852,7 +859,7 @@ export default function TopHeader({
                     onClick={() => setDropdownOpen(false)}
                     className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-700 hover:bg-[#EFF6FF] hover:text-[#0284C7] transition-colors"
                   >
-                    <User className="w-3.5 h-3.5 text-slate-400" />
+                    <SeafarerProfileIcon size={15} className="text-slate-400" />
                     <span>Profil &amp; Biodata Pelaut</span>
                   </Link>
 
@@ -861,8 +868,8 @@ export default function TopHeader({
                     onClick={() => setDropdownOpen(false)}
                     className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-700 hover:bg-[#EFF6FF] hover:text-[#0284C7] transition-colors"
                   >
-                    <Award className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Sertifikat Resmi Saya</span>
+                    <MaritimeCertificateIcon size={15} className="text-slate-400" />
+                    <span>Sertifikat Saya</span>
                   </Link>
 
                   <Link
@@ -870,7 +877,7 @@ export default function TopHeader({
                     onClick={() => setDropdownOpen(false)}
                     className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-700 hover:bg-[#EFF6FF] hover:text-[#0284C7] transition-colors"
                   >
-                    <KeyRound className="w-3.5 h-3.5 text-slate-400" />
+                    <AccessTokenIcon size={15} className="text-slate-400" />
                     <span>Klaim Token Voucher</span>
                   </Link>
 

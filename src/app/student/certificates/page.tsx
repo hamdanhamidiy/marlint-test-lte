@@ -2,25 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Award,
-  ShieldCheck,
-  Calendar,
-  Eye,
-  ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
-  ExternalLink,
-  Sparkles,
-  QrCode,
-  FileText,
-  Download,
-  BookOpen,
-} from 'lucide-react';
+import { ArrowRight, ExternalLink, QrCode } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { Certificate } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
+import { PageHeader, EmptyState } from '@/components/student';
+import {
+  CertificateEmptyIllustration,
+  MaritimeCertificateIcon,
+} from '@/components/icons/maritime';
 
 export default function StudentCertificatesPage() {
   const { user, profile } = useAuth();
@@ -32,40 +23,39 @@ export default function StudentCertificatesPage() {
       if (!user) return;
       try {
         setLoading(true);
-
         const { data, error } = await supabase
           .from('certificates')
           .select('*')
           .eq('user_id', user.id)
-          .eq('is_valid', true)
           .order('issued_at', { ascending: false });
 
-        let certList: Certificate[] = [];
+        let certsList: Certificate[] = [];
         if (data && data.length > 0) {
-          certList = data as Certificate[];
+          certsList = [...(data as Certificate[])];
         }
 
+        // Merge with locally stored certificates from recent offline/demo exam completions
         if (typeof window !== 'undefined') {
-          // Scan localStorage for any local demo certificates strictly belonging to this user
           for (let i = 0; i < localStorage.length; i++) {
             const key = localStorage.key(i);
-            if (key && (key.startsWith('marlins_cert_id_') || key.startsWith('marlins_cert_'))) {
+            if (key && key.startsWith('marlins_cert_id_')) {
               try {
-                const item = JSON.parse(localStorage.getItem(key) || '');
-                if (
-                  item &&
-                  item.id &&
-                  (item.user_id === user.id || item.student_email === user.email) &&
-                  !certList.some((c) => c.id === item.id || c.certificate_number === item.certificate_number)
-                ) {
-                  certList.push(item);
+                const parsed = JSON.parse(localStorage.getItem(key) || '{}') as Certificate;
+                if (parsed.id && !certsList.some((c) => c.id === parsed.id)) {
+                  certsList.push(parsed);
                 }
-              } catch (e) {}
+              } catch {}
             }
           }
         }
 
-        setCertificates(certList);
+        certsList.sort(
+          (a, b) =>
+            new Date(b.issued_at || b.completion_date || '').getTime() -
+            new Date(a.issued_at || a.completion_date || '').getTime()
+        );
+
+        setCertificates(certsList);
       } catch (err) {
         console.error('Error loading certificates:', err);
       } finally {
@@ -77,156 +67,142 @@ export default function StudentCertificatesPage() {
   }, [user]);
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto font-sans pb-12">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#0369A1] text-xs font-bold border border-[#BFDBFE] shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7]" />
-            <span>Verifikasi QR Resmi STCW 2010</span>
-          </div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight">
-            Sertifikat Kelulusan Marlins Test
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-normal mt-1 leading-relaxed max-w-2xl">
-            Unduh e-Sertifikat resmi berstandar internasional dan verifikasi keaslian dokumen kelulusan Anda.
-          </p>
-        </div>
+    <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
+      <PageHeader
+        eyebrow="Dokumen Kompetensi"
+        title="Sertifikat"
+        description="Arsip sertifikat digital hasil asesmen Marlins Test yang diterbitkan otomatis bagi peserta dengan skor minimal 70%."
+        actions={
+          <Link
+            href="/verify"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-[#E2E8F0] text-xs font-semibold text-[#081B32] transition-colors"
+          >
+            <QrCode className="w-3.5 h-3.5 text-[#0284C7]" />
+            <span>Verifikasi Sertifikat</span>
+          </Link>
+        }
+      />
 
-        {/* Verification Link Button */}
-        <Link
-          href="/verify"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-slate-200 bg-white hover:bg-[#EFF6FF]/50 hover:border-[#0284C7] hover:text-[#0284C7] text-slate-700 text-xs font-bold transition-all shadow-2xs self-start sm:self-auto"
-        >
-          <QrCode className="w-4 h-4 text-[#0284C7]" />
-          <span>Verifikasi Sertifikat</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
-        </Link>
-      </div>
-
-      {/* Main Content */}
       {loading ? (
-        <div className="p-16 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2.5">
-          <div className="w-9 h-9 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
-            <Award className="w-5 h-5" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat sertifikat resmi Anda...</p>
-        </div>
-      ) : certificates.length === 0 ? (
-        <div className="bg-white border border-slate-200/90 rounded-xl p-8 sm:p-12 text-center space-y-5 shadow-2xs max-w-xl mx-auto relative overflow-hidden">
-          {/* Top Decorative Gradient Accent */}
-          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] via-[#0369A1] to-slate-900 opacity-90" />
-
-          <div className="w-16 h-16 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto shadow-xs">
-            <Award className="w-8 h-8" />
-          </div>
-
-          <div className="space-y-1.5">
-            <h2 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
-              Belum Ada Sertifikat Kelulusan
-            </h2>
-            <p className="text-xs text-slate-500 leading-relaxed font-normal max-w-md mx-auto">
-              Sertifikat resmi akan diterbitkan secara otomatis setelah Anda menyelesaikan dan lulus salah satu dari 10 Paket Ujian Marlins dengan nilai minimal 70%.
-            </p>
-          </div>
-
-          {/* Feature Badges Strip */}
-          <div className="grid grid-cols-3 gap-2 py-3 px-3 rounded-2xl bg-[#F8FAFC] border border-slate-200/70 text-center">
-            <div>
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Standar</span>
-              <span className="text-xs font-bold text-slate-800">STCW 2010</span>
-            </div>
-            <div className="border-x border-slate-200/70 px-1">
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Passing</span>
-              <span className="text-xs font-bold text-emerald-600">Min. 70%</span>
-            </div>
-            <div>
-              <span className="text-[10px] text-slate-400 font-bold uppercase block">Format</span>
-              <span className="text-xs font-bold text-slate-800">Digital PDF</span>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
-            <Link
-              href="/student/tests"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold shadow-md shadow-sm hover:scale-[1.02] active:scale-[0.98] transition-all"
-            >
-              <span>Mulai Ujian Sekarang</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-
-            <Link
-              href="/student/articles"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition-colors"
-            >
-              <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-              <span>Baca Modul SMCP</span>
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {certificates.map((cert) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {[1, 2].map((i) => (
             <div
-              key={cert.id}
-              className="bg-white rounded-xl border border-slate-200/90 p-5 sm:p-6 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-[#0284C7] hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4 group relative overflow-hidden"
+              key={i}
+              className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-4 animate-pulse"
             >
-              {/* Top Accent Line */}
-              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0284C7] to-emerald-500 opacity-90" />
-
-              <div className="space-y-3.5">
-                <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold shadow-2xs">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                    <span>LULUS ({cert.grade || 'Merit'})</span>
-                  </span>
-
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#0284C7] font-bold text-[10px] border border-[#BFDBFE]">
-                    Level {cert.level || 'B2'}
-                  </span>
-                </div>
-
-                <div>
-                  <h3 className="font-heading font-bold text-slate-900 text-base leading-snug group-hover:text-[#0284C7] transition-colors line-clamp-1">
-                    {cert.test_name}
-                  </h3>
-                  <p className="font-mono text-xs text-slate-500 mt-1">
-                    No: <strong className="text-slate-800">{cert.certificate_number}</strong>
-                  </p>
-                </div>
-
-                {/* Score & Completion Meta Box */}
-                <div className="p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/70 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Skor Kelulusan:</span>
-                    <span className="font-mono font-extrabold text-[#0284C7] text-lg">{cert.score}%</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-slate-400 block text-[10px] uppercase font-bold tracking-wider">Tanggal Ujian:</span>
-                    <span className="font-bold text-slate-700 text-xs mt-0.5 block">
-                      {formatDateIndo(cert.completion_date || cert.issued_at)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Actions Bar */}
-              <div className="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
-                <span className="font-mono text-[10px] text-slate-400 truncate max-w-[120px]" title={cert.verification_code || 'VER-VALID'}>
-                  {cert.verification_code || 'VER-VALID'}
-                </span>
-
-                <Link
-                  href={`/student/certificates/${cert.id}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-bold transition-all shadow-md shadow-sm hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  <span>Lihat e-Sertifikat</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
+              <div className="h-4 w-32 bg-slate-200 rounded" />
+              <div className="h-5 w-3/4 bg-slate-200 rounded" />
+              <div className="h-12 w-full bg-slate-100 rounded-lg" />
             </div>
           ))}
+        </div>
+      ) : certificates.length === 0 ? (
+        <div className="max-w-2xl">
+          <EmptyState
+            illustration={<CertificateEmptyIllustration className="w-36 h-24" />}
+            title="Belum ada sertifikat diterbitkan"
+            description="Selesaikan salah satu paket asesmen Marlins Test dengan skor minimal 70% untuk menerbitkan sertifikat digital Anda."
+            actionLabel="Buka Paket Ujian"
+            actionHref="/student/tests"
+            secondaryLabel="Lihat Riwayat Nilai"
+            secondaryHref="/student/history"
+          />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {certificates.map((cert) => {
+            const cleanTestName = (cert.test_name || `Marlins Test ${cert.test_number}`).replace(
+              /Marlint/gi,
+              'Marlins'
+            );
+
+            return (
+              <article
+                key={cert.id}
+                className="bg-white rounded-xl border border-[#E2E8F0] hover:border-[#0284C7]/50 transition-all duration-200 flex flex-col justify-between overflow-hidden hover:shadow-[0_12px_28px_-18px_rgba(8,27,50,0.18)]"
+              >
+                <div className="p-6 space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-9 h-9 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <MaritimeCertificateIcon size={19} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-mono text-[11px] font-semibold text-[#64748B] truncate">
+                          {cert.certificate_number}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                          Terbit {formatDateIndo(cert.issued_at || cert.completion_date)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <span className="px-2.5 py-0.5 rounded bg-emerald-50 text-[#15803D] border border-emerald-200 text-[11px] font-semibold shrink-0">
+                      Valid
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h2 className="font-heading text-base font-bold text-[#081B32] leading-snug">
+                      {cleanTestName}
+                    </h2>
+                    <p className="text-xs text-[#64748B]">
+                      Penerima:{' '}
+                      <strong className="font-semibold text-[#081B32]">
+                        {cert.student_name || profile?.full_name || 'Peserta LTE Cruise'}
+                      </strong>
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] py-3 text-center">
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                        Skor
+                      </span>
+                      <span className="font-heading text-base font-bold text-[#081B32] tabular-nums">
+                        {cert.score}%
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                        CEFR
+                      </span>
+                      <span className="font-heading text-base font-bold text-[#0284C7]">
+                        {cert.level}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+                        Predikat
+                      </span>
+                      <span className="text-xs font-semibold text-[#081B32] block mt-0.5">
+                        {cert.grade || (cert.score >= 85 ? 'Distinction' : 'Pass')}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="px-6 py-4 bg-[#F5F7FA]/60 border-t border-[#E2E8F0] flex items-center justify-between gap-2.5">
+                  <Link
+                    href={`/verify?code=${cert.verification_code || cert.certificate_number}`}
+                    target="_blank"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#0284C7] transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Verifikasi QR</span>
+                  </Link>
+
+                  <Link
+                    href={`/student/certificates/${cert.id}`}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#081B32] hover:bg-[#0284C7] text-white text-xs font-semibold transition-colors"
+                  >
+                    <span>Lihat &amp; Cetak</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

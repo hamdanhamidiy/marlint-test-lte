@@ -7,7 +7,7 @@
     --color-navy: #081B32;
     --color-navy-secondary: #102A43;
     --color-ocean: #0284C7;
-    --color-surface: #F6F8FB;
+    --color-surface: #F5F7FA;
     --color-text: #0F172A;
     --color-text-muted: #64748B;
     --color-border: #E2E8F0;
@@ -24,7 +24,7 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-family: var(--font-sans);
-    background-color: #F6F8FB;
+    background-color: #F5F7FA;
   }
 
   /* Native smooth scroll only when Lenis is NOT controlling scroll */
@@ -52,7 +52,7 @@
   body {
     font-family: var(--font-sans);
     color: #0F172A;
-    background-color: #F6F8FB;
+    background-color: #F5F7FA;
     min-height: 100vh;
     font-size: 14px;
     line-height: 1.6;
@@ -106,6 +106,12 @@
 
   html.has-custom-cursor select {
     cursor: pointer !important;
+  }
+
+  /* Opt-in contextual editorial cursor inside internal student visual showcases only */
+  html.has-optin-cursor [data-cursor-area="editorial"],
+  html.has-optin-cursor [data-cursor-area="editorial"] * {
+    cursor: none !important;
   }
 }
 

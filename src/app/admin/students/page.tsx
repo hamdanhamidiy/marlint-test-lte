@@ -1051,7 +1051,7 @@ export default function AdminStudentsPage() {
                       className="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0 shadow-2xs"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0284C7] via-[#0369A1] to-[#081B32] text-white flex items-center justify-center font-heading font-black text-base shrink-0 shadow-sm">
+                    <div className="w-12 h-12 rounded-xl bg-[#081B32] text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
                       {initial}
                     </div>
                   )}
@@ -1156,7 +1156,7 @@ export default function AdminStudentsPage() {
                     className="w-12 h-12 rounded-2xl object-cover border border-slate-200 shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0284C7] via-[#0369A1] to-[#081B32] text-white flex items-center justify-center font-black text-base shrink-0 shadow-sm">
+                  <div className="w-12 h-12 rounded-xl bg-[#081B32] text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
                     {(selectedStudent.full_name || 'S').charAt(0)}
                   </div>
                 )}

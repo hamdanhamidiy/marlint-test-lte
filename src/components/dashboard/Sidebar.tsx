@@ -3,20 +3,19 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  LayoutDashboard,
-  FileCheck2,
-  Award,
-  TrendingUp,
-  History,
-  BookOpen,
-  KeyRound,
-  User,
-  LogOut,
-  X,
-} from 'lucide-react';
+import { LogOut, X } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import { useAuth } from '@/lib/context/AuthContext';
+import {
+  MaritimeDashboardIcon,
+  AssessmentIcon,
+  MaritimeCertificateIcon,
+  CompetencyLevelIcon,
+  VoyageHistoryIcon,
+  SMCPBookIcon,
+  AccessTokenIcon,
+  SeafarerProfileIcon,
+} from '@/components/icons/maritime';
 
 interface SidebarProps {
   onCloseMobile?: () => void;
@@ -27,31 +26,31 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
   const { signOut } = useAuth();
 
   const mainNav = [
-    { name: 'Dashboard', href: '/student/dashboard', icon: LayoutDashboard },
-    { name: 'Paket Ujian', href: '/student/tests', icon: FileCheck2 },
-    { name: 'Sertifikat Resmi', href: '/student/certificates', icon: Award },
-    { name: 'Jenjang CEFR', href: '/student/level', icon: TrendingUp },
-    { name: 'Riwayat Nilai', href: '/student/history', icon: History },
-    { name: 'Materi SMCP', href: '/student/articles', icon: BookOpen, badge: 'Baru' },
+    { name: 'Dashboard', href: '/student/dashboard', icon: MaritimeDashboardIcon },
+    { name: 'Paket Ujian', href: '/student/tests', icon: AssessmentIcon },
+    { name: 'Sertifikat', href: '/student/certificates', icon: MaritimeCertificateIcon },
+    { name: 'Jenjang CEFR', href: '/student/level', icon: CompetencyLevelIcon },
+    { name: 'Riwayat Nilai', href: '/student/history', icon: VoyageHistoryIcon },
+    { name: 'Materi SMCP', href: '/student/articles', icon: SMCPBookIcon },
   ];
 
   const secondaryNav = [
-    { name: 'Aktivasi Token', href: '/student/redeem', icon: KeyRound },
-    { name: 'Profil Pelaut', href: '/student/profile', icon: User },
+    { name: 'Aktivasi Token', href: '/student/redeem', icon: AccessTokenIcon },
+    { name: 'Profil Pelaut', href: '/student/profile', icon: SeafarerProfileIcon },
   ];
 
   return (
-    <aside className="w-64 bg-white flex flex-col justify-between p-4 sm:p-5 border-r border-slate-200/90 select-none h-full overflow-y-auto shrink-0 font-sans">
-      <div className="space-y-7">
-        {/* Brand */}
-        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-slate-100">
+    <aside className="w-[248px] bg-white flex flex-col justify-between px-4 py-5 border-r border-[#E2E8F0] select-none h-full overflow-y-auto shrink-0 font-sans">
+      <div className="space-y-8">
+        {/* Institutional Brand Header */}
+        <div className="flex items-center justify-between px-2 pb-5 border-b border-slate-100">
           <Logo size="sm" showSubtitle={true} subtitleText="LTE Cruise" href="/student/dashboard" />
           {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
               className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#081B32] transition-colors"
-              aria-label="Close menu"
+              aria-label="Tutup menu navigasi"
             >
               <X className="w-4 h-4" />
             </button>
@@ -60,13 +59,13 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
         {/* Main Navigation */}
         <div className="space-y-2">
-          <div className="px-2.5">
-            <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
-              Menu Utama
+          <div className="px-3">
+            <span className="text-[10px] font-semibold text-slate-400 tracking-[0.14em] uppercase">
+              Navigasi
             </span>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="space-y-0.5" aria-label="Navigasi utama siswa">
             {mainNav.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -76,29 +75,29 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
               return (
                 <Link
-                  key={item.name}
+                  key={item.href}
                   href={item.href}
                   onClick={onCloseMobile}
-                  className={`group flex items-center justify-between px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#0284C7] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70'
+                      ? 'bg-[#EBF5FF] text-[#081B32] font-semibold'
+                      : 'text-[#475569] font-medium hover:text-[#081B32] hover:bg-slate-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <Icon
-                      className={`w-4 h-4 transition-colors ${
-                        isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0284C7]'
-                      }`}
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0284C7]"
                     />
-                    <span>{item.name}</span>
-                  </div>
-
-                  {item.badge && !isActive && (
-                    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#0284C7] border border-[#BFDBFE]">
-                      {item.badge}
-                    </span>
                   )}
+                  <Icon
+                    size={18}
+                    className={`shrink-0 transition-colors ${
+                      isActive ? 'text-[#0284C7]' : 'text-slate-400 group-hover:text-[#0284C7]'
+                    }`}
+                  />
+                  <span className="truncate">{item.name}</span>
                 </Link>
               );
             })}
@@ -106,35 +105,43 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
         </div>
       </div>
 
-      {/* Settings & Logout */}
+      {/* Account & Settings */}
       <div className="space-y-2 pt-5 border-t border-slate-100">
-        <div className="px-2.5">
-          <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
-            Pengaturan
+        <div className="px-3">
+          <span className="text-[10px] font-semibold text-slate-400 tracking-[0.14em] uppercase">
+            Akun
           </span>
         </div>
 
-        <nav className="space-y-1">
+        <nav className="space-y-0.5" aria-label="Pengaturan akun siswa">
           {secondaryNav.map((item) => {
             const Icon = item.icon;
             const isActive = pathname.startsWith(item.href);
             return (
               <Link
-                key={item.name}
+                key={item.href}
                 href={item.href}
                 onClick={onCloseMobile}
-                className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium transition-colors ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
                   isActive
-                    ? 'bg-[#0284C7] text-white font-semibold'
-                    : 'text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70'
+                    ? 'bg-[#EBF5FF] text-[#081B32] font-semibold'
+                    : 'text-[#475569] font-medium hover:text-[#081B32] hover:bg-slate-50'
                 }`}
               >
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0284C7]"
+                  />
+                )}
                 <Icon
-                  className={`w-4 h-4 transition-colors ${
-                    isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0284C7]'
+                  size={18}
+                  className={`shrink-0 transition-colors ${
+                    isActive ? 'text-[#0284C7]' : 'text-slate-400 group-hover:text-[#0284C7]'
                   }`}
                 />
-                <span>{item.name}</span>
+                <span className="truncate">{item.name}</span>
               </Link>
             );
           })}
@@ -145,10 +152,10 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
               if (onCloseMobile) onCloseMobile();
               signOut();
             }}
-            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] font-medium text-rose-600 hover:bg-rose-50 transition-colors text-left mt-1"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-slate-500 hover:text-[#B91C1C] hover:bg-rose-50/70 transition-colors text-left mt-1 cursor-pointer"
           >
-            <LogOut className="w-4 h-4" />
-            <span>Keluar Akun</span>
+            <LogOut className="w-[17px] h-[17px] shrink-0" />
+            <span>Keluar</span>
           </button>
         </nav>
       </div>

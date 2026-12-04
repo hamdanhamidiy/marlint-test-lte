@@ -652,7 +652,7 @@ Peralatan wajib standar IMO SOLAS:
       </div>
 
       {/* Top Header Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-[#E2E8F0]">
         <Link
           href="/student/articles"
           className="group inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-[#0284C7] transition-colors"
@@ -776,7 +776,7 @@ Peralatan wajib standar IMO SOLAS:
       </div>
 
       {/* Main Reading Card */}
-      <article className="bg-white p-6 sm:p-10 rounded-[30px] border border-slate-200/90 shadow-xs space-y-7 relative overflow-hidden">
+      <article className="bg-white p-6 sm:p-10 rounded-xl border border-[#E2E8F0] space-y-7 relative overflow-hidden">
         
         {/* Top Accent Gradient Bar */}
         <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#0284C7]" />

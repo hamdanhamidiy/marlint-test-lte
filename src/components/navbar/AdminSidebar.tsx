@@ -4,10 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  LayoutDashboard,
   HelpCircle,
-  FileCheck2,
-  KeyRound,
   Users,
   GraduationCap,
   LogOut,
@@ -17,6 +14,11 @@ import {
 } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import { useAuth } from '@/lib/context/AuthContext';
+import {
+  MaritimeDashboardIcon,
+  AssessmentIcon,
+  AccessTokenIcon,
+} from '@/components/icons/maritime';
 
 interface AdminSidebarProps {
   isOpenMobile?: boolean;
@@ -34,15 +36,15 @@ export default function AdminSidebar({
   const isSuperAdminRole = profile?.role === 'super_admin' || isSuperAdmin;
 
   const baseLinks = [
-    { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+    { name: 'Dashboard', href: '/admin/dashboard', icon: MaritimeDashboardIcon },
     ...(isSuperAdminRole
-      ? [{ name: 'Manajemen Instruktur', href: '/admin/instructors', icon: GraduationCap }]
+      ? [{ name: 'Instruktur', href: '/admin/instructors', icon: GraduationCap }]
       : []),
     { name: 'Data Siswa & Nilai', href: '/admin/students', icon: Users },
-    { name: 'Pembayaran & Keuangan', href: '/admin/payments', icon: Wallet },
+    { name: 'Pembayaran', href: '/admin/payments', icon: Wallet },
     { name: 'Bank Soal', href: '/admin/questions', icon: HelpCircle },
-    { name: 'Kelola Ujian', href: '/admin/tests', icon: FileCheck2 },
-    { name: 'Token Akses', href: '/admin/tokens', icon: KeyRound },
+    { name: 'Kelola Ujian', href: '/admin/tests', icon: AssessmentIcon },
+    { name: 'Token Akses', href: '/admin/tokens', icon: AccessTokenIcon },
   ];
 
   const subtitleText = isSuperAdminRole
@@ -52,9 +54,9 @@ export default function AdminSidebar({
     : 'Control Center';
 
   const sidebarContent = (
-    <aside className="w-64 bg-white border-r border-slate-200/90 flex flex-col justify-between p-4 sm:p-5 select-none font-sans h-full overflow-y-auto">
-      <div className="space-y-7">
-        <div className="flex items-center justify-between px-1 pt-0.5 pb-4 border-b border-slate-100">
+    <aside className="w-[248px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between px-4 py-5 select-none font-sans h-full overflow-y-auto">
+      <div className="space-y-8">
+        <div className="flex items-center justify-between px-2 pb-5 border-b border-slate-100">
           <Logo
             size="sm"
             showBadge={false}
@@ -67,7 +69,7 @@ export default function AdminSidebar({
               type="button"
               onClick={onCloseMobile}
               className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#081B32] transition-colors"
-              aria-label="Close menu"
+              aria-label="Tutup menu"
             >
               <X className="w-4 h-4" />
             </button>
@@ -75,13 +77,13 @@ export default function AdminSidebar({
         </div>
 
         <div className="space-y-2">
-          <div className="px-2.5">
-            <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
-              {isInstructorRole ? 'Modul Pengajaran' : 'Manajemen Sistem'}
+          <div className="px-3">
+            <span className="text-[10px] font-semibold text-slate-400 tracking-[0.14em] uppercase">
+              {isInstructorRole ? 'Pengajaran' : 'Manajemen'}
             </span>
           </div>
 
-          <nav className="space-y-1">
+          <nav className="space-y-0.5" aria-label="Navigasi admin">
             {baseLinks.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -90,21 +92,28 @@ export default function AdminSidebar({
 
               return (
                 <Link
-                  key={item.name}
+                  key={item.href}
                   href={item.href}
                   onClick={onCloseMobile}
-                  className={`group flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#0284C7] text-white font-semibold'
-                      : 'text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70'
+                      ? 'bg-[#EBF5FF] text-[#081B32] font-semibold'
+                      : 'text-[#475569] font-medium hover:text-[#081B32] hover:bg-slate-50'
                   }`}
                 >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0284C7]"
+                    />
+                  )}
                   <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-400 group-hover:text-[#0284C7]'
+                    className={`w-[18px] h-[18px] shrink-0 transition-colors ${
+                      isActive ? 'text-[#0284C7]' : 'text-slate-400 group-hover:text-[#0284C7]'
                     }`}
                   />
-                  <span>{item.name}</span>
+                  <span className="truncate">{item.name}</span>
                 </Link>
               );
             })}
@@ -112,17 +121,17 @@ export default function AdminSidebar({
         </div>
       </div>
 
-      <div className="space-y-2.5 pt-4 border-t border-slate-100">
+      <div className="space-y-2.5 pt-5 border-t border-slate-100">
         <Link
           href="/student/dashboard"
           onClick={onCloseMobile}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0284C7] hover:bg-[#EFF6FF]/70 transition-colors"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#475569] hover:text-[#081B32] hover:bg-slate-50 transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
-          <span>Lihat Portal Siswa</span>
+          <span>Portal Siswa</span>
         </Link>
 
-        <div className="p-3 rounded-lg bg-[#F8FAFC] border border-slate-200 flex items-center justify-between gap-2">
+        <div className="px-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] flex items-center justify-between gap-2">
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#081B32] truncate">
               {profile?.full_name || 'Staff Marlins'}
@@ -135,16 +144,16 @@ export default function AdminSidebar({
                 : profile?.role || 'Admin'}
             </p>
           </div>
-          <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" title="Online" />
+          <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" title="Online" />
         </div>
 
         <button
           type="button"
           onClick={() => signOut()}
-          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 transition-colors"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-[#B91C1C] hover:bg-rose-50/70 transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Keluar Akun</span>
+          <span>Keluar</span>
         </button>
       </div>
     </aside>
@@ -157,11 +166,11 @@ export default function AdminSidebar({
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#081B32]/55 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#081B32]/50 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 w-64 max-w-[80vw] h-full shadow-2xl">
+          <div className="relative z-10 w-[248px] max-w-[80vw] h-full shadow-2xl">
             {sidebarContent}
           </div>
         </div>

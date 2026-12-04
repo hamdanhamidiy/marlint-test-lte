@@ -5,15 +5,19 @@ import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 
 type CursorVariant = 'default' | 'pointer' | 'label' | 'text';
+type CursorMode = 'off' | 'public' | 'opt-in';
 
 /**
- * Maritime Editorial Custom Cursor powered by GSAP quickTo (zero duplicate RAF loops).
- * Scoped strictly to public editorial pages ('/' and '/verify'):
- * - Automatically disabled on touchscreens, prefers-reduced-motion, dashboard, admin, auth forms, and exam room.
- * - Never intercepts pointer events or alters hit targets.
+ * Maritime Editorial Custom Cursor powered by a single GSAP quickTo engine.
+ * - 'public' mode ('/' and '/verify'): full editorial cursor with hover & label states.
+ * - 'opt-in' mode ('/student/*' excluding exam room, checkout, forms): activates ONLY when hovering
+ *   explicit visual showcase elements marked with [data-cursor-area="editorial"]. Native cursor
+ *   remains undisturbed on navigation, forms, buttons, tables, and modals.
+ * - 'off' mode: strictly disabled on exam room (/student/test/take/*), checkout, admin, auth,
+ *   touchscreens, and prefers-reduced-motion.
  */
 export default function CustomCursor() {
-  const pathname = usePathname();
+  const pathname = usePathname() || '';
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [variant, setVariant] = useState<CursorVariant>('default');
@@ -24,14 +28,26 @@ export default function CustomCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
 
-  // Scoped strictly to public editorial routes (never active in exam, dashboard, admin, or auth forms)
-  const isPublicEditorialRoute = pathname === '/' || pathname === '/verify';
+  const cursorMode: CursorMode = (() => {
+    if (pathname === '/' || pathname === '/verify') return 'public';
+    if (
+      pathname.startsWith('/student/test/take/') ||
+      pathname.startsWith('/student/checkout/') ||
+      pathname.startsWith('/admin') ||
+      pathname === '/login' ||
+      pathname === '/register'
+    ) {
+      return 'off';
+    }
+    if (pathname.startsWith('/student/')) return 'opt-in';
+    return 'off';
+  })();
 
   useEffect(() => {
-    if (typeof window === 'undefined' || !isPublicEditorialRoute) {
+    if (typeof window === 'undefined' || cursorMode === 'off') {
       setEnabled(false);
       setVisible(false);
-      document.documentElement.classList.remove('has-custom-cursor');
+      document.documentElement.classList.remove('has-custom-cursor', 'has-optin-cursor');
       return;
     }
 
@@ -41,10 +57,15 @@ export default function CustomCursor() {
     const evaluate = () => {
       const ok = finePointer.matches && !reducedMotion.matches;
       setEnabled(ok);
+      document.documentElement.classList.remove('has-custom-cursor', 'has-optin-cursor');
       if (ok) {
-        document.documentElement.classList.add('has-custom-cursor');
+        if (cursorMode === 'public') {
+          document.documentElement.classList.add('has-custom-cursor');
+        } else if (cursorMode === 'opt-in') {
+          document.documentElement.classList.add('has-optin-cursor');
+        }
       } else {
-        document.documentElement.classList.remove('has-custom-cursor');
+        setVisible(false);
       }
     };
 
@@ -55,29 +76,57 @@ export default function CustomCursor() {
     return () => {
       finePointer.removeEventListener('change', evaluate);
       reducedMotion.removeEventListener('change', evaluate);
-      document.documentElement.classList.remove('has-custom-cursor');
+      document.documentElement.classList.remove('has-custom-cursor', 'has-optin-cursor');
     };
-  }, [isPublicEditorialRoute]);
+  }, [cursorMode]);
 
   useEffect(() => {
     if (!enabled || !dotRef.current || !ringRef.current) return;
 
-    // Single GSAP quickTo interpolation engine — zero manual requestAnimationFrame loop
     gsap.set([dotRef.current, ringRef.current], { xPercent: -50, yPercent: -50 });
     const dotX = gsap.quickTo(dotRef.current, 'x', { duration: 0.12, ease: 'power3.out' });
     const dotY = gsap.quickTo(dotRef.current, 'y', { duration: 0.12, ease: 'power3.out' });
-    const ringX = gsap.quickTo(ringRef.current, 'x', { duration: 0.34, ease: 'power3.out' });
-    const ringY = gsap.quickTo(ringRef.current, 'y', { duration: 0.34, ease: 'power3.out' });
+    const ringX = gsap.quickTo(ringRef.current, 'x', { duration: 0.32, ease: 'power3.out' });
+    const ringY = gsap.quickTo(ringRef.current, 'y', { duration: 0.32, ease: 'power3.out' });
 
     const handleMouseMove = (e: MouseEvent) => {
       dotX(e.clientX);
       dotY(e.clientY);
       ringX(e.clientX);
       ringY(e.clientY);
-      setVisible(true);
 
       const target = e.target as HTMLElement | null;
-      if (!target) return;
+      if (!target) {
+        setVisible(false);
+        return;
+      }
+
+      // In opt-in mode (internal student portal), ONLY activate inside [data-cursor-area="editorial"]
+      if (cursorMode === 'opt-in') {
+        const editorialArea = target.closest('[data-cursor-area="editorial"]') as HTMLElement | null;
+        if (!editorialArea || target.closest('input, textarea, select, [role="dialog"]')) {
+          setVisible(false);
+          setVariant('default');
+          setLabel('');
+          return;
+        }
+
+        setVisible(true);
+        const darkAncestor = target.closest('[data-cursor-theme="dark"]');
+        setIsDarkSurface(Boolean(darkAncestor));
+
+        const labeledEl = target.closest('[data-cursor-label]') as HTMLElement | null;
+        const customText =
+          labeledEl?.getAttribute('data-cursor-label') ||
+          editorialArea.getAttribute('data-cursor-label') ||
+          'LIHAT';
+        setVariant('label');
+        setLabel(customText);
+        return;
+      }
+
+      // Public editorial routes ('/' and '/verify')
+      setVisible(true);
 
       const darkAncestor = target.closest('[data-cursor-theme="dark"]');
       const lightAncestor = target.closest('[data-cursor-theme="light"]');
@@ -117,24 +166,21 @@ export default function CustomCursor() {
     };
 
     const handleMouseLeave = () => setVisible(false);
-    const handleMouseEnter = () => setVisible(true);
     const handleMouseDown = () => setIsPressed(true);
     const handleMouseUp = () => setIsPressed(false);
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mouseenter', handleMouseEnter);
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mouseenter', handleMouseEnter);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [enabled]);
+  }, [enabled, cursorMode]);
 
   if (!enabled) return null;
 

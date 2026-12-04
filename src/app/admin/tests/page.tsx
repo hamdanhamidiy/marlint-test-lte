@@ -731,14 +731,14 @@ export default function AdminTestsPage() {
 
       {/* Tests Listing Cards */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-3xl text-slate-400 text-xs shadow-2xs space-y-2">
+        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2">
           <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
             <FileCheck2 className="w-4 h-4" />
           </div>
           <p className="font-semibold text-slate-700">Memuat konfigurasi paket ujian dari database...</p>
         </div>
       ) : filteredTests.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-3xl text-slate-500 text-sm shadow-2xs space-y-3">
+        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-500 text-sm shadow-2xs space-y-3">
           <p className="font-semibold text-slate-700">Tidak ada paket ujian yang sesuai dengan filter.</p>
           <button
             type="button"
@@ -755,7 +755,7 @@ export default function AdminTestsPage() {
             return (
               <div
                 key={test.id}
-                className="bg-white p-4.5 sm:p-5 rounded-3xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-slate-300 hover:shadow-xs transition-all"
+                className="bg-white p-4.5 sm:p-5 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-slate-300 hover:shadow-xs transition-all"
               >
                 {/* Left: Package Info & Metadata */}
                 <div className="space-y-2 flex-1 min-w-0">
@@ -869,7 +869,7 @@ export default function AdminTestsPage() {
       {/* CREATE & EDIT MODAL */}
       {modalMode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-slate-200/90 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-xl border border-slate-200/90 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="space-y-0.5">
                 <h3 className="font-heading text-lg font-bold text-slate-950">
@@ -1071,7 +1071,7 @@ export default function AdminTestsPage() {
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirmTest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 rounded-3xl border border-slate-200 space-y-4 shadow-2xl text-center">
+          <div className="bg-white max-w-sm w-full p-6 rounded-xl border border-slate-200 space-y-4 shadow-2xl text-center">
             <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>

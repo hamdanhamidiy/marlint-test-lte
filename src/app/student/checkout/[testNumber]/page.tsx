@@ -296,7 +296,7 @@ export default function CheckoutPage() {
   if (paymentStatus === 'verified') {
     return (
       <div className="max-w-2xl mx-auto py-6 sm:py-10 space-y-6 font-sans">
-        <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xs p-6 sm:p-8 space-y-6 relative overflow-hidden text-center">
+        <div className="bg-white rounded-xl border border-[#E2E8F0] p-6 sm:p-8 space-y-6 relative overflow-hidden text-center">
           
           <div className="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto shadow-2xs">
             <CheckCircle2 className="w-9 h-9 text-emerald-600" />
@@ -362,7 +362,7 @@ export default function CheckoutPage() {
   if (paymentStatus === 'pending') {
     return (
       <div className="max-w-2xl mx-auto py-6 sm:py-10 space-y-6 font-sans">
-        <div className="bg-white rounded-3xl border border-amber-200 shadow-sm p-6 sm:p-8 space-y-6 relative overflow-hidden text-center">
+        <div className="bg-white rounded-xl border border-amber-200 p-6 sm:p-8 space-y-6 relative overflow-hidden text-center">
           
           {/* Animated Spinner Icon */}
           <div className="relative w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center mx-auto shadow-2xs">
@@ -469,7 +469,7 @@ export default function CheckoutPage() {
 
         {/* Right Column: Order Summary (5 cols) */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-6">
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-2xs space-y-5">
+          <div className="bg-white rounded-xl p-6 border border-[#E2E8F0] space-y-5">
             
             <div className="border-b border-slate-100 pb-3 flex items-center justify-between">
               <h2 className="font-extrabold text-base sm:text-lg text-slate-950">
@@ -545,7 +545,7 @@ export default function CheckoutPage() {
       {/* MODAL KONFIRMASI PEMBAYARAN */}
       {modalConfirmOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-md w-full p-6 sm:p-7 rounded-3xl border border-slate-200/90 space-y-4 shadow-2xl">
+          <div className="bg-white max-w-md w-full p-6 sm:p-7 rounded-xl border border-[#E2E8F0] space-y-4 shadow-2xl">
             
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-emerald-700 font-extrabold text-base">

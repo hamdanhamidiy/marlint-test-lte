@@ -373,7 +373,7 @@ export default function AdminTokensPage() {
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        isExhausted ? 'bg-slate-400' : 'bg-gradient-to-r from-[#0284C7] to-[#EA580C]'
+                        isExhausted ? 'bg-slate-400' : 'bg-[#0284C7]'
                       }`}
                       style={{ width: `${usagePercent}%` }}
                     />
@@ -393,7 +393,7 @@ export default function AdminTokensPage() {
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-3xl border border-slate-200/90 space-y-4 shadow-2xl text-center">
+          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-xl border border-slate-200/90 space-y-4 shadow-2xl text-center">
             <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
               <AlertTriangle className="w-7 h-7" />
             </div>
@@ -429,7 +429,7 @@ export default function AdminTokensPage() {
       {/* Modal Issue Token */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-3xl border border-slate-200/90 space-y-5 shadow-2xl">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-xl border border-slate-200/90 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="flex items-center gap-2 text-[#EA580C] font-bold text-base">
                 <KeyRound className="w-5 h-5 text-[#EA580C]" />

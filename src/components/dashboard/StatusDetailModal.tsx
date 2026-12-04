@@ -128,16 +128,17 @@ export default function StatusDetailModal({
 
   if (!isOpen) return null;
 
-  const displayName = profile?.full_name || 'Pelaut Indonesia';
+  const displayName = profile?.full_name || 'Peserta LTE Cruise';
   const levelCode = (profile?.level_code || 'A1').toUpperCase();
-  const totalPoints = profile?.total_points || 320;
+  const totalPoints = profile?.total_points ?? 0;
 
-  // Resolve actual metric values
-  const scoreAverage = propScoreAverage !== undefined ? propScoreAverage : (dbScoreAvg !== null ? dbScoreAvg : 10);
-  const totalTestsCompleted = propTotalTests !== undefined ? propTotalTests : (dbTotalTests !== null ? dbTotalTests : 2);
-  const unlockedCount = propUnlockedCount !== undefined ? propUnlockedCount : (dbUnlockedCount !== null ? dbUnlockedCount : 2);
+  // Resolve actual metric values without fabricated fallbacks
+  const scoreAverage = propScoreAverage !== undefined ? propScoreAverage : (dbScoreAvg !== null ? dbScoreAvg : 0);
+  const totalTestsCompleted = propTotalTests !== undefined ? propTotalTests : (dbTotalTests !== null ? dbTotalTests : 0);
+  const unlockedCount = propUnlockedCount !== undefined ? propUnlockedCount : (dbUnlockedCount !== null ? dbUnlockedCount : 1);
   const hasCertificate = propHasCert !== undefined ? propHasCert : (dbHasCert !== null ? dbHasCert : false);
-  const isPassedSTCW = scoreAverage >= 70 || isPassedSTCWReal;
+  const hasResults = totalTestsCompleted > 0;
+  const isPassedSTCW = hasResults && (scoreAverage >= 70 || isPassedSTCWReal);
 
   // Level roadmap targets
   const levelData: Record<string, { title: string; next: string; nextScore: number; rank: string; minScore: number; desc: string }> = {
@@ -151,7 +152,7 @@ export default function StatusDetailModal({
   };
 
   const currentLevelInfo = levelData[levelCode] || levelData['A1'];
-  const progressPercent = Math.min(Math.max(Math.round((totalPoints / 800) * 100), 20), 100);
+  const progressPercent = totalPoints > 0 ? Math.min(Math.round((totalPoints / 800) * 100), 100) : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto animate-in fade-in duration-200 font-sans select-none">
@@ -194,8 +195,8 @@ export default function StatusDetailModal({
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-6 space-y-4 max-h-[calc(85vh-160px)] overflow-y-auto">
           
-          {/* Row 1: Profile & Verified Status Bar */}
-          <div className="p-4 rounded-xl bg-[#F6F8FB] border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          {/* Row 1: Profile & Account Status Bar */}
+          <div className="p-4 rounded-xl bg-[#F5F7FA] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-lg bg-[#081B32] text-white flex items-center justify-center overflow-hidden shrink-0 font-semibold text-sm">
                 {profile?.photo_url ? (
@@ -217,9 +218,13 @@ export default function StatusDetailModal({
                   <h3 className="font-semibold text-sm sm:text-base text-[#081B32] leading-tight">
                     {displayName}
                   </h3>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 text-[#15803D] border border-emerald-200 text-[10px] font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#15803D]" />
-                    <span>Terverifikasi</span>
+                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold border ${
+                    isPassedSTCW
+                      ? 'bg-emerald-50 text-[#15803D] border-emerald-200'
+                      : 'bg-[#EBF5FF] text-[#0284C7] border-[#BFDBFE]'
+                  }`}>
+                    <span className={`w-1.5 h-1.5 rounded-full ${isPassedSTCW ? 'bg-[#15803D]' : 'bg-[#0284C7]'}`} />
+                    <span>{isPassedSTCW ? 'Memenuhi Passing Grade' : 'Akun Aktif'}</span>
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -266,7 +271,9 @@ export default function StatusDetailModal({
               <div className="space-y-1.5 pt-2 border-t border-slate-100">
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-slate-500 font-medium">Rata-rata Skor Anda</span>
-                  <span className="font-black text-slate-900">{scoreAverage}%</span>
+                  <span className="font-bold text-[#081B32] tabular-nums">
+                    {hasResults ? `${scoreAverage}%` : '—'}
+                  </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden relative">
                   <div

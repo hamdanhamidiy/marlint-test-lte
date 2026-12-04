@@ -843,7 +843,7 @@ export default function AdminQuestionsPage() {
               </div>
 
               {/* Deep Explanation & Distractor Analysis Section */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-slate-50 border border-slate-200/90 space-y-3.5">
+              <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3.5">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 rounded-lg bg-sky-100 text-[#0284C7] flex items-center justify-center">
                     <Sparkles className="w-3.5 h-3.5" />
@@ -962,7 +962,7 @@ export default function AdminQuestionsPage() {
             </div>
 
             {/* Interactive Renderer Preview */}
-            <div className="p-4 rounded-3xl bg-slate-50 border border-slate-200/80">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
               {previewQuestion.question_type === 'gap_fill' ? (
                 <GapFillQuestion question={previewQuestion} onAnswer={() => {}} />
               ) : previewQuestion.question_type === 'sentence_reorder' ? (

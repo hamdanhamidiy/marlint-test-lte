@@ -1,24 +1,21 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useRef, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import {
-  ShieldCheck,
-  Search,
-  Lock,
-  Unlock,
-  ArrowRight,
-  RotateCcw,
-  Clock,
-  BookOpen,
-} from 'lucide-react';
+import gsap from 'gsap';
+import { Search, RotateCcw } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { MarlintTest } from '@/lib/supabase/types';
-import { formatPriceIDR } from '@/lib/utils';
 import { getUserUnlockedTests } from '@/lib/entitlements';
-import { SpotlightCard } from '@/components/ui/MotionPrimitives';
+import {
+  PageHeader,
+  AssessmentCard,
+  FeaturedAssessment,
+  EmptyState,
+} from '@/components/student';
+import { AccessTokenIcon, AssessmentIcon } from '@/components/icons/maritime';
 
 function TestsCatalogContent() {
   const searchParams = useSearchParams();
@@ -26,8 +23,15 @@ function TestsCatalogContent() {
   const [tests, setTests] = useState<MarlintTest[]>([]);
   const [entitlements, setEntitlements] = useState<Set<number>>(new Set([1]));
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState(searchParams.get('search') || searchParams.get('q') || '');
-  const [activeFilter, setActiveFilter] = useState<'all' | 'free' | 'unlocked' | 'fb' | 'housekeeping' | 'culinary'>('all');
+  const [searchQuery, setSearchQuery] = useState(
+    searchParams.get('search') || searchParams.get('q') || ''
+  );
+  const [activeFilter, setActiveFilter] = useState<
+    'all' | 'free' | 'unlocked' | 'fb' | 'housekeeping' | 'culinary'
+  >('all');
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const hasAnimatedCatalog = useRef(false);
 
   useEffect(() => {
     const q = searchParams.get('search') || searchParams.get('q');
@@ -43,9 +47,9 @@ function TestsCatalogContent() {
     profile?.role === 'super_admin' ||
     profile?.role === 'instructor';
 
-  const loadTestsAndEntitlements = async () => {
+  const loadTestsAndEntitlements = async (silent: boolean = false) => {
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const [testRes, unlockedTests] = await Promise.all([
         supabase
@@ -77,9 +81,14 @@ function TestsCatalogContent() {
         .channel(`tests_catalog_realtime_${activeId}`)
         .on(
           'postgres_changes',
-          { event: '*', schema: 'public', table: 'test_entitlements', filter: `user_id=eq.${activeId}` },
+          {
+            event: '*',
+            schema: 'public',
+            table: 'test_entitlements',
+            filter: `user_id=eq.${activeId}`,
+          },
           () => {
-            loadTestsAndEntitlements();
+            loadTestsAndEntitlements(true);
           }
         )
         .subscribe();
@@ -89,7 +98,7 @@ function TestsCatalogContent() {
         broadcast = new BroadcastChannel('marlins_entitlements_sync');
         broadcast.onmessage = (e) => {
           if (e.data?.type === 'ENTITLEMENT_GRANTED') {
-            loadTestsAndEntitlements();
+            loadTestsAndEntitlements(true);
           }
         };
       } catch {}
@@ -100,6 +109,31 @@ function TestsCatalogContent() {
       };
     }
   }, [user, profile, isSuperAdmin, isInstructor]);
+
+  // Subtle one-time GSAP reveal after initial catalog fetch (never re-runs on realtime or filter updates)
+  useEffect(() => {
+    if (loading || tests.length === 0 || hasAnimatedCatalog.current || !gridRef.current) return;
+    if (typeof window === 'undefined') return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      hasAnimatedCatalog.current = true;
+      return;
+    }
+
+    hasAnimatedCatalog.current = true;
+    const ctx = gsap.context(() => {
+      gsap.from('.catalog-reveal-item', {
+        y: 14,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.04,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, [loading, tests.length]);
 
   const filteredTests = tests.filter((t) => {
     const isFree = t.is_free;
@@ -130,173 +164,156 @@ function TestsCatalogContent() {
     { id: 'culinary', label: 'Culinary & Galley' },
   ] as const;
 
-  return (
-    <div className="space-y-6 min-w-0 max-w-7xl mx-auto font-sans pb-16">
-      {/* Header */}
-      <div className="space-y-1.5 pb-5 border-b border-slate-200">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0284C7]">
-          <ShieldCheck className="w-4 h-4" />
-          <span>LTE Cruise · Katalog Asesmen Resmi</span>
-        </div>
-        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#081B32] tracking-[-0.025em]">
-          Katalog Paket Ujian Marlins (Test 1–10)
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-          Daftar 10 paket simulasi asesmen Bahasa Inggris standar perhotelan internasional &amp; kru kapal pesiar LTE Cruise.
-        </p>
-      </div>
+  const unlockedCount = tests.filter((t) => t.is_free || entitlements.has(t.test_number)).length;
+  const featuredTest = filteredTests[0] || null;
+  const remainingTests = filteredTests.length > 1 ? filteredTests.slice(1) : [];
 
-      {/* Search & Filters */}
+  return (
+    <div className="space-y-7 min-w-0 max-w-7xl mx-auto font-sans pb-16">
+      <PageHeader
+        eyebrow="LTE Cruise · Asesmen Bahasa Inggris Maritim"
+        title="Paket Ujian"
+        description="Pilih 10 paket evaluasi Marlins Test terstruktur untuk departemen F&B Service, Housekeeping, Culinary, dan operasional kapal pesiar."
+        actions={
+          <div className="flex items-center gap-2.5">
+            <span className="px-3 py-1.5 rounded-lg bg-white border border-[#E2E8F0] text-xs font-semibold text-[#081B32] tabular-nums">
+              {unlockedCount} / {tests.length || 10} Terbuka
+            </span>
+            <Link
+              href="/student/redeem"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-[#E2E8F0] text-xs font-semibold text-[#0284C7] transition-colors"
+            >
+              <AccessTokenIcon size={14} />
+              <span>Klaim Token</span>
+            </Link>
+          </div>
+        }
+      />
+
+      {/* Refined Filter Toolbar & Search */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5">
-        <div className="relative w-full lg:w-80 shrink-0">
+        <div
+          className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0 scrollbar-none"
+          role="tablist"
+          aria-label="Filter kategori paket ujian"
+        >
+          {filterOptions.map((opt) => {
+            const isActive = activeFilter === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveFilter(opt.id)}
+                className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[#081B32] text-white'
+                    : 'bg-white text-[#475569] border border-[#E2E8F0] hover:border-[#0284C7]/50 hover:text-[#081B32]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full lg:w-72 shrink-0">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="Cari nomor atau judul paket ujian..."
+            placeholder="Cari nomor atau judul paket..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-slate-200 text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
           />
-        </div>
-
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
-          {filterOptions.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              onClick={() => setActiveFilter(opt.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors shrink-0 ${
-                activeFilter === opt.id
-                  ? 'bg-[#0284C7] text-white'
-                  : 'bg-white text-slate-600 hover:text-[#0284C7] border border-slate-200 hover:border-[#BFDBFE]'
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
         </div>
       </div>
 
-      {/* Tests Grid */}
+      {/* Catalog Content */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200 rounded-xl text-slate-500 text-xs space-y-2.5">
-          <div className="w-5 h-5 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="font-medium">Memuat katalog ujian resmi...</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3, 4, 5, 6].map((idx) => (
+            <div
+              key={idx}
+              className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden animate-pulse"
+            >
+              <div className="aspect-[16/10] bg-slate-200/70" />
+              <div className="p-5 space-y-3">
+                <div className="h-3 w-24 bg-slate-200 rounded" />
+                <div className="h-4 w-3/4 bg-slate-200 rounded" />
+                <div className="h-3 w-full bg-slate-100 rounded" />
+                <div className="h-9 w-full bg-slate-100 rounded-lg mt-4" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : filteredTests.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200 rounded-xl text-slate-500 text-xs space-y-3">
-          <p className="font-medium text-slate-700">
-            Tidak ada paket ujian yang sesuai dengan kriteria pencarian.
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              setActiveFilter('all');
-              setSearchQuery('');
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Pencarian</span>
-          </button>
-        </div>
+        <EmptyState
+          illustration={
+            <div className="w-12 h-12 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center">
+              <AssessmentIcon size={24} />
+            </div>
+          }
+          title="Paket ujian tidak ditemukan"
+          description={
+            searchQuery
+              ? `Tidak ada paket yang cocok dengan kata kunci "${searchQuery}".`
+              : 'Tidak ada paket ujian pada kategori yang dipilih saat ini.'
+          }
+          actionLabel="Reset Filter"
+          onAction={() => {
+            setSearchQuery('');
+            setActiveFilter('all');
+          }}
+        />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filteredTests.map((test) => {
-            const hasAccess = test.is_free || entitlements.has(test.test_number);
-            const isTest1 = test.test_number === 1;
-            const formattedTestName = test.test_name
-              ? test.test_name.replace(/Marlint/gi, 'Marlins')
-              : `Marlins Test ${test.test_number}`;
+        <div ref={gridRef} className="space-y-6">
+          {/* Featured Lead Package (Respects active filter & search without duplicating in grid below) */}
+          {featuredTest && (
+            <div className="catalog-reveal-item">
+              <FeaturedAssessment
+                test={featuredTest}
+                isUnlocked={featuredTest.is_free || entitlements.has(featuredTest.test_number)}
+                eyebrow={
+                  activeFilter === 'all' && !searchQuery
+                    ? 'Paket Diagnostik Utama'
+                    : 'Paket Teratas Sesuai Filter'
+                }
+              />
+            </div>
+          )}
 
-            return (
-              <SpotlightCard
-                key={test.id}
-                tone="light"
-                className={`bg-white rounded-xl p-6 border transition-all duration-300 flex flex-col justify-between h-full group ${
-                  isTest1
-                    ? 'border-[#0284C7]/50 shadow-[0_6px_24px_-16px_rgba(11,86,179,0.2)]'
-                    : 'border-slate-200 hover:border-[#0284C7]/40'
-                }`}
+          {/* Balanced 3-col Desktop / 2-col Tablet / 1-col Mobile Editorial Grid */}
+          {remainingTests.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {remainingTests.map((t) => (
+                <div key={t.id} className="catalog-reveal-item flex">
+                  <AssessmentCard
+                    test={t}
+                    isUnlocked={t.is_free || entitlements.has(t.test_number)}
+                    className="w-full"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {(searchQuery || activeFilter !== 'all') && (
+            <div className="flex justify-center pt-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setActiveFilter('all');
+                }}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#0284C7] text-xs font-medium text-[#475569] hover:text-[#0284C7] transition-colors cursor-pointer"
               >
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-slate-100">
-                    <span className="text-xs font-semibold text-[#0284C7] bg-[#EFF6FF] px-2.5 py-1 rounded-md">
-                      Paket #{test.test_number}
-                    </span>
-
-                    {hasAccess ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 text-xs font-semibold border border-emerald-200 shrink-0">
-                        <Unlock className="w-3 h-3" />
-                        <span>{test.is_free ? 'Gratis' : 'Terbuka'}</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-slate-50 text-[#081B32] text-xs font-semibold border border-slate-200 shrink-0 tabular-nums">
-                        <Lock className="w-3 h-3 text-slate-400" />
-                        <span>{formatPriceIDR(test.price)}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <h3 className="font-heading text-base font-semibold text-[#081B32] leading-snug line-clamp-2 min-h-[44px] group-hover:text-[#0284C7] transition-colors">
-                      {formattedTestName}
-                    </h3>
-                    <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed min-h-[36px]">
-                      {test.description ||
-                        'Evaluasi standar kompetensi Bahasa Inggris Maritim IMO STCW untuk perwira dan rating kapal.'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-5 mt-5 border-t border-slate-100 space-y-3.5">
-                  <div className="grid grid-cols-3 border border-slate-200/80 rounded-lg divide-x divide-slate-200/80 bg-[#F8FAFC] text-center">
-                    <div className="py-2 px-1">
-                      <span className="text-[11px] text-slate-500 flex items-center justify-center gap-1">
-                        <Clock className="w-3 h-3" /> Durasi
-                      </span>
-                      <span className="text-xs font-semibold text-[#081B32] tabular-nums">60 Mnt</span>
-                    </div>
-                    <div className="py-2 px-1">
-                      <span className="text-[11px] text-slate-500 flex items-center justify-center gap-1">
-                        <BookOpen className="w-3 h-3" /> Soal
-                      </span>
-                      <span className="text-xs font-semibold text-[#081B32] tabular-nums">
-                        {test.total_questions >= 60 ? test.total_questions : 60}
-                      </span>
-                    </div>
-                    <div className="py-2 px-1">
-                      <span className="text-[11px] text-slate-500 block">Passing</span>
-                      <span className="text-xs font-semibold text-emerald-700 tabular-nums">
-                        {test.passing_grade}%
-                      </span>
-                    </div>
-                  </div>
-
-                  <Link
-                    href={
-                      hasAccess
-                        ? `/student/test/${test.test_number}`
-                        : `/student/checkout/${test.test_number}`
-                    }
-                    data-cursor-label={hasAccess ? 'START' : 'UNLOCK'}
-                    className={`w-full flex items-center justify-between py-2.5 px-4 rounded-lg text-xs font-semibold transition-colors ${
-                      hasAccess
-                        ? 'bg-[#0284C7] hover:bg-[#0369A1] text-white'
-                        : 'bg-white hover:bg-[#081B32] text-[#081B32] hover:text-white border border-slate-300 hover:border-[#081B32]'
-                    }`}
-                  >
-                    <span>
-                      {hasAccess
-                        ? 'Mulai Ujian Sekarang'
-                        : `Beli Akses (${formatPriceIDR(test.price)})`}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </Link>
-                </div>
-              </SpotlightCard>
-            );
-          })}
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Tampilkan semua paket</span>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
@@ -307,9 +324,8 @@ export default function StudentTestsCatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center bg-white border border-slate-200 rounded-xl text-slate-500 text-xs space-y-2.5">
-          <div className="w-5 h-5 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin mx-auto" />
-          <p className="font-medium">Memuat katalog ujian...</p>
+        <div className="max-w-7xl mx-auto p-12 text-center text-xs text-slate-500">
+          Memuat katalog paket ujian...
         </div>
       }
     >

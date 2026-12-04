@@ -36,7 +36,7 @@ export default function RootLayout({
       lang="id"
       className={`${inter.variable} ${plusJakarta.variable} scroll-smooth`}
     >
-      <body className="font-sans antialiased min-h-screen bg-[#F6F8FB] text-[#0F172A] selection:bg-[#0284C7] selection:text-white">
+      <body className="font-sans antialiased min-h-screen bg-[#F5F7FA] text-[#0F172A] selection:bg-[#0284C7] selection:text-white">
         <AuthProvider>
           <NotificationProvider>
             <ScrollProgressBar />

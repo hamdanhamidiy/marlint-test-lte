@@ -154,7 +154,7 @@ export default function StudentHistoryPage() {
     <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
       {/* Staff Switch Banner */}
       {isStaffRole && (
-        <div className="px-5 py-4 rounded-xl bg-[#081B32] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div className="px-5 py-4 rounded-xl bg-[#101D42] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
             <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" />
             <div>
@@ -168,7 +168,7 @@ export default function StudentHistoryPage() {
           </div>
           <Link
             href="/admin/students"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#081B32] font-semibold shrink-0 hover:bg-slate-100 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#101D42] font-semibold shrink-0 hover:bg-slate-100 transition-colors"
           >
             <Users className="w-3.5 h-3.5" />
             <span>Data Seluruh Siswa</span>
@@ -182,7 +182,7 @@ export default function StudentHistoryPage() {
         description="Catatan skor, status kelulusan, serta akses pembahasan soal dari setiap sesi Marlins Test yang telah Anda selesaikan."
         actions={
           <div
-            className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#E2E8F0] text-xs font-semibold"
+            className="flex items-center gap-1 bg-white p-1 rounded-lg border border-[#DDE2EC] text-xs font-semibold"
             role="tablist"
             aria-label="Filter status riwayat"
           >
@@ -201,8 +201,8 @@ export default function StudentHistoryPage() {
                 onClick={() => setActiveFilter(tab.id)}
                 className={`px-3 py-1.5 rounded-md transition-colors cursor-pointer ${
                   activeFilter === tab.id
-                    ? 'bg-[#081B32] text-white'
-                    : 'text-[#64748B] hover:text-[#081B32]'
+                    ? 'bg-[#101D42] text-white'
+                    : 'text-[#64748B] hover:text-[#101D42]'
                 }`}
               >
                 {tab.label}
@@ -213,12 +213,12 @@ export default function StudentHistoryPage() {
       />
 
       {/* Unified 4-Column Honest Summary Strip */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#E2E8F0]">
+      <div className="bg-white border border-[#DDE2EC] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#DDE2EC]">
         <div className="p-5 space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
             Total Sesi
           </p>
-          <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+          <p className="font-heading text-2xl font-bold text-[#101D42] tabular-nums">
             {totalSessions}
           </p>
           <p className="text-xs text-[#64748B]">Sesi ujian selesai</p>
@@ -227,7 +227,7 @@ export default function StudentHistoryPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
             Rata-rata Skor
           </p>
-          <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+          <p className="font-heading text-2xl font-bold text-[#101D42] tabular-nums">
             {avgScore !== null ? `${avgScore}%` : '—'}
           </p>
           <p className="text-xs text-[#64748B]">Standar lulus 70%</p>
@@ -236,7 +236,7 @@ export default function StudentHistoryPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
             Tingkat Lulus
           </p>
-          <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+          <p className="font-heading text-2xl font-bold text-[#101D42] tabular-nums">
             {passRate !== null ? `${passRate}%` : '—'}
           </p>
           <p className="text-xs text-[#64748B]">
@@ -247,14 +247,14 @@ export default function StudentHistoryPage() {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
             Jenjang CEFR
           </p>
-          <p className="font-heading text-2xl font-bold text-[#0284C7]">{highestLevel}</p>
+          <p className="font-heading text-2xl font-bold text-[#2949B8]">{highestLevel}</p>
           <p className="text-xs text-[#64748B]">Level tercatat</p>
         </div>
       </div>
 
       {/* Results List */}
       {loading ? (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl p-8 space-y-3 animate-pulse">
+        <div className="bg-white border border-[#DDE2EC] rounded-xl p-8 space-y-3 animate-pulse">
           <div className="h-5 w-1/2 bg-slate-200 rounded" />
           <div className="h-4 w-1/3 bg-slate-100 rounded" />
           <div className="h-5 w-2/3 bg-slate-200 rounded mt-4" />
@@ -262,7 +262,7 @@ export default function StudentHistoryPage() {
       ) : filteredResults.length === 0 ? (
         <EmptyState
           illustration={
-            <div className="w-12 h-12 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
               <VoyageHistoryIcon size={24} />
             </div>
           }
@@ -276,7 +276,7 @@ export default function StudentHistoryPage() {
           actionHref="/student/tests"
         />
       ) : (
-        <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-slate-100 overflow-hidden">
+        <div className="bg-white border border-[#DDE2EC] rounded-xl divide-y divide-slate-100 overflow-hidden">
           {filteredResults.map((item) => {
             const passed = item.is_passed || item.score >= 70;
             const cleanName = (item.test_name || `Marlins Test ${item.marlint_test_number || 1}`).replace(
@@ -287,14 +287,14 @@ export default function StudentHistoryPage() {
             return (
               <div
                 key={item.id}
-                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F5F7FA]/60 transition-colors"
+                className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-[#F6F7F9]/60 transition-colors"
               >
                 <div className="flex items-start sm:items-center gap-4 min-w-0">
                   <div
                     className={`w-14 h-14 rounded-lg flex flex-col items-center justify-center border shrink-0 ${
                       passed
-                        ? 'bg-emerald-50/70 border-emerald-200 text-[#15803D]'
-                        : 'bg-amber-50/70 border-amber-200 text-[#B45309]'
+                        ? 'bg-emerald-50/70 border-emerald-200 text-[#16835B]'
+                        : 'bg-amber-50/70 border-amber-200 text-[#A66D16]'
                     }`}
                   >
                     <span className="font-heading text-base font-bold leading-none tabular-nums">
@@ -307,10 +307,10 @@ export default function StudentHistoryPage() {
 
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-heading text-sm sm:text-[15px] font-bold text-[#081B32] truncate">
+                      <h3 className="font-heading text-sm sm:text-[15px] font-bold text-[#101D42] truncate">
                         {cleanName}
                       </h3>
-                      <span className="px-2 py-0.5 rounded bg-[#F5F7FA] border border-[#E2E8F0] font-mono text-[10px] font-semibold text-[#081B32]">
+                      <span className="px-2 py-0.5 rounded bg-[#F6F7F9] border border-[#DDE2EC] font-mono text-[10px] font-semibold text-[#101D42]">
                         CEFR {item.level || 'A1'}
                       </span>
                     </div>
@@ -324,14 +324,14 @@ export default function StudentHistoryPage() {
                 <div className="flex items-center gap-2.5 shrink-0 justify-end">
                   <Link
                     href={`/student/test/review/${item.attempt_id}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-semibold text-[#081B32] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#DDE2EC] bg-white hover:bg-slate-50 text-xs font-semibold text-[#101D42] transition-colors"
                   >
                     <BookOpen className="w-3.5 h-3.5 text-slate-400" />
                     <span>Pembahasan</span>
                   </Link>
                   <Link
                     href={`/student/test/result/${item.attempt_id}`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs font-semibold transition-colors"
                   >
                     <span>Analisis</span>
                     <ArrowRight className="w-3.5 h-3.5" />

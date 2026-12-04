@@ -225,8 +225,8 @@ function ArticlesContent() {
               onClick={() => setSelectedCategory(cat.id)}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                 selectedCategory === cat.id
-                  ? 'bg-[#081B32] text-white'
-                  : 'bg-white text-[#475569] border border-[#E2E8F0] hover:border-[#0284C7]/50 hover:text-[#081B32]'
+                  ? 'bg-[#101D42] text-white'
+                  : 'bg-white text-[#475569] border border-[#DDE2EC] hover:border-[#2949B8]/50 hover:text-[#101D42]'
               }`}
             >
               {cat.label}
@@ -241,7 +241,7 @@ function ArticlesContent() {
             placeholder="Cari topik atau frasa SMCP..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] placeholder-slate-400 focus:outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
           />
         </div>
       </div>
@@ -252,7 +252,7 @@ function ArticlesContent() {
           {[1, 2, 3, 4].map((i) => (
             <div
               key={i}
-              className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden animate-pulse"
+              className="bg-white border border-[#DDE2EC] rounded-xl overflow-hidden animate-pulse"
             >
               <div className="aspect-[16/9] bg-slate-200/70" />
               <div className="p-5 space-y-3">
@@ -266,7 +266,7 @@ function ArticlesContent() {
       ) : filteredArticles.length === 0 ? (
         <EmptyState
           illustration={
-            <div className="w-12 h-12 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center">
+            <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
               <SMCPBookIcon size={24} />
             </div>
           }
@@ -285,7 +285,7 @@ function ArticlesContent() {
             return (
               <article
                 key={art.id}
-                className="group bg-white border border-[#E2E8F0] hover:border-[#0284C7]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_14px_32px_-18px_rgba(8,27,50,0.2)]"
+                className="group bg-white border border-[#DDE2EC] hover:border-[#2949B8]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_14px_32px_-18px_rgba(8,27,50,0.2)]"
               >
                 <div>
                   <Link
@@ -293,7 +293,7 @@ function ArticlesContent() {
                     data-cursor-area="editorial"
                     data-cursor-theme="dark"
                     data-cursor-label="BACA"
-                    className="relative block aspect-[16/9] overflow-hidden bg-[#081B32]"
+                    className="relative block aspect-[16/9] overflow-hidden bg-[#101D42]"
                   >
                     <img
                       src={img.src}
@@ -303,15 +303,15 @@ function ArticlesContent() {
                     />
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#081B32]/50 via-transparent to-transparent"
+                      className="absolute inset-0 bg-gradient-to-t from-[#101D42]/50 via-transparent to-transparent"
                     />
-                    <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded bg-[#081B32]/85 backdrop-blur-xs text-white text-[11px] font-semibold">
+                    <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded bg-[#101D42]/85 backdrop-blur-xs text-white text-[11px] font-semibold">
                       {art.category || 'IMO SMCP'}
                     </span>
                   </Link>
 
                   <div className="p-5 sm:p-6 space-y-2.5">
-                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#081B32] group-hover:text-[#0284C7] transition-colors leading-snug">
+                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#101D42] group-hover:text-[#2949B8] transition-colors leading-snug">
                       <Link href={`/student/articles/${art.id}`}>{art.title}</Link>
                     </h2>
                     <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed line-clamp-2">
@@ -322,13 +322,13 @@ function ArticlesContent() {
 
                 <div className="px-5 sm:px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs">
                   <span className="inline-flex items-center gap-1.5 text-[#64748B] tabular-nums">
-                    <Clock className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <Clock className="w-3.5 h-3.5 text-[#2949B8]" />
                     <span>{art.read_time_minutes || 5} menit baca</span>
                   </span>
 
                   <Link
                     href={`/student/articles/${art.id}`}
-                    className="inline-flex items-center gap-1 font-semibold text-[#081B32] group-hover:text-[#0284C7] transition-colors"
+                    className="inline-flex items-center gap-1 font-semibold text-[#101D42] group-hover:text-[#2949B8] transition-colors"
                   >
                     <span>Pelajari modul</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />

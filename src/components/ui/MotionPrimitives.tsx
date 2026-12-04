@@ -55,7 +55,7 @@ export function ScrollProgressBar() {
     >
       <div
         ref={barRef}
-        className="h-full w-full origin-left bg-[#0284C7] transition-opacity duration-200 will-change-transform"
+        className="h-full w-full origin-left bg-[#2949B8] transition-opacity duration-200 will-change-transform"
         style={{ transform: 'scaleX(0)', opacity: 0 }}
       />
     </div>
@@ -295,7 +295,7 @@ export function KineticMarquee({ items, dark = false, className = '' }: KineticM
             <span>{item}</span>
             <span
               className={`h-1 w-1 rounded-full ${
-                dark ? 'bg-[#0284C7]' : 'bg-[#0284C7]'
+                dark ? 'bg-[#2949B8]' : 'bg-[#2949B8]'
               }`}
             />
           </div>

@@ -54,9 +54,9 @@ export default function AdminSidebar({
       : 'Control Center';
 
   const sidebarContent = (
-    <aside className="w-[248px] bg-white border-r border-[#E2E8F0] flex flex-col justify-between px-4 py-5 select-none font-sans h-full overflow-y-auto">
+    <aside className="w-[240px] bg-white border-r border-[#DDE2EC] flex flex-col justify-between px-4 py-5 select-none font-sans h-full overflow-y-auto">
       <div className="space-y-8">
-        <div className="flex items-center justify-between px-2 pb-5 border-b border-slate-100">
+        <div className="flex items-center justify-between px-2 pb-5 border-b border-[#DDE2EC]/70">
           <Logo
             size="sm"
             showBadge={false}
@@ -68,7 +68,7 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:text-[#0A1A36] transition-colors"
+              className="lg:hidden p-1.5 rounded-lg border border-[#DDE2EC] text-[#667085] hover:text-[#101D42] transition-colors"
               aria-label="Tutup menu"
             >
               <X className="w-4 h-4" />
@@ -78,7 +78,7 @@ export default function AdminSidebar({
 
         <div className="space-y-2">
           <div className="px-3">
-            <span className="text-[10px] font-semibold text-slate-400 tracking-[0.14em] uppercase">
+            <span className="text-[10px] font-semibold text-[#8490A4] tracking-[0.14em] uppercase">
               {isInstructorRole ? 'Pengajaran' : 'Manajemen'}
             </span>
           </div>
@@ -98,19 +98,19 @@ export default function AdminSidebar({
                   aria-current={isActive ? 'page' : undefined}
                   className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#EBF5FF] text-[#081B32] font-semibold'
-                      : 'text-[#475569] font-medium hover:text-[#081B32] hover:bg-slate-50'
+                      ? 'bg-[#E8EDFC] text-[#2949B8] font-semibold'
+                      : 'text-[#667085] font-medium hover:text-[#101D42] hover:bg-[#F6F7F9]'
                   }`}
                 >
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#0284C7]"
+                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#2949B8]"
                     />
                   )}
                   <Icon
                     className={`w-[18px] h-[18px] shrink-0 transition-colors ${
-                      isActive ? 'text-[#0284C7]' : 'text-slate-400 group-hover:text-[#0284C7]'
+                      isActive ? 'text-[#2949B8]' : 'text-[#8490A4] group-hover:text-[#2949B8]'
                     }`}
                   />
                   <span className="truncate">{item.name}</span>
@@ -121,22 +121,22 @@ export default function AdminSidebar({
         </div>
       </div>
 
-      <div className="space-y-2.5 pt-5 border-t border-slate-100">
+      <div className="space-y-2.5 pt-5 border-t border-[#DDE2EC]/70">
         <Link
           href="/student/dashboard"
           onClick={onCloseMobile}
-          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#475569] hover:text-[#081B32] hover:bg-slate-50 transition-colors"
+          className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#667085] hover:text-[#101D42] hover:bg-[#F6F7F9] transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-slate-400" />
+          <ArrowLeft className="w-3.5 h-3.5 text-[#8490A4]" />
           <span>Portal Siswa</span>
         </Link>
 
-        <div className="px-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] flex items-center justify-between gap-2">
+        <div className="px-3 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[#0A1A36] truncate">
+            <p className="text-xs font-semibold text-[#101D42] truncate">
               {profile?.full_name || 'Staff Marlins'}
             </p>
-            <p className="text-[11px] font-medium text-[#0B56B3] mt-0.5">
+            <p className="text-[11px] font-medium text-[#2949B8] mt-0.5">
               {profile?.role === 'instructor'
                 ? 'Instruktur'
                 : profile?.role === 'super_admin'
@@ -144,13 +144,13 @@ export default function AdminSidebar({
                   : profile?.role || 'Admin'}
             </p>
           </div>
-          <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0" title="Online" />
+          <span className="w-2 h-2 rounded-full bg-[#16835B] shrink-0" title="Online" />
         </div>
 
         <button
           type="button"
           onClick={() => signOut()}
-          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-[#B91C1C] hover:bg-rose-50/70 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-[#667085] hover:text-[#C43C46] hover:bg-rose-50/70 transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Keluar</span>
@@ -166,11 +166,11 @@ export default function AdminSidebar({
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#081B32]/50 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#09132E]/55 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
-          <div className="relative z-10 w-[248px] max-w-[80vw] h-full shadow-2xl">
+          <div className="relative z-10 w-[240px] max-w-[80vw] h-full shadow-2xl">
             {sidebarContent}
           </div>
         </div>

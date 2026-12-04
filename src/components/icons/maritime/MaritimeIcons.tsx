@@ -255,56 +255,54 @@ export function MaritimeAnchorIcon({ size = 20, className, ...props }: MaritimeI
 }
 
 /**
- * Custom Certificate Empty State Illustration — Refined maritime architectural line-art
- * Designed for mature institutional empty states (compact, crisp, zero cartoon clutter).
+ * Custom Certificate Empty State Illustration — Refined Swiss maritime line-art
+ * Midnight Navy (#101D42), Maritime Royal Blue (#2949B8), and Champagne Gold (#D8B66B) seal.
  */
-export function CertificateEmptyIllustration({ className = 'w-32 h-24' }: { className?: string }) {
+export function CertificateEmptyIllustration({ className = 'w-36 h-24' }: { className?: string }) {
   return (
     <svg
-      viewBox="0 0 140 100"
+      viewBox="0 0 144 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
       {/* Subtle architectural horizon */}
-      <line x1="12" y1="86" x2="128" y2="86" stroke="#CBD5E1" strokeWidth="1" strokeDasharray="3 3" />
+      <line x1="12" y1="86" x2="132" y2="86" stroke="#DDE2EC" strokeWidth="1" strokeDasharray="3 3" />
       {/* Background nautical compass ring */}
-      <circle cx="106" cy="28" r="16" stroke="#E2E8F0" strokeWidth="1.2" />
-      <path d="M106 16v24M94 28h24" stroke="#E2E8F0" strokeWidth="1" />
+      <circle cx="110" cy="26" r="16" stroke="#E8EDFC" strokeWidth="1.5" />
+      <path d="M110 14v24M98 26h24" stroke="#DDE2EC" strokeWidth="1" />
       {/* Main certificate parchment outline */}
       <rect
-        x="24"
+        x="22"
         y="16"
-        width="76"
+        width="80"
         height="58"
         rx="6"
         fill="#FFFFFF"
-        stroke="#081B32"
+        stroke="#101D42"
         strokeWidth="1.5"
       />
-      {/* Inner double institutional frame */}
-      <rect
-        x="30"
-        y="22"
-        width="64"
-        height="46"
-        rx="3"
-        stroke="#CBD5E1"
-        strokeWidth="1"
-      />
+      {/* Left Royal Blue Swiss Spine */}
+      <path d="M22 22a6 6 0 0 1 6-6h4v58h-4a6 6 0 0 1-6-6V22Z" fill="#2949B8" />
       {/* Title & document lines */}
-      <line x1="38" y1="33" x2="66" y2="33" stroke="#081B32" strokeWidth="2" strokeLinecap="round" />
-      <line x1="38" y1="41" x2="78" y2="41" stroke="#94A3B8" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="38" y1="47" x2="70" y2="47" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
-      {/* Maritime wax/foil seal & ribbon */}
-      <circle cx="80" cy="58" r="10" fill="#EBF5FF" stroke="#0284C7" strokeWidth="1.5" />
-      <circle cx="80" cy="58" r="5" stroke="#0284C7" strokeWidth="1.2" />
-      <path d="M75.5 67.2v12.8l4.5-3 4.5 3V67.2" fill="#FFFFFF" stroke="#0284C7" strokeWidth="1.4" strokeLinejoin="round" />
-      {/* Subtle sea wave accent under certificate */}
+      <line x1="40" y1="32" x2="72" y2="32" stroke="#101D42" strokeWidth="2" strokeLinecap="round" />
+      <line x1="40" y1="41" x2="84" y2="41" stroke="#8490A4" strokeWidth="1.5" strokeLinecap="round" />
+      <line x1="40" y1="48" x2="74" y2="48" stroke="#CBD5E1" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Champagne Gold Official Maritime Seal & Ribbon */}
+      <circle cx="84" cy="58" r="10.5" fill="#FBF7ED" stroke="#D8B66B" strokeWidth="1.6" />
+      <circle cx="84" cy="58" r="5" stroke="#D8B66B" strokeWidth="1.2" />
       <path
-        d="M38 60c2.5-2 5-2 7.5 0s5 2 7.5 0"
-        stroke="#0284C7"
+        d="M79.5 67.6v12.4l4.5-3 4.5 3V67.6"
+        fill="#FFFFFF"
+        stroke="#2949B8"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+      {/* Subtle sea wave coordinate mark */}
+      <path
+        d="M40 61c2.5-2 5-2 7.5 0s5 2 7.5 0"
+        stroke="#2949B8"
         strokeWidth="1.4"
         strokeLinecap="round"
       />

@@ -8,13 +8,12 @@ type CursorVariant = 'default' | 'pointer' | 'label' | 'text';
 type CursorMode = 'off' | 'public' | 'opt-in';
 
 /**
- * Maritime Editorial Custom Cursor powered by a single GSAP quickTo engine.
- * - 'public' mode ('/' and '/verify'): full editorial cursor with hover & label states.
- * - 'opt-in' mode ('/student/*' excluding exam room, checkout, forms): activates ONLY when hovering
- *   explicit visual showcase elements marked with [data-cursor-area="editorial"]. Native cursor
- *   remains undisturbed on navigation, forms, buttons, tables, and modals.
- * - 'off' mode: strictly disabled on exam room (/student/test/take/*), checkout, admin, auth,
- *   touchscreens, and prefers-reduced-motion.
+ * Maritime Swiss Editorial Custom Cursor (Single GSAP quickTo engine).
+ * - Maritime Royal Blue (#2949B8) / Midnight Navy (#101D42) aesthetic with automatic surface contrast.
+ * - 'public' mode ('/' and '/verify'): full editorial cursor with LIHAT/JELAJAHI hover pills.
+ * - 'opt-in' mode ('/student/*' excluding exam room, checkout, forms): activates ONLY inside
+ *   explicit [data-cursor-area="editorial"] visual areas.
+ * - Strictly disabled on exam room, checkout, admin, auth, forms, tables, modals, touch, and reduced-motion.
  */
 export default function CustomCursor() {
   const pathname = usePathname() || '';
@@ -84,10 +83,10 @@ export default function CustomCursor() {
     if (!enabled || !dotRef.current || !ringRef.current) return;
 
     gsap.set([dotRef.current, ringRef.current], { xPercent: -50, yPercent: -50 });
-    const dotX = gsap.quickTo(dotRef.current, 'x', { duration: 0.12, ease: 'power3.out' });
-    const dotY = gsap.quickTo(dotRef.current, 'y', { duration: 0.12, ease: 'power3.out' });
-    const ringX = gsap.quickTo(ringRef.current, 'x', { duration: 0.32, ease: 'power3.out' });
-    const ringY = gsap.quickTo(ringRef.current, 'y', { duration: 0.32, ease: 'power3.out' });
+    const dotX = gsap.quickTo(dotRef.current, 'x', { duration: 0.1, ease: 'power3.out' });
+    const dotY = gsap.quickTo(dotRef.current, 'y', { duration: 0.1, ease: 'power3.out' });
+    const ringX = gsap.quickTo(ringRef.current, 'x', { duration: 0.28, ease: 'power3.out' });
+    const ringY = gsap.quickTo(ringRef.current, 'y', { duration: 0.28, ease: 'power3.out' });
 
     const handleMouseMove = (e: MouseEvent) => {
       dotX(e.clientX);
@@ -101,7 +100,6 @@ export default function CustomCursor() {
         return;
       }
 
-      // In opt-in mode (internal student portal), ONLY activate inside [data-cursor-area="editorial"]
       if (cursorMode === 'opt-in') {
         const editorialArea = target.closest('[data-cursor-area="editorial"]') as HTMLElement | null;
         if (!editorialArea || target.closest('input, textarea, select, [role="dialog"]')) {
@@ -125,7 +123,6 @@ export default function CustomCursor() {
         return;
       }
 
-      // Public editorial routes ('/' and '/verify')
       setVisible(true);
 
       const darkAncestor = target.closest('[data-cursor-theme="dark"]');
@@ -191,7 +188,7 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden no-print"
     >
-      {/* Trailing Ring / Contextual Editorial Pill */}
+      {/* Trailing Ring / Editorial Pill */}
       <div
         ref={ringRef}
         className="fixed left-0 top-0 will-change-transform transition-opacity duration-200"
@@ -201,19 +198,19 @@ export default function CustomCursor() {
           className={`flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             variant === 'label'
               ? isDarkSurface
-                ? 'h-9 px-4 bg-white text-[#081B32] shadow-lg'
-                : 'h-9 px-4 bg-[#081B32] text-white shadow-lg'
+                ? 'h-9 px-4 bg-white text-[#101D42] shadow-lg'
+                : 'h-9 px-4 bg-[#2949B8] text-white shadow-lg'
               : variant === 'pointer'
               ? isDarkSurface
                 ? 'h-10 w-10 border border-white/80 bg-white/10 backdrop-blur-[2px]'
-                : 'h-10 w-10 border border-[#0284C7]/75 bg-[#0284C7]/[0.06] backdrop-blur-[2px]'
+                : 'h-10 w-10 border border-[#2949B8]/80 bg-[#2949B8]/[0.08] backdrop-blur-[2px]'
               : isDarkSurface
-              ? 'h-7 w-7 border border-white/40 bg-transparent'
-              : 'h-7 w-7 border border-[#081B32]/25 bg-transparent'
+              ? 'h-7 w-7 border border-white/45 bg-transparent'
+              : 'h-7 w-7 border border-[#2949B8]/35 bg-transparent'
           } ${isPressed ? 'scale-90' : 'scale-100'}`}
         >
           {variant === 'label' && (
-            <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] whitespace-nowrap">
               {label}
             </span>
           )}
@@ -230,11 +227,11 @@ export default function CustomCursor() {
           className={`rounded-full transition-transform duration-200 ease-out ${
             variant === 'pointer'
               ? isDarkSurface
-                ? 'h-1.5 w-1.5 bg-white'
-                : 'h-1.5 w-1.5 bg-[#0284C7]'
+                ? 'h-1.5 w-1.5 bg-[#D8B66B]'
+                : 'h-1.5 w-1.5 bg-[#2949B8]'
               : isDarkSurface
               ? 'h-1.5 w-1.5 bg-white'
-              : 'h-1.5 w-1.5 bg-[#081B32]'
+              : 'h-1.5 w-1.5 bg-[#101D42]'
           } ${isPressed ? 'scale-150' : 'scale-100'}`}
         />
       </div>

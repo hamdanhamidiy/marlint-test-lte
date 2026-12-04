@@ -25,28 +25,28 @@ export default function PageHeader({
 }: PageHeaderProps) {
   return (
     <div
-      className={`flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#E2E8F0] ${className}`}
+      className={`flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#DDE2EC] ${className}`}
     >
       <div className="space-y-1.5 min-w-0">
         {backHref && (
           <Link
             href={backHref}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-[#0284C7] transition-colors mb-1"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#667085] hover:text-[#2949B8] transition-colors mb-1"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{backLabel}</span>
           </Link>
         )}
         {eyebrow && (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0284C7]">
+          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#2949B8]">
             {eyebrow}
           </p>
         )}
-        <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#081B32] tracking-[-0.025em] leading-tight">
+        <h1 className="font-heading text-page-title font-semibold text-[#101D42] tracking-[-0.028em]">
           {title}
         </h1>
         {description && (
-          <p className="text-sm text-[#475569] leading-relaxed max-w-2xl">
+          <p className="text-sm text-[#667085] leading-relaxed max-w-2xl">
             {description}
           </p>
         )}

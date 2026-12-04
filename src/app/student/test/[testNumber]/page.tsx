@@ -120,7 +120,7 @@ export default function TestOverviewPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto bg-white border border-[#E2E8F0] rounded-xl overflow-hidden animate-pulse">
+      <div className="max-w-4xl mx-auto bg-white border border-[#DDE2EC] rounded-xl overflow-hidden animate-pulse">
         <div className="h-48 bg-slate-200/70" />
         <div className="p-8 space-y-4">
           <div className="h-6 w-2/3 bg-slate-200 rounded" />
@@ -132,15 +132,15 @@ export default function TestOverviewPage() {
 
   if (!test) {
     return (
-      <div className="p-10 text-center bg-white border border-[#E2E8F0] rounded-xl max-w-md mx-auto space-y-4 font-sans">
-        <div className="w-11 h-11 rounded-lg bg-rose-50 text-[#B91C1C] flex items-center justify-center mx-auto">
+      <div className="p-10 text-center bg-white border border-[#DDE2EC] rounded-xl max-w-md mx-auto space-y-4 font-sans">
+        <div className="w-11 h-11 rounded-lg bg-rose-50 text-[#C43C46] flex items-center justify-center mx-auto">
           <AlertCircle className="w-5 h-5" />
         </div>
-        <h2 className="font-heading text-base font-bold text-[#081B32]">Ujian Tidak Ditemukan</h2>
+        <h2 className="font-heading text-base font-bold text-[#101D42]">Ujian Tidak Ditemukan</h2>
         <p className="text-xs text-[#64748B]">{errorMsg || 'Ujian yang Anda cari tidak tersedia.'}</p>
         <Link
           href="/student/tests"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white font-semibold text-xs transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke Paket Ujian</span>
@@ -197,7 +197,7 @@ export default function TestOverviewPage() {
       <div className="flex items-center justify-between gap-3">
         <Link
           href="/student/tests"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#0284C7] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#475569] hover:text-[#2949B8] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Kembali ke Paket Ujian</span>
@@ -208,13 +208,13 @@ export default function TestOverviewPage() {
       </div>
 
       {/* Main Card Container */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden divide-y divide-[#E2E8F0]">
+      <div className="bg-white rounded-xl border border-[#DDE2EC] overflow-hidden divide-y divide-[#DDE2EC]">
         {/* Matched Editorial Visual Header */}
         <div
           data-cursor-area="editorial"
           data-cursor-theme="dark"
           data-cursor-label={test.is_free || hasEntitlement ? 'MULAI' : 'AKSES'}
-          className="relative h-48 sm:h-56 bg-[#081B32] overflow-hidden"
+          className="relative h-48 sm:h-56 bg-[#101D42] overflow-hidden"
         >
           <img
             src={media.image}
@@ -223,7 +223,7 @@ export default function TestOverviewPage() {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#081B32]/85 via-[#081B32]/40 to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-[#101D42]/85 via-[#101D42]/40 to-transparent"
           />
 
           <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -242,8 +242,8 @@ export default function TestOverviewPage() {
                 test.is_free
                   ? 'bg-emerald-950/85 text-emerald-200 border border-emerald-400/30'
                   : hasEntitlement
-                  ? 'bg-[#081B32]/85 text-sky-200 border border-sky-400/30'
-                  : 'bg-white text-[#081B32]'
+                  ? 'bg-[#101D42]/85 text-sky-200 border border-sky-400/30'
+                  : 'bg-white text-[#101D42]'
               }`}
             >
               {test.is_free ? (
@@ -272,12 +272,12 @@ export default function TestOverviewPage() {
             {test.description || media.focusSummary}
           </p>
 
-          <div className="grid grid-cols-3 divide-x divide-[#E2E8F0] rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] py-3.5 text-center">
+          <div className="grid grid-cols-3 divide-x divide-[#DDE2EC] rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] py-3.5 text-center">
             <div>
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
                 Mode Waktu
               </span>
-              <span className="font-heading text-sm sm:text-base font-bold text-[#081B32] mt-0.5 block">
+              <span className="font-heading text-sm sm:text-base font-bold text-[#101D42] mt-0.5 block">
                 Stopwatch
               </span>
             </div>
@@ -285,7 +285,7 @@ export default function TestOverviewPage() {
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
                 Jumlah Soal
               </span>
-              <span className="font-heading text-sm sm:text-base font-bold text-[#081B32] mt-0.5 block tabular-nums">
+              <span className="font-heading text-sm sm:text-base font-bold text-[#101D42] mt-0.5 block tabular-nums">
                 {displayTotalQuestions} Soal
               </span>
             </div>
@@ -293,7 +293,7 @@ export default function TestOverviewPage() {
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
                 Passing Grade
               </span>
-              <span className="font-heading text-sm sm:text-base font-bold text-[#15803D] mt-0.5 block tabular-nums">
+              <span className="font-heading text-sm sm:text-base font-bold text-[#16835B] mt-0.5 block tabular-nums">
                 {test.passing_grade}%
               </span>
             </div>
@@ -303,7 +303,7 @@ export default function TestOverviewPage() {
         {/* Category Breakdown */}
         <div className="p-6 sm:p-8 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-heading text-sm font-bold text-[#081B32]">
+            <h2 className="font-heading text-sm font-bold text-[#101D42]">
               Komposisi Kategori Soal
             </h2>
             <span className="text-xs text-[#64748B] tabular-nums">
@@ -319,16 +319,16 @@ export default function TestOverviewPage() {
               return (
                 <div
                   key={cat}
-                  className="p-3.5 rounded-lg border border-[#E2E8F0] bg-[#F5F7FA]/60 flex items-center justify-between gap-3"
+                  className="p-3.5 rounded-lg border border-[#DDE2EC] bg-[#F6F7F9]/60 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E2E8F0] text-[#0284C7] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#DDE2EC] text-[#2949B8] flex items-center justify-center shrink-0">
                       <CatIcon className="w-4 h-4" />
                     </div>
-                    <p className="text-xs font-semibold text-[#081B32] truncate">{info.name}</p>
+                    <p className="text-xs font-semibold text-[#101D42] truncate">{info.name}</p>
                   </div>
 
-                  <span className="font-mono text-xs font-semibold text-[#081B32] shrink-0 tabular-nums">
+                  <span className="font-mono text-xs font-semibold text-[#101D42] shrink-0 tabular-nums">
                     {count}
                   </span>
                 </div>
@@ -338,17 +338,17 @@ export default function TestOverviewPage() {
         </div>
 
         {/* Instructions */}
-        <div className="p-6 sm:p-8 space-y-3 bg-[#F5F7FA]/50">
-          <h2 className="font-heading text-sm font-bold text-[#081B32] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-[#0284C7]" />
+        <div className="p-6 sm:p-8 space-y-3 bg-[#F6F7F9]/50">
+          <h2 className="font-heading text-sm font-bold text-[#101D42] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#2949B8]" />
             <span>Petunjuk Pelaksanaan</span>
           </h2>
           <ul className="space-y-2 text-xs sm:text-[13px] text-[#475569] leading-relaxed">
             <li>
-              • Tes berlangsung menggunakan <strong className="text-[#081B32]">Stopwatch Penghitung Waktu</strong> yang tercatat pada hasil evaluasi.
+              • Tes berlangsung menggunakan <strong className="text-[#101D42]">Stopwatch Penghitung Waktu</strong> yang tercatat pada hasil evaluasi.
             </li>
             <li>
-              • Soal bertipe audio (Listening &amp; Pronunciation) dapat diputar hingga <strong className="text-[#081B32]">2 kali pemutaran</strong>.
+              • Soal bertipe audio (Listening &amp; Pronunciation) dapat diputar hingga <strong className="text-[#101D42]">2 kali pemutaran</strong>.
             </li>
             <li>
               • Hasil evaluasi, pembahasan lengkap, dan sertifikat digital (untuk skor ≥ 70%) diterbitkan segera setelah pengumpulan.
@@ -357,7 +357,7 @@ export default function TestOverviewPage() {
         </div>
 
         {errorMsg && (
-          <div className="p-4 bg-rose-50 text-[#B91C1C] text-xs flex items-center justify-between gap-3">
+          <div className="p-4 bg-rose-50 text-[#C43C46] text-xs flex items-center justify-between gap-3">
             <div className="flex items-center gap-2 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{errorMsg}</span>
@@ -367,7 +367,7 @@ export default function TestOverviewPage() {
               errorMsg.includes('Redeem')) && (
               <Link
                 href="/student/redeem"
-                className="px-3 py-1.5 rounded-lg bg-[#081B32] text-white font-semibold text-xs shrink-0"
+                className="px-3 py-1.5 rounded-lg bg-[#101D42] text-white font-semibold text-xs shrink-0"
               >
                 Aktivasi Token
               </Link>
@@ -386,15 +386,15 @@ export default function TestOverviewPage() {
               <>
                 <Link
                   href="/student/redeem"
-                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg font-semibold text-xs bg-white hover:bg-slate-50 text-[#081B32] border border-[#E2E8F0] transition-colors"
+                  className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg font-semibold text-xs bg-white hover:bg-slate-50 text-[#101D42] border border-[#DDE2EC] transition-colors"
                 >
-                  <AccessTokenIcon size={15} className="text-[#0284C7]" />
+                  <AccessTokenIcon size={15} className="text-[#2949B8]" />
                   <span>Klaim Token</span>
                 </Link>
 
                 <Link
                   href={`/student/checkout/${test.test_number}`}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors"
                 >
                   <span>Buka Akses ({formatPriceIDR(test.price)})</span>
                   <ArrowRight className="w-4 h-4" />
@@ -405,7 +405,7 @@ export default function TestOverviewPage() {
                 type="button"
                 onClick={handleStartAttempt}
                 disabled={starting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors cursor-pointer disabled:opacity-50"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors cursor-pointer disabled:opacity-50"
               >
                 <span>{starting ? 'Menyiapkan Lembar Ujian...' : 'Mulai Ujian Sekarang'}</span>
                 {!starting && <ArrowRight className="w-4 h-4" />}

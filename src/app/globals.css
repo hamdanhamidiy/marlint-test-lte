@@ -4,19 +4,31 @@
 
 @layer base {
   :root {
-    --color-navy: #081B32;
-    --color-navy-secondary: #102A43;
-    --color-ocean: #0284C7;
-    --color-surface: #F5F7FA;
-    --color-text: #0F172A;
-    --color-text-muted: #64748B;
-    --color-border: #E2E8F0;
-    --color-success: #15803D;
-    --color-warning: #B45309;
-    --color-error: #B91C1C;
-    --font-sans: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-heading: var(--font-jakarta), 'Plus Jakarta Sans', var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* Primary Maritime Swiss Palette */
+    --color-royal: #2949B8;
+    --color-cobalt: #4866E8;
+    --color-midnight: #101D42;
+    --color-deep-navy: #09132E;
+    --color-ice: #E8EDFC;
+
+    /* Neutral Surfaces & Ink */
+    --color-canvas: #F6F7F9;
+    --color-white: #FFFFFF;
+    --color-ink: #171C29;
+    --color-secondary: #667085;
+    --color-muted: #8490A4;
+    --color-border: #DDE2EC;
+
+    /* Semantic & Premium Accent */
+    --color-success: #16835B;
+    --color-warning: #A66D16;
+    --color-error: #C43C46;
+    --color-gold: #D8B66B;
+
+    /* Typography Tokens */
+    --font-sans: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: 'Manrope Variable', var(--font-geist-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   html {
@@ -24,10 +36,11 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-family: var(--font-sans);
-    background-color: #F5F7FA;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
-  /* Native smooth scroll only when Lenis is NOT controlling scroll */
+  /* Native smooth scroll only when Lenis is NOT active */
   html:not(.lenis) {
     scroll-behavior: smooth;
   }
@@ -51,21 +64,20 @@
 
   body {
     font-family: var(--font-sans);
-    color: #0F172A;
-    background-color: #F5F7FA;
+    color: var(--color-ink);
+    background-color: var(--color-canvas);
     min-height: 100vh;
     font-size: 14px;
     line-height: 1.6;
-    letter-spacing: -0.006em;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    letter-spacing: -0.008em;
   }
 
   h1, h2, h3, h4, h5, h6, .font-heading {
     font-family: var(--font-heading);
     letter-spacing: -0.025em;
-    line-height: 1.15;
-    font-weight: 700;
-    color: #081B32;
+    line-height: 1.14;
+    font-weight: 600;
+    color: var(--color-midnight);
   }
 
   button, input, textarea, select {
@@ -73,7 +85,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0284C7;
+    outline: 2px solid var(--color-royal);
     outline-offset: 2px;
   }
 
@@ -87,7 +99,7 @@
   }
 }
 
-/* Public Custom Cursor — hides native cursor cleanly only on enabled fine-pointer public routes */
+/* Custom Cursor rules — strictly scoped to fine-pointer desktop routes */
 @media (hover: hover) and (pointer: fine) {
   html.has-custom-cursor,
   html.has-custom-cursor body,
@@ -108,66 +120,63 @@
     cursor: pointer !important;
   }
 
-  /* Opt-in contextual editorial cursor inside internal student visual showcases only */
+  /* Opt-in contextual cursor ONLY on explicit editorial photography regions in student portal */
   html.has-optin-cursor [data-cursor-area="editorial"],
   html.has-optin-cursor [data-cursor-area="editorial"] * {
     cursor: none !important;
   }
 }
 
-/* Architectural Grid Textures */
-.bg-editorial-grid {
+/* Swiss Architectural Grid Textures */
+.bg-swiss-grid {
   background-image:
-    linear-gradient(to right, rgba(8, 27, 50, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(8, 27, 50, 0.045) 1px, transparent 1px);
+    linear-gradient(to right, rgba(16, 29, 66, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 29, 66, 0.045) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-.bg-editorial-grid-dark {
+.bg-swiss-grid-dark {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
   background-size: 64px 64px;
 }
 
-/* Institutional Card Surface */
+/* Swiss Editorial Surface */
 .pro-card {
-  background: #ffffff;
-  border: 1px solid #E2E8F0;
-  border-radius: 0.75rem;
-  transition: border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #FFFFFF;
+  border: 1px solid #DDE2EC;
+  border-radius: 0.5rem;
+  transition: border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .pro-card:hover {
-  border-color: rgba(2, 132, 199, 0.38);
-  box-shadow: 0 12px 30px -16px rgba(8, 27, 50, 0.14);
-  transform: translateY(-2px);
+  border-color: rgba(41, 73, 184, 0.42);
+  box-shadow: 0 14px 32px -18px rgba(9, 19, 46, 0.16);
 }
 
-/* Subtle Editorial Hover Lift */
 .hover-lift,
 .card-modern-hover {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .hover-lift:hover,
 .card-modern-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px -16px rgba(8, 27, 50, 0.14);
-  border-color: rgba(2, 132, 199, 0.38);
+  box-shadow: 0 14px 30px -18px rgba(9, 19, 46, 0.16);
+  border-color: rgba(41, 73, 184, 0.42);
 }
 
-/* Table Row Hover */
 .table-row-hover {
   transition: background-color 0.16s ease;
 }
 
 .table-row-hover:hover {
-  background-color: #F8FAFC;
+  background-color: #F6F7F9;
 }
 
 /* Kinetic Marquee */
@@ -177,10 +186,10 @@
 }
 
 .animate-marquee {
-  animation: marquee-scroll 38s linear infinite;
+  animation: marquee-scroll 40s linear infinite;
 }
 
-/* Page & View Transitions */
+/* Restrained View Transition */
 @keyframes page-enter {
   0% {
     opacity: 0;
@@ -193,16 +202,7 @@
 }
 
 .animate-page-enter {
-  animation: page-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes cursor-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
-
-.animate-cursor {
-  animation: cursor-blink 0.9s infinite;
+  animation: page-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 /* Editorial Link Underline */
@@ -220,7 +220,7 @@
   background-color: currentColor;
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .editorial-link:hover::after {
@@ -228,7 +228,7 @@
   transform-origin: left;
 }
 
-/* Subtle Custom Scrollbar */
+/* Refined Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -239,12 +239,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(8, 27, 50, 0.18);
+  background: rgba(16, 29, 66, 0.18);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(2, 132, 199, 0.42);
+  background: rgba(41, 73, 184, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -252,7 +252,7 @@
   .animate-page-enter { animation: none; }
 }
 
-/* Print Specific Certificate Styling & Anti-Print Exam Protection */
+/* Print Certificate Styling & Anti-Print Exam Protection */
 @media print {
   body {
     background: #ffffff !important;

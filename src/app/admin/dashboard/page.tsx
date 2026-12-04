@@ -174,7 +174,7 @@ export default function AdminDashboardPage() {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-slate-200">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0284C7]">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#2949B8]">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
             <span>
               {isSuperAdmin
@@ -187,7 +187,7 @@ export default function AdminDashboardPage() {
             <span className="hidden sm:inline text-slate-500 font-medium">IMO STCW &amp; SMCP</span>
           </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#081B32] tracking-[-0.025em]">
+          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#101D42] tracking-[-0.025em]">
             Ringkasan Sistem Marlins Test
           </h1>
 
@@ -201,22 +201,22 @@ export default function AdminDashboardPage() {
         <div className="flex items-center gap-2 w-full lg:w-auto shrink-0 flex-wrap">
           <Link
             href="/admin/payments"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-[#0284C7] hover:text-[#0284C7] text-slate-700 border border-slate-200 transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-[#2949B8] hover:text-[#2949B8] text-slate-700 border border-slate-200 transition-colors"
           >
-            <Wallet className="w-3.5 h-3.5 text-[#0284C7]" />
+            <Wallet className="w-3.5 h-3.5 text-[#2949B8]" />
             <span>Keuangan &amp; QRIS</span>
           </Link>
           <Link
             href="/admin/tokens"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-[#0284C7] hover:text-[#0284C7] text-slate-700 border border-slate-200 transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-[#2949B8] hover:text-[#2949B8] text-slate-700 border border-slate-200 transition-colors"
           >
-            <KeyRound className="w-3.5 h-3.5 text-[#0284C7]" />
+            <KeyRound className="w-3.5 h-3.5 text-[#2949B8]" />
             <span>Terbitkan Token</span>
           </Link>
           <Link
             href="/admin/questions"
             data-cursor-label="NEW"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#0284C7] hover:bg-[#0369A1] text-white transition-colors"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-[#2949B8] hover:bg-[#1E3A9A] text-white transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Tambah Soal</span>
@@ -226,13 +226,13 @@ export default function AdminDashboardPage() {
 
       {/* Instructor Banner */}
       {isInstructor && (
-        <div className="p-4 sm:p-5 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 sm:p-5 rounded-xl bg-[#E8EDFC] border border-[#C7D4FA] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-9 h-9 rounded-lg bg-[#0284C7] text-white flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#2949B8] text-white flex items-center justify-center shrink-0">
               <Shield className="w-4 h-4" />
             </div>
             <div>
-              <p className="font-semibold text-sm text-[#081B32]">Mode Instruktur Aktif</p>
+              <p className="font-semibold text-sm text-[#101D42]">Mode Instruktur Aktif</p>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Anda memiliki akses penuh untuk mengelola <strong>Bank Soal</strong>,{' '}
                 <strong>Paket Ujian (1–10)</strong>, dan <strong>Token Akses Siswa</strong>.
@@ -241,7 +241,7 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/questions"
-            className="self-start sm:self-auto shrink-0 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white font-semibold text-xs transition-colors"
+            className="self-start sm:self-auto shrink-0 px-4 py-2 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white font-semibold text-xs transition-colors"
           >
             Kelola Soal &rarr;
           </Link>
@@ -253,16 +253,16 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Total Siswa</span>
-            <Users className="w-4 h-4 text-[#0284C7]" />
+            <Users className="w-4 h-4 text-[#2949B8]" />
           </div>
           <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#081B32] tabular-nums block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#101D42] tabular-nums block">
               {loading ? '—' : stats.totalUsers}
             </span>
             {canManageStudents ? (
               <Link
                 href="/admin/students"
-                className="text-xs text-[#0284C7] hover:underline font-medium inline-flex items-center gap-1"
+                className="text-xs text-[#2949B8] hover:underline font-medium inline-flex items-center gap-1"
               >
                 <span>Direktori Siswa</span>
                 <ArrowRight className="w-3 h-3" />
@@ -276,15 +276,15 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Bank Soal</span>
-            <HelpCircle className="w-4 h-4 text-[#0284C7]" />
+            <HelpCircle className="w-4 h-4 text-[#2949B8]" />
           </div>
           <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#0284C7] tabular-nums block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#2949B8] tabular-nums block">
               {stats.totalQuestions}
             </span>
             <Link
               href="/admin/questions"
-              className="text-xs text-[#0284C7] hover:underline font-medium inline-flex items-center gap-1"
+              className="text-xs text-[#2949B8] hover:underline font-medium inline-flex items-center gap-1"
             >
               <span>Kelola Soal</span>
               <ArrowRight className="w-3 h-3" />
@@ -295,15 +295,15 @@ export default function AdminDashboardPage() {
         <div className="bg-white p-5 rounded-xl border border-slate-200 flex flex-col justify-between min-h-[132px]">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Paket Ujian</span>
-            <FileCheck2 className="w-4 h-4 text-[#0284C7]" />
+            <FileCheck2 className="w-4 h-4 text-[#2949B8]" />
           </div>
           <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#081B32] tabular-nums block">
+            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#101D42] tabular-nums block">
               {stats.totalTests}
             </span>
             <Link
               href="/admin/tests"
-              className="text-xs text-[#0284C7] hover:underline font-medium inline-flex items-center gap-1"
+              className="text-xs text-[#2949B8] hover:underline font-medium inline-flex items-center gap-1"
             >
               <span>Konfigurasi Ujian</span>
               <ArrowRight className="w-3 h-3" />
@@ -329,7 +329,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
         <div className="lg:col-span-2 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-bold text-[#081B32]">
+            <h2 className="font-heading text-base font-bold text-[#101D42]">
               Aktivitas Sesi Ujian Terbaru
             </h2>
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
@@ -341,10 +341,10 @@ export default function AdminDashboardPage() {
           <div className="bg-white p-5 rounded-xl border border-slate-200">
             {recentAttempts.length === 0 ? (
               <div className="text-center py-12 text-slate-500 space-y-2">
-                <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto">
+                <div className="w-10 h-10 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto">
                   <FileCheck2 className="w-5 h-5" />
                 </div>
-                <p className="text-sm font-semibold text-[#081B32]">
+                <p className="text-sm font-semibold text-[#101D42]">
                   Belum ada aktivitas sesi ujian tercatat.
                 </p>
                 <p className="text-xs text-slate-500 max-w-sm mx-auto">
@@ -364,11 +364,11 @@ export default function AdminDashboardPage() {
                       className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shrink-0">
                           <FileCheck2 className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-[13px] font-semibold text-[#081B32] truncate">
+                          <p className="text-xs sm:text-[13px] font-semibold text-[#101D42] truncate">
                             {testTitle}
                           </p>
                           <p className="text-[11px] text-slate-400 mt-0.5">
@@ -378,7 +378,7 @@ export default function AdminDashboardPage() {
                       </div>
 
                       <div className="text-right shrink-0 space-y-0.5">
-                        <span className="font-bold text-sm text-[#081B32] tabular-nums block">
+                        <span className="font-bold text-sm text-[#101D42] tabular-nums block">
                           {attempt.score !== null ? `${attempt.score}%` : 'Aktif'}
                         </span>
                         {attempt.is_passed !== null && (
@@ -403,12 +403,12 @@ export default function AdminDashboardPage() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-bold text-[#081B32]">
+            <h2 className="font-heading text-base font-bold text-[#101D42]">
               Paket Ujian Marlins
             </h2>
             <Link
               href="/admin/tests"
-              className="editorial-link text-xs font-semibold text-[#0284C7] inline-flex items-center gap-1"
+              className="editorial-link text-xs font-semibold text-[#2949B8] inline-flex items-center gap-1"
             >
               <span>Kelola</span>
               <ArrowRight className="w-3 h-3" />
@@ -427,8 +427,8 @@ export default function AdminDashboardPage() {
                   className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#081B32] truncate">
-                      <span className="text-[#0284C7] mr-1.5">#{test.test_number}</span>
+                    <p className="text-xs font-semibold text-[#101D42] truncate">
+                      <span className="text-[#2949B8] mr-1.5">#{test.test_number}</span>
                       {formattedName}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
@@ -437,7 +437,7 @@ export default function AdminDashboardPage() {
                   </div>
 
                   <div className="text-right shrink-0">
-                    <span className="text-xs font-semibold text-[#081B32] tabular-nums block">
+                    <span className="text-xs font-semibold text-[#101D42] tabular-nums block">
                       {test.is_free ? 'Gratis' : formatPriceIDR(test.price)}
                     </span>
                     <span className="text-[10px] font-medium text-emerald-600">Aktif</span>

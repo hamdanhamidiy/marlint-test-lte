@@ -22,6 +22,20 @@ import {
   SMCPBookIcon,
   VoyageHistoryIcon,
 } from '@/components/icons/maritime';
+import {
+  CruiseShipWireframeSVG,
+  NauticalRadarDialSVG,
+} from '@/components/art/MaritimeArt';
+
+const LEVEL_NAMES: Record<string, string> = {
+  A1: 'Beginner · Foundation',
+  A2: 'Elementary',
+  B1: 'Intermediate',
+  'B1+': 'Strong Intermediate',
+  B2: 'Upper Intermediate',
+  C1: 'Advanced',
+  C2: 'Proficient',
+};
 
 export default function StudentDashboardPage() {
   const { profile, user, isSuperAdmin, isInstructor } = useAuth();
@@ -32,8 +46,8 @@ export default function StudentDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [statusModalOpen, setStatusModalOpen] = useState(false);
 
-  const heroRef = useRef<HTMLDivElement>(null);
-  const hasAnimatedHero = useRef(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+  const hasAnimatedWorkspace = useRef(false);
 
   const isStaff =
     isSuperAdmin ||
@@ -136,36 +150,37 @@ export default function StudentDashboardPage() {
     }
   }, [user, profile, isSuperAdmin, isInstructor]);
 
-  // Subtle one-time GSAP hero entrance (respects prefers-reduced-motion)
+  // Restrained one-time GSAP entrance on initial mount (never re-runs on realtime updates)
   useEffect(() => {
-    if (hasAnimatedHero.current || !heroRef.current) return;
+    if (hasAnimatedWorkspace.current || !workspaceRef.current) return;
     if (typeof window === 'undefined') return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
-      hasAnimatedHero.current = true;
+      hasAnimatedWorkspace.current = true;
       return;
     }
 
-    hasAnimatedHero.current = true;
+    hasAnimatedWorkspace.current = true;
     const ctx = gsap.context(() => {
-      gsap.from('.dashboard-hero-stagger', {
-        y: 12,
+      gsap.from('.dash-v3-reveal', {
+        y: 14,
         opacity: 0,
         duration: 0.55,
         stagger: 0.06,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
-    }, heroRef);
+    }, workspaceRef);
 
     return () => ctx.revert();
   }, []);
 
   const firstName = profile?.full_name?.trim().split(/\s+/)[0] || 'Peserta';
   const levelCode = (profile?.level_code || 'A1').toUpperCase();
+  const levelTitle = LEVEL_NAMES[levelCode] || 'Foundation';
   const totalPoints = profile?.total_points ?? 0;
 
-  // Honest, real-data-only metrics (never fabricate fallback scores or sample rows)
+  // Honest real-data-only statistics
   const hasResults = recentResults.length > 0;
   const avgScore = hasResults
     ? Math.round(recentResults.reduce((acc, r) => acc + (r.score || 0), 0) / recentResults.length)
@@ -173,168 +188,229 @@ export default function StudentDashboardPage() {
   const passedRecentCount = recentResults.filter((r) => r.is_passed || r.score >= 70).length;
   const unlockedCount = Math.min(Math.max(entitlements.size, 1), 10);
 
-  // Determine next relevant assessment for hero CTA
   const recommendedTest =
     tests.find((t) => t.is_free || entitlements.has(t.test_number)) || tests[0] || null;
-  const secondaryTests = tests
+  const supportingTests = tests
     .filter((t) => !recommendedTest || t.test_number !== recommendedTest.test_number)
-    .slice(0, 3);
+    .slice(0, 2);
   const heroPrimaryHref = recommendedTest
     ? `/student/test/${recommendedTest.test_number}`
     : '/student/tests';
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 pb-14 font-sans min-w-0">
-      {/* 1. Compact Institutional Greeting */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div ref={workspaceRef} className="max-w-7xl mx-auto space-y-8 pb-16 font-sans min-w-0">
+      {/* ROW 1 — Minimal Swiss Greeting & Single Primary Action */}
+      <div className="dash-v3-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0284C7]">
-            LTE Cruise Training Center
-          </p>
-          <h1 className="font-heading text-2xl sm:text-[28px] font-bold text-[#081B32] tracking-[-0.025em]">
+          <h1 className="font-heading text-dashboard-title font-semibold text-[#101D42] tracking-[-0.028em]">
             Selamat datang kembali, {firstName}.
           </h1>
-          <p className="text-sm text-[#475569]">
-            Pantau progres kompetensi Bahasa Inggris maritim dan lanjutkan asesmen sesuai jalur Anda.
+          <p className="text-sm text-[#667085]">
+            Lanjutkan persiapan evaluasi Bahasa Inggris maritim dan pantau pencapaian CEFR Anda.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setStatusModalOpen(true)}
-            className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-[#E2E8F0] text-xs font-semibold text-[#081B32] transition-colors cursor-pointer"
-          >
-            Rincian Status
-          </button>
-          <Link
-            href="/student/tests"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors"
-          >
-            <span>Katalog Ujian</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+        <Link
+          href="/student/tests"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs sm:text-[13px] font-semibold transition-colors shrink-0 w-fit"
+        >
+          <span>Jelajahi paket ujian</span>
+          <ArrowUpRight className="w-4 h-4" />
+        </Link>
       </div>
 
-      {/* 2. Wide Editorial Maritime Hero Banner (200-260px height on desktop) */}
-      <section
-        ref={heroRef}
-        data-cursor-area="editorial"
-        data-cursor-theme="dark"
-        data-cursor-label="MULAI"
-        className="relative rounded-xl overflow-hidden bg-[#081B32] min-h-[210px] sm:min-h-[235px] lg:h-[250px] flex items-end border border-[#081B32]/10 group"
-      >
-        <img
-          src="/images/cruise-hero.jpg"
-          alt="Kapal pesiar putih berlayar di perairan samudra biru"
-          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-        />
+      {/* ROW 2 — Asymmetric 12-Column Featured Maritime Workspace (8 cols Royal/Midnight + 4 cols Swiss Status Panel) */}
+      <section className="dash-v3-reveal grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left Panel (8 cols): Royal Blue / Midnight Navy Visual Editorial Panel */}
         <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#081B32]/90 via-[#081B32]/65 to-[#081B32]/20"
-        />
+          data-cursor-area="editorial"
+          data-cursor-theme="dark"
+          data-cursor-label="MULAI"
+          className="lg:col-span-8 relative rounded-lg overflow-hidden bg-[#2949B8] text-white min-h-[270px] sm:min-h-[300px] flex flex-col justify-between p-6 sm:p-8 group"
+        >
+          {/* Layered Right-Side Photographic Panel with Editorial Mask */}
+          <div
+            aria-hidden="true"
+            className="hidden md:block absolute top-0 right-0 bottom-0 w-[44%] overflow-hidden bg-[#09132E]"
+          >
+            <img
+              src="/images/cruise-hero.jpg"
+              alt="Kapal pesiar modern berlayar di perairan laut biru"
+              className="w-full h-full object-cover opacity-85 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#2949B8] via-[#2949B8]/35 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09132E]/75 via-transparent to-[#09132E]/25" />
+          </div>
 
-        <div className="relative z-10 w-full p-6 sm:p-8 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div className="space-y-2 max-w-xl">
-            <p className="dashboard-hero-stagger text-[11px] font-semibold uppercase tracking-[0.14em] text-sky-300">
-              Maritime English Assessment · CEFR {levelCode}
-            </p>
-            <h2 className="dashboard-hero-stagger font-heading text-xl sm:text-2xl lg:text-[26px] font-bold text-white tracking-[-0.02em] leading-snug">
-              {hasResults
-                ? 'Lanjutkan evaluasi kompetensi untuk mencapai standar kapal pesiar internasional.'
-                : 'Mulai simulasi Marlins Test pertama Anda untuk memetakan level Bahasa Inggris maritim.'}
+          {/* Mobile subtle background image */}
+          <div aria-hidden="true" className="md:hidden absolute inset-0">
+            <img
+              src="/images/cruise-hero.jpg"
+              alt=""
+              className="w-full h-full object-cover opacity-20"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#101D42]/90 via-[#2949B8]/85 to-[#2949B8]/70" />
+          </div>
+
+          {/* Oversized Translucent Swiss Background Word */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute -bottom-5 left-4 font-heading font-bold text-[88px] sm:text-[116px] leading-none tracking-[-0.05em] text-white/[0.06]"
+          >
+            VOYAGE
+          </span>
+
+          {/* Subtle Technical Wireframe Ship Accent */}
+          <div
+            aria-hidden="true"
+            className="hidden sm:block pointer-events-none absolute right-4 bottom-3 w-[230px] text-white/35"
+          >
+            <CruiseShipWireframeSVG className="w-full h-auto" />
+          </div>
+
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#E8EDFC]">
+              Maritime Workspace · {recommendedTest ? `Paket ${String(recommendedTest.test_number).padStart(2, '0')}` : 'CBT'}
+            </span>
+          </div>
+
+          <div className="relative z-10 space-y-3 max-w-md my-6">
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-semibold text-white tracking-[-0.03em] leading-[1.1]">
+              Your next voyage.
             </h2>
-            <p className="dashboard-hero-stagger text-xs sm:text-[13px] text-slate-200/90 leading-relaxed">
-              60 soal terstandar meliputi Grammar, Vocabulary, Time &amp; Numbers, Reading, dan Listening VHF.
+            <p className="text-xs sm:text-sm text-blue-100/90 leading-relaxed">
+              {hasResults
+                ? 'Uji kembali kesiapan Bahasa Inggris perhotelan dan komunikasi SMCP Anda menuju ambang kelulusan 70%.'
+                : 'Mulai simulasi Marlins Test pertama Anda (60 soal CBT) untuk memetakan jenjang kemahiran CEFR.'}
             </p>
           </div>
 
-          <div className="dashboard-hero-stagger flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="relative z-10 flex flex-wrap items-center gap-3">
             <Link
               href={heroPrimaryHref}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-[13px] font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white hover:bg-[#E8EDFC] text-[#101D42] text-xs sm:text-[13px] font-semibold transition-colors"
             >
               <span>
                 {recommendedTest
                   ? `Mulai Paket #${recommendedTest.test_number}`
                   : 'Mulai Asesmen'}
               </span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowUpRight className="w-4 h-4" />
             </Link>
+
             <Link
               href="/student/history"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/10 hover:bg-white/20 backdrop-blur-xs border border-white/20 text-white text-xs sm:text-[13px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md bg-[#09132E]/50 hover:bg-[#09132E]/75 border border-white/20 text-white text-xs font-medium transition-colors"
             >
-              <span>Riwayat Nilai</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <span>Riwayat nilai</span>
             </Link>
+          </div>
+        </div>
+
+        {/* Right Panel (4 cols): Pure White Swiss Competency Telemetry Panel */}
+        <div className="lg:col-span-4 bg-white border border-[#DDE2EC] rounded-lg p-6 flex flex-col justify-between gap-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#2949B8]">
+                Status Kemahiran
+              </p>
+              <h2 className="font-heading text-2xl font-semibold text-[#101D42] tracking-[-0.02em]">
+                CEFR {levelCode}
+              </h2>
+              <p className="text-xs text-[#667085]">{levelTitle}</p>
+            </div>
+
+            <NauticalRadarDialSVG
+              levelLabel={levelCode}
+              className="w-20 h-20 text-[#101D42] shrink-0"
+            />
+          </div>
+
+          <div className="space-y-2.5 py-4 border-y border-[#DDE2EC]/80 text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[#667085]">Poin tercatat</span>
+              <span className="font-mono font-semibold text-[#101D42] tabular-nums">
+                {totalPoints} XP
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#667085]">Status evaluasi</span>
+              <span className="font-medium text-[#101D42]">
+                {hasResults
+                  ? `${recentResults.length} sesi terbaru`
+                  : 'Belum ada hasil ujian'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#667085]">Ambang lulus</span>
+              <span className="font-mono font-semibold text-[#16835B]">70%</span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/student/level"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-md bg-[#101D42] hover:bg-[#2949B8] text-white text-xs font-semibold transition-colors"
+            >
+              <span>Jenjang CEFR</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setStatusModalOpen(true)}
+              className="px-3.5 py-2.5 rounded-md bg-[#F6F7F9] hover:bg-[#E8EDFC] border border-[#DDE2EC] text-xs font-semibold text-[#101D42] hover:text-[#2949B8] transition-colors cursor-pointer"
+            >
+              Rincian
+            </button>
           </div>
         </div>
       </section>
 
-      {/* 3. Unified Learning Progress & Nautical CEFR Journey Panel */}
-      <section className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden">
-        {/* Clean 4-column typographic metrics strip — honest real data only */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#E2E8F0]/80 border-b border-[#E2E8F0]">
-          <div className="p-5 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-              Rata-rata 5 Tes Terakhir
-            </p>
-            <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+      {/* ROW 3 — Structured Typographic Assessment Overview Strip + Nautical Learning Journey */}
+      <section className="dash-v3-reveal bg-white border border-[#DDE2EC] rounded-lg overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#DDE2EC] border-b border-[#DDE2EC]">
+          <div className="px-5 py-4 space-y-1">
+            <p className="text-[11px] font-medium text-[#667085]">Rata-rata 5 tes terakhir</p>
+            <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums">
               {avgScore !== null ? `${avgScore}%` : '—'}
             </p>
-            <p className="text-xs text-[#64748B]">
-              {hasResults
-                ? `Dari ${recentResults.length} sesi terbaru`
-                : 'Belum ada hasil ujian'}
+            <p className="text-[11px] text-[#8490A4]">
+              {hasResults ? `Dari ${recentResults.length} sesi aktual` : 'Belum ada hasil ujian'}
             </p>
           </div>
 
-          <div className="p-5 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-              Jenjang Kemahiran
+          <div className="px-5 py-4 space-y-1">
+            <p className="text-[11px] font-medium text-[#667085]">Level aktual</p>
+            <p className="font-heading text-2xl font-semibold text-[#2949B8]">
+              {levelCode}
             </p>
-            <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
-              CEFR {levelCode}
-            </p>
-            <p className="text-xs text-[#64748B] tabular-nums">
-              {totalPoints} XP terkumpul
-            </p>
+            <p className="text-[11px] text-[#8490A4]">{levelTitle}</p>
           </div>
 
-          <div className="p-5 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-              Paket Terbuka
+          <div className="px-5 py-4 space-y-1">
+            <p className="text-[11px] font-medium text-[#667085]">Paket dapat diakses</p>
+            <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums">
+              {unlockedCount}{' '}
+              <span className="text-sm font-normal text-[#8490A4]">/ 10</span>
             </p>
-            <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
-              {unlockedCount} <span className="text-sm font-medium text-slate-400">/ 10</span>
-            </p>
-            <p className="text-xs text-[#64748B]">
-              <Link href="/student/redeem" className="text-[#0284C7] hover:underline font-medium">
-                Aktivasi token akses
+            <p className="text-[11px]">
+              <Link href="/student/redeem" className="text-[#2949B8] hover:underline font-medium">
+                Aktivasi token
               </Link>
             </p>
           </div>
 
-          <div className="p-5 space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
-              Kelulusan Terbaru
-            </p>
-            <p className="font-heading text-2xl font-bold text-[#081B32] tabular-nums">
+          <div className="px-5 py-4 space-y-1">
+            <p className="text-[11px] font-medium text-[#667085]">Sesi lulus terbaru</p>
+            <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums">
               {hasResults ? `${passedRecentCount}/${recentResults.length}` : '—'}
             </p>
-            <p className="text-xs text-[#64748B]">
-              {hasResults
-                ? passedRecentCount > 0
-                  ? 'Memenuhi ambang 70%'
-                  : 'Ambang kelulusan 70%'
-                : 'Target lulus minimal 70%'}
+            <p className="text-[11px] text-[#8490A4]">
+              {hasResults ? 'Ambang kelulusan 70%' : 'Belum ada sesi selesai'}
             </p>
           </div>
         </div>
 
-        {/* Nautical CEFR Milestone Track */}
         <div className="p-5 sm:p-6">
           <LearningJourney
             currentLevel={levelCode}
@@ -345,39 +421,38 @@ export default function StudentDashboardPage() {
         </div>
       </section>
 
-      {/* 4. Recommended Assessments Section */}
-      <section className="space-y-4">
+      {/* ROW 4 — Asymmetric Recommended Assessment Composition (1 Featured + 2 Supporting) */}
+      <section className="dash-v3-reveal space-y-4">
         <div className="flex items-end justify-between gap-4">
-          <div className="space-y-0.5">
-            <h2 className="font-heading text-lg sm:text-xl font-bold text-[#081B32] tracking-[-0.02em]">
-              Paket Asesmen Pilihan
+          <div>
+            <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#101D42] tracking-[-0.02em]">
+              Rekomendasi asesmen
             </h2>
-            <p className="text-xs sm:text-sm text-[#64748B]">
-              Simulasi Marlins Test berbasis departemen perhotelan dan operasional kapal pesiar.
+            <p className="text-xs sm:text-sm text-[#667085] mt-0.5">
+              Mulai dari paket yang tersedia untuk departemen perhotelan dan kapal pesiar.
             </p>
           </div>
 
           <Link
             href="/student/tests"
-            className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors shrink-0"
+            className="inline-flex items-center gap-1 text-xs sm:text-[13px] font-semibold text-[#2949B8] hover:text-[#1E3A9A] transition-colors shrink-0"
           >
-            <span>Lihat semua paket</span>
+            <span>Semua paket</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {[1, 2, 3].map((idx) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {[1, 2].map((i) => (
               <div
-                key={idx}
-                className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden animate-pulse"
+                key={i}
+                className="bg-white border border-[#DDE2EC] rounded-lg overflow-hidden animate-pulse"
               >
                 <div className="aspect-[16/10] bg-slate-200/70" />
-                <div className="p-5 space-y-3">
+                <div className="p-5 space-y-2.5">
                   <div className="h-3 w-24 bg-slate-200 rounded" />
                   <div className="h-4 w-3/4 bg-slate-200 rounded" />
-                  <div className="h-3 w-full bg-slate-100 rounded" />
                 </div>
               </div>
             ))}
@@ -388,13 +463,13 @@ export default function StudentDashboardPage() {
               <FeaturedAssessment
                 test={recommendedTest}
                 isUnlocked={recommendedTest.is_free || entitlements.has(recommendedTest.test_number)}
-                eyebrow={recommendedTest.is_free ? 'Asesmen Diagnostik Gratis' : 'Rekomendasi Berikutnya'}
+                eyebrow={recommendedTest.is_free ? 'Asesmen Diagnostik Gratis' : 'Paket Rekomendasi'}
               />
             )}
 
-            {secondaryTests.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {secondaryTests.map((t) => (
+            {supportingTests.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {supportingTests.map((t) => (
                   <AssessmentCard
                     key={t.id}
                     test={t}
@@ -407,27 +482,27 @@ export default function StudentDashboardPage() {
         )}
       </section>
 
-      {/* 5. Recent Assessment Activity & SMCP Learning Library (Clearly Separated) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Riwayat Asesmen Terbaru (7 cols) */}
+      {/* ROW 5 — Compact Recent Activity Table + Separate SMCP Learning Materials */}
+      <section className="dash-v3-reveal grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Compact Actual Assessment Activity (7 cols) */}
         <div className="lg:col-span-7 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <VoyageHistoryIcon size={18} className="text-[#0284C7]" />
-              <h2 className="font-heading text-base sm:text-lg font-bold text-[#081B32]">
-                Riwayat Asesmen Terbaru
+              <VoyageHistoryIcon size={18} className="text-[#2949B8]" />
+              <h2 className="font-heading text-lg font-semibold text-[#101D42]">
+                Riwayat asesmen terbaru
               </h2>
             </div>
             <Link
               href="/student/history"
-              className="text-xs font-semibold text-[#0284C7] hover:underline"
+              className="text-xs font-semibold text-[#2949B8] hover:underline"
             >
-              Semua riwayat
+              Lihat semua
             </Link>
           </div>
 
           {loading ? (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 space-y-3 animate-pulse">
+            <div className="bg-white border border-[#DDE2EC] rounded-lg p-6 space-y-3 animate-pulse">
               <div className="h-4 bg-slate-100 rounded w-2/3" />
               <div className="h-4 bg-slate-100 rounded w-1/2" />
             </div>
@@ -435,90 +510,95 @@ export default function StudentDashboardPage() {
             <EmptyState
               compact
               illustration={
-                <div className="w-11 h-11 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center">
+                <div className="w-11 h-11 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
                   <AssessmentIcon size={22} />
                 </div>
               }
               title="Belum ada hasil asesmen"
-              description="Selesaikan sesi simulasi pertama Anda untuk melihat riwayat nilai, level CEFR, dan pembahasan soal."
-              actionLabel="Mulai Paket Gratis"
+              description="Selesaikan sesi pertama Anda untuk melihat catatan skor, level CEFR, dan pembahasan soal secara aktual."
+              actionLabel="Mulai paket gratis"
               actionHref="/student/test/1"
             />
           ) : (
-            <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-slate-100 overflow-hidden">
-              {recentResults.map((res) => {
-                const passed = res.is_passed || res.score >= 70;
-                const cleanName = (res.test_name || `Marlins Test ${res.marlint_test_number || 1}`).replace(
-                  /Marlint/gi,
-                  'Marlins'
-                );
+            <div className="bg-white border border-[#DDE2EC] rounded-lg overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-[#DDE2EC] bg-[#F6F7F9] text-[11px] font-medium text-[#667085]">
+                      <th className="py-2.5 px-4">Asesmen</th>
+                      <th className="py-2.5 px-3">Skor</th>
+                      <th className="py-2.5 px-3">Status</th>
+                      <th className="py-2.5 px-4 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#DDE2EC]/70 text-xs">
+                    {recentResults.map((res) => {
+                      const passed = res.is_passed || res.score >= 70;
+                      const cleanName = (
+                        res.test_name || `Marlins Test ${res.marlint_test_number || 1}`
+                      ).replace(/Marlint/gi, 'Marlins');
 
-                return (
-                  <div
-                    key={res.id}
-                    className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F5F7FA]/70 transition-colors"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <p className="text-sm font-semibold text-[#081B32] truncate">
-                          {cleanName}
-                        </p>
-                        <span
-                          className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
-                            passed
-                              ? 'bg-emerald-50 text-[#15803D] border border-emerald-200'
-                              : 'bg-amber-50 text-[#B45309] border border-amber-200'
-                          }`}
-                        >
-                          {passed ? 'Lulus' : 'Remedial'}
-                        </span>
-                      </div>
-                      <p className="text-xs text-[#64748B] tabular-nums">
-                        {formatDateIndo(res.created_at)} · Level {res.level || 'A1'} · {res.correct_answers}/{res.total_questions} benar
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-4 shrink-0">
-                      <span
-                        className={`font-heading text-lg font-bold tabular-nums ${
-                          passed ? 'text-[#15803D]' : 'text-[#B45309]'
-                        }`}
-                      >
-                        {res.score}%
-                      </span>
-                      <Link
-                        href={`/student/test/result/${res.attempt_id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7] hover:text-[#0369A1]"
-                      >
-                        <span>Analisis</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
-                  </div>
-                );
-              })}
+                      return (
+                        <tr key={res.id} className="table-row-hover">
+                          <td className="py-3.5 px-4">
+                            <p className="font-semibold text-[#101D42] line-clamp-1">
+                              {cleanName}
+                            </p>
+                            <p className="text-[11px] text-[#8490A4] tabular-nums mt-0.5">
+                              {formatDateIndo(res.created_at)} · CEFR {res.level || 'A1'}
+                            </p>
+                          </td>
+                          <td className="py-3.5 px-3 font-mono font-semibold text-[#101D42] tabular-nums whitespace-nowrap">
+                            {res.score}%
+                          </td>
+                          <td className="py-3.5 px-3 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold ${
+                                passed
+                                  ? 'bg-[#16835B]/10 text-[#16835B]'
+                                  : 'bg-[#A66D16]/10 text-[#A66D16]'
+                              }`}
+                            >
+                              {passed ? 'Lulus' : 'Remedial'}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                            <Link
+                              href={`/student/test/result/${res.attempt_id}`}
+                              className="inline-flex items-center gap-1 font-semibold text-[#2949B8] hover:text-[#1E3A9A]"
+                            >
+                              <span>Analisis</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Right: Materi Pembelajaran SMCP (5 cols) */}
+        {/* Right: Separate SMCP Learning Materials (5 cols) */}
         <div className="lg:col-span-5 space-y-3.5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <SMCPBookIcon size={18} className="text-[#0284C7]" />
-              <h2 className="font-heading text-base sm:text-lg font-bold text-[#081B32]">
-                Materi Pembelajaran SMCP
+              <SMCPBookIcon size={18} className="text-[#2949B8]" />
+              <h2 className="font-heading text-lg font-semibold text-[#101D42]">
+                Materi pembelajaran SMCP
               </h2>
             </div>
             <Link
               href="/student/articles"
-              className="text-xs font-semibold text-[#0284C7] hover:underline"
+              className="text-xs font-semibold text-[#2949B8] hover:underline"
             >
               Semua materi
             </Link>
           </div>
 
-          <div className="bg-white border border-[#E2E8F0] rounded-xl divide-y divide-slate-100 overflow-hidden">
+          <div className="bg-white border border-[#DDE2EC] rounded-lg divide-y divide-[#DDE2EC]/70 overflow-hidden">
             {(articles.length > 0
               ? articles
               : [
@@ -549,13 +629,13 @@ export default function StudentDashboardPage() {
                   <Link
                     key={art.id}
                     href={`/student/articles/${art.id}`}
-                    className="group p-4 flex items-center gap-3.5 hover:bg-[#F5F7FA]/70 transition-colors"
+                    className="group p-4 flex items-center gap-3.5 hover:bg-[#F6F7F9] transition-colors"
                   >
                     <div
                       data-cursor-area="editorial"
                       data-cursor-theme="dark"
-                      data-cursor-label="BACA"
-                      className="w-16 h-12 rounded-lg overflow-hidden bg-[#081B32] shrink-0"
+                      data-cursor-label="LIHAT"
+                      className="w-16 h-12 rounded overflow-hidden bg-[#09132E] shrink-0"
                     >
                       <img
                         src={img.src}
@@ -565,13 +645,13 @@ export default function StudentDashboardPage() {
                       />
                     </div>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#0284C7]">
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#2949B8]">
                         {art.category || 'IMO SMCP'}
                       </p>
-                      <h3 className="text-xs sm:text-[13px] font-semibold text-[#081B32] group-hover:text-[#0284C7] transition-colors line-clamp-1">
+                      <h3 className="text-xs sm:text-[13px] font-semibold text-[#101D42] group-hover:text-[#2949B8] transition-colors line-clamp-1">
                         {art.title}
                       </h3>
-                      <p className="text-[11px] text-[#64748B] flex items-center gap-1 tabular-nums">
+                      <p className="text-[11px] text-[#8490A4] flex items-center gap-1 tabular-nums">
                         <Clock className="w-3 h-3" />
                         <span>{art.read_time_minutes || 5} menit baca</span>
                       </p>

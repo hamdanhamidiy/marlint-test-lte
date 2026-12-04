@@ -43,17 +43,17 @@ export default function LearningJourney({
   const nextMilestone = CEFR_JOURNEY_MILESTONES[activeIdx + 1] || null;
 
   return (
-    <div className={`space-y-4 ${compact ? '' : 'bg-white border border-[#E2E8F0] rounded-xl p-5 sm:p-6'}`}>
+    <div className={`space-y-4 ${compact ? '' : 'bg-white border border-[#DDE2EC] rounded-lg p-5 sm:p-6'}`}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#0284C7]">
-            Progres Jenjang CEFR Maritim
+          <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#2949B8]">
+            Voyage Milestones · CEFR
           </p>
           <div className="flex items-baseline gap-2.5 mt-0.5">
-            <span className="font-heading text-lg sm:text-xl font-bold text-[#081B32]">
+            <span className="font-heading text-lg sm:text-xl font-semibold text-[#101D42]">
               Level {activeMilestone.code}
             </span>
-            <span className="text-xs font-medium text-[#64748B]">
+            <span className="text-xs font-medium text-[#667085]">
               {activeMilestone.label}
               {totalPoints > 0 ? ` · ${totalPoints} XP` : ''}
             </span>
@@ -62,16 +62,16 @@ export default function LearningJourney({
 
         <div className="flex items-center gap-3">
           {nextMilestone && (
-            <span className="text-xs text-[#64748B]">
+            <span className="text-xs text-[#667085]">
               Target berikutnya:{' '}
-              <strong className="font-semibold text-[#081B32]">{nextMilestone.code}</strong>{' '}
+              <strong className="font-semibold text-[#101D42]">{nextMilestone.code}</strong>{' '}
               (Min. {nextMilestone.minScore}%)
             </span>
           )}
           {showCta && (
             <Link
               href="/student/level"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0284C7] hover:text-[#0369A1] transition-colors shrink-0"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#2949B8] hover:text-[#1E3A9A] transition-colors shrink-0"
             >
               <span>Detail Jenjang</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -80,17 +80,15 @@ export default function LearningJourney({
         </div>
       </div>
 
-      {/* Minimalist Nautical Route Track */}
+      {/* Minimalist Swiss Nautical Route Track */}
       <div className="relative pt-3 pb-1">
-        {/* Track Base Line */}
         <div
           aria-hidden="true"
-          className="absolute left-3 right-3 top-[22px] h-[2px] bg-[#E2E8F0]"
+          className="absolute left-3 right-3 top-[22px] h-[2px] bg-[#DDE2EC]"
         />
-        {/* Completed Nautical Course Line */}
         <div
           aria-hidden="true"
-          className="absolute left-3 top-[22px] h-[2px] bg-[#0284C7] transition-all duration-500"
+          className="absolute left-3 top-[22px] h-[2px] bg-[#2949B8] transition-all duration-500"
           style={{ width: `calc(${progressPercent}% - ${progressPercent > 0 ? '12px' : '0px'})` }}
         />
 
@@ -98,16 +96,19 @@ export default function LearningJourney({
           {CEFR_JOURNEY_MILESTONES.map((step, idx) => {
             const isPassed = idx < activeIdx;
             const isCurrent = idx === activeIdx;
+            const isTargetPass = step.code === 'B2' && !isCurrent && !isPassed;
 
             return (
               <li key={step.code} className="flex flex-col items-center text-center">
                 <div
                   className={`w-5 h-5 rounded-full flex items-center justify-center border-2 transition-all ${
                     isCurrent
-                      ? 'bg-[#0284C7] border-[#0284C7] ring-4 ring-[#EBF5FF]'
+                      ? 'bg-[#2949B8] border-[#2949B8] ring-4 ring-[#E8EDFC]'
                       : isPassed
-                      ? 'bg-[#081B32] border-[#081B32]'
-                      : 'bg-white border-slate-300'
+                      ? 'bg-[#101D42] border-[#101D42]'
+                      : isTargetPass
+                      ? 'bg-white border-[#D8B66B]'
+                      : 'bg-white border-[#CBD5E1]'
                   }`}
                 >
                   {(isCurrent || isPassed) && (
@@ -118,15 +119,15 @@ export default function LearningJourney({
                 <span
                   className={`mt-2 font-mono text-[11px] sm:text-xs tabular-nums ${
                     isCurrent
-                      ? 'font-bold text-[#0284C7]'
+                      ? 'font-bold text-[#2949B8]'
                       : isPassed
-                      ? 'font-semibold text-[#081B32]'
-                      : 'font-medium text-slate-400'
+                      ? 'font-semibold text-[#101D42]'
+                      : 'font-medium text-[#8490A4]'
                   }`}
                 >
                   {step.code}
                 </span>
-                <span className="hidden sm:block text-[10px] text-slate-400 mt-0.5 truncate max-w-full">
+                <span className="hidden sm:block text-[10px] text-[#8490A4] mt-0.5 truncate max-w-full">
                   {step.label}
                 </span>
               </li>

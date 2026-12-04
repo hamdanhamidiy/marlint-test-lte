@@ -51,7 +51,7 @@ export default function QrisPaymentDisplay({
           width: 280,
           margin: 1.5,
           color: {
-            dark: '#081B32',
+            dark: '#101D42',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',
@@ -95,10 +95,10 @@ export default function QrisPaymentDisplay({
       <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
         
         {/* Top QRIS Header Band */}
-        <div className="bg-[#081B32] px-5 py-3.5 text-white flex items-center justify-between">
+        <div className="bg-[#101D42] px-5 py-3.5 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="bg-white px-2 py-0.5 rounded flex items-center">
-              <span className="font-heading font-bold text-[#B91C1C] text-xs tracking-tight">QRIS</span>
+              <span className="font-heading font-bold text-[#C43C46] text-xs tracking-tight">QRIS</span>
             </div>
             <div>
               <span className="text-xs font-semibold text-white block leading-tight">
@@ -159,7 +159,7 @@ export default function QrisPaymentDisplay({
             
             {/* Center Marlins Brand Badge */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#0284C7] p-0.5">
+              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#2949B8] p-0.5">
                 MLT
               </div>
             </div>
@@ -195,7 +195,7 @@ export default function QrisPaymentDisplay({
               type="button"
               onClick={onPaymentSuccess}
               disabled={processing}
-              className="w-full py-3.5 px-6 rounded-lg font-semibold text-sm text-white bg-[#15803D] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+              className="w-full py-3.5 px-6 rounded-lg font-semibold text-sm text-white bg-[#16835B] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
             >
               {processing ? (
                 <>

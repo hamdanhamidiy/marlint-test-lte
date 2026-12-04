@@ -1,24 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import '@fontsource-variable/manrope';
+import { GeistSans } from 'geist/font/sans';
+import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { AuthProvider } from '@/lib/context/AuthContext';
 import { NotificationProvider } from '@/lib/context/NotificationContext';
 import CustomCursor from '@/components/ui/CustomCursor';
 import { ScrollProgressBar } from '@/components/ui/MotionPrimitives';
-
-const inter = Inter({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-inter',
-  display: 'swap',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['500', '600', '700', '800'],
-  variable: '--font-jakarta',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'Marlins Test — LTE Cruise Maritime English Assessment',
@@ -34,9 +22,9 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${inter.variable} ${plusJakarta.variable} scroll-smooth`}
+      className={`${GeistSans.variable} ${GeistMono.variable} scroll-smooth`}
     >
-      <body className="font-sans antialiased min-h-screen bg-[#F5F7FA] text-[#0F172A] selection:bg-[#0284C7] selection:text-white">
+      <body className="font-sans antialiased min-h-screen bg-[#F6F7F9] text-[#171C29] selection:bg-[#2949B8] selection:text-white">
         <AuthProvider>
           <NotificationProvider>
             <ScrollProgressBar />

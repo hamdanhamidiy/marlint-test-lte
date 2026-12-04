@@ -29,11 +29,11 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F5F7FA] text-[#0F172A]">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F7F9] text-[#171C29]">
         <div className="p-6 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-3.5 shadow-sm">
           <Logo size="md" showSubtitle={false} />
           <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="w-3.5 h-3.5 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin" />
+            <span className="w-3.5 h-3.5 border-2 border-[#2949B8] border-t-transparent rounded-full animate-spin" />
             <span>Memuat Portal Pengelolaan...</span>
           </div>
         </div>
@@ -50,13 +50,13 @@ export default function AdminLayout({
   const badgeText = isSuperAdminRole ? 'Super Admin' : isInstructorRole ? 'Instruktur' : 'Admin';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F5F7FA] text-[#0F172A] font-sans">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F7F9] text-[#171C29] font-sans">
       <header className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#081B32] transition-colors"
+            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#101D42] transition-colors"
             aria-label="Open Navigation Menu"
           >
             <Menu className="w-4 h-4" />
@@ -64,7 +64,7 @@ export default function AdminLayout({
           <Logo size="sm" showBadge={false} href="/admin/dashboard" />
         </div>
 
-        <span className="px-2.5 py-0.5 rounded-md bg-[#081B32] text-white text-[11px] font-semibold">
+        <span className="px-2.5 py-0.5 rounded-md bg-[#101D42] text-white text-[11px] font-semibold">
           {badgeText}
         </span>
       </header>

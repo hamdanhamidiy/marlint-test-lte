@@ -48,7 +48,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 1,
     created_at: new Date().toISOString(),
@@ -68,7 +68,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 2,
     created_at: new Date().toISOString(),
@@ -88,7 +88,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 3,
     created_at: new Date().toISOString(),
@@ -108,7 +108,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 4,
     created_at: new Date().toISOString(),
@@ -128,7 +128,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 5,
     created_at: new Date().toISOString(),
@@ -148,7 +148,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 6,
     created_at: new Date().toISOString(),
@@ -168,7 +168,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 7,
     created_at: new Date().toISOString(),
@@ -188,7 +188,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 8,
     created_at: new Date().toISOString(),
@@ -208,7 +208,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 9,
     created_at: new Date().toISOString(),
@@ -228,7 +228,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = [
     currency: 'IDR',
     question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
     icon_url: null,
-    color: '#0284C7',
+    color: '#2949B8',
     is_active: true,
     display_order: 10,
     created_at: new Date().toISOString(),
@@ -424,7 +424,7 @@ export default function AdminTestsPage() {
           price: formData.is_free ? 0 : Number(formData.price),
           currency: 'IDR',
           question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
-          color: '#0284C7',
+          color: '#2949B8',
           is_active: formData.is_active,
           display_order: Number(formData.test_number),
           created_at: new Date().toISOString(),
@@ -589,7 +589,7 @@ export default function AdminTestsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#0284C7] animate-pulse"></span>
+            <span className="w-2 h-2 rounded-full bg-[#2949B8] animate-pulse"></span>
             <span className="font-bold text-slate-900">Konfigurasi Standar STCW & SMCP</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500 font-medium">Official Test Packages</span>
@@ -630,7 +630,7 @@ export default function AdminTestsPage() {
           <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Paket Ujian</span>
           <div className="flex items-center justify-between">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono">{stats.total}</span>
-            <div className="w-9 h-9 rounded-2xl bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
               <Layers className="w-4 h-4" />
             </div>
           </div>
@@ -647,10 +647,10 @@ export default function AdminTestsPage() {
         </div>
 
         <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-[#0369A1] text-xs font-bold uppercase tracking-wider">Total Soal Terhubung</span>
+          <span className="text-[#1E3A9A] text-xs font-bold uppercase tracking-wider">Total Soal Terhubung</span>
           <div className="flex items-center justify-between">
             <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono">{stats.totalQuestions}</span>
-            <div className="w-9 h-9 rounded-2xl bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center shadow-2xs">
+            <div className="w-9 h-9 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
@@ -677,7 +677,7 @@ export default function AdminTestsPage() {
             placeholder="Cari nama paket atau nomor..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#0284C7] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#2949B8] transition-all"
           />
           {searchTerm && (
             <button
@@ -719,7 +719,7 @@ export default function AdminTestsPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] font-bold text-slate-800 outline-none focus:bg-white focus:border-[#0284C7] shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] font-bold text-slate-800 outline-none focus:bg-white focus:border-[#2949B8] shrink-0 cursor-pointer"
           >
             <option value="number-asc">Nomor Paket (1 - 10)</option>
             <option value="number-desc">Nomor Paket (10 - 1)</option>
@@ -732,7 +732,7 @@ export default function AdminTestsPage() {
       {/* Tests Listing Cards */}
       {loading ? (
         <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2">
-          <div className="w-8 h-8 rounded-full bg-[#EFF6FF] text-[#0284C7] flex items-center justify-center mx-auto animate-pulse">
+          <div className="w-8 h-8 rounded-full bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse">
             <FileCheck2 className="w-4 h-4" />
           </div>
           <p className="font-semibold text-slate-700">Memuat konfigurasi paket ujian dari database...</p>
@@ -743,7 +743,7 @@ export default function AdminTestsPage() {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#0284C7] text-white text-xs font-bold cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2949B8] text-white text-xs font-bold cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Paket Sekarang</span>
@@ -760,7 +760,7 @@ export default function AdminTestsPage() {
                 {/* Left: Package Info & Metadata */}
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3 py-0.5 rounded-full bg-[#EFF6FF] text-[#0369A1] font-black text-xs border border-[#BFDBFE] shadow-2xs">
+                    <span className="px-3 py-0.5 rounded-full bg-[#E8EDFC] text-[#1E3A9A] font-black text-xs border border-[#C7D4FA] shadow-2xs">
                       Paket #{test.test_number}
                     </span>
 
@@ -807,7 +807,7 @@ export default function AdminTestsPage() {
                     </span>
 
                     <span className="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200/70">
-                      <BookOpen className="w-3.5 h-3.5 text-[#0284C7]" />
+                      <BookOpen className="w-3.5 h-3.5 text-[#2949B8]" />
                       <span>{test.total_questions >= 60 ? test.total_questions : 60} Soal</span>
                     </span>
 
@@ -844,7 +844,7 @@ export default function AdminTestsPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenEdit(test)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-[#2949B8] hover:bg-[#1E3A9A] text-white shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>Edit Konfigurasi</span>
@@ -901,7 +901,7 @@ export default function AdminTestsPage() {
                     required
                     value={formData.test_number}
                     onChange={(e) => setFormData({ ...formData, test_number: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
 
@@ -913,7 +913,7 @@ export default function AdminTestsPage() {
                     placeholder="Contoh: Marlins Test 11 - Port & Cargo"
                     value={formData.test_name}
                     onChange={(e) => setFormData({ ...formData, test_name: e.target.value })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
               </div>
@@ -925,7 +925,7 @@ export default function AdminTestsPage() {
                   placeholder="Ringkasan cakupan materi dan kompetensi yang diuji..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#0284C7]"
+                  className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8]"
                 />
               </div>
 
@@ -939,7 +939,7 @@ export default function AdminTestsPage() {
                     required
                     value={formData.total_questions}
                     onChange={(e) => setFormData({ ...formData, total_questions: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
 
@@ -952,7 +952,7 @@ export default function AdminTestsPage() {
                     required
                     value={formData.passing_grade}
                     onChange={(e) => setFormData({ ...formData, passing_grade: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
 
@@ -961,7 +961,7 @@ export default function AdminTestsPage() {
                   <select
                     value={formData.difficulty_level}
                     onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   >
                     <option value="Foundation">Foundation</option>
                     <option value="Elementary">Elementary</option>
@@ -1007,7 +1007,7 @@ export default function AdminTestsPage() {
                       step={1000}
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                     />
                   </div>
                 ) : (
@@ -1016,7 +1016,7 @@ export default function AdminTestsPage() {
                     <select
                       value={formData.difficulty_level}
                       onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
-                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#0284C7]"
+                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                     >
                       <option value="Foundation">Foundation (Dasar)</option>
                       <option value="Elementary">Elementary</option>
@@ -1035,7 +1035,7 @@ export default function AdminTestsPage() {
                     type="checkbox"
                     checked={formData.is_active}
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                    className="w-4 h-4 rounded text-[#0284C7]"
+                    className="w-4 h-4 rounded text-[#2949B8]"
                   />
                   <span>Aktifkan Paket (Tersedia dan dapat dikerjakan siswa)</span>
                 </label>
@@ -1058,7 +1058,7 @@ export default function AdminTestsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-xs shadow-md shadow-sm cursor-pointer transition-all disabled:opacity-50"
+                  className="flex-1 py-2.5 rounded-full bg-[#2949B8] hover:bg-[#1E3A9A] text-white font-bold text-xs shadow-md shadow-sm cursor-pointer transition-all disabled:opacity-50"
                 >
                   {saving ? 'Menyimpan...' : modalMode === 'create' ? 'Buat Paket Ujian' : 'Simpan Konfigurasi'}
                 </button>

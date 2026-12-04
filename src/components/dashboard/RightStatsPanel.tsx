@@ -31,18 +31,18 @@ export default function RightStatsPanel({
   return (
     <>
       <div className="space-y-4 select-none font-sans">
-        <div className="bg-white rounded-xl p-5 border border-[#E2E8F0] space-y-4">
+        <div className="bg-white rounded-xl p-5 border border-[#DDE2EC] space-y-4">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2">
-              <MaritimeSafetyIcon size={17} className="text-[#0284C7]" />
-              <h3 className="font-heading text-sm font-semibold text-[#081B32]">
+              <MaritimeSafetyIcon size={17} className="text-[#2949B8]" />
+              <h3 className="font-heading text-sm font-semibold text-[#101D42]">
                 Ringkasan Kualifikasi
               </h3>
             </div>
             <button
               type="button"
               onClick={() => setIsStatusModalOpen(true)}
-              className="text-xs font-medium text-[#0284C7] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-[#2949B8] hover:underline inline-flex items-center gap-1 cursor-pointer"
             >
               <span>Rincian</span>
               <Info className="w-3 h-3" />
@@ -52,7 +52,7 @@ export default function RightStatsPanel({
           <div className="space-y-2.5 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-[#64748B]">Rata-rata Skor</span>
-              <span className="font-semibold text-[#081B32] tabular-nums">
+              <span className="font-semibold text-[#101D42] tabular-nums">
                 {hasResults ? `${scoreAverage}%` : '—'}
               </span>
             </div>
@@ -62,8 +62,8 @@ export default function RightStatsPanel({
                 className={`font-semibold tabular-nums ${
                   hasResults
                     ? isPassedStandard
-                      ? 'text-[#15803D]'
-                      : 'text-[#B45309]'
+                      ? 'text-[#16835B]'
+                      : 'text-[#A66D16]'
                     : 'text-[#64748B]'
                 }`}
               >
@@ -72,7 +72,7 @@ export default function RightStatsPanel({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-[#64748B]">Jenjang CEFR</span>
-              <span className="font-semibold text-[#081B32]">Level {levelCode}</span>
+              <span className="font-semibold text-[#101D42]">Level {levelCode}</span>
             </div>
           </div>
 
@@ -80,7 +80,7 @@ export default function RightStatsPanel({
             <button
               type="button"
               onClick={() => setIsStatusModalOpen(true)}
-              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs font-semibold transition-colors group cursor-pointer"
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs font-semibold transition-colors group cursor-pointer"
             >
               <span>Rincian Status Peserta</span>
               <ArrowRight className="w-3.5 h-3.5 text-blue-200 group-hover:translate-x-0.5 transition-transform" />
@@ -88,13 +88,13 @@ export default function RightStatsPanel({
 
             <Link
               href="/student/level"
-              className="w-full flex items-center justify-between px-3.5 py-2 rounded-lg border border-[#E2E8F0] hover:border-[#0284C7] bg-white transition-colors text-xs font-medium text-[#475569] hover:text-[#0284C7] group"
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-lg border border-[#DDE2EC] hover:border-[#2949B8] bg-white transition-colors text-xs font-medium text-[#475569] hover:text-[#2949B8] group"
             >
               <span className="flex items-center gap-2">
-                <CompetencyLevelIcon size={15} className="text-[#0284C7]" />
+                <CompetencyLevelIcon size={15} className="text-[#2949B8]" />
                 <span>Matriks Jenjang CEFR</span>
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#0284C7] group-hover:translate-x-0.5 transition-all" />
+              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#2949B8] group-hover:translate-x-0.5 transition-all" />
             </Link>
           </div>
         </div>

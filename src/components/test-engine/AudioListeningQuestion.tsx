@@ -182,9 +182,9 @@ export default function AudioListeningQuestion({
             disabled={remainingPlays <= 0 && !isPlaying}
             className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
               isPlaying
-                ? 'bg-[#0284C7] text-white ring-2 ring-[#0284C7]/25'
+                ? 'bg-[#2949B8] text-white ring-2 ring-[#2949B8]/25'
                 : remainingPlays > 0
-                ? 'bg-[#081B32] text-white hover:bg-[#102A43]'
+                ? 'bg-[#101D42] text-white hover:bg-[#102A43]'
                 : 'bg-slate-200 text-slate-400 cursor-not-allowed'
             }`}
             title={isPlaying ? 'Jeda Audio' : 'Putar Rekaman Audio'}
@@ -199,15 +199,15 @@ export default function AudioListeningQuestion({
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[#0284C7] shrink-0" />
+                <Radio className="w-3.5 h-3.5 text-[#2949B8] shrink-0" />
                 <span>{isPlaying ? 'Memutar Audio Maritim...' : 'Audio Soal Listening & SMCP'}</span>
               </span>
               {isPlaying && (
                 <div className="flex items-center gap-0.5 h-3">
-                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
-                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
-                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
-                  <span className="w-1 bg-[#0284C7] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
+                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
+                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
+                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
+                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
                 </div>
               )}
             </div>
@@ -226,7 +226,7 @@ export default function AudioListeningQuestion({
           <span
             className={`text-xs font-bold px-3 py-1 rounded-xl border ${
               remainingPlays > 0
-                ? 'bg-[#EFF6FF] text-[#0284C7] border-[#BFDBFE]'
+                ? 'bg-[#E8EDFC] text-[#2949B8] border-[#C7D4FA]'
                 : 'bg-slate-100 text-slate-500 border-slate-200'
             }`}
           >
@@ -270,8 +270,8 @@ export default function AudioListeningQuestion({
             onClick={() => setVoiceAccent('gb')}
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
               voiceAccent === 'gb'
-                ? 'bg-[#081B32] text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#081B32]'
+                ? 'bg-[#101D42] text-white'
+                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#101D42]'
             }`}
           >
             EN-GB (IMO)
@@ -281,8 +281,8 @@ export default function AudioListeningQuestion({
             onClick={() => setVoiceAccent('us')}
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
               voiceAccent === 'us'
-                ? 'bg-[#081B32] text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#081B32]'
+                ? 'bg-[#101D42] text-white'
+                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#101D42]'
             }`}
           >
             EN-US (Int&apos;l)

@@ -226,7 +226,7 @@ export default function StudentProfilePage() {
           <button
             type="button"
             onClick={() => signOut()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#B91C1C] bg-white hover:bg-rose-50 border border-[#E2E8F0] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-[#C43C46] bg-white hover:bg-rose-50 border border-[#DDE2EC] transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Keluar Akun</span>
@@ -235,12 +235,12 @@ export default function StudentProfilePage() {
       />
 
       {/* Profile Identity Strip */}
-      <div className="bg-white rounded-xl p-5 sm:p-6 border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-[#DDE2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           <div className="relative group shrink-0 w-16 h-16">
-            <div className="w-16 h-16 rounded-xl bg-[#081B32] text-white flex items-center justify-center font-heading text-lg font-bold overflow-hidden relative border border-[#E2E8F0]">
+            <div className="w-16 h-16 rounded-xl bg-[#101D42] text-white flex items-center justify-center font-heading text-lg font-bold overflow-hidden relative border border-[#DDE2EC]">
               {uploadingPhoto ? (
-                <div className="absolute inset-0 bg-[#081B32]/70 flex items-center justify-center z-10">
+                <div className="absolute inset-0 bg-[#101D42]/70 flex items-center justify-center z-10">
                   <Loader2 className="w-4 h-4 animate-spin text-white" />
                 </div>
               ) : profile?.photo_url ? (
@@ -257,7 +257,7 @@ export default function StudentProfilePage() {
                 type="button"
                 onClick={handleSelectPhoto}
                 disabled={uploadingPhoto}
-                className="absolute inset-0 bg-[#081B32]/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white cursor-pointer"
+                className="absolute inset-0 bg-[#101D42]/65 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white cursor-pointer"
                 title="Ganti Foto Profil"
                 aria-label="Ganti Foto Profil"
               >
@@ -268,10 +268,10 @@ export default function StudentProfilePage() {
 
           <div className="min-w-0 space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="font-heading text-base font-bold text-[#081B32] truncate">
+              <h2 className="font-heading text-base font-bold text-[#101D42] truncate">
                 {displayName}
               </h2>
-              <span className="px-2 py-0.5 rounded bg-[#EBF5FF] text-[#0284C7] text-[10px] font-semibold">
+              <span className="px-2 py-0.5 rounded bg-[#E8EDFC] text-[#2949B8] text-[10px] font-semibold">
                 {profile?.role === 'super_admin'
                   ? 'Super Admin'
                   : profile?.role === 'instructor'
@@ -280,7 +280,7 @@ export default function StudentProfilePage() {
               </span>
             </div>
             <p className="text-xs text-[#64748B] truncate">{profile?.email}</p>
-            <p className="text-[11px] font-medium text-[#081B32]">
+            <p className="text-[11px] font-medium text-[#101D42]">
               Jenjang CEFR {profile?.level_code || 'A1'} · {profile?.total_points ?? 0} XP
             </p>
           </div>
@@ -291,7 +291,7 @@ export default function StudentProfilePage() {
             type="button"
             onClick={handleSelectPhoto}
             disabled={uploadingPhoto}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F5F7FA] hover:bg-[#EBF5FF] border border-[#E2E8F0] text-xs font-semibold text-[#081B32] hover:text-[#0284C7] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#F6F7F9] hover:bg-[#E8EDFC] border border-[#DDE2EC] text-xs font-semibold text-[#101D42] hover:text-[#2949B8] transition-colors cursor-pointer"
           >
             <Camera className="w-3.5 h-3.5" />
             <span>Ubah Foto</span>
@@ -302,7 +302,7 @@ export default function StudentProfilePage() {
               type="button"
               onClick={handleRemovePhoto}
               disabled={uploadingPhoto}
-              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white hover:bg-rose-50 border border-[#E2E8F0] text-xs font-medium text-[#B91C1C] transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-lg bg-white hover:bg-rose-50 border border-[#DDE2EC] text-xs font-medium text-[#C43C46] transition-colors cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Hapus</span>
@@ -312,23 +312,23 @@ export default function StudentProfilePage() {
       </div>
 
       {photoSuccess && (
-        <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#15803D] text-xs flex items-center gap-2 font-medium">
+        <div className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#16835B] text-xs flex items-center gap-2 font-medium">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{photoSuccess}</span>
         </div>
       )}
 
       {photoError && (
-        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-[#B91C1C] text-xs flex items-center gap-2 font-medium">
+        <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-[#C43C46] text-xs flex items-center gap-2 font-medium">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{photoError}</span>
         </div>
       )}
 
       {/* Profile Form */}
-      <div className="bg-white p-6 rounded-xl border border-[#E2E8F0] space-y-5">
+      <div className="bg-white p-6 rounded-xl border border-[#DDE2EC] space-y-5">
         <div className="border-b border-slate-100 pb-3.5">
-          <h2 className="font-heading text-base font-bold text-[#081B32]">
+          <h2 className="font-heading text-base font-bold text-[#101D42]">
             Informasi Data Diri
           </h2>
           <p className="text-xs text-[#64748B] mt-0.5">
@@ -339,7 +339,7 @@ export default function StudentProfilePage() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#081B32]">
+              <label className="block text-xs font-semibold text-[#101D42]">
                 Nama Lengkap (Sesuai KTP/Paspor)
               </label>
               <div className="relative">
@@ -350,13 +350,13 @@ export default function StudentProfilePage() {
                   onChange={(e) => setFullName(e.target.value)}
                   required
                   placeholder="Nama Lengkap"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#081B32]">
+              <label className="block text-xs font-semibold text-[#101D42]">
                 Alamat Email Login
               </label>
               <div className="relative">
@@ -365,13 +365,13 @@ export default function StudentProfilePage() {
                   type="email"
                   value={profile?.email || ''}
                   disabled
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-slate-100 border border-[#E2E8F0] text-xs sm:text-[13px] text-slate-500 cursor-not-allowed"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-slate-100 border border-[#DDE2EC] text-xs sm:text-[13px] text-slate-500 cursor-not-allowed"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#081B32]">
+              <label className="block text-xs font-semibold text-[#101D42]">
                 Departemen &amp; Posisi Kerja
               </label>
               <div className="relative">
@@ -381,13 +381,13 @@ export default function StudentProfilePage() {
                   placeholder="Contoh: F&B Service, Housekeeping, Culinary"
                   value={jobTitle}
                   onChange={(e) => setJobTitle(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-xs font-semibold text-[#081B32]">
+              <label className="block text-xs font-semibold text-[#101D42]">
                 Nomor WhatsApp / HP
               </label>
               <div className="relative">
@@ -397,13 +397,13 @@ export default function StudentProfilePage() {
                   placeholder="Contoh: 081234567890"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5 sm:col-span-2">
-              <label className="block text-xs font-semibold text-[#081B32]">
+              <label className="block text-xs font-semibold text-[#101D42]">
                 Tanggal Lahir (Opsional)
               </label>
               <div className="relative">
@@ -412,14 +412,14 @@ export default function StudentProfilePage() {
                   type="date"
                   value={dateOfBirth}
                   onChange={(e) => setDateOfBirth(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] text-xs sm:text-[13px] text-[#0F172A] focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 transition-all"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
                 />
               </div>
             </div>
           </div>
 
           {saveSuccess && (
-            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[#15803D] text-xs flex items-center gap-2 font-medium">
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-[#16835B] text-xs flex items-center gap-2 font-medium">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>Data profil berhasil disimpan.</span>
             </div>
@@ -429,7 +429,7 @@ export default function StudentProfilePage() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors disabled:opacity-50 cursor-pointer"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors disabled:opacity-50 cursor-pointer"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Menyimpan...' : 'Simpan Perubahan'}</span>

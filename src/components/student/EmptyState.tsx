@@ -29,15 +29,15 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`bg-white border border-[#E2E8F0] rounded-xl text-center flex flex-col items-center justify-center ${
-        compact ? 'px-6 py-9' : 'px-6 py-12 sm:py-14'
+      className={`bg-white border border-[#DDE2EC] rounded-lg text-center flex flex-col items-center justify-center ${
+        compact ? 'px-6 py-8' : 'px-6 py-12'
       }`}
     >
       {illustration && <div className="mb-4">{illustration}</div>}
-      <h2 className="font-heading text-base sm:text-lg font-semibold text-[#081B32] tracking-tight">
+      <h2 className="font-heading text-base sm:text-lg font-semibold text-[#101D42] tracking-tight">
         {title}
       </h2>
-      <p className="text-xs sm:text-sm text-[#64748B] max-w-md mx-auto mt-1.5 leading-relaxed">
+      <p className="text-xs sm:text-sm text-[#667085] max-w-md mx-auto mt-1.5 leading-relaxed">
         {description}
       </p>
 
@@ -46,7 +46,7 @@ export default function EmptyState({
           {actionLabel && actionHref && (
             <Link
               href={actionHref}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-[13px] font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs sm:text-[13px] font-semibold transition-colors"
             >
               <span>{actionLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -56,7 +56,7 @@ export default function EmptyState({
             <button
               type="button"
               onClick={onAction}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0284C7] hover:bg-[#0369A1] text-white text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
             >
               <span>{actionLabel}</span>
             </button>
@@ -64,7 +64,7 @@ export default function EmptyState({
           {secondaryLabel && secondaryHref && (
             <Link
               href={secondaryHref}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-slate-50 text-[#081B32] border border-[#E2E8F0] text-xs sm:text-[13px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-[#F6F7F9] text-[#101D42] border border-[#DDE2EC] text-xs sm:text-[13px] font-medium transition-colors"
             >
               <span>{secondaryLabel}</span>
             </Link>

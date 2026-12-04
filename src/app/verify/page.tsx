@@ -112,13 +112,13 @@ function VerificationContent() {
       {/* Header */}
       <div className="space-y-3 pb-7 border-b border-slate-200">
         <Reveal>
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#0284C7]">
+          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#2949B8]">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>Official Public Certificate Verification</span>
           </div>
         </Reveal>
 
-        <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#081B32] tracking-[-0.025em]">
+        <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#101D42] tracking-[-0.025em]">
           <RevealText>Verifikasi Keaslian Sertifikat Marlins</RevealText>
         </h1>
         <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
@@ -142,7 +142,7 @@ function VerificationContent() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   required
-                  className="w-full pl-11 pr-4 py-3 rounded-lg bg-[#F8FAFC] border border-slate-200 font-mono text-xs sm:text-sm text-[#081B32] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 uppercase tracking-wider transition-all"
+                  className="w-full pl-11 pr-4 py-3 rounded-lg bg-[#F8FAFC] border border-slate-200 font-mono text-xs sm:text-sm text-[#101D42] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 uppercase tracking-wider transition-all"
                 />
               </div>
 
@@ -150,7 +150,7 @@ function VerificationContent() {
                 type="submit"
                 disabled={loading || !code.trim()}
                 data-cursor-label="VERIFY"
-                className="px-7 py-3 rounded-lg font-semibold text-xs sm:text-sm text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shrink-0"
+                className="px-7 py-3 rounded-lg font-semibold text-xs sm:text-sm text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shrink-0"
               >
                 {loading ? (
                   <>
@@ -173,7 +173,7 @@ function VerificationContent() {
                 <button
                   type="button"
                   onClick={() => handleQuickSample('MARLINS-1-892144')}
-                  className="font-mono text-[#0284C7] hover:underline font-medium"
+                  className="font-mono text-[#2949B8] hover:underline font-medium"
                 >
                   MARLINS-1-892144
                 </button>
@@ -190,7 +190,7 @@ function VerificationContent() {
             <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-[0_16px_40px_-20px_rgba(10,26,54,0.18)]">
               <div
                 data-cursor-theme="dark"
-                className="bg-[#081B32] p-6 sm:p-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="bg-[#101D42] p-6 sm:p-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-start sm:items-center gap-4">
                   <div className="w-11 h-11 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
@@ -223,9 +223,9 @@ function VerificationContent() {
                     <Link
                       href={`/student/certificates/${result.id}`}
                       target="_blank"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#081B32] hover:bg-blue-50 text-xs font-semibold transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#101D42] hover:bg-blue-50 text-xs font-semibold transition-colors"
                     >
-                      <ExternalLink className="w-3.5 h-3.5 text-[#0284C7]" />
+                      <ExternalLink className="w-3.5 h-3.5 text-[#2949B8]" />
                       <span>Lembar Asli</span>
                     </Link>
                   )}
@@ -236,7 +236,7 @@ function VerificationContent() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-lg overflow-hidden">
                   <div className="p-4 bg-white space-y-1">
                     <span className="text-[11px] font-medium text-slate-500 block">Nama Kandidat</span>
-                    <p className="font-heading font-semibold text-[#081B32] text-sm sm:text-base">
+                    <p className="font-heading font-semibold text-[#101D42] text-sm sm:text-base">
                       {result.student_name || 'Budi Santoso'}
                     </p>
                     <p className="text-xs text-slate-500 truncate">
@@ -246,7 +246,7 @@ function VerificationContent() {
 
                   <div className="p-4 bg-white space-y-1">
                     <span className="text-[11px] font-medium text-slate-500 block">Paket Ujian</span>
-                    <p className="font-heading font-semibold text-[#081B32] text-sm">
+                    <p className="font-heading font-semibold text-[#101D42] text-sm">
                       {result.test_name}
                     </p>
                     <p className="text-xs text-slate-500">Test #{result.test_number || 1}</p>
@@ -265,7 +265,7 @@ function VerificationContent() {
                   <div className="p-4 bg-white space-y-1">
                     <span className="text-[11px] font-medium text-slate-500 block">Nomor Sertifikat</span>
                     <p
-                      className="font-mono font-semibold text-[#081B32] text-xs sm:text-sm truncate"
+                      className="font-mono font-semibold text-[#101D42] text-xs sm:text-sm truncate"
                       title={result.certificate_number}
                     >
                       {result.certificate_number}
@@ -279,7 +279,7 @@ function VerificationContent() {
                 {result.category_scores && Object.keys(result.category_scores).length > 0 && (
                   <div className="space-y-3.5 pt-2">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                      <h4 className="font-heading font-semibold text-[#081B32] text-sm">
+                      <h4 className="font-heading font-semibold text-[#101D42] text-sm">
                         Analisis Penguasaan 6 Kompetensi Maritim
                       </h4>
                       <span className="text-xs font-medium text-slate-500">IMO STCW A-II/1</span>
@@ -312,7 +312,7 @@ function VerificationContent() {
                           >
                             <div className="flex items-center justify-between text-xs">
                               <span className="text-slate-700 font-medium">{catLabel}</span>
-                              <span className="font-semibold text-[#081B32] tabular-nums">{pct}%</span>
+                              <span className="font-semibold text-[#101D42] tabular-nums">{pct}%</span>
                             </div>
                             <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
                               <div
@@ -320,7 +320,7 @@ function VerificationContent() {
                                   pct >= 80
                                     ? 'bg-emerald-600'
                                     : pct >= 65
-                                    ? 'bg-[#0284C7]'
+                                    ? 'bg-[#2949B8]'
                                     : 'bg-amber-500'
                                 }`}
                                 style={{ width: `${pct}%` }}
@@ -338,7 +338,7 @@ function VerificationContent() {
                     <Calendar className="w-3.5 h-3.5 text-slate-400" />
                     <span>
                       Tanggal Penerbitan:{' '}
-                      <strong className="text-[#081B32]">
+                      <strong className="text-[#101D42]">
                         {formatDateIndo(
                           result.issued_at || result.completion_date || new Date().toISOString()
                         )}
@@ -349,7 +349,7 @@ function VerificationContent() {
                     <Building2 className="w-3.5 h-3.5 text-slate-400" />
                     <span>
                       Lembaga Penguji:{' '}
-                      <strong className="text-[#081B32]">
+                      <strong className="text-[#101D42]">
                         Marlins Testing &amp; Assessment Board
                       </strong>
                     </span>
@@ -363,23 +363,23 @@ function VerificationContent() {
                 <XCircle className="w-6 h-6" />
               </div>
               <div className="space-y-1.5">
-                <h3 className="font-heading text-lg font-bold text-[#081B32]">
+                <h3 className="font-heading text-lg font-bold text-[#101D42]">
                   Sertifikat Tidak Ditemukan
                 </h3>
                 <p className="text-xs text-slate-600 leading-relaxed">
                   Kode verifikasi atau nomor sertifikat{' '}
-                  <strong className="font-mono text-[#081B32]">&quot;{code.toUpperCase()}&quot;</strong>{' '}
+                  <strong className="font-mono text-[#101D42]">&quot;{code.toUpperCase()}&quot;</strong>{' '}
                   tidak terdaftar dalam database kami atau telah dinyatakan tidak berlaku.
                 </p>
               </div>
               <div className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-slate-600 text-left space-y-1.5">
-                <span className="font-semibold text-[#081B32] block">Saran Pemeriksaan:</span>
+                <span className="font-semibold text-[#101D42] block">Saran Pemeriksaan:</span>
                 <ul className="list-disc pl-4 space-y-1">
                   <li>Pastikan tidak ada salah ketik pada nomor registrasi atau kode QR.</li>
                   <li>
                     Periksa format standar:{' '}
-                    <code className="font-mono font-semibold text-[#081B32]">MARLINS-X-XXXXXX</code>{' '}
-                    atau <code className="font-mono font-semibold text-[#081B32]">VER-XXXXXXXX</code>.
+                    <code className="font-mono font-semibold text-[#101D42]">MARLINS-X-XXXXXX</code>{' '}
+                    atau <code className="font-mono font-semibold text-[#101D42]">VER-XXXXXXXX</code>.
                   </li>
                   <li>
                     Jika Anda meyakini ini kekeliruan, hubungi lembaga maritim penerbit sertifikat.
@@ -396,13 +396,13 @@ function VerificationContent() {
 
 export default function CertificateVerificationPage() {
   return (
-    <div className="min-h-screen bg-[#F6F8FB] text-[#0F172A] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#F6F7F9] text-[#171C29] flex flex-col font-sans">
       <PublicNavbar />
 
       <Suspense
         fallback={
           <div className="flex-1 flex items-center justify-center p-12">
-            <div className="w-6 h-6 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin" />
+            <div className="w-6 h-6 border-2 border-[#2949B8] border-t-transparent rounded-full animate-spin" />
           </div>
         }
       >

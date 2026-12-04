@@ -7,7 +7,7 @@ import { CheckCircle2, AlertCircle, ArrowRight, ShieldCheck } from 'lucide-react
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications } from '@/lib/context/NotificationContext';
 import { PageHeader } from '@/components/student';
-import { AccessTokenIcon } from '@/components/icons/maritime';
+import { AccessPassIllustrationSVG } from '@/components/art/MaritimeArt';
 
 function RedeemContent() {
   const searchParams = useSearchParams();
@@ -93,26 +93,24 @@ function RedeemContent() {
         description="Masukkan kode token atau voucher resmi dari LTE Cruise untuk membuka akses paket ujian Marlins."
       />
 
-      <div className="bg-white p-6 sm:p-8 rounded-xl border border-[#E2E8F0] space-y-6">
-        <div className="flex items-center gap-3 pb-5 border-b border-slate-100">
-          <div className="w-10 h-10 rounded-lg bg-[#EBF5FF] text-[#0284C7] flex items-center justify-center shrink-0">
-            <AccessTokenIcon size={20} />
-          </div>
+      <div className="bg-white p-6 sm:p-8 rounded-lg border border-[#DDE2EC] space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#DDE2EC]/80">
           <div>
-            <h2 className="font-heading text-base font-bold text-[#081B32]">
+            <h2 className="font-heading text-base font-semibold text-[#101D42]">
               Kode Token Lisensi
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-[#667085] mt-1">
               Token akan otomatis membuka hak akses paket terkait pada akun Anda.
             </p>
           </div>
+          <AccessPassIllustrationSVG className="w-28 h-16 shrink-0" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
             <label
               htmlFor="token-code-input"
-              className="block text-xs font-semibold text-[#081B32]"
+              className="block text-xs font-semibold text-[#101D42]"
             >
               Masukkan Kode Token
             </label>
@@ -123,7 +121,7 @@ function RedeemContent() {
               value={tokenCode}
               onChange={(e) => setTokenCode(e.target.value.toUpperCase())}
               required
-              className="w-full px-4 py-3 rounded-lg bg-[#F5F7FA] border border-[#E2E8F0] font-mono font-semibold text-sm sm:text-base text-[#081B32] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 uppercase tracking-widest transition-all"
+              className="w-full px-4 py-3 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC] font-mono font-semibold text-sm sm:text-base text-[#101D42] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 uppercase tracking-widest transition-all"
             />
           </div>
 
@@ -138,7 +136,7 @@ function RedeemContent() {
                   key={st.code}
                   type="button"
                   onClick={() => setTokenCode(st.code)}
-                  className="px-3 py-1.5 rounded-lg bg-[#F5F7FA] hover:bg-[#EBF5FF] border border-[#E2E8F0] hover:border-[#0284C7]/40 text-xs font-mono font-semibold text-[#081B32] hover:text-[#0284C7] transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#F6F7F9] hover:bg-[#E8EDFC] border border-[#DDE2EC] hover:border-[#2949B8]/40 text-xs font-mono font-semibold text-[#101D42] hover:text-[#2949B8] transition-colors cursor-pointer"
                   title={`Isi kode ${st.label}`}
                 >
                   {st.code}
@@ -149,14 +147,14 @@ function RedeemContent() {
 
           {status.type === 'success' && (
             <div className="p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-2">
-              <div className="flex items-center gap-2 font-semibold text-[#15803D]">
+              <div className="flex items-center gap-2 font-semibold text-[#16835B]">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>Aktivasi berhasil</span>
               </div>
               <p className="text-emerald-800 leading-relaxed">{status.message}</p>
               <Link
                 href="/student/tests"
-                className="inline-flex items-center gap-1 font-semibold text-[#15803D] hover:underline pt-1"
+                className="inline-flex items-center gap-1 font-semibold text-[#16835B] hover:underline pt-1"
               >
                 <span>Buka Paket Ujian</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -165,7 +163,7 @@ function RedeemContent() {
           )}
 
           {status.type === 'error' && (
-            <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-[#B91C1C] text-xs flex items-center gap-2.5 font-medium">
+            <div className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-[#C43C46] text-xs flex items-center gap-2.5 font-medium">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{status.message}</span>
             </div>
@@ -174,7 +172,7 @@ function RedeemContent() {
           <button
             type="submit"
             disabled={loading || !tokenCode.trim()}
-            className="w-full py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors disabled:opacity-45 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors disabled:opacity-45 flex items-center justify-center gap-2 cursor-pointer"
           >
             {loading ? (
               <>
@@ -191,7 +189,7 @@ function RedeemContent() {
         </form>
 
         <div className="pt-4 border-t border-slate-100 flex items-center gap-2 text-xs text-[#64748B]">
-          <ShieldCheck className="w-4 h-4 text-[#15803D] shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-[#16835B] shrink-0" />
           <span>Akses paket ujian aktif langsung pada akun Anda setelah token terverifikasi.</span>
         </div>
       </div>

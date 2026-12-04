@@ -71,11 +71,11 @@ export default function Logo({
         <div className="flex items-center gap-1.5 leading-none whitespace-nowrap">
           <span
             className={`font-heading font-bold tracking-[-0.025em] whitespace-nowrap ${
-              variant === 'light' ? 'text-white' : 'text-[#081B32]'
+              variant === 'light' ? 'text-white' : 'text-[#101D42]'
             } ${sizeClasses.text}`}
           >
             Marlins
-            <span className={variant === 'light' ? 'text-[#38BDF8]' : 'text-[#0284C7]'}>
+            <span className={variant === 'light' ? 'text-[#D8B66B]' : 'text-[#2949B8]'}>
               Test
             </span>
           </span>
@@ -85,7 +85,7 @@ export default function Logo({
               className={`font-semibold uppercase tracking-wider rounded border shrink-0 ${sizeClasses.badge} ${
                 variant === 'light'
                   ? 'bg-white/10 text-blue-100 border-white/20'
-                  : 'bg-[#EFF6FF] text-[#0284C7] border-[#BFDBFE]'
+                  : 'bg-[#E8EDFC] text-[#2949B8] border-[#C7D4FA]'
               }`}
             >
               {badgeText}

@@ -61,7 +61,7 @@ export default function LoginPage() {
       >
         <div aria-hidden="true" className="absolute inset-0">
           <img
-            src="/images/cruise-deck.jpg"
+            src="/images/assessments/v4/test-01.jpg"
             alt=""
             className="w-full h-full object-cover opacity-20"
           />

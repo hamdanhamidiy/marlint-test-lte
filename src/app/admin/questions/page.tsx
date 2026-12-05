@@ -359,16 +359,16 @@ export default function AdminQuestionsPage() {
   return (
     <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
       {/* Top Header & Add Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DDE2EC]">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EDFC] border border-[#C7D4FA] text-xs font-semibold text-[#2949B8] shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-[#2949B8] animate-pulse shrink-0"></span>
             <span className="font-bold text-[#1E3A9A]">Bank Soal Standar IMO STCW & SMCP</span>
-            <span className="text-sky-300">•</span>
+            <span className="text-[#9EB3F5]">•</span>
             <span className="text-slate-500 font-medium">Evaluation Repository</span>
           </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight leading-tight">
             Kelola Bank Soal Maritim
           </h1>
 
@@ -412,7 +412,7 @@ export default function AdminQuestionsPage() {
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               selectedTestNum === tab.val
                 ? 'bg-[#2949B8] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-[#2949B8] border border-slate-200/90 hover:bg-[#E8EDFC]/40'
+                : 'bg-white text-slate-600 hover:text-[#2949B8] border border-[#DDE2EC] hover:bg-[#E8EDFC]/40'
             }`}
           >
             <span>{tab.label}</span>
@@ -426,7 +426,7 @@ export default function AdminQuestionsPage() {
       </div>
 
       {/* Modern Clean Filter Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/80 shadow-xs space-y-3.5">
+      <div className="bg-white p-4 sm:p-5 rounded-xl border border-[#DDE2EC] shadow-xs space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-center">
           {/* Search Input */}
           <div className="relative lg:col-span-6">
@@ -436,7 +436,7 @@ export default function AdminQuestionsPage() {
               placeholder="Cari kata kunci soal, kunci jawaban, atau opsi..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs sm:text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 font-medium transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-[#DDE2EC] text-xs sm:text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] font-medium transition-all"
             />
           </div>
 
@@ -445,7 +445,7 @@ export default function AdminQuestionsPage() {
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs sm:text-[13px] text-slate-800 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 transition-all cursor-pointer"
+              className="w-full px-4 py-2.5 rounded-full bg-slate-50/80 border border-[#DDE2EC] text-xs sm:text-[13px] text-slate-800 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] transition-all cursor-pointer"
             >
               <option value="all">Semua Kategori</option>
               <option value="grammar">Grammar</option>
@@ -462,7 +462,7 @@ export default function AdminQuestionsPage() {
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs sm:text-[13px] text-slate-800 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 transition-all cursor-pointer"
+              className="w-full px-4 py-2.5 rounded-full bg-slate-50/80 border border-[#DDE2EC] text-xs sm:text-[13px] text-slate-800 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] transition-all cursor-pointer"
             >
               <option value="all">Semua Tipe Soal</option>
               <option value="multiple_choice">Multiple Choice</option>
@@ -500,15 +500,15 @@ export default function AdminQuestionsPage() {
 
       {/* Questions Cards List */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200/80 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse border border-[#C7D4FA]">
+        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-400 text-xs shadow-2xs space-y-2.5">
+          <div className="w-10 h-10 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse border border-[#C7D4FA]">
             <HelpCircle className="w-5 h-5" />
           </div>
           <p className="font-bold text-slate-700">Memuat bank soal dari database Supabase...</p>
         </div>
       ) : questions.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200/80 rounded-xl text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA]">
+        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
+          <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA]">
             <FileQuestion className="w-6 h-6" />
           </div>
           <div className="space-y-1">
@@ -530,13 +530,13 @@ export default function AdminQuestionsPage() {
                 className={`bg-white p-5 sm:p-6 rounded-xl border transition-all duration-200 ease-out hover:border-[#2949B8]/50 hover:shadow-md group ${
                   q.is_active === false
                     ? 'border-slate-200 bg-slate-50/70 opacity-60'
-                    : 'border-slate-200/80 shadow-xs'
+                    : 'border-[#DDE2EC] shadow-xs'
                 }`}
               >
                 {/* Header Row: Number + Badges + Actions Toolbar */}
                 <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="w-7 h-7 rounded-xl bg-[#E8EDFC] text-[#2949B8] text-xs font-black flex items-center justify-center shrink-0 border border-[#C7D4FA]">
+                    <span className="w-7 h-7 rounded-xl bg-[#E8EDFC] text-[#2949B8] text-xs font-bold flex items-center justify-center shrink-0 border border-[#C7D4FA]">
                       {questionNumber}
                     </span>
 
@@ -557,7 +557,7 @@ export default function AdminQuestionsPage() {
                     </span>
 
                     {q.audio_url && (
-                      <span className="flex items-center gap-1 text-xs text-sky-700 font-bold bg-[#E8EDFC] px-2.5 py-1 rounded-full border border-[#C7D4FA]">
+                      <span className="flex items-center gap-1 text-xs text-[#2949B8] font-bold bg-[#E8EDFC] px-2.5 py-1 rounded-full border border-[#C7D4FA]">
                         <Headphones className="w-3.5 h-3.5 text-[#2949B8]" /> Audio
                       </span>
                     )}
@@ -648,7 +648,7 @@ export default function AdminQuestionsPage() {
               type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="p-2.5 rounded-full border border-slate-200/90 bg-white text-slate-700 hover:bg-[#E8EDFC] hover:text-[#2949B8] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-2xs cursor-pointer"
+              className="p-2.5 rounded-full border border-[#DDE2EC] bg-white text-slate-700 hover:bg-[#E8EDFC] hover:text-[#2949B8] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-2xs cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -659,7 +659,7 @@ export default function AdminQuestionsPage() {
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="p-2.5 rounded-full border border-slate-200/90 bg-white text-slate-700 hover:bg-[#E8EDFC] hover:text-[#2949B8] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-2xs cursor-pointer"
+              className="p-2.5 rounded-full border border-[#DDE2EC] bg-white text-slate-700 hover:bg-[#E8EDFC] hover:text-[#2949B8] disabled:opacity-40 disabled:pointer-events-none transition-all shadow-2xs cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -670,8 +670,8 @@ export default function AdminQuestionsPage() {
       {/* Modal: Delete Confirmation */}
       {deleteConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-2xl border border-slate-200/90 space-y-4 shadow-2xl text-center">
-            <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
+          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-lg border border-[#DDE2EC] space-y-4 shadow-2xl text-center">
+            <div className="w-14 h-14 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1">
@@ -706,10 +706,10 @@ export default function AdminQuestionsPage() {
       {/* Modal: Create / Edit Question */}
       {modalMode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-lg border border-slate-200 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-extrabold text-[#2949B8] uppercase tracking-wider block">
+                <span className="text-[10px] font-semibold text-[#2949B8] uppercase tracking-wider block">
                   {modalMode === 'create' ? 'Modul Soal Baru' : 'Perbarui Soal'}
                 </span>
                 <h3 className="font-heading text-lg font-bold text-slate-950">
@@ -732,7 +732,7 @@ export default function AdminQuestionsPage() {
                   <select
                     value={formData.marlint_test_number}
                     onChange={(e) => setFormData({ ...formData, marlint_test_number: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   >
                     <option value={1}>Marlins Test 1</option>
                     <option value={2}>Marlins Test 2</option>
@@ -752,7 +752,7 @@ export default function AdminQuestionsPage() {
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as QuestionCategory })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   >
                     <option value="grammar">Grammar</option>
                     <option value="vocabulary">Vocabulary</option>
@@ -768,7 +768,7 @@ export default function AdminQuestionsPage() {
                   <select
                     value={formData.question_type}
                     onChange={(e) => setFormData({ ...formData, question_type: e.target.value as QuestionType })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   >
                     <option value="multiple_choice">Multiple Choice</option>
                     <option value="gap_fill">Gap Fill</option>
@@ -789,7 +789,7 @@ export default function AdminQuestionsPage() {
                   value={formData.question_text}
                   onChange={(e) => setFormData({ ...formData, question_text: e.target.value })}
                   placeholder="Ketik teks pertanyaan atau instruksi soal maritim..."
-                  className="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                  className="w-full p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                 />
               </div>
 
@@ -802,7 +802,7 @@ export default function AdminQuestionsPage() {
                   value={formData.optionsRaw}
                   onChange={(e) => setFormData({ ...formData, optionsRaw: e.target.value })}
                   placeholder="Opsi A&#10;Opsi B&#10;Opsi C&#10;Opsi D"
-                  className="w-full p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium font-mono outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                  className="w-full p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium font-mono outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                 />
               </div>
 
@@ -815,7 +815,7 @@ export default function AdminQuestionsPage() {
                     value={formData.correct_answer}
                     onChange={(e) => setFormData({ ...formData, correct_answer: e.target.value })}
                     placeholder="Contoh: Option A atau kata kunci"
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   />
                 </div>
 
@@ -826,7 +826,7 @@ export default function AdminQuestionsPage() {
                     value={formData.audio_url}
                     onChange={(e) => setFormData({ ...formData, audio_url: e.target.value })}
                     placeholder="https://.../audio.mp3"
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   />
                 </div>
               </div>
@@ -838,14 +838,14 @@ export default function AdminQuestionsPage() {
                   value={formData.explanation}
                   onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
                   placeholder="Ringkasan inti pembahasan..."
-                  className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                  className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                 />
               </div>
 
               {/* Deep Explanation & Distractor Analysis Section */}
-              <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3.5">
+              <div className="p-4 sm:p-5 rounded-xl bg-slate-50 border border-[#DDE2EC] space-y-3.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-sky-100 text-[#2949B8] flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
                   <h4 className="font-heading text-xs font-bold text-slate-900 uppercase tracking-wider">
@@ -860,7 +860,7 @@ export default function AdminQuestionsPage() {
                     value={formData.why_correct}
                     onChange={(e) => setFormData({ ...formData, why_correct: e.target.value })}
                     placeholder="Jelaskan alasan gramatikal / teknis mengapa opsi ini benar..."
-                    className="w-full p-2.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   />
                 </div>
 
@@ -873,7 +873,7 @@ export default function AdminQuestionsPage() {
                     value={formData.distractor_reasons_raw}
                     onChange={(e) => setFormData({ ...formData, distractor_reasons_raw: e.target.value })}
                     placeholder="Opsi B : Salah karena bentuk past tense tidak sesuai&#10;Opsi C : Salah karena subjek tunggal..."
-                    className="w-full p-2.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 font-mono text-[11px] outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                    className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 font-mono text-[11px] outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                   />
                 </div>
 
@@ -885,7 +885,7 @@ export default function AdminQuestionsPage() {
                       value={formData.rule_or_formula}
                       onChange={(e) => setFormData({ ...formData, rule_or_formula: e.target.value })}
                       placeholder="Contoh: Subject + Verb-1 (s/es)"
-                      className="w-full p-2.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                      className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                     />
                   </div>
 
@@ -896,14 +896,14 @@ export default function AdminQuestionsPage() {
                       value={formData.maritime_context}
                       onChange={(e) => setFormData({ ...formData, maritime_context: e.target.value })}
                       placeholder="Contoh: Prosedur evakuasi SOLAS / Komunikasi radio VHF"
-                      className="w-full p-2.5 rounded-2xl bg-white border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100"
+                      className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC]"
                     />
                   </div>
                 </div>
               </div>
 
               {formError && (
-                <p className="text-xs text-rose-700 bg-rose-50 p-3 rounded-2xl border border-rose-200 font-medium">
+                <p className="text-xs text-rose-700 bg-rose-50 p-3 rounded-lg border border-rose-200 font-medium">
                   {formError}
                 </p>
               )}
@@ -932,7 +932,7 @@ export default function AdminQuestionsPage() {
       {/* Modal: Interactive Preview */}
       {previewQuestion && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-lg border border-slate-200 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
               <div>
                 <span className="text-xs font-bold text-[#2949B8] uppercase tracking-wider">
@@ -962,7 +962,7 @@ export default function AdminQuestionsPage() {
             </div>
 
             {/* Interactive Renderer Preview */}
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div className="p-4 rounded-xl bg-slate-50 border border-[#DDE2EC]">
               {previewQuestion.question_type === 'gap_fill' ? (
                 <GapFillQuestion question={previewQuestion} onAnswer={() => {}} />
               ) : previewQuestion.question_type === 'sentence_reorder' ? (
@@ -982,12 +982,12 @@ export default function AdminQuestionsPage() {
             {(() => {
               const rich = getRichQuestionExplanation(previewQuestion);
               return (
-                <div className="p-5 rounded-2xl bg-[#E8EDFC]/75 border border-[#C7D4FA] text-xs space-y-3">
+                <div className="p-5 rounded-lg bg-[#E8EDFC]/75 border border-[#C7D4FA] text-xs space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-emerald-800">
                       Kunci Jawaban Resmi: <strong>{previewQuestion.correct_answer}</strong>
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-sky-200/70 text-[#1E3A9A] font-mono text-[9px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-[#D7E1FB] text-[#1E3A9A] font-mono text-[9px] font-bold">
                       IMO SMCP
                     </span>
                   </div>

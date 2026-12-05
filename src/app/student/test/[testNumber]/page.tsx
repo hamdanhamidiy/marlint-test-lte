@@ -228,7 +228,7 @@ export default function TestOverviewPage() {
 
           <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-sky-300">
+              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E8EDFC]">
                 <CategoryIcon size={14} />
                 <span>{media.categoryLabel}</span>
               </div>
@@ -242,7 +242,7 @@ export default function TestOverviewPage() {
                 test.is_free
                   ? 'bg-emerald-950/85 text-emerald-200 border border-emerald-400/30'
                   : hasEntitlement
-                  ? 'bg-[#101D42]/85 text-sky-200 border border-sky-400/30'
+                  ? 'bg-[#101D42]/85 text-[#E8EDFC] border border-[#C7D4FA]/30'
                   : 'bg-white text-[#101D42]'
               }`}
             >

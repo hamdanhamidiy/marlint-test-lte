@@ -60,7 +60,7 @@ export default function RegisterPage() {
       >
         <div aria-hidden="true" className="absolute inset-0">
           <img
-            src="/images/cruise-hero.jpg"
+            src="/images/assessments/v4/test-03.jpg"
             alt=""
             className="w-full h-full object-cover opacity-20"
           />

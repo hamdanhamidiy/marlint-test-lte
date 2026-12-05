@@ -77,7 +77,7 @@ export default function DragDropLabelQuestion({
                 onClick={() => setSelectedLabel(isSelected ? null : label)}
                 className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-2xs cursor-pointer ${
                   isSelected
-                    ? 'bg-[#2949B8] text-white ring-2 ring-sky-300 shadow-md shadow-sm scale-105'
+                    ? 'bg-[#2949B8] text-white ring-2 ring-[#C7D4FA] shadow-md scale-105'
                     : isUsed
                     ? 'bg-slate-100 text-slate-400 border border-slate-200 line-through opacity-70'
                     : 'bg-white text-slate-800 border border-slate-200/80 hover:border-[#2949B8]/50 hover:text-[#2949B8]'
@@ -103,7 +103,7 @@ export default function DragDropLabelQuestion({
               <div
                 key={zone.id}
                 onClick={() => handleZoneClick(zone.id)}
-                className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
+                className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                   currentLabel
                     ? 'bg-[#E8EDFC] border-[#2949B8] text-slate-900 shadow-2xs'
                     : 'bg-white border-dashed border-slate-300 hover:border-[#2949B8]/50 hover:bg-slate-50/60'
@@ -120,7 +120,7 @@ export default function DragDropLabelQuestion({
 
                 <div className="shrink-0">
                   {currentLabel ? (
-                    <div className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#C7D4FA] text-[#2949B8] text-xs font-extrabold shadow-2xs">
+                    <div className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-[#C7D4FA] text-[#2949B8] text-xs font-bold shadow-2xs">
                       <span>{currentLabel}</span>
                       <button
                         type="button"

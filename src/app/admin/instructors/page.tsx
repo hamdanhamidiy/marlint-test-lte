@@ -349,13 +349,13 @@ export default function AdminInstructorsPage() {
   return (
     <div className="space-y-6 sm:space-y-7 max-w-7xl mx-auto font-sans pb-16 min-w-0">
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DDE2EC]">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EDFC] border border-[#C7D4FA] text-xs font-semibold text-[#2949B8] shadow-2xs">
             <ShieldCheck className="w-4 h-4 text-[#2949B8]" />
             <span className="font-bold text-[#1E3A9A]">Super Administrator Control</span>
           </div>
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight leading-tight">
             Manajemen Instruktur & Penguji
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed max-w-2xl">
@@ -376,23 +376,23 @@ export default function AdminInstructorsPage() {
       {/* Top Metric Cards - Oceanic Blue Modern Palette */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
         {/* Card 1: Total Instruktur */}
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/80 shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">
               Total Pengajar
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center border border-[#C7D4FA]/80 group-hover:scale-110 transition-transform">
+            <div className="w-9 h-9 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center border border-[#C7D4FA]/80 group-hover:scale-110 transition-transform">
               <Users className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="font-heading text-2xl sm:text-3xl font-black text-slate-950 leading-tight">{totalCount}</p>
+            <p className="font-heading text-2xl sm:text-3xl font-bold text-slate-950 leading-tight">{totalCount}</p>
             <span className="text-xs text-slate-500 font-medium mt-1 block">Staf Pengajar Terdaftar</span>
           </div>
         </div>
 
         {/* Card 2: Instruktur Aktif */}
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/80 shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">
               Status Aktif
@@ -400,23 +400,23 @@ export default function AdminInstructorsPage() {
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-emerald-100" />
           </div>
           <div>
-            <p className="font-heading text-2xl sm:text-3xl font-black text-slate-950 leading-tight">{activeCount}</p>
+            <p className="font-heading text-2xl sm:text-3xl font-bold text-slate-950 leading-tight">{activeCount}</p>
             <span className="text-xs text-emerald-700 font-bold mt-1 block">Memiliki Hak Kelola Soal</span>
           </div>
         </div>
 
         {/* Card 3: F&B & Hospitality */}
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/80 shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">
               F&B & Service
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-blue-50 text-[#1E3A9A] flex items-center justify-center border border-blue-100/80 group-hover:scale-110 transition-transform">
+            <div className="w-9 h-9 rounded-lg bg-blue-50 text-[#1E3A9A] flex items-center justify-center border border-blue-100/80 group-hover:scale-110 transition-transform">
               <Utensils className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="font-heading text-2xl sm:text-3xl font-black text-slate-950 leading-tight">
+            <p className="font-heading text-2xl sm:text-3xl font-bold text-slate-950 leading-tight">
               {instructors.filter((i) => i.specialization === 'fb' || i.specialization === 'frontoffice' || i.specialization === 'general').length}
             </p>
             <span className="text-xs text-slate-500 font-medium mt-1 block">Penguji Cruise Line</span>
@@ -424,17 +424,17 @@ export default function AdminInstructorsPage() {
         </div>
 
         {/* Card 4: Culinary & Rooms */}
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/80 shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col justify-between min-h-[135px] group">
           <div className="flex items-center justify-between">
             <span className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">
               Culinary & Rooms
             </span>
-            <div className="w-9 h-9 rounded-2xl bg-cyan-50 text-[#2949B8] flex items-center justify-center border border-cyan-100/80 group-hover:scale-110 transition-transform">
+            <div className="w-9 h-9 rounded-lg bg-cyan-50 text-[#2949B8] flex items-center justify-center border border-cyan-100/80 group-hover:scale-110 transition-transform">
               <Briefcase className="w-4 h-4" />
             </div>
           </div>
           <div>
-            <p className="font-heading text-2xl sm:text-3xl font-black text-slate-950 leading-tight">
+            <p className="font-heading text-2xl sm:text-3xl font-bold text-slate-950 leading-tight">
               {instructors.filter((i) => i.specialization === 'culinary' || i.specialization === 'housekeeping').length}
             </p>
             <span className="text-xs text-slate-500 font-medium mt-1 block">Divisi Operasional Hotel</span>
@@ -443,7 +443,7 @@ export default function AdminInstructorsPage() {
       </div>
 
       {/* Filter & Search Bar - Oceanic Clean Design */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-[#DDE2EC] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -451,7 +451,7 @@ export default function AdminInstructorsPage() {
             placeholder="Cari nama pengajar, email, no. sertifikasi..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-slate-200/90 text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 font-medium transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-slate-50/80 border border-[#DDE2EC] text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] font-medium transition-all"
           />
         </div>
 
@@ -494,15 +494,15 @@ export default function AdminInstructorsPage() {
 
       {/* Instructors List Grid */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200/80 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA] animate-pulse">
+        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-400 text-xs shadow-2xs space-y-2.5">
+          <div className="w-10 h-10 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA] animate-pulse">
             <Users className="w-5 h-5" />
           </div>
           <p className="font-bold text-slate-700">Memuat direktori staf pengajar...</p>
         </div>
       ) : filteredInstructors.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200/80 rounded-xl text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA]">
+        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
+          <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA]">
             <Users className="w-6 h-6" />
           </div>
           <div className="space-y-1">
@@ -520,12 +520,12 @@ export default function AdminInstructorsPage() {
               className={`bg-white p-5 sm:p-6 rounded-xl border transition-all duration-200 flex flex-col justify-between space-y-4 shadow-xs hover:border-[#2949B8]/50 hover:shadow-md group ${
                 inst.status === 'inactive'
                   ? 'border-slate-200 bg-slate-50/70 opacity-75'
-                  : 'border-slate-200/80'
+                  : 'border-[#DDE2EC]'
               }`}
             >
               {/* Card Header: Role Badge & Active Toggle */}
               <div className="flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA]">
+                <span className="px-3 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA]">
                   Penguji Marlins
                 </span>
 
@@ -551,7 +551,7 @@ export default function AdminInstructorsPage() {
                     {inst.full_name.charAt(0)}
                   </div>
                   <div className="space-y-0.5 min-w-0">
-                    <h3 className="font-heading text-base font-extrabold text-slate-950 leading-snug break-words">
+                    <h3 className="font-heading text-base font-semibold text-slate-950 leading-snug break-words">
                       {inst.full_name}
                     </h3>
                     <p className="text-xs text-[#2949B8] font-semibold leading-relaxed truncate">
@@ -582,7 +582,7 @@ export default function AdminInstructorsPage() {
                 </div>
 
                 {inst.about && (
-                  <p className="text-xs text-slate-500 bg-slate-50/80 p-3 rounded-2xl border border-slate-100 leading-relaxed italic line-clamp-2">
+                  <p className="text-xs text-slate-500 bg-slate-50/80 p-3 rounded-lg border border-slate-100 leading-relaxed italic line-clamp-2">
                     "{inst.about}"
                   </p>
                 )}
@@ -621,10 +621,10 @@ export default function AdminInstructorsPage() {
       {/* Add / Edit Instructor Modal - Oceanic Clean Style */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-2xl border border-slate-200 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-slate-200 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-extrabold text-[#2949B8] uppercase tracking-wider block">
+                <span className="text-[10px] font-semibold text-[#2949B8] uppercase tracking-wider block">
                   {modalMode === 'add' ? 'Registrasi Pengajar Baru' : 'Perbarui Data Pengajar'}
                 </span>
                 <h3 className="font-heading text-lg font-bold text-slate-950">
@@ -641,7 +641,7 @@ export default function AdminInstructorsPage() {
             </div>
 
             {formError && (
-              <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+              <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
                 {formError}
               </div>
             )}
@@ -655,7 +655,7 @@ export default function AdminInstructorsPage() {
                   placeholder="Contoh: Capt. Hendra Wijaya, M.Mar"
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
                 />
               </div>
 
@@ -669,7 +669,7 @@ export default function AdminInstructorsPage() {
                     placeholder="pengajar@marlins.com"
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none font-medium disabled:bg-slate-100 disabled:text-slate-400"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium disabled:bg-slate-100 disabled:text-slate-400"
                   />
                 </div>
 
@@ -680,7 +680,7 @@ export default function AdminInstructorsPage() {
                     placeholder="08123456789"
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
                   />
                 </div>
               </div>
@@ -693,7 +693,7 @@ export default function AdminInstructorsPage() {
                     placeholder="Lead Instructor & Assessor"
                     value={formJobTitle}
                     onChange={(e) => setFormJobTitle(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
                   />
                 </div>
 
@@ -704,7 +704,7 @@ export default function AdminInstructorsPage() {
                     placeholder="IMO-6.09-ID-2026-001"
                     value={formCertNumber}
                     onChange={(e) => setFormCertNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
                   />
                 </div>
               </div>
@@ -714,7 +714,7 @@ export default function AdminInstructorsPage() {
                 <select
                   value={formStatus}
                   onChange={(e) => setFormStatus(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none cursor-pointer"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none cursor-pointer"
                 >
                   <option value="active">Aktif (Memiliki Hak Kelola Soal)</option>
                   <option value="inactive">Nonaktif (Akses Ditangguhkan)</option>
@@ -728,7 +728,7 @@ export default function AdminInstructorsPage() {
                   placeholder="Pengalaman mengajar bahasa Inggris perhotelan kapal pesiar..."
                   value={formAbout}
                   onChange={(e) => setFormAbout(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-sky-100 outline-none resize-none font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none resize-none font-medium"
                 />
               </div>
 

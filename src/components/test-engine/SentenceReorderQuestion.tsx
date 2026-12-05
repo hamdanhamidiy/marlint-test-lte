@@ -72,7 +72,7 @@ export default function SentenceReorderQuestion({
                 className="group flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all shadow-2xs cursor-pointer"
               >
                 <span>{word}</span>
-                <span className="text-[10px] text-sky-400 group-hover:text-rose-500 font-bold">✕</span>
+                <span className="text-[10px] text-[#4866E8] group-hover:text-[#C43C46] font-bold">✕</span>
               </button>
             ))
           )}

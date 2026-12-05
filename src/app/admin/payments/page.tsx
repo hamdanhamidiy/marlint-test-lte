@@ -339,16 +339,16 @@ export default function AdminPaymentsPage() {
     <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
       
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-[#DDE2EC]">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-[#DDE2EC] text-xs font-semibold text-slate-700 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
             <span className="font-bold text-slate-900">Manajemen Pembayaran & Keuangan</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500 font-medium">Realtime Approval</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
+          <h1 className="text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight leading-tight">
             Pembayaran & Pendapatan Ujian
           </h1>
 
@@ -362,7 +362,7 @@ export default function AdminPaymentsPage() {
           <button
             type="button"
             onClick={handleExportCSV}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#DDE2EC] bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition-all cursor-pointer"
           >
             <Download className="w-4 h-4 text-slate-500" />
             <span>Ekspor CSV</span>
@@ -392,7 +392,7 @@ export default function AdminPaymentsPage() {
                 <Clock className="w-5 h-5 animate-spin" style={{ animationDuration: '6s' }} />
               </div>
               <div>
-                <h3 className="font-extrabold text-amber-950 text-sm sm:text-base">
+                <h3 className="font-semibold text-amber-950 text-sm sm:text-base">
                   {pendingRequests.length} Konfirmasi Pembayaran Menunggu Verifikasi
                 </h3>
                 <p className="text-xs text-amber-800 font-normal">
@@ -415,7 +415,7 @@ export default function AdminPaymentsPage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-white rounded-2xl p-4 border border-amber-200/90 shadow-2xs space-y-3 flex flex-col justify-between"
+                  className="bg-white rounded-lg p-4 border border-amber-200/90 shadow-2xs space-y-3 flex flex-col justify-between"
                 >
                   <div className="space-y-2">
                     <div className="flex items-start justify-between gap-2">
@@ -430,12 +430,12 @@ export default function AdminPaymentsPage() {
                           {item.student_email}
                         </p>
                       </div>
-                      <span className="font-mono font-black text-sm text-emerald-700">
+                      <span className="font-mono font-bold text-sm text-emerald-700">
                         {formatPriceIDR(price)}
                       </span>
                     </div>
 
-                    <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1 text-[11px]">
+                    <div className="p-2.5 rounded-xl bg-slate-50 border border-[#DDE2EC] space-y-1 text-[11px]">
                       <div className="flex justify-between">
                         <span className="text-slate-400">Pengirim:</span>
                         <span className="font-bold text-slate-800">{item.sender_name || 'Tidak dicantumkan'}</span>
@@ -456,7 +456,7 @@ export default function AdminPaymentsPage() {
                       <button
                         type="button"
                         onClick={() => setPreviewProofUrl(item.proof_url || null)}
-                        className="w-full py-1.5 px-2.5 rounded-lg bg-[#E8EDFC] hover:bg-sky-100 text-[#2949B8] font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                        className="w-full py-1.5 px-2.5 rounded-lg bg-[#E8EDFC] hover:bg-[#E8EDFC] text-[#2949B8] font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Lihat Bukti Struk Transfer</span>
@@ -478,7 +478,7 @@ export default function AdminPaymentsPage() {
                       type="button"
                       disabled={isLoadingThis}
                       onClick={() => handleApprovePayment(item)}
-                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-98"
+                      className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-98"
                     >
                       {isLoadingThis ? (
                         <span>Memproses...</span>
@@ -502,9 +502,9 @@ export default function AdminPaymentsPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Total Pendapatan Bruto */}
-        <div className="bg-[#2949B8] text-white p-5 rounded-2xl shadow-md shadow-sm space-y-2 flex flex-col justify-between">
+        <div className="bg-[#2949B8] text-white p-5 rounded-lg shadow-md shadow-sm space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-cyan-200">
               Total Nilai Lisensi
             </span>
             <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
@@ -512,7 +512,7 @@ export default function AdminPaymentsPage() {
             </div>
           </div>
           <div>
-            <span className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
               {formatPriceIDR(totalRevenue)}
             </span>
             <p className="text-[11px] text-cyan-100/90 mt-0.5 font-medium">Akumulasi Seluruh Akses Aktif</p>
@@ -520,9 +520,9 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* Pendapatan QRIS Otomatis */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2 flex flex-col justify-between">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE2EC] shadow-2xs space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Transaksi QRIS Terverifikasi
             </span>
             <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -530,7 +530,7 @@ export default function AdminPaymentsPage() {
             </div>
           </div>
           <div>
-            <span className="text-2xl sm:text-3xl font-black text-emerald-600 tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold text-emerald-600 tracking-tight">
               {formatPriceIDR(qrisRevenue)}
             </span>
             <p className="text-[11px] text-emerald-700 mt-0.5 font-bold">Lunas & Masuk Kas</p>
@@ -538,9 +538,9 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* Total Transaksi Lunas */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2 flex flex-col justify-between">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE2EC] shadow-2xs space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Paket Berhasil Dibeli
             </span>
             <div className="w-8 h-8 rounded-xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
@@ -549,7 +549,7 @@ export default function AdminPaymentsPage() {
           </div>
           <div>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              <span className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
                 {totalSuccessful}
               </span>
               <span className="text-xs text-slate-400 font-medium">transaksi</span>
@@ -559,9 +559,9 @@ export default function AdminPaymentsPage() {
         </div>
 
         {/* Rata-Rata Order */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2 flex flex-col justify-between">
+        <div className="bg-white p-5 rounded-lg border border-[#DDE2EC] shadow-2xs space-y-2 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
               Rata-Rata Pembelian
             </span>
             <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -569,7 +569,7 @@ export default function AdminPaymentsPage() {
             </div>
           </div>
           <div>
-            <span className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <span className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               {totalSuccessful > 0 ? formatPriceIDR(Math.round(totalRevenue / totalSuccessful)) : 'Rp 0'}
             </span>
             <p className="text-[11px] text-purple-700 mt-0.5 font-bold">Nilai Rata-Rata per Sesi</p>
@@ -579,7 +579,7 @@ export default function AdminPaymentsPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3.5">
+      <div className="bg-white p-4 rounded-lg border border-[#DDE2EC] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-3.5">
         
         {/* Search Input */}
         <div className="relative flex-1 max-w-md">
@@ -671,7 +671,7 @@ export default function AdminPaymentsPage() {
       </div>
 
       {/* Transactions & Entitlements Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
+      <div className="bg-white rounded-lg border border-[#DDE2EC] shadow-2xs overflow-hidden">
         {loading ? (
           <div className="p-12 text-center text-slate-400 text-xs space-y-2">
             <div className="w-8 h-8 rounded-full bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse">
@@ -681,7 +681,7 @@ export default function AdminPaymentsPage() {
           </div>
         ) : filteredList.length === 0 ? (
           <div className="p-12 text-center text-slate-500 text-xs space-y-3">
-            <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
               <Wallet className="w-6 h-6" />
             </div>
             <p className="text-sm font-bold text-slate-900">Belum ada riwayat pembayaran yang cocok.</p>
@@ -691,7 +691,7 @@ export default function AdminPaymentsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-extrabold uppercase tracking-wider text-[10px]">
+                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
                   <th className="py-3.5 px-4">Invoice & Tanggal</th>
                   <th className="py-3.5 px-4">Siswa / Peserta</th>
                   <th className="py-3.5 px-4">Pengirim / Catatan</th>
@@ -751,7 +751,7 @@ export default function AdminPaymentsPage() {
                       {/* Test Package */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md bg-[#E8EDFC] text-[#2949B8] font-extrabold text-[10px] border border-[#C7D4FA]">
+                          <span className="px-2 py-0.5 rounded-md bg-[#E8EDFC] text-[#2949B8] font-semibold text-[10px] border border-[#C7D4FA]">
                             Paket #{item.test_number}
                           </span>
                           <span className="font-medium text-slate-700 truncate max-w-[150px]">
@@ -763,7 +763,7 @@ export default function AdminPaymentsPage() {
                       {/* Payment Method */}
                       <td className="py-3.5 px-4">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                             isQris
                               ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                               : isManual
@@ -779,7 +779,7 @@ export default function AdminPaymentsPage() {
 
                       {/* Amount */}
                       <td className="py-3.5 px-4">
-                        <span className="font-extrabold text-slate-900">
+                        <span className="font-semibold text-slate-900">
                           {formatPriceIDR(price)}
                         </span>
                       </td>
@@ -787,7 +787,7 @@ export default function AdminPaymentsPage() {
                       {/* Status */}
                       <td className="py-3.5 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                             isPending
                               ? 'bg-amber-100 text-amber-800'
                               : item.is_active
@@ -806,7 +806,7 @@ export default function AdminPaymentsPage() {
                             <button
                               type="button"
                               onClick={() => handleApprovePayment(item)}
-                              className="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors cursor-pointer"
                             >
                               Verifikasi
                             </button>
@@ -847,7 +847,7 @@ export default function AdminPaymentsPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white max-w-lg w-full p-6 rounded-xl border border-slate-200 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-extrabold text-slate-900 text-sm">Bukti Struk Transfer Siswa</h3>
+              <h3 className="font-semibold text-slate-900 text-sm">Bukti Struk Transfer Siswa</h3>
               <button
                 type="button"
                 onClick={() => setPreviewProofUrl(null)}
@@ -856,7 +856,7 @@ export default function AdminPaymentsPage() {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="rounded-2xl overflow-hidden border border-slate-200 max-h-[70vh] flex items-center justify-center bg-slate-50">
+            <div className="rounded-lg overflow-hidden border border-slate-200 max-h-[70vh] flex items-center justify-center bg-slate-50">
               <img src={previewProofUrl} alt="Bukti Transfer" className="max-w-full h-auto object-contain" />
             </div>
             <button
@@ -873,11 +873,11 @@ export default function AdminPaymentsPage() {
       {/* Modal Buka Akses Manual */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-xl border border-slate-200/90 space-y-4 shadow-2xl">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-xl border border-[#DDE2EC] space-y-4 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2 text-[#2949B8]">
                 <ShieldCheck className="w-5 h-5" />
-                <span className="font-extrabold text-slate-900 text-base">Buka Akses Ujian Siswa Manual</span>
+                <span className="font-semibold text-slate-900 text-base">Buka Akses Ujian Siswa Manual</span>
               </div>
               <button
                 type="button"
@@ -890,7 +890,7 @@ export default function AdminPaymentsPage() {
 
             {modalSuccess ? (
               <div className="p-8 text-center space-y-3">
-                <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+                <div className="w-14 h-14 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
                   <Check className="w-7 h-7" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900">Akses Ujian Berhasil Diaktifkan!</h3>
@@ -977,8 +977,8 @@ export default function AdminPaymentsPage() {
       {/* Modal Revoke Confirmation */}
       {revokeConfirmId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 rounded-xl border border-slate-200/90 space-y-4 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
+          <div className="bg-white max-w-sm w-full p-6 rounded-xl border border-[#DDE2EC] space-y-4 shadow-2xl text-center">
+            <div className="w-12 h-12 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
               <AlertCircle className="w-6 h-6" />
             </div>
             <div className="space-y-1">

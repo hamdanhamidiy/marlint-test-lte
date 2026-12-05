@@ -2,18 +2,12 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
-import {
-  Download,
-  Clock,
-  CheckCircle2,
-  ShieldCheck,
-} from 'lucide-react';
+import { Download, Clock, CheckCircle2 } from 'lucide-react';
 import {
   DEFAULT_STATIC_QRIS,
   convertStaticToDynamicQris,
   parseQrisMerchantInfo,
 } from '@/lib/qrisHelper';
-import { formatPriceIDR } from '@/lib/utils';
 
 interface QrisPaymentDisplayProps {
   amount: number;
@@ -32,13 +26,13 @@ export default function QrisPaymentDisplay({
 }: QrisPaymentDisplayProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Dynamic payload string with automatic amount
+  // Dynamic payload string with automatic amount (preserved verbatim)
   const [currentPayload, setCurrentPayload] = useState<string>('');
 
-  // Countdown timer (15 minutes)
+  // Countdown timer (15 minutes — preserved verbatim)
   const [timeLeft, setTimeLeft] = useState(900);
 
-  // Compute QRIS payload and render canvas
+  // Compute QRIS payload and render high-contrast unobstructed QR canvas
   useEffect(() => {
     const payload = convertStaticToDynamicQris(DEFAULT_STATIC_QRIS, amount);
     setCurrentPayload(payload);
@@ -48,8 +42,8 @@ export default function QrisPaymentDisplay({
         canvasRef.current,
         payload,
         {
-          width: 280,
-          margin: 1.5,
+          width: 248,
+          margin: 2,
           color: {
             dark: '#101D42',
             light: '#FFFFFF',
@@ -63,7 +57,6 @@ export default function QrisPaymentDisplay({
     }
   }, [amount]);
 
-  // Countdown timer
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
@@ -77,6 +70,8 @@ export default function QrisPaymentDisplay({
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
+  const merchantInfo = parseQrisMerchantInfo(DEFAULT_STATIC_QRIS);
+
   const handleDownloadQr = () => {
     if (canvasRef.current) {
       const link = document.createElement('a');
@@ -86,134 +81,90 @@ export default function QrisPaymentDisplay({
     }
   };
 
-  const merchantInfo = parseQrisMerchantInfo(DEFAULT_STATIC_QRIS);
-
   return (
-    <div className="space-y-4 font-sans select-none">
-      
-      {/* Main QRIS Card */}
-      <div className="bg-white rounded-xl border border-slate-200/90 shadow-[0_8px_30px_rgba(0,0,0,0.04)] overflow-hidden">
-        
-        {/* Top QRIS Header Band */}
-        <div className="bg-[#101D42] px-5 py-3.5 text-white flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="bg-white px-2 py-0.5 rounded flex items-center">
-              <span className="font-heading font-bold text-[#C43C46] text-xs tracking-tight">QRIS</span>
-            </div>
-            <div>
-              <span className="text-xs font-semibold text-white block leading-tight">
-                QRIS Dinamis
-              </span>
-              <span className="text-[11px] text-slate-300">
-                Standar Pembayaran Nasional
-              </span>
-            </div>
-          </div>
-
-          {/* Countdown Clock */}
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white/10 border border-white/15 text-white text-xs font-mono font-semibold tabular-nums">
-            <Clock className="w-3.5 h-3.5 text-sky-300" />
-            <span>{formatTime(timeLeft)}</span>
+    <div className="bg-white rounded-lg border border-[#DDE2EC] overflow-hidden font-sans">
+      {/* Crisp Midnight Navy QRIS Header */}
+      <div className="bg-[#101D42] px-5 py-3.5 text-white flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="bg-white px-2 py-0.5 rounded font-heading font-bold text-[#101D42] text-[11px] tracking-tight shrink-0">
+            QRIS
+          </span>
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-white leading-tight truncate">
+              QRIS Dinamis
+            </p>
+            <p className="text-[11px] text-blue-200/80 truncate">
+              Standar Pembayaran Nasional
+            </p>
           </div>
         </div>
 
-        {/* Card Body */}
-        <div className="p-5 sm:p-6 text-center space-y-4">
-          
-          {/* Official Merchant Information */}
-          <div className="space-y-0.5">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-[10px] font-extrabold tracking-wider uppercase mb-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Merchant Terverifikasi</span>
-            </div>
-            <h3 className="font-heading text-base sm:text-lg font-black text-slate-900 leading-snug">
-              {merchantInfo.merchantName}
-            </h3>
-            <p className="text-xs text-slate-500 font-medium">
-              NMID: <strong className="font-mono text-slate-700">{merchantInfo.nmid}</strong> • {merchantInfo.merchantCity}
-            </p>
-          </div>
-
-          {/* Total Tagihan Box */}
-          <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/90 max-w-sm mx-auto space-y-1">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
-                Total Tagihan
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">
-                {testName}
-              </span>
-            </div>
-            <p className="font-mono text-2xl sm:text-3xl font-black text-emerald-700 tracking-tight">
-              {formatPriceIDR(amount)}
-            </p>
-            <div className="text-[11px] text-emerald-800 flex items-center justify-center gap-1 pt-0.5">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Nominal langsung muncul otomatis saat di-scan</span>
-            </div>
-          </div>
-
-          {/* QR Code Canvas Box */}
-          <div className="relative inline-block mx-auto p-3.5 bg-white border-2 border-dashed border-slate-300 rounded-3xl shadow-xs">
-            <canvas ref={canvasRef} className="rounded-2xl max-w-full h-auto" />
-            
-            {/* Center Marlins Brand Badge */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-              <div className="w-9 h-9 rounded-xl bg-white border-2 border-red-500 shadow-md flex items-center justify-center font-heading font-black text-xs text-[#2949B8] p-0.5">
-                MLT
-              </div>
-            </div>
-          </div>
-
-          {/* Supported Banking Apps Strip */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 text-[10px] font-bold text-slate-500 max-w-md mx-auto">
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">DANA</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">GoPay</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">BCA Mobile</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">Livin Mandiri</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">BRImo</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">BNI Mobile</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">OVO</span>
-            <span className="px-2 py-0.5 rounded-md bg-slate-100">ShopeePay</span>
-          </div>
-
-          {/* Single Action Button: Simpan Gambar QR */}
-          <div className="pt-1">
-            <button
-              type="button"
-              onClick={handleDownloadQr}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer active:scale-95 shadow-2xs"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Simpan Gambar QR</span>
-            </button>
-          </div>
-
-          {/* Primary Confirmation Button */}
-          <div className="pt-2">
-            <button
-              type="button"
-              onClick={onPaymentSuccess}
-              disabled={processing}
-              className="w-full py-3.5 px-6 rounded-lg font-semibold text-sm text-white bg-[#16835B] hover:bg-[#166534] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              {processing ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Memverifikasi Pembayaran...</span>
-                </>
-              ) : (
-                <>
-                  <ShieldCheck className="w-4 h-4 text-emerald-200" />
-                  <span>Saya Sudah Bayar / Konfirmasi Pembayaran</span>
-                </>
-              )}
-            </button>
-          </div>
-
+        <div
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/15 text-white text-xs font-mono font-medium tabular-nums shrink-0"
+          title="Batas waktu sesi QR"
+        >
+          <Clock className="w-3.5 h-3.5 text-[#D8B66B]" />
+          <span>{formatTime(timeLeft)}</span>
         </div>
       </div>
 
+      {/* Main QRIS Content */}
+      <div className="p-5 sm:p-6 flex flex-col items-center text-center space-y-5">
+        {/* Merchant Details */}
+        <div className="space-y-1">
+          <h2 className="font-heading text-base sm:text-lg font-semibold text-[#101D42] leading-snug">
+            {merchantInfo.merchantName}
+          </h2>
+          <p className="text-xs text-[#667085]">
+            NMID <span className="font-mono text-[#171C29]">{merchantInfo.nmid}</span> ·{' '}
+            {merchantInfo.merchantCity}
+          </p>
+        </div>
+
+        {/* Clean Unobstructed QR Code Container with Quiet Zone */}
+        <div
+          className="p-3 bg-white border border-[#DDE2EC] rounded-lg inline-flex flex-col items-center"
+          data-payload-ready={currentPayload ? 'true' : 'false'}
+          aria-label={`Kode QRIS untuk ${testName}`}
+        >
+          <canvas ref={canvasRef} className="block max-w-full h-auto" />
+        </div>
+
+        <p className="text-xs text-[#667085] max-w-sm leading-relaxed">
+          Nominal pembayaran terisi otomatis saat dipindai melalui aplikasi m-Banking atau e-Wallet (BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay).
+        </p>
+
+        {/* Actions */}
+        <div className="w-full pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <button
+            type="button"
+            onClick={handleDownloadQr}
+            className="sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-white hover:bg-[#F6F7F9] border border-[#DDE2EC] hover:border-[#2949B8] text-[#101D42] text-xs font-semibold transition-colors cursor-pointer"
+          >
+            <Download className="w-3.5 h-3.5 text-[#667085]" />
+            <span>Unduh QR</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onPaymentSuccess}
+            disabled={processing}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {processing ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <span>Memproses konfirmasi...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span>Saya sudah bayar</span>
+              </>
+            )}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

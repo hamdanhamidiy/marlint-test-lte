@@ -37,7 +37,7 @@ export default function ImageChoiceQuestion({
               key={idx}
               type="button"
               onClick={() => onAnswer(customLabel || opt)}
-              className={`group relative flex flex-col p-2.5 sm:p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer overflow-hidden ${
+              className={`group relative flex flex-col p-2.5 sm:p-3 rounded-lg border text-left transition-all duration-200 cursor-pointer overflow-hidden ${
                 isSelected
                   ? 'bg-[#E8EDFC]/90 border-[#2949B8] ring-2 ring-[#2949B8]/25 shadow-xs font-bold'
                   : 'bg-white border-slate-200/90 hover:border-[#2949B8]/50 hover:bg-slate-50/80 shadow-2xs'

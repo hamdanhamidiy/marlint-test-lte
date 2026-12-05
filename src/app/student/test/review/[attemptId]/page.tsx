@@ -803,7 +803,7 @@ export default function TestReviewPage() {
 
           {/* Question List */}
           {filteredQuestions.length === 0 ? (
-            <div className="p-10 text-center bg-white border border-slate-200 rounded-2xl text-slate-500 text-xs space-y-2">
+            <div className="p-10 text-center bg-white border border-slate-200 rounded-lg text-slate-500 text-xs space-y-2">
               <CheckCircle2 className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="font-bold text-slate-800 text-sm">Tidak ada soal sesuai filter ini.</p>
               <button
@@ -832,7 +832,7 @@ export default function TestReviewPage() {
                   <div
                     key={q.id}
                     id={`review-question-${item.number}`}
-                    className={`bg-white rounded-2xl border p-5 sm:p-6 shadow-xs space-y-4 transition-colors scroll-mt-20 ${
+                    className={`bg-white rounded-lg border p-5 sm:p-6 shadow-xs space-y-4 transition-colors scroll-mt-20 ${
                       item.isCorrect
                         ? 'border-emerald-200'
                         : item.isAnswered
@@ -1133,7 +1133,7 @@ export default function TestReviewPage() {
 
         {/* Right Column: Sticky Question Navigator (1 Col) */}
         <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs sticky top-20 space-y-3">
+          <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs sticky top-20 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-heading text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                 <Compass className="w-4 h-4 text-[#2949B8]" />

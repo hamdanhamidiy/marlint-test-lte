@@ -44,7 +44,7 @@ export default function GapFillQuestion({
                     className={`appearance-none font-bold px-4 py-2 pr-8 rounded-xl border text-xs sm:text-sm transition-all cursor-pointer outline-none shadow-2xs ${
                       currentVal
                         ? 'bg-[#E8EDFC] border-[#2949B8] text-[#2949B8] shadow-xs ring-2 ring-[#2949B8]/20'
-                        : 'bg-slate-50 border-dashed border-slate-300 text-slate-500 hover:border-sky-400'
+                        : 'bg-[#F6F7F9] border-dashed border-[#DDE2EC] text-[#667085] hover:border-[#2949B8]/60'
                     }`}
                   >
                     <option value="" disabled className="bg-white text-slate-400">

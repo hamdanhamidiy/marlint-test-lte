@@ -34,7 +34,7 @@ export default function QuestionNavigator({
   const percentCompleted = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
   return (
-    <div className="bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-2xs space-y-3 w-full">
+    <div className="bg-white rounded-lg p-3.5 sm:p-4 border border-[#DDE2EC] shadow-2xs space-y-3 w-full">
       {/* Header Info with Mobile Toggle */}
       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-2">
@@ -94,7 +94,7 @@ export default function QuestionNavigator({
                   }}
                   className={`relative aspect-square rounded-lg sm:rounded-xl text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
                     isCurrent
-                      ? 'bg-[#2949B8] text-white shadow-sm ring-2 ring-[#2949B8] ring-offset-1 font-extrabold z-10'
+                      ? 'bg-[#2949B8] text-white shadow-sm ring-2 ring-[#2949B8] ring-offset-1 font-bold z-10'
                       : isFlagged
                       ? 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 font-semibold'
                       : hasAnswer

@@ -169,7 +169,7 @@ export default function StatusDetailModal({
         <div className="relative bg-[#101D42] p-5 sm:p-6 text-white overflow-hidden">
           <div className="relative z-10 flex items-start justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 text-sky-300 text-[11px] font-semibold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 text-[#E8EDFC] text-[11px] font-semibold uppercase tracking-wider">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Standar STCW 2010 &amp; IMO Model Course 3.17</span>
               </div>
@@ -244,13 +244,13 @@ export default function StatusDetailModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             
             {/* Box 1: Status Kepatuhan STCW */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 shadow-xs flex flex-col justify-between">
+            <div className="p-4 rounded-lg bg-white border border-slate-200/90 space-y-3 shadow-xs flex flex-col justify-between">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     STANDAR STCW 2010
                   </span>
-                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold inline-flex items-center gap-1 ${
+                  <span className={`px-2 py-0.5 rounded-md text-[10px] font-semibold inline-flex items-center gap-1 ${
                     isPassedSTCW
                       ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       : 'bg-amber-50 text-amber-800 border border-amber-200'
@@ -259,7 +259,7 @@ export default function StatusDetailModal({
                     <span>{isPassedSTCW ? 'STCW Compliant' : 'Evaluasi Berjalan'}</span>
                   </span>
                 </div>
-                <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
+                <h4 className="font-semibold text-sm text-slate-900 leading-snug">
                   Passing Grade Kelulusan
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed font-normal">
@@ -294,17 +294,17 @@ export default function StatusDetailModal({
             </div>
 
             {/* Box 2: Jenjang CEFR & Progresi */}
-            <div className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 shadow-xs flex flex-col justify-between">
+            <div className="p-4 rounded-lg bg-white border border-slate-200/90 space-y-3 shadow-xs flex flex-col justify-between">
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
                     JENJANG CEFR MARITIM
                   </span>
-                  <span className="px-2 py-0.5 rounded-md bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA] text-[10px] font-extrabold">
+                  <span className="px-2 py-0.5 rounded-md bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA] text-[10px] font-semibold">
                     {levelCode} • {currentLevelInfo.title.split(' ')[0]}
                   </span>
                 </div>
-                <h4 className="font-extrabold text-sm text-slate-900 leading-snug">
+                <h4 className="font-semibold text-sm text-slate-900 leading-snug">
                   {currentLevelInfo.title}
                 </h4>
                 <p className="text-xs text-slate-500 leading-relaxed font-normal">
@@ -335,8 +335,8 @@ export default function StatusDetailModal({
           </div>
 
           {/* Row 3: Status Lisensi & Sertifikat Realtime Strip */}
-          <div className="p-4 rounded-2xl bg-white border border-slate-200/90 space-y-3 shadow-xs">
-            <h4 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">
+          <div className="p-4 rounded-lg bg-white border border-slate-200/90 space-y-3 shadow-xs">
+            <h4 className="text-xs font-semibold text-slate-900 uppercase tracking-wider">
               Status Hak Akses & Kelulusan
             </h4>
 
@@ -347,7 +347,7 @@ export default function StatusDetailModal({
                   <KeyRound className="w-3.5 h-3.5 text-[#2949B8]" />
                   <span>Lisensi Paket</span>
                 </div>
-                <p className="font-extrabold text-slate-900 text-xs">
+                <p className="font-semibold text-slate-900 text-xs">
                   {unlockedCount} dari 10 Terbuka
                 </p>
                 <span className="text-[10px] text-emerald-700 font-medium block">
@@ -361,7 +361,7 @@ export default function StatusDetailModal({
                   <FileCheck2 className="w-3.5 h-3.5 text-[#2949B8]" />
                   <span>Riwayat Ujian</span>
                 </div>
-                <p className="font-extrabold text-slate-900 text-xs">
+                <p className="font-semibold text-slate-900 text-xs">
                   {totalTestsCompleted} Sesi Selesai
                 </p>
                 <span className="text-[10px] text-slate-500 font-medium block">
@@ -375,7 +375,7 @@ export default function StatusDetailModal({
                   <Award className="w-3.5 h-3.5 text-amber-600" />
                   <span>e-Sertifikat QR</span>
                 </div>
-                <p className="font-extrabold text-slate-900 text-xs">
+                <p className="font-semibold text-slate-900 text-xs">
                   {hasCertificate ? 'Tersedia & Valid' : (isPassedSTCW ? 'Siap Diterbitkan' : 'Belum Diterbitkan')}
                 </p>
                 <span className={`text-[10px] font-medium block ${hasCertificate ? 'text-emerald-700' : 'text-slate-500'}`}>
@@ -386,7 +386,7 @@ export default function StatusDetailModal({
           </div>
 
           {/* Row 4: Marlins 5 Maritime Competency Pillars Note */}
-          <div className="p-3.5 rounded-2xl bg-[#E8EDFC]/60 border border-[#C7D4FA] flex items-start gap-3 text-xs text-slate-600">
+          <div className="p-3.5 rounded-lg bg-[#E8EDFC]/60 border border-[#C7D4FA] flex items-start gap-3 text-xs text-slate-600">
             <Compass className="w-5 h-5 text-[#2949B8] shrink-0 mt-0.5" />
             <div className="space-y-0.5">
               <p className="font-bold text-slate-900">

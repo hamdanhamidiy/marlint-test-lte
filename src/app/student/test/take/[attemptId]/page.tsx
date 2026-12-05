@@ -890,8 +890,8 @@ export default function TestTakingPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-        <div className="p-8 text-center bg-white border border-slate-200 rounded-3xl max-w-sm w-full space-y-3 shadow-sm">
-          <div className="w-10 h-10 rounded-2xl bg-sky-50 text-[#2949B8] flex items-center justify-center mx-auto animate-pulse">
+        <div className="p-8 text-center bg-white border border-slate-200 rounded-lg max-w-sm w-full space-y-3 shadow-sm">
+          <div className="w-10 h-10 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse">
             <Loader2 className="w-5 h-5 animate-spin" />
           </div>
           <h2 className="text-sm font-bold text-slate-800">Menyiapkan Lembar Soal Ujian...</h2>
@@ -904,8 +904,8 @@ export default function TestTakingPage() {
   if (!attempt || !attempt.questions || attempt.questions.length === 0) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-        <div className="p-8 text-center bg-white border border-slate-200 rounded-3xl max-w-md w-full space-y-4 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center mx-auto">
+        <div className="p-8 text-center bg-white border border-slate-200 rounded-lg max-w-md w-full space-y-4 shadow-sm">
+          <div className="w-12 h-12 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
           <h2 className="text-base font-bold text-slate-900">Sesi Ujian Tidak Ditemukan</h2>

@@ -57,7 +57,7 @@ export default function StudentNavbar() {
           </div>
           <div>
             <div className="flex items-center gap-1 leading-none">
-              <span className="font-heading text-sm font-extrabold tracking-tight text-slate-900">
+              <span className="font-heading text-sm font-bold tracking-tight text-[#171C29]">
                 MARLINS<span className="text-blue-600">TEST</span>
               </span>
             </div>

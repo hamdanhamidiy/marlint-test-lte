@@ -32,6 +32,7 @@ import {
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
+import { getArticleImage } from '@/components/student/assessmentMedia';
 
 interface MiniQuizQuestion {
   question: string;
@@ -425,7 +426,7 @@ Peralatan wajib standar IMO SOLAS:
 
   if (loading) {
     return (
-      <div className="p-16 text-center bg-white border border-slate-200/80 rounded-3xl max-w-md mx-auto space-y-3 shadow-2xs">
+      <div className="p-16 text-center bg-white border border-slate-200/80 rounded-lg max-w-md mx-auto space-y-3 shadow-2xs">
         <div className="w-8 h-8 rounded-full bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-spin">
           <BookOpen className="w-4 h-4" />
         </div>
@@ -478,10 +479,10 @@ Peralatan wajib standar IMO SOLAS:
         const [, num, headingTitle] = headingMatch;
         return (
           <div key={blockIdx} className="pt-6 pb-2 border-t border-slate-100 first:pt-0 first:border-0 space-y-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8EDFC] text-[#2949B8] font-mono text-[11px] font-extrabold tracking-wider border border-[#C7D4FA]">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8EDFC] text-[#2949B8] font-mono text-[11px] font-semibold tracking-wider border border-[#C7D4FA]">
               <span>BAGIAN #{num}</span>
             </div>
-            <h2 className="font-heading text-lg sm:text-2xl font-extrabold text-slate-950 flex items-center gap-2.5 tracking-tight text-[#101D42]">
+            <h2 className="font-heading text-lg sm:text-2xl font-semibold text-slate-950 flex items-center gap-2.5 tracking-tight text-[#101D42]">
               <span className="w-1.5 h-6 rounded-full bg-[#2949B8] shrink-0" />
               <span>{headingTitle}</span>
             </h2>
@@ -499,10 +500,10 @@ Peralatan wajib standar IMO SOLAS:
         return (
           <div key={blockIdx} className="space-y-4 pt-6 border-t border-slate-100 first:pt-0 first:border-0">
             <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8EDFC] text-[#2949B8] font-mono text-[11px] font-extrabold tracking-wider border border-[#C7D4FA]">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#E8EDFC] text-[#2949B8] font-mono text-[11px] font-semibold tracking-wider border border-[#C7D4FA]">
                 <span>BAGIAN #{num}</span>
               </div>
-              <h2 className="font-heading text-lg sm:text-2xl font-extrabold text-slate-950 flex items-center gap-2.5 tracking-tight text-[#101D42]">
+              <h2 className="font-heading text-lg sm:text-2xl font-semibold text-slate-950 flex items-center gap-2.5 tracking-tight text-[#101D42]">
                 <span className="w-1.5 h-6 rounded-full bg-[#2949B8] shrink-0" />
                 <span>{headingTitle}</span>
               </h2>
@@ -545,10 +546,10 @@ Peralatan wajib standar IMO SOLAS:
                 return (
                   <div
                     key={lIdx}
-                    className="p-4.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 hover:border-[#2949B8]/50 hover:bg-[#E8EDFC]/20 transition-all duration-200 flex flex-col justify-between space-y-2.5 group shadow-2xs"
+                    className="p-4.5 rounded-lg bg-[#F8FAFC] border border-slate-200/90 hover:border-[#2949B8]/50 hover:bg-[#E8EDFC]/20 transition-all duration-200 flex flex-col justify-between space-y-2.5 group shadow-2xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-xl bg-sky-100 text-[#2949B8] font-mono text-xs font-extrabold uppercase tracking-wider shadow-2xs">
+                      <span className="px-3 py-1 rounded-xl bg-[#E8EDFC] text-[#2949B8] font-mono text-xs font-semibold uppercase tracking-wider shadow-2xs">
                         {key}
                       </span>
                       <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
@@ -603,7 +604,7 @@ Peralatan wajib standar IMO SOLAS:
             return (
               <div
                 key={lIdx}
-                className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium"
+                className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F8FAFC] border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium"
               >
                 <div className="w-2 h-2 rounded-full bg-[#2949B8] mt-1.5 shrink-0" />
                 <span>{parseInlineMarkdown(cleanLine)}</span>
@@ -623,7 +624,7 @@ Peralatan wajib standar IMO SOLAS:
             return (
               <div
                 key={lIdx}
-                className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#F8FAFC] border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F8FAFC] border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed"
               >
                 <span className="w-2 h-2 rounded-full bg-[#2949B8] mt-1.5 shrink-0" />
                 <span>{parseInlineMarkdown(cleanLine)}</span>
@@ -707,7 +708,7 @@ Peralatan wajib standar IMO SOLAS:
                 const nextSpeed = playbackSpeed === 1.0 ? 0.8 : 1.0;
                 setPlaybackSpeed(nextSpeed);
               }}
-              className="px-2 py-1 rounded-lg text-[10px] font-extrabold text-[#2949B8] bg-white border border-[#C7D4FA] cursor-pointer"
+              className="px-2 py-1 rounded-lg text-[10px] font-semibold text-[#2949B8] bg-white border border-[#C7D4FA] cursor-pointer"
               title="Kecepatan Bicara"
             >
               {playbackSpeed}x
@@ -719,21 +720,21 @@ Peralatan wajib standar IMO SOLAS:
             <button
               type="button"
               onClick={() => setFontSize('normal')}
-              className={`px-2 py-1 rounded-lg cursor-pointer transition-colors ${fontSize === 'normal' ? 'bg-white text-slate-950 shadow-2xs font-extrabold' : ''}`}
+              className={`px-2 py-1 rounded-lg cursor-pointer transition-colors ${fontSize === 'normal' ? 'bg-white text-slate-950 shadow-2xs font-semibold' : ''}`}
             >
               A
             </button>
             <button
               type="button"
               onClick={() => setFontSize('medium')}
-              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors text-xs ${fontSize === 'medium' ? 'bg-white text-slate-950 shadow-2xs font-extrabold' : ''}`}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors text-xs ${fontSize === 'medium' ? 'bg-white text-slate-950 shadow-2xs font-semibold' : ''}`}
             >
               A+
             </button>
             <button
               type="button"
               onClick={() => setFontSize('large')}
-              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors text-sm ${fontSize === 'large' ? 'bg-white text-slate-950 shadow-2xs font-extrabold' : ''}`}
+              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors text-sm ${fontSize === 'large' ? 'bg-white text-slate-950 shadow-2xs font-semibold' : ''}`}
             >
               A++
             </button>
@@ -776,29 +777,36 @@ Peralatan wajib standar IMO SOLAS:
       </div>
 
       {/* Main Reading Card */}
-      <article className="bg-white p-6 sm:p-10 rounded-xl border border-[#DDE2EC] space-y-7 relative overflow-hidden">
-        
-        {/* Top Accent Gradient Bar */}
-        <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#2949B8]" />
+      <article className="bg-white rounded-lg border border-[#DDE2EC] overflow-hidden">
+        {/* Editorial Cover Photo */}
+        <div className="relative h-48 sm:h-56 bg-[#101D42] overflow-hidden">
+          <img
+            src={getArticleImage(article.category, article.id).src}
+            alt={getArticleImage(article.category, article.id).alt}
+            className="w-full h-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#09132E]/70 via-[#09132E]/20 to-transparent"
+          />
+          <span className="absolute bottom-4 left-6 sm:left-10 px-2.5 py-0.5 rounded bg-[#09132E]/85 text-white font-mono text-[11px] font-medium">
+            {article.category || 'IMO SMCP'}
+          </span>
+        </div>
 
-        {/* Category & Meta Header Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-100 pt-1">
-          <div className="flex items-center gap-2">
-            <span className="px-3.5 py-1 rounded-full bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA] text-xs font-extrabold uppercase tracking-wider">
-              {article.category || 'IMO SMCP'}
-            </span>
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
-              <Radio className="w-3.5 h-3.5 text-[#2949B8]" />
-              <span>Standar STCW Maritim</span>
-            </span>
-          </div>
+        <div className="p-6 sm:p-10 space-y-7">
+        {/* Meta Header Strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DDE2EC]">
+          <span className="text-xs font-medium text-[#667085]">
+            {article.author || 'Instruktur Maritim LTE Cruise'}
+          </span>
 
-          <div className="flex items-center gap-4 text-xs text-slate-500 font-medium">
+          <div className="flex items-center gap-4 text-xs text-[#667085] font-medium tabular-nums">
             <span className="flex items-center gap-1.5 text-[#2949B8] font-semibold">
               <Clock className="w-3.5 h-3.5" />
-              <span>{article.read_time_minutes || 5} menit estimasi baca</span>
+              <span>{article.read_time_minutes || 5} menit baca</span>
             </span>
-            <span className="flex items-center gap-1.5 text-slate-400">
+            <span className="flex items-center gap-1.5 text-[#8490A4]">
               <Calendar className="w-3.5 h-3.5" />
               <span>{formatDateIndo(article.created_at)}</span>
             </span>
@@ -806,18 +814,18 @@ Peralatan wajib standar IMO SOLAS:
         </div>
 
         {/* Article Title */}
-        <h1 className="font-heading text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-slate-950 leading-[1.22] tracking-tight">
+        <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#101D42] leading-snug tracking-[-0.025em]">
           {article.title}
         </h1>
 
-        {/* Key Summary / Takeaway Quote Box */}
+        {/* Key Summary Block */}
         {article.summary && (
-          <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-sky-50/90 to-blue-50/50 border-l-4 border-[#2949B8] shadow-2xs space-y-1.5">
-            <span className="text-[11px] uppercase font-extrabold tracking-wider text-[#2949B8] block">
-              Ringkasan Intisari Pembelajaran
+          <div className="p-4 sm:p-5 rounded-md bg-[#F6F7F9] border-l-2 border-[#2949B8] space-y-1">
+            <span className="font-mono text-[10px] uppercase font-medium tracking-wider text-[#2949B8] block">
+              Ringkasan Materi
             </span>
-            <p className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed italic">
-              "{article.summary}"
+            <p className="text-xs sm:text-sm text-[#171C29] leading-relaxed">
+              {article.summary}
             </p>
           </div>
         )}
@@ -836,7 +844,7 @@ Peralatan wajib standar IMO SOLAS:
                   <HelpCircle className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-extrabold text-slate-950">
+                  <h3 className="text-sm sm:text-base font-semibold text-slate-950">
                     Kuis Cepat Uji Pemahaman (Checkpoint)
                   </h3>
                   <p className="text-[11px] text-slate-500 font-normal">
@@ -869,7 +877,7 @@ Peralatan wajib standar IMO SOLAS:
                 return (
                   <div
                     key={qIdx}
-                    className="p-4 sm:p-5 rounded-2xl bg-[#F8FAFC] border border-slate-200/90 space-y-3"
+                    className="p-4 sm:p-5 rounded-lg bg-[#F8FAFC] border border-slate-200/90 space-y-3"
                   >
                     <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
                       <span className="text-[#2949B8] font-mono mr-1.5">{qIdx + 1}.</span>
@@ -942,7 +950,7 @@ Peralatan wajib standar IMO SOLAS:
         {/* Mark as Completed & Author Footer */}
         <div className="pt-7 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#E8EDFC] border border-[#C7D4FA] p-0.5 shadow-2xs flex items-center justify-center shrink-0 text-xl">
+            <div className="w-11 h-11 rounded-lg bg-[#E8EDFC] border border-[#C7D4FA] p-0.5 shadow-2xs flex items-center justify-center shrink-0 text-xl">
               👨‍✈️
             </div>
             <div>
@@ -959,24 +967,25 @@ Peralatan wajib standar IMO SOLAS:
             <button
               type="button"
               onClick={toggleCompleted}
-              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                 isCompleted
-                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs'
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  ? 'bg-[#16835B]/10 text-[#16835B] border border-[#16835B]/30'
+                  : 'bg-[#F6F7F9] text-[#101D42] hover:bg-[#E8EDFC] border border-[#DDE2EC]'
               }`}
             >
-              <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-emerald-600' : 'text-slate-400'}`} />
+              <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-[#16835B]' : 'text-[#8490A4]'}`} />
               <span>{isCompleted ? 'Selesai Dipelajari' : 'Tandai Selesai'}</span>
             </button>
 
             <Link
               href="/student/tests"
-              className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#2949B8] hover:bg-[#1E3A9A] text-white font-bold text-xs shadow-md shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-md bg-[#2949B8] hover:bg-[#1E3A9A] text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               <span>Uji Pemahaman di Soal Marlins</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
+        </div>
         </div>
       </article>
 
@@ -985,13 +994,13 @@ Peralatan wajib standar IMO SOLAS:
         {prevArticleId ? (
           <Link
             href={`/student/articles/${prevArticleId}`}
-            className="p-4 rounded-2xl bg-white border border-slate-200/90 hover:border-[#2949B8]/50 hover-lift shadow-2xs flex items-center gap-3 text-left group"
+            className="p-4 rounded-lg bg-white border border-slate-200/90 hover:border-[#2949B8]/50 hover-lift shadow-2xs flex items-center gap-3 text-left group"
           >
             <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center text-slate-500 group-hover:bg-[#E8EDFC] group-hover:text-[#2949B8] transition-colors shrink-0">
               <ChevronLeft className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block">
+              <span className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider block">
                 Modul Sebelumnya
               </span>
               <span className="text-xs font-bold text-slate-900 truncate block group-hover:text-[#2949B8] transition-colors">
@@ -1004,10 +1013,10 @@ Peralatan wajib standar IMO SOLAS:
         {nextArticleId && (
           <Link
             href={`/student/articles/${nextArticleId}`}
-            className="p-4 rounded-2xl bg-white border border-slate-200/90 hover:border-[#2949B8]/50 hover-lift shadow-2xs flex items-center justify-between gap-3 text-right group ml-auto w-full sm:w-auto sm:min-w-[240px]"
+            className="p-4 rounded-lg bg-white border border-slate-200/90 hover:border-[#2949B8]/50 hover-lift shadow-2xs flex items-center justify-between gap-3 text-right group ml-auto w-full sm:w-auto sm:min-w-[240px]"
           >
             <div className="min-w-0 text-left sm:text-right">
-              <span className="text-[10px] font-extrabold uppercase text-slate-400 tracking-wider block">
+              <span className="text-[10px] font-semibold uppercase text-slate-400 tracking-wider block">
                 Modul Selanjutnya
               </span>
               <span className="text-xs font-bold text-slate-900 truncate block group-hover:text-[#2949B8] transition-colors">

@@ -579,7 +579,7 @@ export default function AdminTestsPage() {
     <div className="space-y-6 min-w-0 font-sans pb-16">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-950 text-white text-xs font-bold shadow-2xl animate-in fade-in slide-in-from-top-3 border border-slate-800">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-lg bg-slate-950 text-white text-xs font-bold shadow-2xl animate-in fade-in slide-in-from-top-3 border border-slate-800">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -588,14 +588,14 @@ export default function AdminTestsPage() {
       {/* Top Header & Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-700 shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-[#DDE2EC] text-xs font-semibold text-slate-700 shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-[#2949B8] animate-pulse"></span>
             <span className="font-bold text-slate-900">Konfigurasi Standar STCW & SMCP</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500 font-medium">Official Test Packages</span>
           </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950 tracking-tight leading-tight">
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight leading-tight">
             Kelola Paket Ujian Marlins
           </h1>
 
@@ -607,7 +607,7 @@ export default function AdminTestsPage() {
         <div className="flex items-center gap-2.5 flex-wrap shrink-0">
           <Link
             href="/admin/questions"
-            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full font-bold text-xs sm:text-[13px] text-slate-700 bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-full font-bold text-xs sm:text-[13px] text-slate-700 bg-white hover:bg-slate-50 border border-[#DDE2EC] shadow-2xs transition-all cursor-pointer"
           >
             <HelpCircle className="w-4 h-4 text-slate-500" />
             <span>Kelola Bank Soal</span>
@@ -626,41 +626,41 @@ export default function AdminTestsPage() {
 
       {/* KPI Overview Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
           <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Paket Ujian</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono">{stats.total}</span>
-            <div className="w-9 h-9 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-950 font-mono">{stats.total}</span>
+            <div className="w-9 h-9 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
               <Layers className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
           <span className="text-emerald-700 text-xs font-bold uppercase tracking-wider">Paket Aktif</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-mono">{stats.active}</span>
-            <div className="w-9 h-9 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-emerald-600 font-mono">{stats.active}</span>
+            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
           <span className="text-[#1E3A9A] text-xs font-bold uppercase tracking-wider">Total Soal Terhubung</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-extrabold text-slate-950 font-mono">{stats.totalQuestions}</span>
-            <div className="w-9 h-9 rounded-2xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-slate-950 font-mono">{stats.totalQuestions}</span>
+            <div className="w-9 h-9 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
               <BookOpen className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
+        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
           <span className="text-[#C2410C] text-xs font-bold uppercase tracking-wider">Paket Gratis (Free)</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-extrabold text-[#EA580C] font-mono">{stats.free}</span>
-            <div className="w-9 h-9 rounded-2xl bg-orange-50 text-[#EA580C] flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-[#EA580C] font-mono">{stats.free}</span>
+            <div className="w-9 h-9 rounded-lg bg-orange-50 text-[#EA580C] flex items-center justify-center shadow-2xs">
               <Sparkles className="w-4 h-4" />
             </div>
           </div>
@@ -668,7 +668,7 @@ export default function AdminTestsPage() {
       </div>
 
       {/* Search, Filter & Sort Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col md:flex-row items-center justify-between gap-3.5">
+      <div className="bg-white p-4 sm:p-5 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col md:flex-row items-center justify-between gap-3.5">
         {/* Search Input */}
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -677,7 +677,7 @@ export default function AdminTestsPage() {
             placeholder="Cari nama paket atau nomor..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#2949B8] transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#DDE2EC] text-xs sm:text-[13px] font-medium text-slate-900 placeholder:text-slate-400 outline-none focus:bg-white focus:border-[#2949B8] transition-all"
           />
           {searchTerm && (
             <button
@@ -719,7 +719,7 @@ export default function AdminTestsPage() {
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-slate-200/90 text-xs sm:text-[13px] font-bold text-slate-800 outline-none focus:bg-white focus:border-[#2949B8] shrink-0 cursor-pointer"
+            className="px-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#DDE2EC] text-xs sm:text-[13px] font-bold text-slate-800 outline-none focus:bg-white focus:border-[#2949B8] shrink-0 cursor-pointer"
           >
             <option value="number-asc">Nomor Paket (1 - 10)</option>
             <option value="number-desc">Nomor Paket (10 - 1)</option>
@@ -731,14 +731,14 @@ export default function AdminTestsPage() {
 
       {/* Tests Listing Cards */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-400 text-xs shadow-2xs space-y-2">
+        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-400 text-xs shadow-2xs space-y-2">
           <div className="w-8 h-8 rounded-full bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse">
             <FileCheck2 className="w-4 h-4" />
           </div>
           <p className="font-semibold text-slate-700">Memuat konfigurasi paket ujian dari database...</p>
         </div>
       ) : filteredTests.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-slate-200/90 rounded-xl text-slate-500 text-sm shadow-2xs space-y-3">
+        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-500 text-sm shadow-2xs space-y-3">
           <p className="font-semibold text-slate-700">Tidak ada paket ujian yang sesuai dengan filter.</p>
           <button
             type="button"
@@ -755,21 +755,21 @@ export default function AdminTestsPage() {
             return (
               <div
                 key={test.id}
-                className="bg-white p-4.5 sm:p-5 rounded-xl border border-slate-200/90 shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-slate-300 hover:shadow-xs transition-all"
+                className="bg-white p-4.5 sm:p-5 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-slate-300 hover:shadow-xs transition-all"
               >
                 {/* Left: Package Info & Metadata */}
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3 py-0.5 rounded-full bg-[#E8EDFC] text-[#1E3A9A] font-black text-xs border border-[#C7D4FA] shadow-2xs">
+                    <span className="px-3 py-0.5 rounded-full bg-[#E8EDFC] text-[#1E3A9A] font-bold text-xs border border-[#C7D4FA] shadow-2xs">
                       Paket #{test.test_number}
                     </span>
 
                     {test.is_free ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-black border border-emerald-200">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
                         GRATIS
                       </span>
                     ) : (
-                      <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] text-[11px] font-black border border-orange-200">
+                      <span className="px-2.5 py-0.5 rounded-full bg-orange-50 text-[#C2410C] text-[11px] font-bold border border-orange-200">
                         {formatPriceIDR(test.price)}
                       </span>
                     )}
@@ -777,7 +777,7 @@ export default function AdminTestsPage() {
                     <button
                       type="button"
                       onClick={() => handleToggleActive(test)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold transition-all cursor-pointer ${
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold transition-all cursor-pointer ${
                         test.is_active
                           ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                           : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200'
@@ -869,7 +869,7 @@ export default function AdminTestsPage() {
       {/* CREATE & EDIT MODAL */}
       {modalMode && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-xl border border-slate-200/90 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-xl border border-[#DDE2EC] space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
               <div className="space-y-0.5">
                 <h3 className="font-heading text-lg font-bold text-slate-950">
@@ -901,7 +901,7 @@ export default function AdminTestsPage() {
                     required
                     value={formData.test_number}
                     onChange={(e) => setFormData({ ...formData, test_number: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
 
@@ -913,7 +913,7 @@ export default function AdminTestsPage() {
                     placeholder="Contoh: Marlins Test 11 - Port & Cargo"
                     value={formData.test_name}
                     onChange={(e) => setFormData({ ...formData, test_name: e.target.value })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
               </div>
@@ -925,7 +925,7 @@ export default function AdminTestsPage() {
                   placeholder="Ringkasan cakupan materi dan kompetensi yang diuji..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8]"
+                  className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-medium outline-none focus:bg-white focus:border-[#2949B8]"
                 />
               </div>
 
@@ -939,7 +939,7 @@ export default function AdminTestsPage() {
                     required
                     value={formData.total_questions}
                     onChange={(e) => setFormData({ ...formData, total_questions: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
 
@@ -952,7 +952,7 @@ export default function AdminTestsPage() {
                     required
                     value={formData.passing_grade}
                     onChange={(e) => setFormData({ ...formData, passing_grade: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   />
                 </div>
 
@@ -961,7 +961,7 @@ export default function AdminTestsPage() {
                   <select
                     value={formData.difficulty_level}
                     onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
-                    className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                   >
                     <option value="Foundation">Foundation</option>
                     <option value="Elementary">Elementary</option>
@@ -1007,7 +1007,7 @@ export default function AdminTestsPage() {
                       step={1000}
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                     />
                   </div>
                 ) : (
@@ -1016,7 +1016,7 @@ export default function AdminTestsPage() {
                     <select
                       value={formData.difficulty_level}
                       onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
-                      className="w-full p-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
                     >
                       <option value="Foundation">Foundation (Dasar)</option>
                       <option value="Elementary">Elementary</option>
@@ -1042,7 +1042,7 @@ export default function AdminTestsPage() {
               </div>
 
               {formError && (
-                <p className="text-xs text-rose-700 bg-rose-50 p-3 rounded-2xl border border-rose-200 font-medium">
+                <p className="text-xs text-rose-700 bg-rose-50 p-3 rounded-lg border border-rose-200 font-medium">
                   {formError}
                 </p>
               )}
@@ -1072,7 +1072,7 @@ export default function AdminTestsPage() {
       {deleteConfirmTest && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white max-w-sm w-full p-6 rounded-xl border border-slate-200 space-y-4 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
 

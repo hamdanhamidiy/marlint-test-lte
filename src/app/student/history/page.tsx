@@ -156,7 +156,7 @@ export default function StudentHistoryPage() {
       {isStaffRole && (
         <div className="px-5 py-4 rounded-xl bg-[#101D42] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-[#E8EDFC] shrink-0" />
             <div>
               <span className="font-semibold block text-white">
                 Mode {profile?.role === 'super_admin' ? 'Super Administrator' : 'Instruktur'}

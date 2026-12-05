@@ -7,7 +7,7 @@ import { ArrowRight, Clock, Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
 import { PageHeader, EmptyState, getArticleImage } from '@/components/student';
-import { SMCPBookIcon } from '@/components/icons/maritime';
+import { MaritimeLearningBook } from '@/components/art/MaritimeArt';
 
 const DEFAULT_ARTICLES: Article[] = [
   {
@@ -206,7 +206,8 @@ function ArticlesContent() {
       <PageHeader
         eyebrow="Perpustakaan Maritim"
         title="Materi SMCP"
-        description="Modul referensi Bahasa Inggris maritim, komunikasi radio VHF, kosakata teknis, serta komando keselamatan kapal lengkap dengan fitur pelafalan audio."
+        description="Modul referensi Bahasa Inggris maritim, komunikasi radio VHF, kosakata teknis, serta komando keselamatan kapal lengkap dengan pelafalan audio."
+        actions={<MaritimeLearningBook className="hidden sm:block w-20 h-14 shrink-0" />}
       />
 
       {/* Filter Tabs & Search */}
@@ -265,11 +266,7 @@ function ArticlesContent() {
         </div>
       ) : filteredArticles.length === 0 ? (
         <EmptyState
-          illustration={
-            <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
-              <SMCPBookIcon size={24} />
-            </div>
-          }
+          illustration={<MaritimeLearningBook showGrid className="w-28 h-22" />}
           title="Materi tidak ditemukan"
           description={`Tidak ada modul yang cocok dengan pencarian "${searchQuery}".`}
           actionLabel="Reset Filter"
@@ -292,7 +289,7 @@ function ArticlesContent() {
                     href={`/student/articles/${art.id}`}
                     data-cursor-area="editorial"
                     data-cursor-theme="dark"
-                    data-cursor-label="BACA"
+                    data-cursor-label="LIHAT"
                     className="relative block aspect-[16/9] overflow-hidden bg-[#101D42]"
                   >
                     <img

@@ -19,86 +19,90 @@ export interface AssessmentVisualMeta {
   focusSummary: string;
 }
 
+/**
+ * Unified V4 Human-Centered Cruise Crew Editorial Photography Registry (Tests 1-10)
+ * Shared across Landing Page, Student Dashboard, Assessment Catalog, and Test Overview.
+ */
 export const ASSESSMENT_MEDIA: Record<number, AssessmentVisualMeta> = {
   1: {
-    image: '/images/assessments/test-1-hospitality.jpg',
-    alt: 'Lobby perhotelan mewah standar kapal pesiar internasional',
+    image: '/images/assessments/v4/test-01.jpg',
+    alt: 'Kru resepsionis kapal pesiar menyambut penumpang dengan ramah di meja layanan',
     categoryLabel: 'Foundation · Hospitality',
     filterKey: 'fb',
     icon: HospitalityIcon,
-    focusSummary: 'Dasar komunikasi perhotelan, kosakata kapal, dan orientasi kru pemula.',
+    focusSummary: 'Dasar komunikasi perhotelan, penyambutan tamu, dan orientasi kru kapal pesiar.',
   },
   2: {
-    image: '/images/assessments/test-2-dining-service.jpg',
-    alt: 'Ruang makan formal kapal pesiar dengan penataan meja fine dining',
+    image: '/images/assessments/v4/test-02.jpg',
+    alt: 'Pramusaji kapal pesiar menyajikan hidangan fine dining kepada tamu di ruang makan',
     categoryLabel: 'F&B Service & Bar',
     filterKey: 'fb',
     icon: FoodBeverageIcon,
     focusSummary: 'Etika layanan ruang makan, pemesanan menu, dan komunikasi tamu F&B.',
   },
   3: {
-    image: '/images/assessments/test-3-bridge.jpg',
-    alt: 'Anjungan navigasi kapal dengan instrumen komunikasi maritim',
-    categoryLabel: 'F&B & Communication',
+    image: '/images/assessments/v4/test-03.jpg',
+    alt: 'Tim kru perhotelan kapal pesiar melakukan briefing operasional bersama di koridor kapal',
+    categoryLabel: 'Maritime Communication',
     filterKey: 'fb',
     icon: NavigationIcon,
-    focusSummary: 'Dialog interaktif layanan tamu, koordinasi kru, dan prosedur komunikasi.',
+    focusSummary: 'Koordinasi briefing shift, dialog operasional kru, dan komunikasi standar kapal.',
   },
   4: {
-    image: '/images/assessments/test-4-cabin-housekeeping.jpg',
-    alt: 'Suite kabin hotel dan area istirahat bersih standar kapal pesiar',
-    categoryLabel: 'Housekeeping & Laundry',
+    image: '/images/assessments/v4/test-04.jpg',
+    alt: 'Petugas housekeeping merapikan tempat tidur kabin penumpang dengan pemandangan laut',
+    categoryLabel: 'Housekeeping',
     filterKey: 'housekeeping',
     icon: HousekeepingIcon,
-    focusSummary: 'Terminologi tata graha kabin, linen, laundry, dan kebersihan area publik.',
+    focusSummary: 'Terminologi tata graha kabin, penyiapan stateroom, dan standar kebersihan ruang.',
   },
   5: {
-    image: '/images/maritime/story-safety-smcp.jpg',
-    alt: 'Geladak keselamatan dan sekoci kapal pesiar standar SOLAS',
-    categoryLabel: 'Housekeeping & Safety',
+    image: '/images/assessments/v4/test-05.jpg',
+    alt: 'Staf housekeeping kapal pesiar melipat dan menata handuk putih bersih di ruang laundry',
+    categoryLabel: 'Housekeeping & Laundry',
     filterKey: 'housekeeping',
     icon: MaritimeSafetyIcon,
-    focusSummary: 'Prosedur keselamatan geladak, briefing darurat, dan standar hospitality.',
+    focusSummary: 'Manajemen linen, operasional laundry kapal, serta kepatuhan prosedur keselamatan.',
   },
   6: {
-    image: '/images/assessments/test-6-culinary-galley.jpg',
-    alt: 'Tim chef profesional berkoordinasi di dapur kuliner internasional',
+    image: '/images/assessments/v4/test-06.jpg',
+    alt: 'Dua koki profesional menyiapkan hidangan kuliner di dapur galley stainless steel kapal',
     categoryLabel: 'Culinary & Galley',
     filterKey: 'culinary',
     icon: CulinaryGalleyIcon,
-    focusSummary: 'Kosakata dapur kapal, koordinasi brigade galley, dan persiapan hidangan.',
+    focusSummary: 'Kosakata dapur kapal, persiapan bahan makanan, dan koordinasi tim galley.',
   },
   7: {
-    image: '/images/assessments/test-7-beverage-bar.jpg',
-    alt: 'Barista dan layanan minuman profesional di area bar hospitality',
-    categoryLabel: 'Beverage & Barista',
+    image: '/images/assessments/v4/test-07.jpg',
+    alt: 'Bartender kapal pesiar meracik minuman di bar elegan menghadap jendela laut',
+    categoryLabel: 'Beverage & Bar Service',
     filterKey: 'fb',
     icon: FoodBeverageIcon,
-    focusSummary: 'Layanan bar, kopi spesialti, wine pairing, dan dialog lounge kapal pesiar.',
+    focusSummary: 'Layanan bar, racikan minuman, kopi spesialti, dan dialog lounge kapal pesiar.',
   },
   8: {
-    image: '/images/assessments/test-8-food-sanitation.jpg',
-    alt: 'Dapur galley kapal berbahan stainless steel untuk sanitasi makanan',
-    categoryLabel: 'Food Safety & Galley',
+    image: '/images/assessments/v4/test-08.jpg',
+    alt: 'Petugas sanitasi galley membersihkan permukaan dapur stainless steel dengan standar higienitas',
+    categoryLabel: 'Galley & Food Sanitation',
     filterKey: 'culinary',
     icon: CulinaryGalleyIcon,
-    focusSummary: 'Protokol HACCP, sanitasi bahan makanan, dan kepatuhan audit galley.',
+    focusSummary: 'Protokol HACCP, sanitasi peralatan dapur, dan kepatuhan higienitas makanan.',
   },
   9: {
-    image: '/images/assessments/test-9-guest-relations.jpg',
-    alt: 'Meja resepsionis dan layanan concierge resor hospitality mewah',
-    categoryLabel: 'Cabin & Guest Relations',
+    image: '/images/assessments/v4/test-09.jpg',
+    alt: 'Cabin steward menyerahkan handuk bersih dan melayani kebutuhan tamu di pintu kabin',
+    categoryLabel: 'Guest Cabin Services',
     filterKey: 'housekeeping',
     icon: HospitalityIcon,
-    focusSummary: 'Penanganan keluhan tamu, layanan concierge, dan komunikasi kabin VIP.',
+    focusSummary: 'Pelayanan kebutuhan kabin tamu, penanganan permintaan khusus, dan hospitality VIP.',
   },
   10: {
-    image: '/images/assessments/test-10-maritime-master.jpg',
-    alt: 'Grand Lobby kapal pesiar samudra internasional kelas master',
-    categoryLabel: 'Comprehensive Master',
+    image: '/images/assessments/v4/test-10.jpg',
+    alt: 'Executive chef mengoordinasi tim dapur selama penyajian akhir hidangan di galley kapal',
+    categoryLabel: 'Advanced Culinary & Master',
     filterKey: 'culinary',
     icon: ListeningIcon,
-    focusSummary: 'Evaluasi komprehensif seluruh departemen kapal pesiar dan komunikasi SMCP.',
+    focusSummary: 'Koordinasi tingkat lanjut tim kuliner, evaluasi komprehensif, dan kepemimpinan layanan.',
   },
 };
 
@@ -110,24 +114,24 @@ export function getArticleImage(category?: string, id?: string): { src: string; 
   const cat = (category || '').toLowerCase();
   if (cat.includes('radio') || cat.includes('communication') || id === 'art-1') {
     return {
-      src: '/images/maritime/story-listening-cbt.jpg',
-      alt: 'Komunikasi radio VHF dan navigasi anjungan kapal',
+      src: '/images/assessments/v4/test-03.jpg',
+      alt: 'Koordinasi komunikasi operasional tim kru kapal pesiar',
     };
   }
   if (cat.includes('vocab') || id === 'art-2') {
     return {
-      src: '/images/assessments/test-2-deck-engine.jpg',
-      alt: 'Peralatan teknis geladak dan kamar mesin kapal',
+      src: '/images/assessments/v4/test-06.jpg',
+      alt: 'Aktivitas kerja teknis kru di ruang operasional kapal',
     };
   }
   if (cat.includes('grammar') || cat.includes('navig') || id === 'art-3') {
     return {
       src: '/images/assessments/test-3-bridge.jpg',
-      alt: 'Instrumen arah navigasi di ruang kemudi kapal',
+      alt: 'Instrumen arah navigasi di anjungan kapal',
     };
   }
   return {
     src: '/images/maritime/story-safety-smcp.jpg',
-    alt: 'Peralatan keselamatan jiwa dan prosedur darurat kapal pesiar',
+    alt: 'Peralatan keselamatan jiwa dan sekoci darurat kapal pesiar',
   };
 }

@@ -6,6 +6,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { PageHeader, LearningJourney } from '@/components/student';
 import { MaritimeAnchorIcon } from '@/components/icons/maritime';
+import { MaritimeRoute } from '@/components/art/MaritimeArt';
 
 const CEFR_LEVELS = [
   {
@@ -177,16 +178,19 @@ export default function StudentLevelPage() {
         {/* Right: Student Snapshot & Role Benchmark Table (4 cols) */}
         <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
           <div className="bg-white border border-[#DDE2EC] rounded-xl p-5 space-y-4">
-            <div className="pb-3 border-b border-slate-100">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2949B8]">
-                Profil Kemahiran
-              </p>
-              <p className="font-heading text-base font-bold text-[#101D42] mt-0.5">
-                {profile?.full_name || 'Peserta LTE Cruise'}
-              </p>
-              <p className="text-xs text-[#64748B]">
-                {profile?.job_title || 'Calon Kru Kapal Pesiar'}
-              </p>
+            <div className="pb-3 border-b border-slate-100 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2949B8]">
+                  Profil Kemahiran
+                </p>
+                <p className="font-heading text-base font-bold text-[#101D42] mt-0.5 truncate">
+                  {profile?.full_name || 'Peserta LTE Cruise'}
+                </p>
+                <p className="text-xs text-[#64748B] truncate">
+                  {profile?.job_title || 'Calon Kru Kapal Pesiar'}
+                </p>
+              </div>
+              <MaritimeRoute className="w-16 h-16 shrink-0" />
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-center">

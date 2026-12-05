@@ -214,7 +214,7 @@ export default function TestOverviewPage() {
           data-cursor-area="editorial"
           data-cursor-theme="dark"
           data-cursor-label={test.is_free || hasEntitlement ? 'MULAI' : 'AKSES'}
-          className="relative h-48 sm:h-56 bg-[#101D42] overflow-hidden"
+          className="relative h-44 sm:h-48 bg-[#101D42] overflow-hidden"
         >
           <img
             src={media.image}

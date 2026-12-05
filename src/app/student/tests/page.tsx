@@ -14,7 +14,8 @@ import {
   FeaturedAssessment,
   EmptyState,
 } from '@/components/student';
-import { AccessTokenIcon, AssessmentIcon } from '@/components/icons/maritime';
+import { AccessTokenIcon } from '@/components/icons/maritime';
+import { AssessmentClipboard } from '@/components/art/MaritimeArt';
 
 function TestsCatalogContent() {
   const searchParams = useSearchParams();
@@ -109,7 +110,7 @@ function TestsCatalogContent() {
     }
   }, [user, profile, isSuperAdmin, isInstructor]);
 
-  // Controlled one-time GSAP reveal on initial data load (never delays filter updates)
+  // Controlled one-time initial stagger (never delays filter/search interaction)
   useEffect(() => {
     if (loading || tests.length === 0 || hasAnimatedCatalog.current || !gridRef.current) return;
     if (typeof window === 'undefined') return;
@@ -121,11 +122,11 @@ function TestsCatalogContent() {
 
     hasAnimatedCatalog.current = true;
     const ctx = gsap.context(() => {
-      gsap.from('.catalog-v3-item', {
-        y: 14,
+      gsap.from('.catalog-v4-item', {
+        y: 12,
         opacity: 0,
-        duration: 0.48,
-        stagger: 0.04,
+        duration: 0.44,
+        stagger: 0.035,
         ease: 'power2.out',
         clearProps: 'transform,opacity',
       });
@@ -168,21 +169,26 @@ function TestsCatalogContent() {
   const remainingTests = filteredTests.length > 1 ? filteredTests.slice(1) : [];
 
   return (
-    <div className="space-y-7 min-w-0 max-w-7xl mx-auto font-sans pb-16">
-      {/* Concise Swiss Page Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <h1 className="font-heading text-dashboard-title font-semibold text-[#101D42] tracking-[-0.028em]">
-            Paket ujian.
-          </h1>
-          <p className="text-sm text-[#667085] max-w-xl">
-            Simulasi asesmen Bahasa Inggris maritim dan perhotelan kapal pesiar berbasis departemen.
-          </p>
+    <div className="space-y-6 min-w-0 max-w-7xl mx-auto font-sans pb-16">
+      {/* Compact Catalog Header with Subtle Technical Illustration */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="hidden sm:flex w-12 h-12 rounded-lg bg-white border border-[#DDE2EC] items-center justify-center shrink-0">
+            <AssessmentClipboard className="w-9 h-9" />
+          </div>
+          <div className="space-y-0.5">
+            <h1 className="font-heading text-2xl sm:text-[28px] font-semibold text-[#101D42] tracking-[-0.025em]">
+              Paket Ujian
+            </h1>
+            <p className="text-xs sm:text-sm text-[#667085]">
+              Pilih paket evaluasi Bahasa Inggris maritim sesuai departemen dan tingkat kompetensi Anda.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
-          <span className="font-mono text-xs font-medium text-[#667085] tabular-nums">
-            <strong className="text-[#101D42]">{unlockedCount}</strong> / {tests.length} paket terbuka
+          <span className="font-mono text-xs text-[#667085] tabular-nums">
+            <strong className="text-[#101D42]">{unlockedCount}</strong> / {tests.length} terbuka
           </span>
           <Link
             href="/student/redeem"
@@ -194,8 +200,8 @@ function TestsCatalogContent() {
         </div>
       </div>
 
-      {/* Underline Segmented Filter Bar & Integrated Search (Zero Pill Clutter) */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 border-b border-[#DDE2EC]">
+      {/* Refined Underline Filter Tabs & Integrated Search */}
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 border-b border-[#DDE2EC]">
         <div
           className="flex items-center gap-5 overflow-x-auto scrollbar-none -mb-px"
           role="tablist"
@@ -210,29 +216,29 @@ function TestsCatalogContent() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveFilter(opt.id)}
-                className={`relative pb-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors cursor-pointer ${
+                className={`relative pb-3 text-xs sm:text-[13px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                   isActive
                     ? 'text-[#2949B8] font-semibold'
                     : 'text-[#667085] font-medium hover:text-[#101D42]'
                 }`}
               >
                 <span>{opt.label}</span>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[2px] bg-[#2949B8]"
-                  />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#2949B8] transition-transform duration-200 origin-left ${
+                    isActive ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
               </button>
             );
           })}
         </div>
 
-        <div className="relative w-full lg:w-72 shrink-0 pb-3 lg:pb-2.5">
+        <div className="relative w-full lg:w-68 shrink-0 pb-3 lg:pb-2.5">
           <Search className="w-4 h-4 text-[#8490A4] absolute left-3 top-[11px] pointer-events-none" />
           <input
             type="text"
-            placeholder="Cari nomor atau judul paket..."
+            placeholder="Cari paket ujian..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-9 pr-3.5 py-2 rounded-md bg-white border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] placeholder-[#8490A4] focus:outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
@@ -248,8 +254,8 @@ function TestsCatalogContent() {
               key={idx}
               className="bg-white border border-[#DDE2EC] rounded-lg overflow-hidden animate-pulse"
             >
-              <div className="aspect-[16/10] bg-slate-200/70" />
-              <div className="p-5 space-y-3">
+              <div className="aspect-[16/9] bg-slate-200/70" />
+              <div className="p-5 space-y-2.5">
                 <div className="h-3 w-24 bg-slate-200 rounded" />
                 <div className="h-4 w-3/4 bg-slate-200 rounded" />
                 <div className="h-3 w-full bg-slate-100 rounded" />
@@ -259,11 +265,7 @@ function TestsCatalogContent() {
         </div>
       ) : filteredTests.length === 0 ? (
         <EmptyState
-          illustration={
-            <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
-              <AssessmentIcon size={24} />
-            </div>
-          }
+          illustration={<AssessmentClipboard className="w-24 h-20" />}
           title="Paket ujian tidak ditemukan"
           description={
             searchQuery
@@ -277,27 +279,25 @@ function TestsCatalogContent() {
           }}
         />
       ) : (
-        <div ref={gridRef} className="space-y-6">
-          {/* TechSphere x Transix Featured Assessment (Respects Active Filter & Search) */}
+        <div ref={gridRef} className="space-y-5">
           {featuredTest && (
-            <div className="catalog-v3-item">
+            <div className="catalog-v4-item">
               <FeaturedAssessment
                 test={featuredTest}
                 isUnlocked={featuredTest.is_free || entitlements.has(featuredTest.test_number)}
                 eyebrow={
                   activeFilter === 'all' && !searchQuery
                     ? 'Asesmen Utama'
-                    : 'Paket Teratas Sesuai Filter'
+                    : 'Teratas'
                 }
               />
             </div>
           )}
 
-          {/* Balanced 3-col Desktop / 2-col Tablet / 1-col Mobile Swiss Grid */}
           {remainingTests.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {remainingTests.map((t) => (
-                <div key={t.id} className="catalog-v3-item flex">
+                <div key={t.id} className="catalog-v4-item flex">
                   <AssessmentCard
                     test={t}
                     isUnlocked={t.is_free || entitlements.has(t.test_number)}
@@ -309,7 +309,7 @@ function TestsCatalogContent() {
           )}
 
           {(searchQuery || activeFilter !== 'all') && (
-            <div className="flex justify-center pt-2">
+            <div className="flex justify-center pt-1">
               <button
                 type="button"
                 onClick={() => {

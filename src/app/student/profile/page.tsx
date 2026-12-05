@@ -18,6 +18,7 @@ import {
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { PageHeader } from '@/components/student';
+import { SeafarerIdentification } from '@/components/art/MaritimeArt';
 
 export default function StudentProfilePage() {
   const { profile, user, updateProfile, signOut } = useAuth();
@@ -286,7 +287,8 @@ export default function StudentProfilePage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
+          <SeafarerIdentification className="hidden md:block w-24 h-16 shrink-0" />
           <button
             type="button"
             onClick={handleSelectPhoto}

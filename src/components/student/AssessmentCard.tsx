@@ -13,6 +13,11 @@ interface AssessmentCardProps {
   className?: string;
 }
 
+/**
+ * V4 Compact Maritime Assessment Card
+ * Clean 16:9 human-centered crew visual, single price/access display (no duplication),
+ * crisp typography hierarchy, and aligned bottom primary CTA.
+ */
 export default function AssessmentCard({
   test,
   isUnlocked,
@@ -35,68 +40,69 @@ export default function AssessmentCard({
 
   return (
     <article
-      className={`group bg-white border border-[#DDE2EC] hover:border-[#2949B8]/50 rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_16px_36px_-22px_rgba(9,19,46,0.28)] ${className}`}
+      className={`group bg-white border border-[#DDE2EC] hover:border-[#2949B8]/50 rounded-lg overflow-hidden flex flex-col justify-between transition-all duration-200 hover:shadow-[0_14px_30px_-20px_rgba(9,19,46,0.24)] ${className}`}
     >
       <div>
-        {/* Editorial Photograph — Crisp Minimal Radius & Contextual Cursor */}
+        {/* 16:9 Human-Centered Maritime Crew Photograph */}
         <Link
           href={targetHref}
           data-cursor-area="editorial"
           data-cursor-theme="dark"
-          data-cursor-label={isUnlocked ? 'LIHAT' : 'JELAJAHI'}
-          className="relative block aspect-[16/10] w-full overflow-hidden bg-[#09132E]"
+          data-cursor-label={isUnlocked ? 'MULAI' : 'LIHAT'}
+          className="relative block aspect-[16/9] w-full overflow-hidden bg-[#09132E]"
         >
           <img
             src={media.image}
             alt={media.alt}
             loading="lazy"
-            className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            className="w-full h-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#09132E]/65 via-[#09132E]/10 to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-[#09132E]/45 via-transparent to-transparent"
           />
-
-          <span className="absolute top-3 left-3 px-2 py-0.5 rounded bg-[#09132E]/85 text-white font-mono text-[11px] font-semibold tracking-wider tabular-nums">
+          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#09132E]/85 text-white font-mono text-[11px] font-semibold tracking-wider tabular-nums">
             {String(test.test_number).padStart(2, '0')}
-          </span>
-
-          <span
-            className={`absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[11px] font-semibold ${
-              isFree
-                ? 'bg-[#16835B] text-white'
-                : isUnlocked
-                ? 'bg-[#2949B8] text-white'
-                : 'bg-white/95 text-[#101D42]'
-            }`}
-          >
-            {isFree ? (
-              <>
-                <Unlock className="w-3 h-3" />
-                <span>Gratis</span>
-              </>
-            ) : isUnlocked ? (
-              <>
-                <Unlock className="w-3 h-3" />
-                <span>Terbuka</span>
-              </>
-            ) : (
-              <>
-                <Lock className="w-3 h-3 text-[#667085]" />
-                <span className="tabular-nums">{formatPriceIDR(test.price)}</span>
-              </>
-            )}
           </span>
         </Link>
 
-        {/* Swiss Editorial Card Body */}
-        <div className="p-5 space-y-2">
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#2949B8]">
-            <CategoryIcon size={14} className="shrink-0" />
-            <span className="truncate">{media.categoryLabel}</span>
+        {/* Compact Card Content */}
+        <div className="p-4 sm:p-5 space-y-2">
+          <div className="flex items-center justify-between gap-2 text-[11px]">
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#2949B8] truncate">
+              <CategoryIcon size={14} className="shrink-0" />
+              <span className="truncate">{media.categoryLabel}</span>
+            </span>
+
+            <span
+              className={`inline-flex items-center gap-1 font-semibold shrink-0 tabular-nums ${
+                isFree
+                  ? 'text-[#16835B]'
+                  : isUnlocked
+                  ? 'text-[#2949B8]'
+                  : 'text-[#101D42]'
+              }`}
+            >
+              {isFree ? (
+                <>
+                  <Unlock className="w-3 h-3" />
+                  <span>Gratis</span>
+                </>
+              ) : isUnlocked ? (
+                <>
+                  <Unlock className="w-3 h-3" />
+                  <span>Terbuka</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-3 h-3 text-[#8490A4]" />
+                  <span>{formatPriceIDR(test.price)}</span>
+                </>
+              )}
+            </span>
           </div>
 
-          <h3 className="font-heading text-[16px] font-semibold text-[#101D42] leading-snug group-hover:text-[#2949B8] transition-colors line-clamp-2">
+          <h3 className="font-heading text-[15px] font-semibold text-[#101D42] leading-snug group-hover:text-[#2949B8] transition-colors line-clamp-2">
             <Link href={targetHref}>{formattedName}</Link>
           </h3>
 
@@ -106,22 +112,22 @@ export default function AssessmentCard({
         </div>
       </div>
 
-      {/* Compact Single Metadata Line & Primary CTA */}
-      <div className="px-5 pb-5 pt-3 border-t border-[#DDE2EC]/70 space-y-3">
+      {/* Aligned Compact Footer */}
+      <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#DDE2EC]/70 space-y-2.5">
         <p className="font-mono text-[11px] text-[#667085] tabular-nums">
           {duration} menit · {totalQuestions} soal · Min. {passingGrade}%
         </p>
 
         <Link
           href={targetHref}
-          className={`w-full inline-flex items-center justify-between px-3.5 py-2.5 rounded-md text-xs font-semibold transition-colors ${
+          className={`w-full inline-flex items-center justify-between px-3.5 py-2 rounded-md text-xs font-semibold transition-colors ${
             isUnlocked
               ? 'bg-[#101D42] hover:bg-[#2949B8] text-white'
               : 'bg-[#F6F7F9] hover:bg-[#2949B8] text-[#101D42] hover:text-white border border-[#DDE2EC] hover:border-[#2949B8]'
           }`}
         >
-          <span>{isUnlocked ? 'Mulai asesmen' : `Buka akses · ${formatPriceIDR(test.price)}`}</span>
-          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <span>{isUnlocked ? 'Mulai asesmen' : 'Buka akses paket'}</span>
+          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
     </article>

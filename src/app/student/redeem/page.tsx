@@ -103,7 +103,7 @@ function RedeemContent() {
               Token akan otomatis membuka hak akses paket terkait pada akun Anda.
             </p>
           </div>
-          <AccessPassIllustrationSVG className="w-28 h-16 shrink-0" />
+          <AccessPassIllustrationSVG showGrid className="w-32 h-20 shrink-0" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-5">

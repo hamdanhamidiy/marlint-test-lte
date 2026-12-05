@@ -130,8 +130,8 @@ const EDITORIAL_CHAPTERS = [
     tag: 'CRUISE HOSPITALITY',
     title: 'Dirancang khusus untuk jalur karier perhotelan kapal pesiar.',
     body: 'Materi asesmen dipetakan untuk departemen Food & Beverage Service, Barista & Wine, Housekeeping, Cabin Steward, hingga Culinary Galley.',
-    image: '/images/assessments/test-2-dining-service.jpg',
-    alt: 'Ruang makan formal kapal pesiar dengan penataan layanan fine dining',
+    image: '/images/assessments/v4/test-02.jpg',
+    alt: 'Pramusaji kapal pesiar menyajikan hidangan fine dining kepada tamu di ruang makan',
   },
   {
     num: '03',
@@ -465,8 +465,8 @@ export default function LandingPage() {
                         className="hero-panel-mask relative h-[125px] sm:h-[140px] overflow-hidden bg-[#101D42]"
                       >
                         <img
-                          src="/images/assessments/test-1-hospitality.jpg"
-                          alt="Interior foyer perhotelan kapal pesiar"
+                          src="/images/assessments/v4/test-01.jpg"
+                          alt="Kru perhotelan kapal pesiar menyambut penumpang"
                           className="w-full h-full object-cover"
                         />
                       </div>

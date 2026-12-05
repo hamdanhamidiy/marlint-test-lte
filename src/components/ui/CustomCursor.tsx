@@ -8,12 +8,12 @@ type CursorVariant = 'default' | 'pointer' | 'label' | 'text';
 type CursorMode = 'off' | 'public' | 'opt-in';
 
 /**
- * Maritime Swiss Editorial Custom Cursor (Single GSAP quickTo engine).
- * - Maritime Royal Blue (#2949B8) / Midnight Navy (#101D42) aesthetic with automatic surface contrast.
- * - 'public' mode ('/' and '/verify'): full editorial cursor with LIHAT/JELAJAHI hover pills.
- * - 'opt-in' mode ('/student/*' excluding exam room, checkout, forms): activates ONLY inside
- *   explicit [data-cursor-area="editorial"] visual areas.
- * - Strictly disabled on exam room, checkout, admin, auth, forms, tables, modals, touch, and reduced-motion.
+ * Maritime Swiss Editorial Custom Cursor (V4 Hardened — Single GSAP quickTo engine).
+ * - Automatically clears stale labels on scroll, route change, modal open, or pointer leave.
+ * - 'public' mode ('/' and '/verify'): full editorial cursor with LIHAT/JELAJAHI/MULAI pills.
+ * - 'opt-in' mode ('/student/*' excluding exam room, checkout, forms): active ONLY inside
+ *   explicit [data-cursor-area="editorial"] visual elements.
+ * - Strictly disabled on exam room, checkout, admin, auth, forms, tables, modals, touch, reduced-motion.
  */
 export default function CustomCursor() {
   const pathname = usePathname() || '';
@@ -26,6 +26,7 @@ export default function CustomCursor() {
 
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
+  const lastPosRef = useRef<{ x: number; y: number } | null>(null);
 
   const cursorMode: CursorMode = (() => {
     if (pathname === '/' || pathname === '/verify') return 'public';
@@ -41,6 +42,14 @@ export default function CustomCursor() {
     if (pathname.startsWith('/student/')) return 'opt-in';
     return 'off';
   })();
+
+  // Always reset cursor state cleanly on route navigation
+  useEffect(() => {
+    setVisible(false);
+    setVariant('default');
+    setLabel('');
+    setIsPressed(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || cursorMode === 'off') {
@@ -88,24 +97,30 @@ export default function CustomCursor() {
     const ringX = gsap.quickTo(ringRef.current, 'x', { duration: 0.28, ease: 'power3.out' });
     const ringY = gsap.quickTo(ringRef.current, 'y', { duration: 0.28, ease: 'power3.out' });
 
-    const handleMouseMove = (e: MouseEvent) => {
-      dotX(e.clientX);
-      dotY(e.clientY);
-      ringX(e.clientX);
-      ringY(e.clientY);
+    const resetCursor = () => {
+      setVisible(false);
+      setVariant('default');
+      setLabel('');
+    };
 
-      const target = e.target as HTMLElement | null;
+    const inspectTarget = (target: HTMLElement | null) => {
       if (!target) {
-        setVisible(false);
+        resetCursor();
         return;
+      }
+
+      // Immediately defer to native cursor inside dialogs/modals or inputs
+      if (target.closest('[role="dialog"], [aria-modal="true"], table, thead, tbody')) {
+        if (cursorMode === 'opt-in') {
+          resetCursor();
+          return;
+        }
       }
 
       if (cursorMode === 'opt-in') {
         const editorialArea = target.closest('[data-cursor-area="editorial"]') as HTMLElement | null;
-        if (!editorialArea || target.closest('input, textarea, select, [role="dialog"]')) {
-          setVisible(false);
-          setVariant('default');
-          setLabel('');
+        if (!editorialArea || target.closest('input, textarea, select, [role="dialog"], [aria-modal="true"]')) {
+          resetCursor();
           return;
         }
 
@@ -162,17 +177,41 @@ export default function CustomCursor() {
       setLabel('');
     };
 
-    const handleMouseLeave = () => setVisible(false);
+    const handleMouseMove = (e: MouseEvent) => {
+      lastPosRef.current = { x: e.clientX, y: e.clientY };
+      dotX(e.clientX);
+      dotY(e.clientY);
+      ringX(e.clientX);
+      ringY(e.clientY);
+      inspectTarget(e.target as HTMLElement | null);
+    };
+
+    // Re-evaluate element under pointer on scroll so labels never linger after scrolling away
+    const handleScroll = () => {
+      if (!lastPosRef.current) {
+        if (cursorMode === 'opt-in') resetCursor();
+        return;
+      }
+      const el = document.elementFromPoint(lastPosRef.current.x, lastPosRef.current.y) as HTMLElement | null;
+      inspectTarget(el);
+    };
+
+    const handleMouseLeave = () => resetCursor();
+    const handleBlur = () => resetCursor();
     const handleMouseDown = () => setIsPressed(true);
     const handleMouseUp = () => setIsPressed(false);
 
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
+    window.addEventListener('blur', handleBlur);
     document.addEventListener('mouseleave', handleMouseLeave);
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
 
     return () => {
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('scroll', handleScroll, true);
+      window.removeEventListener('blur', handleBlur);
       document.removeEventListener('mouseleave', handleMouseLeave);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
@@ -188,22 +227,21 @@ export default function CustomCursor() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden no-print"
     >
-      {/* Trailing Ring / Editorial Pill */}
       <div
         ref={ringRef}
-        className="fixed left-0 top-0 will-change-transform transition-opacity duration-200"
+        className="fixed left-0 top-0 will-change-transform transition-opacity duration-150"
         style={{ opacity: visible && !isHiddenForText ? 1 : 0 }}
       >
         <div
-          className={`flex items-center justify-center rounded-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`flex items-center justify-center rounded-full transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             variant === 'label'
               ? isDarkSurface
-                ? 'h-9 px-4 bg-white text-[#101D42] shadow-lg'
-                : 'h-9 px-4 bg-[#2949B8] text-white shadow-lg'
+                ? 'h-8 px-3.5 bg-white text-[#101D42] shadow-lg'
+                : 'h-8 px-3.5 bg-[#2949B8] text-white shadow-lg'
               : variant === 'pointer'
               ? isDarkSurface
-                ? 'h-10 w-10 border border-white/80 bg-white/10 backdrop-blur-[2px]'
-                : 'h-10 w-10 border border-[#2949B8]/80 bg-[#2949B8]/[0.08] backdrop-blur-[2px]'
+                ? 'h-9 w-9 border border-white/80 bg-white/10 backdrop-blur-[2px]'
+                : 'h-9 w-9 border border-[#2949B8]/80 bg-[#2949B8]/[0.08] backdrop-blur-[2px]'
               : isDarkSurface
               ? 'h-7 w-7 border border-white/45 bg-transparent'
               : 'h-7 w-7 border border-[#2949B8]/35 bg-transparent'
@@ -217,14 +255,13 @@ export default function CustomCursor() {
         </div>
       </div>
 
-      {/* Precision Core Dot */}
       <div
         ref={dotRef}
         className="fixed left-0 top-0 will-change-transform transition-opacity duration-150"
         style={{ opacity: visible && !isHiddenForText && variant !== 'label' ? 1 : 0 }}
       >
         <div
-          className={`rounded-full transition-transform duration-200 ease-out ${
+          className={`rounded-full transition-transform duration-150 ease-out ${
             variant === 'pointer'
               ? isDarkSurface
                 ? 'h-1.5 w-1.5 bg-[#D8B66B]'

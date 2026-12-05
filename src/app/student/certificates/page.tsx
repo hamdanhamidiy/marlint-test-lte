@@ -9,9 +9,9 @@ import { Certificate } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
 import {
-  CertificateEmptyIllustration,
   MaritimeCertificateIcon,
 } from '@/components/icons/maritime';
+import { CertificateSeal } from '@/components/art/MaritimeArt';
 
 export default function StudentCertificatesPage() {
   const { user, profile } = useAuth();
@@ -99,7 +99,7 @@ export default function StudentCertificatesPage() {
       ) : certificates.length === 0 ? (
         <div className="max-w-2xl">
           <EmptyState
-            illustration={<CertificateEmptyIllustration className="w-36 h-24" />}
+            illustration={<CertificateSeal showGrid className="w-36 h-26" />}
             title="Belum ada sertifikat diterbitkan"
             description="Selesaikan salah satu paket asesmen Marlins Test dengan skor minimal 70% untuk menerbitkan sertifikat digital Anda."
             actionLabel="Buka Paket Ujian"

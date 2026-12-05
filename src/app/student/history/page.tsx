@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase/client';
 import { StudentResult } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
-import { VoyageHistoryIcon } from '@/components/icons/maritime';
+import { VoyageLogbook } from '@/components/art/MaritimeArt';
 
 function formatDuration(seconds: number): string {
   if (!seconds || seconds <= 0) return '—';
@@ -261,11 +261,7 @@ export default function StudentHistoryPage() {
         </div>
       ) : filteredResults.length === 0 ? (
         <EmptyState
-          illustration={
-            <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
-              <VoyageHistoryIcon size={24} />
-            </div>
-          }
+          illustration={<VoyageLogbook showGrid className="w-28 h-24" />}
           title="Belum ada riwayat asesmen"
           description={
             activeFilter === 'all'

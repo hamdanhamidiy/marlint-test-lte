@@ -8,6 +8,7 @@ import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
 import { PageHeader, EmptyState, getArticleImage } from '@/components/student';
 import { MaritimeLearningBook } from '@/components/art/MaritimeArt';
+import { EditorialImageMask } from '@/components/motion/MaritimeMotion';
 
 const DEFAULT_ARTICLES: Article[] = [
   {
@@ -282,36 +283,38 @@ function ArticlesContent() {
             return (
               <article
                 key={art.id}
-                className="group bg-white border border-[#DDE2EC] hover:border-[#2949B8]/45 rounded-xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:shadow-[0_14px_32px_-18px_rgba(8,27,50,0.2)]"
+                className="group bg-white border border-[#DDE2EC] hover:border-[#2949B8]/50 rounded-lg overflow-hidden flex flex-col justify-between transition-[border-color,box-shadow] duration-200 hover:shadow-[0_14px_32px_-18px_rgba(9,19,46,0.22)]"
               >
                 <div>
-                  <Link
-                    href={`/student/articles/${art.id}`}
-                    data-cursor-area="editorial"
-                    data-cursor-theme="dark"
-                    data-cursor-label="LIHAT"
-                    className="relative block aspect-[16/9] overflow-hidden bg-[#101D42]"
-                  >
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#101D42]/50 via-transparent to-transparent"
-                    />
-                    <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded bg-[#101D42]/85 backdrop-blur-xs text-white text-[11px] font-semibold">
-                      {art.category || 'IMO SMCP'}
-                    </span>
-                  </Link>
+                  <EditorialImageMask direction="bottom">
+                    <Link
+                      href={`/student/articles/${art.id}`}
+                      data-cursor-area="editorial"
+                      data-cursor-theme="dark"
+                      data-cursor-label="BACA"
+                      className="relative block aspect-[16/9] overflow-hidden bg-[#101D42]"
+                    >
+                      <img
+                        src={img.src}
+                        alt={img.alt}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#101D42]/50 via-transparent to-transparent"
+                      />
+                      <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded bg-[#101D42]/85 backdrop-blur-xs text-white font-mono text-[10px] font-semibold tracking-wider uppercase">
+                        {art.category || 'IMO SMCP'}
+                      </span>
+                    </Link>
+                  </EditorialImageMask>
 
-                  <div className="p-5 sm:p-6 space-y-2.5">
-                    <h2 className="font-heading text-base sm:text-lg font-bold text-[#101D42] group-hover:text-[#2949B8] transition-colors leading-snug">
+                  <div className="p-5 sm:p-6 space-y-2">
+                    <h2 className="font-heading text-base sm:text-lg font-semibold text-[#101D42] group-hover:text-[#2949B8] transition-colors leading-snug tracking-[-0.02em]">
                       <Link href={`/student/articles/${art.id}`}>{art.title}</Link>
                     </h2>
-                    <p className="text-xs sm:text-[13px] text-[#64748B] leading-relaxed line-clamp-2">
+                    <p className="text-xs sm:text-[13px] text-[#667085] leading-relaxed line-clamp-2">
                       {art.summary || art.content}
                     </p>
                   </div>

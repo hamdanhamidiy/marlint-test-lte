@@ -213,7 +213,7 @@ export default function StudentHistoryPage() {
       />
 
       {/* Unified 4-Column Honest Summary Strip */}
-      <div className="bg-white border border-[#DDE2EC] rounded-xl grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#DDE2EC]">
+      <div className="bg-white border border-[#DDE2EC] rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#DDE2EC]">
         <div className="p-5 space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
             Total Sesi
@@ -272,7 +272,7 @@ export default function StudentHistoryPage() {
           actionHref="/student/tests"
         />
       ) : (
-        <div className="bg-white border border-[#DDE2EC] rounded-xl divide-y divide-slate-100 overflow-hidden">
+        <div className="bg-white border border-[#DDE2EC] rounded-lg divide-y divide-[#DDE2EC]/70 overflow-hidden">
           {filteredResults.map((item) => {
             const passed = item.is_passed || item.score >= 70;
             const cleanName = (item.test_name || `Marlins Test ${item.marlint_test_number || 1}`).replace(

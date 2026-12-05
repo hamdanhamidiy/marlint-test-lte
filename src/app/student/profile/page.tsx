@@ -236,7 +236,7 @@ export default function StudentProfilePage() {
       />
 
       {/* Profile Identity Strip */}
-      <div className="bg-white rounded-xl p-5 sm:p-6 border border-[#DDE2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-lg p-5 sm:p-6 border border-[#DDE2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
           <div className="relative group shrink-0 w-16 h-16">
             <div className="w-16 h-16 rounded-xl bg-[#101D42] text-white flex items-center justify-center font-heading text-lg font-bold overflow-hidden relative border border-[#DDE2EC]">
@@ -328,7 +328,7 @@ export default function StudentProfilePage() {
       )}
 
       {/* Profile Form */}
-      <div className="bg-white p-6 rounded-xl border border-[#DDE2EC] space-y-5">
+      <div className="bg-white p-6 rounded-lg border border-[#DDE2EC] space-y-5">
         <div className="border-b border-slate-100 pb-3.5">
           <h2 className="font-heading text-base font-bold text-[#101D42]">
             Informasi Data Diri

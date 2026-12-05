@@ -121,7 +121,7 @@ export default function StudentLevelPage() {
             Tingkatan Kemahiran (A1 – C2)
           </h2>
 
-          <div className="bg-white border border-[#DDE2EC] rounded-xl divide-y divide-slate-100 overflow-hidden">
+          <div className="bg-white border border-[#DDE2EC] rounded-lg divide-y divide-[#DDE2EC]/70 overflow-hidden">
             {CEFR_LEVELS.map((lvl) => {
               const isCurrent = lvl.code === currentLevelCode;
               return (
@@ -175,38 +175,40 @@ export default function StudentLevelPage() {
           </div>
         </div>
 
-        {/* Right: Student Snapshot & Role Benchmark Table (4 cols) */}
+        {/* Right: Midnight Navy Competency Snapshot & Role Benchmark Table (4 cols) */}
         <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-20">
-          <div className="bg-white border border-[#DDE2EC] rounded-xl p-5 space-y-4">
-            <div className="pb-3 border-b border-slate-100 flex items-center justify-between gap-3">
+          <div className="bg-[#101D42] text-white border border-[#101D42] rounded-lg p-5 space-y-4">
+            <div className="pb-3.5 border-b border-white/10 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#2949B8]">
+                <p className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#D8B66B]">
                   Profil Kemahiran
                 </p>
-                <p className="font-heading text-base font-bold text-[#101D42] mt-0.5 truncate">
+                <p className="font-heading text-base font-semibold text-white mt-0.5 truncate">
                   {profile?.full_name || 'Peserta LTE Cruise'}
                 </p>
-                <p className="text-xs text-[#64748B] truncate">
+                <p className="text-xs text-blue-200/75 truncate">
                   {profile?.job_title || 'Calon Kru Kapal Pesiar'}
                 </p>
               </div>
-              <MaritimeRoute className="w-16 h-16 shrink-0" />
+              <div className="w-14 h-14 rounded-md bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
+                <MaritimeRoute className="w-12 h-12" />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="p-3 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC]">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+              <div className="p-3 rounded-md bg-white/[0.06] border border-white/10">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-blue-200/70 block">
                   Level Saat Ini
                 </span>
-                <span className="font-mono text-xl font-bold text-[#101D42] mt-0.5 block">
+                <span className="font-mono text-xl font-semibold text-white mt-0.5 block">
                   {currentLevelCode}
                 </span>
               </div>
-              <div className="p-3 rounded-lg bg-[#F6F7F9] border border-[#DDE2EC]">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
+              <div className="p-3 rounded-md bg-white/[0.06] border border-white/10">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-blue-200/70 block">
                   Total Poin
                 </span>
-                <span className="font-mono text-xl font-bold text-[#2949B8] mt-0.5 block tabular-nums">
+                <span className="font-mono text-xl font-semibold text-[#D8B66B] mt-0.5 block tabular-nums">
                   {currentPoints}
                 </span>
               </div>
@@ -214,14 +216,14 @@ export default function StudentLevelPage() {
 
             <Link
               href="/student/tests"
-              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#101D42] hover:bg-[#2949B8] text-white text-xs font-semibold transition-colors"
+              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md bg-white hover:bg-[#E8EDFC] text-[#101D42] text-xs font-semibold transition-colors"
             >
               <span>Tingkatkan Level Asesmen</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="bg-white border border-[#DDE2EC] rounded-xl p-5 space-y-3.5">
+          <div className="bg-white border border-[#DDE2EC] rounded-lg p-5 space-y-3.5">
             <div className="flex items-center gap-2">
               <MaritimeAnchorIcon size={16} className="text-[#2949B8]" />
               <h3 className="font-heading text-xs font-bold uppercase tracking-wider text-[#101D42]">

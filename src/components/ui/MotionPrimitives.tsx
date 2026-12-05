@@ -244,8 +244,8 @@ export function SpotlightCard({
 
   const gradient =
     tone === 'dark'
-      ? `radial-gradient(400px circle at ${coords.x}px ${coords.y}px, rgba(56,189,248,0.09), transparent 65%)`
-      : `radial-gradient(400px circle at ${coords.x}px ${coords.y}px, rgba(2,132,199,0.045), transparent 65%)`;
+      ? `radial-gradient(400px circle at ${coords.x}px ${coords.y}px, rgba(232,237,252,0.1), transparent 65%)`
+      : `radial-gradient(400px circle at ${coords.x}px ${coords.y}px, rgba(41,73,184,0.05), transparent 65%)`;
 
   return (
     <div
@@ -282,8 +282,8 @@ export function KineticMarquee({ items, dark = false, className = '' }: KineticM
       data-cursor-theme={dark ? 'dark' : 'light'}
       className={`relative overflow-hidden border-y select-none ${
         dark
-          ? 'bg-[#081B32] border-white/10 text-slate-300'
-          : 'bg-[#F6F8FB] border-slate-200 text-slate-600'
+          ? 'bg-[#09132E] border-white/10 text-slate-300'
+          : 'bg-[#F6F7F9] border-[#DDE2EC] text-[#667085]'
       } ${className}`}
     >
       <div className="flex w-max animate-marquee hover:[animation-play-state:paused] py-3.5">

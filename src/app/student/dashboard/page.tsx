@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
@@ -12,7 +13,6 @@ import StatusDetailModal from '@/components/dashboard/StatusDetailModal';
 import { getUserUnlockedTests } from '@/lib/entitlements';
 import {
   AssessmentCard,
-  FeaturedAssessment,
   LearningJourney,
   EmptyState,
   getArticleImage,
@@ -24,8 +24,12 @@ import {
 import {
   CruiseShipBlueprint,
   NauticalCompass,
+  NauticalVoyageCurve,
   VoyageLogbook,
 } from '@/components/art/MaritimeArt';
+import { FloatingMaritimeIcons } from '@/components/motion/MaritimeMotion';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const LEVEL_NAMES: Record<string, string> = {
   A1: 'Beginner · Foundation',
@@ -150,12 +154,11 @@ export default function StudentDashboardPage() {
     }
   }, [user, profile, isSuperAdmin, isInstructor]);
 
-  // Coordinated one-time GSAP timeline (hero image mask + ship blueprint stroke draw + compass + stagger)
+  // V6 Signature GSAP Choreography (runs strictly once per mount — never re-triggers on realtime refresh)
   useEffect(() => {
     if (hasAnimatedWorkspace.current || !workspaceRef.current) return;
     if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       hasAnimatedWorkspace.current = true;
       return;
     }
@@ -164,25 +167,43 @@ export default function StudentDashboardPage() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      tl.from('.dash-v4-reveal', {
-        y: 12,
+      // Modular panel entrance
+      tl.from('.dash-v6-reveal', {
+        y: 14,
         opacity: 0,
-        duration: 0.48,
-        stagger: 0.05,
+        duration: 0.52,
+        stagger: 0.055,
         clearProps: 'transform,opacity',
-      }).from(
-        '.dash-hero-photo-mask',
-        {
-          clipPath: 'inset(0% 0% 0% 10%)',
-          duration: 0.65,
-          ease: 'power3.out',
-          clearProps: 'clipPath',
-        },
-        '-=0.35'
-      );
+      })
+        // Motion 02: Layered Editorial Image Mask on hero crew frame
+        .fromTo(
+          '.dash-hero-photo-frame',
+          { clipPath: 'inset(10% 0% 0% 0%)', opacity: 0.6 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            opacity: 1,
+            duration: 0.72,
+            ease: 'power3.out',
+            clearProps: 'clipPath,opacity',
+          },
+          '-=0.38'
+        )
+        .fromTo(
+          '.dash-hero-photo-img',
+          { scale: 1.08 },
+          {
+            scale: 1,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          '<'
+        );
 
-      // Subtle technical ship blueprint line drawing
-      const drawPaths = workspaceRef.current?.querySelectorAll<SVGGeometryElement>('.svg-draw-path');
+      // Motion 06: Technical SVG blueprint & voyage horizon stroke drawing
+      const drawPaths = workspaceRef.current?.querySelectorAll<SVGGeometryElement>(
+        '.dash-hero-art .svg-draw-path'
+      );
       drawPaths?.forEach((path) => {
         if (typeof path.getTotalLength === 'function') {
           const len = path.getTotalLength();
@@ -191,7 +212,7 @@ export default function StudentDashboardPage() {
             { strokeDasharray: len, strokeDashoffset: len },
             {
               strokeDashoffset: 0,
-              duration: 0.9,
+              duration: 0.95,
               ease: 'power2.out',
               clearProps: 'strokeDasharray,strokeDashoffset',
             }
@@ -199,12 +220,14 @@ export default function StudentDashboardPage() {
         }
       });
 
-      gsap.from('.dash-compass-dial', {
-        scale: 0.92,
-        rotate: -18,
+      // Motion 06: Nautical compass dial & calibrated needle sweep
+      gsap.from('.dash-compass-panel .compass-needle', {
+        rotate: -36,
+        scale: 0.86,
         opacity: 0,
-        duration: 0.6,
-        ease: 'power2.out',
+        duration: 0.78,
+        delay: 0.16,
+        ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
     }, workspaceRef);
@@ -219,6 +242,7 @@ export default function StudentDashboardPage() {
 
   // Honest real-data-only statistics
   const hasResults = recentResults.length > 0;
+  const latestResult = hasResults ? recentResults[0] : null;
   const avgScore = hasResults
     ? Math.round(recentResults.reduce((acc, r) => acc + (r.score || 0), 0) / recentResults.length)
     : null;
@@ -227,209 +251,222 @@ export default function StudentDashboardPage() {
 
   const recommendedTest =
     tests.find((t) => t.is_free || entitlements.has(t.test_number)) || tests[0] || null;
-  const supportingTests = tests
-    .filter((t) => !recommendedTest || t.test_number !== recommendedTest.test_number)
-    .slice(0, 3);
+  const recommendedCollection = [
+    ...(recommendedTest ? [recommendedTest] : []),
+    ...tests.filter((t) => !recommendedTest || t.test_number !== recommendedTest.test_number),
+  ].slice(0, 3);
+
   const heroPrimaryHref = recommendedTest
     ? `/student/test/${recommendedTest.test_number}`
     : '/student/tests';
+  const nextVoyageNumber = String(recommendedTest?.test_number || 1).padStart(2, '0');
 
   return (
     <div ref={workspaceRef} className="max-w-7xl mx-auto space-y-6 pb-14 font-sans min-w-0">
-      {/* A. Simple Compact Greeting */}
-      <div className="dash-v4-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-2xl sm:text-[28px] font-semibold text-[#101D42] tracking-[-0.025em]">
+      {/* A. Minimal Editorial Greeting */}
+      <header className="dash-v6-reveal flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="space-y-1">
+          <h1 className="font-heading text-dashboard-title font-medium sm:font-semibold text-[#101D42] tracking-[-0.03em]">
             Selamat datang kembali, {firstName}.
           </h1>
-          <p className="text-xs sm:text-sm text-[#667085] mt-0.5">
-            Pantau progres kompetensi Bahasa Inggris maritim dan lanjutkan paket asesmen Anda.
+          <p className="text-xs sm:text-sm text-[#667085]">
+            Persiapan kompetensi Bahasa Inggris maritim dan perhotelan kapal pesiar Anda.
           </p>
         </div>
 
         <Link
-          href="/student/tests"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs font-semibold transition-colors shrink-0 w-fit"
+          href="/student/level"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-white hover:bg-[#E8EDFC] border border-[#DDE2EC] text-xs font-medium text-[#101D42] hover:text-[#2949B8] transition-colors shrink-0 w-fit"
         >
-          <span>Lihat paket ujian</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#2949B8]" />
+          <span className="font-mono font-semibold tabular-nums">CEFR {levelCode}</span>
         </Link>
-      </div>
+      </header>
 
-      {/* B. Compact Signature Maritime Hero (215-245px height) + Right Telemetry Panel */}
-      <section className="dash-v4-reveal grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left 8 Cols: Royal Blue Workspace with Cruise Crew Photography & Technical Ship Blueprint */}
+      {/* B. Asymmetric 12-Col Signature Maritime Hero (8 cols) + Midnight Navy Competency Panel (4 cols) */}
+      <section className="dash-v6-reveal grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left 8 Cols: Royal Blue Signature Hero with Floating Maritime Icons & Layered Crew Frame */}
         <div
           data-cursor-area="editorial"
           data-cursor-theme="dark"
           data-cursor-label="MULAI"
-          className="lg:col-span-8 relative rounded-lg overflow-hidden bg-[#2949B8] text-white min-h-[215px] lg:h-[245px] flex flex-col justify-between p-5 sm:p-6 group bg-swiss-grid-dark"
+          className="dash-hero-art lg:col-span-8 relative rounded-lg overflow-hidden bg-[#2949B8] text-white min-h-[235px] lg:h-[262px] flex flex-col justify-between p-5 sm:p-6 lg:p-7 group bg-swiss-grid-dark"
         >
-          {/* Right Editorial Cruise Crew Portrait with Clean Mask */}
-          <div
-            aria-hidden="true"
-            className="dash-hero-photo-mask hidden md:block absolute top-0 right-0 bottom-0 w-[44%] overflow-hidden bg-[#09132E]"
-          >
-            <img
-              src="/images/assessments/v4/test-01.jpg"
-              alt="Kru perhotelan kapal pesiar profesional menyambut tamu"
-              className="w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#2949B8] via-[#2949B8]/30 to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#09132E]/55 via-transparent to-transparent" />
-          </div>
+          {/* Motion 01: Floating Maritime Icon Assembly */}
+          <FloatingMaritimeIcons />
 
-          {/* Subtle Animated Technical Cruise Ship Blueprint */}
+          {/* Motion 06: Subtle Technical Ship Elevation Watermark */}
           <div
             aria-hidden="true"
-            className="hidden sm:block pointer-events-none absolute right-3 bottom-2 w-[210px] text-white/40 z-10"
+            className="hidden sm:block pointer-events-none absolute left-4 bottom-3 w-[240px] text-white/[0.16]"
           >
             <CruiseShipBlueprint className="w-full h-auto" />
           </div>
 
-          <div className="relative z-10 space-y-2 max-w-[390px]">
-            <h2 className="font-heading text-xl sm:text-2xl font-semibold text-white tracking-[-0.025em] leading-snug">
-              Lanjutkan perjalanan Anda.
+          {/* Motion 05: Flowing Nautical Horizon Curve */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10"
+          >
+            <NauticalVoyageCurve className="w-full h-14" />
+          </div>
+
+          {/* Right Layered Editorial Cruise Crew Photograph Frame (Motion 02) */}
+          <div
+            aria-hidden="true"
+            className="dash-hero-photo-frame hidden md:block absolute top-4 right-5 bottom-4 w-[39%] rounded-md overflow-hidden border border-white/25 bg-[#09132E] shadow-[0_18px_36px_-16px_rgba(9,19,46,0.55)] z-10"
+          >
+            <img
+              src="/images/assessments/v4/test-01.jpg"
+              alt="Kru perhotelan kapal pesiar profesional menyambut tamu"
+              className="dash-hero-photo-img w-full h-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09132E]/55 via-transparent to-transparent" />
+            <span className="absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded bg-[#09132E]/80 text-white font-mono text-[10px] tracking-wider">
+              CBT · 60 SOAL
+            </span>
+          </div>
+
+          {/* Left Editorial Copy & Action */}
+          <div className="relative z-20 space-y-2 max-w-[360px]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#E8EDFC]/85">
+              NEXT VOYAGE / {nextVoyageNumber}
+            </p>
+            <h2 className="font-heading text-2xl sm:text-[30px] font-medium text-white tracking-[-0.03em] leading-[1.12]">
+              Your next voyage.
             </h2>
             <p className="text-xs sm:text-[13px] text-blue-100/90 leading-relaxed">
               {hasResults
-                ? 'Tingkatkan skor evaluasi Bahasa Inggris maritim untuk memenuhi standar kelulusan 70%.'
-                : 'Mulai simulasi Marlins Test pertama Anda (60 soal CBT) untuk memetakan level CEFR awal.'}
+                ? 'Lanjutkan evaluasi Bahasa Inggris maritim untuk memperkuat kesiapan standar kelulusan 70%.'
+                : 'Mulai simulasi Marlins Test pertama Anda untuk memetakan tingkat kemahiran CEFR awal.'}
             </p>
           </div>
 
-          <div className="relative z-10 flex flex-wrap items-center gap-2.5 pt-4">
+          <div className="relative z-20 flex flex-wrap items-center gap-3 pt-4">
             <Link
               href={heroPrimaryHref}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-white hover:bg-[#E8EDFC] text-[#101D42] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-white hover:bg-[#E8EDFC] text-[#101D42] text-xs font-semibold transition-colors shadow-sm"
             >
               <span>
                 {recommendedTest
-                  ? `Mulai Paket #${recommendedTest.test_number}`
-                  : 'Mulai Asesmen'}
+                  ? `Lanjutkan Paket #${recommendedTest.test_number}`
+                  : 'Mulai asesmen'}
               </span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
+              <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
 
             <Link
-              href="/student/history"
-              className="inline-flex items-center px-3.5 py-2 rounded-md bg-[#09132E]/45 hover:bg-[#09132E]/70 border border-white/20 text-white text-xs font-medium transition-colors"
+              href="/student/tests"
+              className="inline-flex items-center px-3.5 py-2.5 rounded-md bg-[#09132E]/40 hover:bg-[#09132E]/65 border border-white/20 text-white text-xs font-medium transition-colors"
             >
-              Riwayat nilai
+              Semua paket
             </Link>
           </div>
         </div>
 
-        {/* Right 4 Cols: Compact CEFR Compass & Status Access */}
-        <div className="lg:col-span-4 bg-white border border-[#DDE2EC] rounded-lg p-5 flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-3">
+        {/* Right 4 Cols: Midnight Navy Competency Panel with Calibrated Nautical Compass */}
+        <div className="dash-compass-panel lg:col-span-4 rounded-lg bg-[#101D42] text-white p-5 sm:p-6 flex flex-col justify-between gap-4 relative overflow-hidden border border-[#101D42]">
+          <div className="flex items-start justify-between gap-3 relative z-10">
             <div className="space-y-0.5 min-w-0">
-              <p className="text-xs font-medium text-[#667085]">Kemahiran saat ini</p>
-              <h2 className="font-heading text-2xl font-semibold text-[#101D42] tracking-[-0.02em]">
-                CEFR {levelCode}
-              </h2>
-              <p className="text-xs text-[#667085] truncate">{levelTitle}</p>
+              <p className="text-xs font-medium text-blue-200/80">Kompetensi</p>
+              <p className="font-heading text-3xl font-semibold text-white tracking-[-0.03em] leading-none pt-1">
+                {levelCode}
+              </p>
+              <p className="text-xs text-blue-100/75 truncate pt-1">{levelTitle}</p>
             </div>
-
-            <div className="dash-compass-dial shrink-0">
-              <NauticalCompass
-                levelLabel={levelCode}
-                className="w-[74px] h-[74px] text-[#101D42]"
-              />
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-[#DDE2EC]/80 flex items-center justify-between text-xs">
-            <span className="text-[#667085]">Poin kemahiran</span>
-            <span className="font-mono font-semibold text-[#101D42] tabular-nums">
+            <span className="font-mono text-[11px] font-medium text-[#D8B66B] bg-white/[0.06] border border-white/10 px-2 py-0.5 rounded tabular-nums shrink-0">
               {totalPoints} XP
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
+          {/* Center Architectural Nautical Compass */}
+          <div className="flex items-center justify-center my-auto py-1">
+            <NauticalCompass
+              variant="dark"
+              showCenterLabel={false}
+              className="w-[104px] h-[104px]"
+            />
+          </div>
+
+          <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-3 relative z-10 text-xs">
             <Link
               href="/student/level"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md bg-[#101D42] hover:bg-[#2949B8] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1 font-medium text-white hover:text-[#D8B66B] transition-colors"
             >
-              <span>Jenjang CEFR</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <span>Detail jenjang</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             <button
               type="button"
               onClick={() => setStatusModalOpen(true)}
-              className="px-3 py-2 rounded-md bg-[#F6F7F9] hover:bg-[#E8EDFC] border border-[#DDE2EC] text-xs font-semibold text-[#101D42] hover:text-[#2949B8] transition-colors cursor-pointer"
+              className="text-blue-200/80 hover:text-white font-medium transition-colors cursor-pointer"
             >
-              Rincian
+              Rincian status
             </button>
           </div>
         </div>
       </section>
 
-      {/* C & D. Single Compact Structured Progress Strip + Nautical Learning Journey */}
-      <section className="dash-v4-reveal bg-white border border-[#DDE2EC] rounded-lg overflow-hidden">
-        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#DDE2EC] border-b border-[#DDE2EC]">
-          <div className="px-5 py-3.5">
-            <p className="text-[11px] font-medium text-[#667085]">Rata-rata 5 tes terakhir</p>
-            <p className="font-heading text-xl font-semibold text-[#101D42] tabular-nums mt-0.5">
-              {avgScore !== null ? `${avgScore}%` : '—'}
-            </p>
-            <p className="text-[11px] text-[#8490A4]">
-              {hasResults ? `${recentResults.length} sesi aktual` : 'Belum ada hasil ujian'}
-            </p>
-          </div>
-
-          <div className="px-5 py-3.5">
-            <p className="text-[11px] font-medium text-[#667085]">Paket dapat diakses</p>
-            <p className="font-heading text-xl font-semibold text-[#101D42] tabular-nums mt-0.5">
-              {unlockedCount}{' '}
-              <span className="text-xs font-normal text-[#8490A4]">/ 10</span>
-            </p>
-            <p className="text-[11px]">
-              <Link href="/student/redeem" className="text-[#2949B8] hover:underline font-medium">
-                Aktivasi token
-              </Link>
-            </p>
-          </div>
-
-          <div className="px-5 py-3.5">
-            <p className="text-[11px] font-medium text-[#667085]">Sesi lulus terbaru</p>
-            <p className="font-heading text-xl font-semibold text-[#101D42] tabular-nums mt-0.5">
-              {hasResults ? `${passedRecentCount}/${recentResults.length}` : '—'}
-            </p>
-            <p className="text-[11px] text-[#8490A4]">Passing grade 70%</p>
-          </div>
-
-          <div className="px-5 py-3.5">
-            <p className="text-[11px] font-medium text-[#667085]">Sertifikat digital</p>
-            <p className="font-heading text-xl font-semibold text-[#101D42] mt-0.5">
-              {passedRecentCount > 0 ? 'Tersedia' : 'Belum terbit'}
-            </p>
-            <p className="text-[11px]">
-              <Link
-                href="/student/certificates"
-                className="text-[#2949B8] hover:underline font-medium"
-              >
-                Buka arsip sertifikat
-              </Link>
-            </p>
-          </div>
+      {/* C. Ultra-Clean Structured Data Strip (Zero Boxed Stat Cards, Zero Duplication) */}
+      <section className="dash-v6-reveal bg-white border border-[#DDE2EC] rounded-lg grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 divide-x divide-[#DDE2EC]">
+        <div className="px-5 py-4 space-y-0.5">
+          <p className="text-xs text-[#667085]">Skor terakhir</p>
+          <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums tracking-[-0.02em]">
+            {latestResult ? `${latestResult.score}%` : '—'}
+          </p>
+          <p className="text-[11px] text-[#8490A4]">
+            {latestResult
+              ? formatDateIndo(latestResult.created_at)
+              : 'Belum ada hasil ujian'}
+          </p>
         </div>
 
-        <div className="px-5 py-4">
-          <LearningJourney
-            currentLevel={levelCode}
-            totalPoints={totalPoints}
-            showCta={true}
-            compact={true}
-          />
+        <div className="px-5 py-4 space-y-0.5">
+          <p className="text-xs text-[#667085]">Paket tersedia</p>
+          <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums tracking-[-0.02em]">
+            {String(unlockedCount).padStart(2, '0')}
+            <span className="text-sm font-normal text-[#8490A4]">/10</span>
+          </p>
+          <p className="text-[11px]">
+            <Link href="/student/redeem" className="text-[#2949B8] hover:underline font-medium">
+              Aktivasi token
+            </Link>
+          </p>
+        </div>
+
+        <div className="px-5 py-4 space-y-0.5">
+          <p className="text-xs text-[#667085]">Rata-rata terbaru</p>
+          <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums tracking-[-0.02em]">
+            {avgScore !== null ? `${avgScore}%` : '—'}
+          </p>
+          <p className="text-[11px] text-[#8490A4]">
+            {hasResults
+              ? `${passedRecentCount}/${recentResults.length} sesi lulus (≥70%)`
+              : 'Standar kelulusan 70%'}
+          </p>
+        </div>
+
+        <div className="px-5 py-4 space-y-0.5">
+          <p className="text-xs text-[#667085]">Sertifikat</p>
+          <p className="font-heading text-2xl font-semibold text-[#101D42] tabular-nums tracking-[-0.02em]">
+            {passedRecentCount > 0 ? String(passedRecentCount).padStart(2, '0') : '00'}
+          </p>
+          <p className="text-[11px]">
+            <Link
+              href="/student/certificates"
+              className="text-[#2949B8] hover:underline font-medium"
+            >
+              {passedRecentCount > 0 ? 'Buka arsip sertifikat' : 'Belum terbit'}
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* E & F. Compact Featured Assessment + 3-Col Recommended Previews */}
-      <section className="dash-v4-reveal space-y-4">
+      {/* D. Compact Editorial Recommended Assessments (3-Column Photographic Collection) */}
+      <section className="dash-v6-reveal space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 className="font-heading text-lg sm:text-xl font-semibold text-[#101D42] tracking-[-0.02em]">
+            <h2 className="font-heading text-xl sm:text-[22px] font-semibold text-[#101D42] tracking-[-0.025em]">
               Paket asesmen pilihan
             </h2>
             <p className="text-xs text-[#667085] mt-0.5">
@@ -442,7 +479,7 @@ export default function StudentDashboardPage() {
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#2949B8] hover:text-[#1E3A9A] transition-colors shrink-0"
           >
             <span>Semua paket</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -453,7 +490,7 @@ export default function StudentDashboardPage() {
                 key={i}
                 className="bg-white border border-[#DDE2EC] rounded-lg overflow-hidden animate-pulse"
               >
-                <div className="aspect-[16/9] bg-slate-200/70" />
+                <div className="aspect-[16/10] bg-slate-200/70" />
                 <div className="p-4 space-y-2.5">
                   <div className="h-3 w-24 bg-slate-200 rounded" />
                   <div className="h-4 w-3/4 bg-slate-200 rounded" />
@@ -462,32 +499,30 @@ export default function StudentDashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="space-y-5">
-            {recommendedTest && (
-              <FeaturedAssessment
-                test={recommendedTest}
-                isUnlocked={recommendedTest.is_free || entitlements.has(recommendedTest.test_number)}
-                eyebrow={recommendedTest.is_free ? 'Asesmen Gratis' : 'Rekomendasi'}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {recommendedCollection.map((t, idx) => (
+              <AssessmentCard
+                key={t.id}
+                test={t}
+                isUnlocked={t.is_free || entitlements.has(t.test_number)}
+                highlightTag={idx === 0 ? (t.is_free ? 'Gratis' : 'Rekomendasi') : undefined}
               />
-            )}
-
-            {supportingTests.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {supportingTests.map((t) => (
-                  <AssessmentCard
-                    key={t.id}
-                    test={t}
-                    isUnlocked={t.is_free || entitlements.has(t.test_number)}
-                  />
-                ))}
-              </div>
-            )}
+            ))}
           </div>
         )}
       </section>
 
-      {/* G. Compact Recent Assessments Table + Separate SMCP Learning Materials */}
-      <section className="dash-v4-reveal grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* E. Animated Curved Nautical Voyage Route (Motion 05) */}
+      <section className="dash-v6-reveal">
+        <LearningJourney
+          currentLevel={levelCode}
+          totalPoints={totalPoints}
+          showCta={true}
+        />
+      </section>
+
+      {/* F. Compact Two-Column Recent Activity & SMCP Learning Materials */}
+      <section className="dash-v6-reveal grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
@@ -632,7 +667,7 @@ export default function StudentDashboardPage() {
                     <div
                       data-cursor-area="editorial"
                       data-cursor-theme="dark"
-                      data-cursor-label="LIHAT"
+                      data-cursor-label="BACA"
                       className="w-16 h-11 rounded overflow-hidden bg-[#09132E] shrink-0"
                     >
                       <img

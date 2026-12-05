@@ -136,56 +136,134 @@ export function CruiseShipBlueprint({ className = 'w-full h-auto' }: { className
 
 /**
  * 2. NauticalCompass (alias: NauticalRadarDialSVG)
- * Precision radial bearing dial with CEFR / level center display.
+ * Precision radial bearing dial supporting light & dark (Midnight Navy) architectural surfaces.
+ * Exposes `.svg-draw-path` and `.compass-needle` hooks for GSAP calibration entrance.
  */
 export function NauticalCompass({
   className = 'w-24 h-24',
   levelLabel = 'CEFR',
+  variant = 'light',
+  showCenterLabel = true,
 }: {
   className?: string;
   levelLabel?: string;
+  variant?: 'light' | 'dark';
+  showCenterLabel?: boolean;
 }) {
+  const isDark = variant === 'dark';
+
   return (
     <svg
-      viewBox="0 0 120 120"
+      viewBox="0 0 140 140"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <circle cx="60" cy="60" r="52" stroke="currentColor" strokeOpacity="0.16" strokeWidth="1" />
+      {/* Outer coordinate ring & dashed inner range */}
+      <circle
+        cx="70"
+        cy="70"
+        r="58"
+        stroke={isDark ? '#FFFFFF' : 'currentColor'}
+        strokeOpacity={isDark ? '0.18' : '0.16'}
+        strokeWidth="1"
+      />
+      <circle
+        cx="70"
+        cy="70"
+        r="42"
+        stroke={isDark ? '#E8EDFC' : 'currentColor'}
+        strokeOpacity={isDark ? '0.18' : '0.14'}
+        strokeWidth="1"
+        strokeDasharray="3 4"
+      />
+      {/* Bearing progress arc */}
       <path
         className="svg-draw-path"
-        d="M60 8A52 52 0 0 1 112 60"
-        stroke="#2949B8"
+        d="M70 12A58 58 0 0 1 128 70"
+        stroke={isDark ? '#4866E8' : '#2949B8'}
         strokeWidth="2.4"
         strokeLinecap="round"
       />
       <path
-        d="M112 60A52 52 0 0 1 60 112"
+        d="M128 70A58 58 0 0 1 70 128"
         stroke="#D8B66B"
-        strokeWidth="1.5"
+        strokeOpacity={isDark ? '0.65' : '0.85'}
+        strokeWidth="1.4"
         strokeDasharray="3 4"
       />
-      <circle cx="60" cy="60" r="36" stroke="currentColor" strokeOpacity="0.14" strokeWidth="1" />
-      <line x1="60" y1="14" x2="60" y2="21" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-      <line x1="60" y1="99" x2="60" y2="106" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-      <line x1="14" y1="60" x2="21" y2="60" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-      <line x1="99" y1="60" x2="106" y2="60" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-      <circle cx="60" cy="60" r="20" fill="#101D42" />
-      <text
-        x="60"
-        y="63.5"
-        textAnchor="middle"
-        fill="#FFFFFF"
-        fontSize="10"
-        fontWeight="700"
-        fontFamily="var(--font-mono), monospace"
-        letterSpacing="0.06em"
-      >
-        {levelLabel}
-      </text>
-      <circle cx="96.7" cy="23.3" r="3.5" fill="#D8B66B" />
+      {/* Cardinal crosshair ticks */}
+      <line x1="70" y1="6" x2="70" y2="20" stroke={isDark ? '#FFFFFF' : 'currentColor'} strokeOpacity={isDark ? '0.6' : '0.55'} strokeWidth="1.3" />
+      <line x1="70" y1="120" x2="70" y2="134" stroke={isDark ? '#FFFFFF' : 'currentColor'} strokeOpacity={isDark ? '0.6' : '0.55'} strokeWidth="1.3" />
+      <line x1="6" y1="70" x2="20" y2="70" stroke={isDark ? '#FFFFFF' : 'currentColor'} strokeOpacity={isDark ? '0.6' : '0.55'} strokeWidth="1.3" />
+      <line x1="120" y1="70" x2="134" y2="70" stroke={isDark ? '#FFFFFF' : 'currentColor'} strokeOpacity={isDark ? '0.6' : '0.55'} strokeWidth="1.3" />
+
+      {showCenterLabel ? (
+        <>
+          <circle cx="70" cy="70" r="22" fill={isDark ? '#1A2B5E' : '#101D42'} stroke={isDark ? '#4866E8' : 'none'} strokeWidth={isDark ? '1' : '0'} />
+          <text
+            x="70"
+            y="74"
+            textAnchor="middle"
+            fill="#FFFFFF"
+            fontSize="11"
+            fontWeight="700"
+            fontFamily="var(--font-mono), monospace"
+            letterSpacing="0.06em"
+          >
+            {levelLabel}
+          </text>
+        </>
+      ) : (
+        <g className="compass-needle" style={{ transformOrigin: '70px 70px' }}>
+          <polygon
+            points="89 47 76 76 51 93 64 64 89 47"
+            fill={isDark ? '#4866E8' : '#E8EDFC'}
+            fillOpacity={isDark ? '0.88' : '1'}
+            stroke={isDark ? '#E8EDFC' : '#101D42'}
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+          <circle cx="70" cy="70" r="3.5" fill="#D8B66B" />
+        </g>
+      )}
+
+      {/* Bearing beacon node */}
+      <circle cx="111" cy="29" r="3.5" fill="#D8B66B" />
+    </svg>
+  );
+}
+
+/**
+ * 2b. NauticalVoyageCurve — Flowing curved trajectory motif (inspired by curved graphic paths)
+ * Used on the Royal Blue dashboard signature hero.
+ */
+export function NauticalVoyageCurve({ className = 'w-full h-12' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 640 72"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        className="svg-draw-path"
+        d="M0 58 C 120 66, 220 26, 355 44 C 460 58, 550 24, 640 34"
+        stroke="rgba(255,255,255,0.28)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+      <path
+        d="M0 64 C 145 72, 240 36, 375 50 C 480 61, 565 34, 640 42"
+        stroke="rgba(232,237,252,0.14)"
+        strokeWidth="1"
+        strokeDasharray="4 6"
+      />
+      <circle cx="355" cy="44" r="4.5" fill="#D8B66B" />
+      <circle cx="355" cy="44" r="10" stroke="#D8B66B" strokeOpacity="0.35" strokeWidth="1" />
     </svg>
   );
 }

@@ -58,8 +58,8 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
         <div className="space-y-2">
           <div className="px-3">
-            <span className="text-[10px] font-semibold text-[#8490A4] tracking-[0.14em] uppercase">
-              Navigasi
+            <span className="font-mono text-[10px] font-medium text-[#8490A4] tracking-[0.14em] uppercase">
+              Workspace
             </span>
           </div>
 
@@ -91,8 +91,10 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
                   )}
                   <Icon
                     size={18}
-                    className={`shrink-0 transition-colors ${
-                      isActive ? 'text-[#2949B8]' : 'text-[#8490A4] group-hover:text-[#2949B8]'
+                    className={`shrink-0 transition-transform duration-200 ${
+                      isActive
+                        ? 'text-[#2949B8]'
+                        : 'text-[#8490A4] group-hover:text-[#2949B8] group-hover:scale-[1.06]'
                     }`}
                   />
                   <span className="truncate">{item.name}</span>
@@ -105,7 +107,7 @@ export default function Sidebar({ onCloseMobile }: SidebarProps) {
 
       <div className="space-y-2 pt-5 border-t border-[#DDE2EC]/70">
         <div className="px-3">
-          <span className="text-[10px] font-semibold text-[#8490A4] tracking-[0.14em] uppercase">
+          <span className="font-mono text-[10px] font-medium text-[#8490A4] tracking-[0.14em] uppercase">
             Akun
           </span>
         </div>

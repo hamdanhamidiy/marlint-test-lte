@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, Suspense } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
@@ -17,6 +17,9 @@ import {
 import { AccessTokenIcon } from '@/components/icons/maritime';
 import { AssessmentClipboard } from '@/components/art/MaritimeArt';
 
+const FILTER_IDS = ['all', 'free', 'unlocked', 'fb', 'housekeeping', 'culinary'] as const;
+type FilterId = (typeof FILTER_IDS)[number];
+
 function TestsCatalogContent() {
   const searchParams = useSearchParams();
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
@@ -26,12 +29,16 @@ function TestsCatalogContent() {
   const [searchQuery, setSearchQuery] = useState(
     searchParams.get('search') || searchParams.get('q') || ''
   );
-  const [activeFilter, setActiveFilter] = useState<
-    'all' | 'free' | 'unlocked' | 'fb' | 'housekeeping' | 'culinary'
-  >('all');
+  const [activeFilter, setActiveFilter] = useState<FilterId>('all');
 
   const gridRef = useRef<HTMLDivElement>(null);
   const hasAnimatedCatalog = useRef(false);
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [indicator, setIndicator] = useState<{ left: number; width: number }>({
+    left: 0,
+    width: 0,
+  });
 
   useEffect(() => {
     const q = searchParams.get('search') || searchParams.get('q');
@@ -39,6 +46,23 @@ function TestsCatalogContent() {
       setSearchQuery(q);
     }
   }, [searchParams]);
+
+  // Smooth animated sliding tab underline
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const btn = tabButtonRefs.current[activeFilter];
+      const list = tabListRef.current;
+      if (btn && list) {
+        setIndicator({
+          left: btn.offsetLeft,
+          width: btn.offsetWidth,
+        });
+      }
+    };
+    updateIndicator();
+    window.addEventListener('resize', updateIndicator);
+    return () => window.removeEventListener('resize', updateIndicator);
+  }, [activeFilter, tests.length]);
 
   const isStaff =
     isSuperAdmin ||
@@ -110,24 +134,23 @@ function TestsCatalogContent() {
     }
   }, [user, profile, isSuperAdmin, isInstructor]);
 
-  // Controlled one-time initial stagger (never delays filter/search interaction)
+  // Motion 03: Coordinated one-time modular catalog entrance (never delays search/filter)
   useEffect(() => {
     if (loading || tests.length === 0 || hasAnimatedCatalog.current || !gridRef.current) return;
     if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       hasAnimatedCatalog.current = true;
       return;
     }
 
     hasAnimatedCatalog.current = true;
     const ctx = gsap.context(() => {
-      gsap.from('.catalog-v4-item', {
-        y: 12,
+      gsap.from('.catalog-v6-item', {
+        y: 14,
         opacity: 0,
-        duration: 0.44,
-        stagger: 0.035,
-        ease: 'power2.out',
+        duration: 0.48,
+        stagger: 0.04,
+        ease: 'power3.out',
         clearProps: 'transform,opacity',
       });
     }, gridRef);
@@ -165,19 +188,20 @@ function TestsCatalogContent() {
   ] as const;
 
   const unlockedCount = tests.filter((t) => t.is_free || entitlements.has(t.test_number)).length;
-  const featuredTest = filteredTests[0] || null;
-  const remainingTests = filteredTests.length > 1 ? filteredTests.slice(1) : [];
+  const showFeatured = activeFilter === 'all' && !searchQuery.trim() && filteredTests.length > 0;
+  const featuredTest = showFeatured ? filteredTests[0] : null;
+  const gridTests = showFeatured ? filteredTests.slice(1) : filteredTests;
 
   return (
     <div className="space-y-6 min-w-0 max-w-7xl mx-auto font-sans pb-16">
-      {/* Compact Catalog Header with Subtle Technical Illustration */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      {/* Compact Editorial Catalog Header */}
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="hidden sm:flex w-12 h-12 rounded-lg bg-white border border-[#DDE2EC] items-center justify-center shrink-0">
             <AssessmentClipboard className="w-9 h-9" />
           </div>
           <div className="space-y-0.5">
-            <h1 className="font-heading text-2xl sm:text-[28px] font-semibold text-[#101D42] tracking-[-0.025em]">
+            <h1 className="font-heading text-page-title font-semibold text-[#101D42] tracking-[-0.028em]">
               Paket Ujian
             </h1>
             <p className="text-xs sm:text-sm text-[#667085]">
@@ -188,7 +212,8 @@ function TestsCatalogContent() {
 
         <div className="flex items-center gap-3 shrink-0">
           <span className="font-mono text-xs text-[#667085] tabular-nums">
-            <strong className="text-[#101D42]">{unlockedCount}</strong> / {tests.length} terbuka
+            <strong className="text-[#101D42]">{String(unlockedCount).padStart(2, '0')}</strong> /{' '}
+            {String(tests.length || 10).padStart(2, '0')} terbuka
           </span>
           <Link
             href="/student/redeem"
@@ -198,12 +223,13 @@ function TestsCatalogContent() {
             <span>Klaim token</span>
           </Link>
         </div>
-      </div>
+      </header>
 
-      {/* Refined Underline Filter Tabs & Integrated Search */}
+      {/* Animated Sliding Filter Tabs & Integrated Search */}
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3.5 border-b border-[#DDE2EC]">
         <div
-          className="flex items-center gap-5 overflow-x-auto scrollbar-none -mb-px"
+          ref={tabListRef}
+          className="relative flex items-center gap-5 overflow-x-auto scrollbar-none -mb-px"
           role="tablist"
           aria-label="Filter kategori paket ujian"
         >
@@ -212,6 +238,9 @@ function TestsCatalogContent() {
             return (
               <button
                 key={opt.id}
+                ref={(el) => {
+                  tabButtonRefs.current[opt.id] = el;
+                }}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
@@ -222,16 +251,22 @@ function TestsCatalogContent() {
                     : 'text-[#667085] font-medium hover:text-[#101D42]'
                 }`}
               >
-                <span>{opt.label}</span>
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 bottom-0 h-[2px] bg-[#2949B8] transition-transform duration-200 origin-left ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
-                />
+                {opt.label}
               </button>
             );
           })}
+
+          {/* Sliding Active Indicator */}
+          {indicator.width > 0 && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 h-[2px] bg-[#2949B8] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]"
+              style={{
+                transform: `translate3d(${indicator.left}px, 0, 0)`,
+                width: `${indicator.width}px`,
+              }}
+            />
+          )}
         </div>
 
         <div className="relative w-full lg:w-68 shrink-0 pb-3 lg:pb-2.5">
@@ -254,7 +289,7 @@ function TestsCatalogContent() {
               key={idx}
               className="bg-white border border-[#DDE2EC] rounded-lg overflow-hidden animate-pulse"
             >
-              <div className="aspect-[16/9] bg-slate-200/70" />
+              <div className="aspect-[16/10] bg-slate-200/70" />
               <div className="p-5 space-y-2.5">
                 <div className="h-3 w-24 bg-slate-200 rounded" />
                 <div className="h-4 w-3/4 bg-slate-200 rounded" />
@@ -281,23 +316,19 @@ function TestsCatalogContent() {
       ) : (
         <div ref={gridRef} className="space-y-5">
           {featuredTest && (
-            <div className="catalog-v4-item">
+            <div className="catalog-v6-item">
               <FeaturedAssessment
                 test={featuredTest}
                 isUnlocked={featuredTest.is_free || entitlements.has(featuredTest.test_number)}
-                eyebrow={
-                  activeFilter === 'all' && !searchQuery
-                    ? 'Asesmen Utama'
-                    : 'Teratas'
-                }
+                eyebrow="Asesmen Utama"
               />
             </div>
           )}
 
-          {remainingTests.length > 0 && (
+          {gridTests.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {remainingTests.map((t) => (
-                <div key={t.id} className="catalog-v4-item flex">
+              {gridTests.map((t) => (
+                <div key={t.id} className="catalog-v6-item flex">
                   <AssessmentCard
                     test={t}
                     isUnlocked={t.is_free || entitlements.has(t.test_number)}

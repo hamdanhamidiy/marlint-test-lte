@@ -109,8 +109,12 @@ export default function CustomCursor() {
         return;
       }
 
-      // Immediately defer to native cursor inside dialogs/modals or inputs
-      if (target.closest('[role="dialog"], [aria-modal="true"], table, thead, tbody')) {
+      // Immediately defer to native cursor inside dialogs/modals, forms, nav chrome, or data tables
+      if (
+        target.closest(
+          '[role="dialog"], [aria-modal="true"], table, thead, tbody, aside, header, form'
+        )
+      ) {
         if (cursorMode === 'opt-in') {
           resetCursor();
           return;
@@ -181,9 +185,32 @@ export default function CustomCursor() {
       lastPosRef.current = { x: e.clientX, y: e.clientY };
       dotX(e.clientX);
       dotY(e.clientY);
-      ringX(e.clientX);
-      ringY(e.clientY);
-      inspectTarget(e.target as HTMLElement | null);
+
+      // Subtle cursor-only magnetic pull toward selected public CTA centers (never shifts click target)
+      const target = e.target as HTMLElement | null;
+      const magneticEl =
+        cursorMode === 'public'
+          ? (target?.closest('[data-cursor-magnetic]') as HTMLElement | null)
+          : null;
+
+      if (magneticEl) {
+        const rect = magneticEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        ringX(e.clientX + (cx - e.clientX) * 0.18);
+        ringY(e.clientY + (cy - e.clientY) * 0.18);
+      } else {
+        ringX(e.clientX);
+        ringY(e.clientY);
+      }
+
+      inspectTarget(target);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' || e.key === 'Tab') {
+        resetCursor();
+      }
     };
 
     // Re-evaluate element under pointer on scroll so labels never linger after scrolling away
@@ -204,6 +231,7 @@ export default function CustomCursor() {
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true, capture: true });
     window.addEventListener('blur', handleBlur);
+    window.addEventListener('keydown', handleKeyDown);
     document.addEventListener('mouseleave', handleMouseLeave);
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
@@ -212,6 +240,7 @@ export default function CustomCursor() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('scroll', handleScroll, true);
       window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('mouseleave', handleMouseLeave);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);

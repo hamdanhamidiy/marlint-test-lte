@@ -371,7 +371,7 @@ export default function TopHeader({
             </form>
 
             {isSearchOpen && (
-              <div className="absolute top-full left-0 mt-2 w-full min-w-[290px] sm:min-w-[460px] max-w-[540px] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 font-sans">
+              <div className="animate-dropdown-enter absolute top-full left-0 mt-2 w-full min-w-[290px] sm:min-w-[460px] max-w-[540px] bg-white rounded-lg shadow-2xl border border-[#DDE2EC] overflow-hidden z-50 font-sans">
                 <div className="px-4 py-2.5 bg-[#101D42] text-white flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Search className="w-3.5 h-3.5 text-[#7DD3FC]" />
@@ -640,7 +640,7 @@ export default function TopHeader({
             </button>
 
             {notifOpen && (
-              <div className="fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden z-50 font-sans">
+              <div className="animate-dropdown-enter fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] bg-white rounded-lg shadow-2xl border border-[#DDE2EC] overflow-hidden z-50 font-sans">
                 <div className="p-4 bg-[#101D42] text-white flex items-center justify-between">
                   <div>
                     <h3 className="font-heading font-semibold text-sm text-white leading-none">
@@ -822,7 +822,7 @@ export default function TopHeader({
             </button>
 
             {dropdownOpen && (
-              <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl p-1.5 shadow-xl border border-slate-200 z-50">
+              <div className="animate-dropdown-enter absolute right-0 mt-2 w-64 bg-white rounded-lg p-1.5 shadow-xl border border-[#DDE2EC] z-50">
                 <div className="px-3 py-2.5 border-b border-slate-100 bg-[#F8FAFC] rounded-lg mb-1">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs font-semibold text-[#101D42] truncate">{displayName}</p>

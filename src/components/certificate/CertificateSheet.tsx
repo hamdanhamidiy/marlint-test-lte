@@ -45,7 +45,7 @@ export default function CertificateSheet({
       type: 'svg',
       margin: 0,
       errorCorrectionLevel: 'M',
-      color: { dark: '#13183F', light: '#0000' },
+      color: { dark: '#0A1E38', light: '#0000' },
     })
       .then((svg) => alive && setQr(svg))
       .catch(() => alive && setQr(''));
@@ -75,7 +75,7 @@ export default function CertificateSheet({
             className="grid place-items-center rounded-full border-brass text-hull"
             style={{ width: '10cqw', height: '10cqw', borderWidth: '0.35cqw' }}
           >
-            <span className="font-display font-bold leading-none" style={{ fontSize: '3.6cqw' }}>
+            <span className="font-bold leading-none" style={{ fontSize: '3.6cqw' }}>
               {level}
             </span>
           </div>
@@ -139,14 +139,17 @@ export default function CertificateSheet({
           </dl>
         )}
 
-        {/* Garis Charlie: isyarat "ya" di kaki lembar. */}
-        <div aria-hidden="true" className="absolute inset-x-0 bottom-0 flex flex-col" style={{ height: '2.5cqw' }}>
-          <span className="flex-1 bg-signal" />
-          <span className="flex-1 bg-white" />
-          <span className="flex-1 bg-flagred" />
-          <span className="flex-1 bg-white" />
-          <span className="flex-1 bg-signal" />
-        </div>
+        {/* Laut di kaki lembar: gelombang tetap, supaya hasil cetaknya sama. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1200 44"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 bottom-0 w-full"
+          style={{ height: '3.4cqw' }}
+        >
+          <path fill="#29B6F0" d="M0 12c50-10 100-10 150 0s100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0V44H0z" />
+          <path fill="#0A1E38" d="M0 26c75 10 125 10 200 0s125-10 200 0 125 10 200 0 125-10 200 0 125 10 200 0 125-10 200 0V44H0z" />
+        </svg>
 
         {sample && (
           <span

@@ -13,7 +13,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palet dari logo LTE Cruise: indigo kapal, biru laguna, kuningan untuk hiasan.
+        // Palet dari foto kapal: laut dalam, biru laguna logo, emas pelampung.
         hull: { DEFAULT: token('hull'), deep: token('hull-deep') },
         brass: { DEFAULT: token('brass'), wash: token('brass-wash') },
         signal: {
@@ -37,38 +37,38 @@ const config: Config = {
         warn: { DEFAULT: token('warn'), wash: token('warn-wash') },
         fail: { DEFAULT: token('fail'), wash: token('fail-wash') },
 
-        // Netral bernada indigo, menggantikan slate bawaan Tailwind.
+        // Netral bernada laut, menggantikan slate bawaan Tailwind.
         slate: {
-          50: '#F6F7FB',
-          100: '#ECEEF6',
-          200: '#DCDFEC',
-          300: '#BCC1D8',
-          400: '#6E7495',
-          500: '#5A607F',
-          600: '#474D6C',
-          700: '#333957',
-          800: '#222842',
-          900: '#13183F',
-          950: '#0B0F2E',
+          50: '#F5F8FB',
+          100: '#EBF0F5',
+          200: '#DAE2EA',
+          300: '#B7C4D2',
+          400: '#66788F',
+          500: '#54667D',
+          600: '#42526A',
+          700: '#2D3E57',
+          800: '#1A2C46',
+          900: '#0A1E38',
+          950: '#061224',
         },
         blue: {
-          50: '#F1F1FB',
-          100: '#E3E3F6',
-          200: '#C9C9EE',
-          300: '#A3A3E0',
-          400: '#7373CC',
-          500: '#4E4EB0',
-          600: '#3B3B98',
-          700: '#30307F',
-          800: '#262666',
-          900: '#13183F',
-          950: '#0B0F2E',
+          50: '#EFF6FC',
+          100: '#DDEBF8',
+          200: '#BBD7F0',
+          300: '#87B9E3',
+          400: '#4893CF',
+          500: '#1C75BF',
+          600: '#0B5EA8',
+          700: '#084882',
+          800: '#0B3861',
+          900: '#0A1E38',
+          950: '#061224',
         },
       },
       fontFamily: {
         sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
         heading: ['var(--font-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        display: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
       fontSize: {
         '2xs': ['0.75rem', { lineHeight: '1.4' }],
@@ -76,21 +76,22 @@ const config: Config = {
         sm: ['0.9375rem', { lineHeight: '1.55' }],
         base: ['1.0625rem', { lineHeight: '1.6' }],
         // Skala tampilan. Lebar huruf diatur terpisah lewat util `wide`.
-        hero: ['clamp(3rem, 7.6vw, 8.75rem)', { lineHeight: '0.94', letterSpacing: '-0.025em' }],
-        display: ['clamp(2.4rem, 4.6vw, 5rem)', { lineHeight: '1', letterSpacing: '-0.02em' }],
-        title: ['clamp(1.9rem, 3vw, 3.1rem)', { lineHeight: '1.06', letterSpacing: '-0.015em' }],
+        hero: ['clamp(2.9rem, 7.4vw, 7.5rem)', { lineHeight: '0.95', letterSpacing: '-0.045em' }],
+        display: ['clamp(2.3rem, 5vw, 4.75rem)', { lineHeight: '1', letterSpacing: '-0.04em' }],
+        title: ['clamp(1.85rem, 3.2vw, 3rem)', { lineHeight: '1.05', letterSpacing: '-0.034em' }],
         lead: ['clamp(1.125rem, 1.45vw, 1.5rem)', { lineHeight: '1.42', letterSpacing: '-0.008em' }],
         'dashboard-title': ['clamp(1.75rem, 2.5vw, 2.5rem)', { lineHeight: '1.1', letterSpacing: '-0.024em' }],
-        'page-title': ['clamp(1.625rem, 2.1vw, 2.125rem)', { lineHeight: '1.12', letterSpacing: '-0.022em' }],
+        'page-title': ['clamp(1.85rem, 2.6vw, 2.6rem)', { lineHeight: '1.06', letterSpacing: '-0.034em' }],
       },
       borderRadius: {
-        sm: '4px',
-        DEFAULT: '6px',
-        md: '8px',
-        lg: '10px',
-        xl: '14px',
-        '2xl': '18px',
-        '3xl': '24px',
+        sm: '6px',
+        DEFAULT: '8px',
+        md: '10px',
+        lg: '12px',
+        xl: '16px',
+        '2xl': '20px',
+        '3xl': '28px',
+        window: 'var(--window)',
       },
       maxWidth: { page: '110rem' },
       transitionTimingFunction: {
@@ -102,9 +103,9 @@ const config: Config = {
   plugins: [
     plugin(({ addUtilities }) => {
       addUtilities({
-        // `wide` = judul dengan huruf serif Cormorant; `semiwide` = judul kecil sans.
-        '.wide': { 'font-family': 'var(--font-display), Georgia, serif', 'font-weight': '600', 'letter-spacing': '-0.012em' },
-        '.semiwide': { 'font-weight': '700', 'letter-spacing': '-0.015em' },
+        // `wide` = judul besar, rapat dan tenang; `semiwide` = judul kecil.
+        '.wide': { 'font-weight': '500', 'letter-spacing': '-0.038em' },
+        '.semiwide': { 'font-weight': '600', 'letter-spacing': '-0.022em' },
         '.narrow': { 'letter-spacing': '0' },
         '.font-data': {
           'font-variant-numeric': 'tabular-nums',

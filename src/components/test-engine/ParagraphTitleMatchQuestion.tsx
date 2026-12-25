@@ -15,62 +15,50 @@ export default function ParagraphTitleMatchQuestion({
   selectedAnswers = {},
   onAnswer,
 }: ParagraphTitleMatchQuestionProps) {
-  const articleTitle = question.question_data?.article_title || question.question_text || 'READING PASSAGE';
+  const articleTitle = question.question_data?.article_title || question.question_text || 'Reading passage';
   const paragraphs = question.question_data?.paragraphs || [];
   const titles = question.question_data?.titles || [];
 
-  const handleSelectTitle = (paragraphId: string, title: string) => {
-    const next = { ...selectedAnswers, [paragraphId]: title };
-    onAnswer(next);
-  };
-
   return (
-    <div className="space-y-6 max-w-2xl mx-auto">
-      {/* Passage Title */}
-      <div className="text-center">
-        <h3 className="text-lg sm:text-xl font-bold text-slate-800 font-heading">
-          {articleTitle.replace(/\.?$/, '.')}
-        </h3>
-      </div>
+    <div className="space-y-8" lang="en">
+      <h2 className="text-[clamp(1.35rem,2.3vw,1.85rem)] font-medium leading-[1.28] tracking-[-0.022em]">
+        {articleTitle.replace(/\.?$/, '.')}
+      </h2>
 
-      {/* Paragraphs with dropdown selector directly above each paragraph */}
-      <div className="space-y-6 text-left">
-        {paragraphs.map((p: any, idx: number) => {
-          const currentTitle = selectedAnswers[p.id] || '';
-
-          return (
-            <div key={p.id || idx} className="space-y-2.5">
-              {/* Dropdown Title Pill (Authentic Marlins Style) */}
-              <div className="relative inline-block w-full sm:w-auto min-w-[260px] max-w-full">
-                <select
-                  value={currentTitle}
-                  onChange={(e) => handleSelectTitle(p.id, e.target.value)}
-                  className={`w-full appearance-none px-4 py-2 pr-9 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer outline-none ${
-                    currentTitle
-                      ? 'bg-pass-wash border-pass text-pass font-bold'
-                      : 'bg-pass-wash border-pass/30 text-pass hover:border-pass'
-                  }`}
-                >
-                  <option value="" className="bg-white text-slate-400">
-                    select answer
+      {paragraphs.map((p: any, idx: number) => {
+        const currentTitle = selectedAnswers[p.id] || '';
+        return (
+          <div key={p.id || idx} className="border-t border-line pt-6">
+            <div className="relative w-full sm:w-fit sm:min-w-[20rem]">
+              <select
+                aria-label={`Judul paragraf ${idx + 1}`}
+                value={currentTitle}
+                onChange={(e) => onAnswer({ ...selectedAnswers, [p.id]: e.target.value })}
+                className={`min-h-[48px] w-full cursor-pointer appearance-none rounded-full border-[1.5px] py-2 pl-5 pr-11 text-[1.0625rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 ${
+                  currentTitle
+                    ? 'border-hull bg-hull text-white'
+                    : 'border-dashed border-ink-3/70 bg-white text-ink-2 hover:border-hull'
+                }`}
+              >
+                <option value="" className="bg-white text-ink-2">
+                  Select a title
+                </option>
+                {titles.map((title: string, tIdx: number) => (
+                  <option key={tIdx} value={title} className="bg-white text-hull">
+                    {title}
                   </option>
-                  {titles.map((title: string, tIdx: number) => (
-                    <option key={tIdx} value={title} className="bg-white text-slate-800 py-1 font-medium">
-                      {title}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown className="w-4 h-4 text-pass absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-              </div>
-
-              {/* Paragraph Content */}
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
-                {p.text}
-              </p>
+                ))}
+              </select>
+              <ChevronDown
+                className={`pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 ${
+                  currentTitle ? 'text-white' : 'text-ink-3'
+                }`}
+              />
             </div>
-          );
-        })}
-      </div>
+            <p className="mt-4 text-[1.0625rem] leading-relaxed text-hull">{p.text}</p>
+          </div>
+        );
+      })}
     </div>
   );
 }

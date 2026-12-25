@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useEffect, useState, Suspense } from 'react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Search } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { MarlintTest } from '@/lib/supabase/types';
 import { getUserUnlockedTests } from '@/lib/entitlements';
 import { AssessmentCard, EmptyState, PageHeader } from '@/components/student';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
+import Skeleton from '@/components/ui/Skeleton';
 import { getPackage, PACKAGE_GROUPS } from '@/lib/packages';
 
 type FilterId = 'semua' | 'terbuka' | (typeof PACKAGE_GROUPS)[number]['key'];
@@ -22,9 +24,9 @@ const FILTERS: ReadonlyArray<{ key: FilterId; label: string }> = [
 function TestsCatalogContent() {
   const searchParams = useSearchParams();
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
-  const [tests, setTests] = useState<MarlintTest[]>([]);
-  const [entitlements, setEntitlements] = useState<Set<number>>(new Set([1]));
-  const [loading, setLoading] = useState(true);
+  const [tests, setTests] = useViewCache<MarlintTest[]>('paket', []);
+  const [entitlements, setEntitlements] = useViewCache<Set<number>>('akses', new Set([1]));
+  const [loading, setLoading] = useState(() => !hasViewCache('paket'));
   const [searchQuery, setSearchQuery] = useState(
     searchParams.get('search') || searchParams.get('q') || ''
   );
@@ -46,7 +48,6 @@ function TestsCatalogContent() {
 
   const loadTestsAndEntitlements = async (silent: boolean = false) => {
     try {
-      if (!silent) setLoading(true);
 
       const [testRes, unlockedTests] = await Promise.all([
         supabase
@@ -126,7 +127,7 @@ function TestsCatalogContent() {
   };
 
   return (
-    <div className="mx-auto min-w-0 max-w-[80rem] pb-16">
+    <div className="mx-auto min-w-0 max-w-[84rem]">
       <PageHeader
         title="Paket ujian"
         description={
@@ -135,52 +136,24 @@ function TestsCatalogContent() {
             : `${tests.filter(isOpen).length} dari ${tests.length} paket terbuka. Setiap paket berisi 60 soal, lulus mulai skor 70.`
         }
         actions={
-          <Link href="/student/redeem" className="btn btn-sm btn-hull">
-            Pakai kode token
-          </Link>
+          <SearchField
+            id="cari-paket"
+            label="Cari paket"
+            placeholder="Cari topik, misalnya bar"
+            value={searchQuery}
+            onChange={setSearchQuery}
+            className="w-full sm:w-80"
+          />
         }
       />
 
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:flex-wrap lg:px-0" role="group" aria-label="Saring paket">
-          {FILTERS.map((filter) => {
-            const on = activeFilter === filter.key;
-            return (
-              <button
-                key={filter.key}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setActiveFilter(filter.key)}
-                className={`h-11 shrink-0 px-4 text-sm font-semibold transition-colors ${
-                  on ? 'bg-hull text-white' : 'bg-white text-ink-2 hover:text-hull'
-                }`}
-              >
-                {filter.label}
-              </button>
-            );
-          })}
-        </div>
-        <div className="relative lg:w-72">
-          <label htmlFor="cari-paket" className="sr-only">
-            Cari paket
-          </label>
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-          <input
-            id="cari-paket"
-            type="search"
-            placeholder="Cari topik, misalnya housekeeping"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-11 w-full rounded-2xl border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
-          />
-        </div>
-      </div>
+      <FilterPills label="Saring paket" items={FILTERS} value={activeFilter} onChange={setActiveFilter} className="mt-7" />
 
       <div className="mt-6" aria-live="polite">
         {loading ? (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
             {[1, 2, 3, 4, 5, 6].map((i) => (
-              <div key={i} className="h-96 animate-pulse bg-sky-100" />
+              <Skeleton key={i} className="aspect-[4/3.8]" />
             ))}
           </div>
         ) : filteredTests.length === 0 ? (
@@ -195,9 +168,16 @@ function TestsCatalogContent() {
             onAction={reset}
           />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {filteredTests.map((t) => (
-              <AssessmentCard key={t.id} test={t} isUnlocked={isOpen(t)} />
+          <div key={activeFilter} className="grid gap-x-5 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+            {filteredTests.map((t, i) => (
+              <AssessmentCard
+                key={t.id}
+                test={t}
+                isUnlocked={isOpen(t)}
+                feature={filteredTests.length % 3 === 1 && filteredTests.length > 1 && i === filteredTests.length - 1}
+                className="settle-in"
+                style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
+              />
             ))}
           </div>
         )}
@@ -210,7 +190,7 @@ export default function StudentTestsCatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-96 animate-pulse bg-sky-100" />
+        <Skeleton className="h-96" />
       }
     >
       <TestsCatalogContent />

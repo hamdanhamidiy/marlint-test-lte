@@ -197,7 +197,7 @@ export default function StudentProfilePage() {
       .join('') || 'LT';
 
   return (
-    <div className="mx-auto max-w-[52rem] space-y-6 pb-16">
+    <div className="mx-auto max-w-[60rem] space-y-5">
       <input
         ref={fileInputRef}
         type="file"
@@ -208,9 +208,9 @@ export default function StudentProfilePage() {
 
       <PageHeader title="Profil" description="Nama di halaman ini tercetak di sertifikat Anda." />
 
-      <section className="flex flex-col gap-6 rounded-2xl border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-6 rounded-window border border-line bg-white p-6 sm:flex-row sm:p-8 sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-5">
-          <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-hull text-2xl font-bold text-white">
+          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hull text-2xl font-semibold text-white">
             {profile?.photo_url ? (
               <img src={profile.photo_url} alt={`Foto ${displayName}`} className="h-full w-full object-cover" />
             ) : (
@@ -223,7 +223,7 @@ export default function StudentProfilePage() {
             )}
           </div>
           <div className="min-w-0">
-            <h2 className="semiwide truncate text-xl font-bold">{displayName}</h2>
+            <h2 className="wide truncate text-[1.75rem]">{displayName}</h2>
             <p className="truncate text-sm text-ink-2">{profile?.email}</p>
             <p className="text-sm text-ink-2">
               {profile?.role === 'super_admin' ? 'Super admin' : profile?.role === 'instructor' ? 'Instruktur' : 'Peserta'},
@@ -232,7 +232,7 @@ export default function StudentProfilePage() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button type="button" onClick={handleSelectPhoto} disabled={uploadingPhoto} className="btn btn-sm btn-hull">
+          <button type="button" onClick={handleSelectPhoto} disabled={uploadingPhoto} className="btn btn-sm btn-ghost">
             {profile?.photo_url ? 'Ganti foto' : 'Unggah foto'}
           </button>
           {profile?.photo_url && (
@@ -249,14 +249,14 @@ export default function StudentProfilePage() {
       </section>
 
       {photoSuccess && (
-        <p role="status" className="border-l-4 border-pass bg-pass-wash px-4 py-3 font-medium text-pass">
+        <p role="status" className="rounded-2xl bg-pass-wash px-4 py-3 font-medium text-pass">
           {photoSuccess}
         </p>
       )}
       {photoError && <FormError>{photoError}</FormError>}
 
-      <form onSubmit={handleSave} className="rounded-2xl border border-line bg-white p-6 sm:p-9">
-        <h2 className="semiwide text-xl font-bold">Data diri</h2>
+      <form onSubmit={handleSave} className="rounded-window border border-line bg-white p-6 sm:p-9">
+        <h2 className="wide text-2xl">Data diri</h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <Field
@@ -300,7 +300,7 @@ export default function StudentProfilePage() {
           <Field id="email" label="Email masuk" type="email" value={profile?.email || ''} readOnly disabled className="opacity-70" />
         </div>
         <div className="mt-8 flex flex-wrap items-center gap-5">
-          <button type="submit" disabled={saving} className="btn btn-signal">
+          <button type="submit" disabled={saving} className="btn">
             {saving ? 'Menyimpan…' : 'Simpan perubahan'}
           </button>
           {saveSuccess && (

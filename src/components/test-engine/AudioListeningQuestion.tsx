@@ -1,18 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  Play,
-  Pause,
-  Volume2,
-  VolumeX,
-  Radio,
-  RotateCcw,
-  Sparkles,
-  Zap,
-  Ship,
-  Sliders,
-} from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 
 interface AudioListeningQuestionProps {
   audioUrl?: string;
@@ -32,7 +21,7 @@ export default function AudioListeningQuestion({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [playCount, setPlayCount] = useState(0);
-  const [playbackRate, setPlaybackRate] = useState<number>(0.9);
+  const [playbackRate, setPlaybackRate] = useState<number>(0.95);
   const [voiceAccent, setVoiceAccent] = useState<'gb' | 'us'>('gb');
 
   useEffect(() => {
@@ -161,7 +150,7 @@ export default function AudioListeningQuestion({
   const remainingPlays = Math.max(0, maxPlays - playCount);
 
   return (
-    <div className="bg-fog border border-slate-200 p-4 space-y-3 select-none font-sans">
+    <div data-tone="dark" className="select-none rounded-3xl bg-hull p-5 text-white sm:p-6">
       {audioUrl && (
         <audio
           ref={audioRef}
@@ -172,123 +161,88 @@ export default function AudioListeningQuestion({
         />
       )}
 
-      {/* Main Playback Bar */}
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0 flex-1">
-          {/* Play/Pause Button */}
-          <button
-            type="button"
-            onClick={togglePlay}
-            disabled={remainingPlays <= 0 && !isPlaying}
-            className={`w-12 h-12 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
-              isPlaying
-                ? 'bg-signal text-white ring-2 ring-signal/25'
-                : remainingPlays > 0
-                ? 'bg-hull text-white hover:bg-hull'
-                : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-            }`}
-            title={isPlaying ? 'Jeda' : 'Putar audio'}
-          >
-            {isPlaying ? (
-              <Pause className="w-5 h-5 fill-current" />
-            ) : (
-              <Volume2 className="w-5 h-5 ml-0.5" />
-            )}
-          </button>
-
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-signal shrink-0" />
-                <span>{isPlaying ? 'Sedang diputar' : 'Audio soal'}</span>
-              </span>
-              {isPlaying && (
-                <div className="flex items-center gap-0.5 h-3">
-                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
-                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
-                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
-                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
-                </div>
-              )}
-            </div>
-            <p className="text-2xs text-slate-500 truncate">
-              {remainingPlays > 0
-                ? isPlaying
-                  ? 'Dengarkan percakapan dan instruksi maritim'
-                  : 'Klik tombol putar untuk mendengarkan'
-                : 'Batas kuota putar audio telah tercapai'}
-            </p>
-          </div>
-        </div>
-
-        {/* Plays Limit Counter Badge */}
-        <div className="shrink-0">
-          <span
-            className={`text-xs font-bold px-3 py-1 rounded-xl border ${
-              remainingPlays > 0
-                ? 'bg-sky-100 text-signal border-sky-200'
-                : 'bg-slate-100 text-slate-500 border-slate-200'
-            }`}
-          >
-            {remainingPlays}x sisa putar
+      <div className="flex items-center gap-4 sm:gap-6">
+        <button
+          type="button"
+          onClick={togglePlay}
+          disabled={remainingPlays <= 0 && !isPlaying}
+          aria-label={isPlaying ? 'Jeda audio' : 'Putar audio'}
+          className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-buoy text-hull transition-[transform,background-color] duration-200 hover:bg-buoy-dark active:scale-95 disabled:cursor-not-allowed disabled:bg-white/20 disabled:text-white/60"
+        >
+          {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-0.5 h-6 w-6 fill-current" />}
+        </button>
+        <div className="min-w-0 flex-1">
+          <span aria-hidden="true" className="flex h-10 items-center gap-[3px]">
+            {Array.from({ length: 40 }, (_, i) => (
+              <span
+                key={i}
+                className={`radio-bar w-full max-w-[4px] flex-1 rounded-full bg-sky-300 ${isPlaying ? 'is-live' : ''}`}
+                style={
+                  {
+                    '--h': 0.16 + 0.84 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.53)),
+                    animationDelay: `${-(i % 9) * 0.11}s`,
+                  } as React.CSSProperties
+                }
+              />
+            ))}
           </span>
+          <p className="mt-1.5 text-sm text-sky-100" aria-live="polite">
+            {isPlaying ? 'Sedang diputar' : remainingPlays > 0 ? `Bisa diputar ${remainingPlays} kali lagi` : 'Jatah putar sudah habis'}
+          </p>
         </div>
       </div>
 
-      {/* Audio Controls: Speed & Accent Switches */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-2xs text-slate-600 flex-wrap">
-        <div className="flex items-center gap-1.5">
-          <span className="text-slate-400 font-semibold">Kecepatan:</span>
-          <button
-            type="button"
-            onClick={() => setPlaybackRate(0.85)}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors cursor-pointer ${
-              playbackRate === 0.85
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            0.85x (Lambat)
-          </button>
-          <button
-            type="button"
-            onClick={() => setPlaybackRate(0.95)}
-            className={`px-2 py-0.5 rounded-md font-semibold transition-colors cursor-pointer ${
-              playbackRate === 0.95
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-            }`}
-          >
-            Normal (0.95x)
-          </button>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          <span className="text-slate-400 font-semibold">Aksen:</span>
-          <button
-            type="button"
-            onClick={() => setVoiceAccent('gb')}
-            className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
-              voiceAccent === 'gb'
-                ? 'bg-hull text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-hull'
-            }`}
-          >
-            EN-GB (IMO)
-          </button>
-          <button
-            type="button"
-            onClick={() => setVoiceAccent('us')}
-            className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
-              voiceAccent === 'us'
-                ? 'bg-hull text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-hull'
-            }`}
-          >
-            EN-US (Int&apos;l)
-          </button>
-        </div>
+      <div className="mt-5 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/15 pt-4 text-sm">
+        <Choice
+          label="Kecepatan"
+          options={[
+            { value: 0.85, text: 'Lambat' },
+            { value: 0.95, text: 'Normal' },
+          ]}
+          value={playbackRate}
+          onChange={setPlaybackRate}
+        />
+        <Choice
+          label="Aksen"
+          options={[
+            { value: 'gb' as const, text: 'Inggris' },
+            { value: 'us' as const, text: 'Amerika' },
+          ]}
+          value={voiceAccent}
+          onChange={setVoiceAccent}
+        />
       </div>
+    </div>
+  );
+}
+
+function Choice<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: Array<{ value: T; text: string }>;
+  value: T;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-2">
+      <span className="text-sky-200">{label}</span>
+      {options.map((option) => (
+        <button
+          key={option.text}
+          type="button"
+          aria-pressed={option.value === value}
+          onClick={() => onChange(option.value)}
+          className={`min-h-[44px] rounded-full px-4 font-semibold transition-colors ${
+            option.value === value ? 'bg-white text-hull' : 'text-sky-100 hover:bg-white/10'
+          }`}
+        >
+          {option.text}
+        </button>
+      ))}
     </div>
   );
 }

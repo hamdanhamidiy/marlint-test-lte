@@ -4,6 +4,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase/client';
 import type { UserProfile } from '@/lib/supabase/types';
+import { clearViewCache } from '@/lib/viewCache';
 
 interface AuthContextType {
   user: User | null;
@@ -110,6 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Jangan menunggu query di dalam callback auth (bisa mengunci klien Supabase).
         setTimeout(() => fetchProfile(nextSession.user), 0);
       } else {
+        clearViewCache();
         setProfile(null);
       }
     });

@@ -4,22 +4,24 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { Certificate } from '@/lib/supabase/types';
+import { getPackage } from '@/lib/packages';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
 import CertificateSheet from '@/components/certificate/CertificateSheet';
+import Skeleton from '@/components/ui/Skeleton';
 import { toCertificateSheet } from '@/lib/certificate';
 
 export default function StudentCertificatesPage() {
   const { user, profile } = useAuth();
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [certificates, setCertificates] = useViewCache<Certificate[]>('sertifikat', []);
+  const [loading, setLoading] = useState(() => !hasViewCache('sertifikat'));
 
   useEffect(() => {
     async function loadCertificates() {
       if (!user) return;
       try {
-        setLoading(true);
         const { data, error } = await supabase
           .from('certificates')
           .select('*')
@@ -49,12 +51,12 @@ export default function StudentCertificatesPage() {
   }, [user]);
 
   return (
-    <div className="mx-auto min-w-0 max-w-[80rem] space-y-8 pb-16">
+    <div className="mx-auto min-w-0 max-w-[84rem] space-y-8">
       <PageHeader
         title="Sertifikat"
         description="Terbit otomatis setiap kali skor Anda mencapai 70."
         actions={
-          <Link href="/verify" className="btn btn-sm btn-hull">
+          <Link href="/verify" className="btn btn-ghost">
             Cek sertifikat lain
           </Link>
         }
@@ -63,7 +65,7 @@ export default function StudentCertificatesPage() {
       {loading ? (
         <div className="grid gap-6 md:grid-cols-2">
           {[1, 2].map((i) => (
-            <div key={i} className="aspect-[4/3] animate-pulse bg-sky-100" />
+            <Skeleton key={i} className="aspect-[4/3]" />
           ))}
         </div>
       ) : certificates.length === 0 ? (
@@ -78,22 +80,22 @@ export default function StudentCertificatesPage() {
       ) : (
         <ul className="grid gap-6 md:grid-cols-2">
           {certificates.map((cert) => (
-            <li key={cert.id} className="flex flex-col rounded-2xl border border-line bg-white">
+            <li key={cert.id} className="settle-in flex flex-col">
               <Link
                 href={`/student/certificates/${cert.id}`}
-                className="group block overflow-hidden bg-sky-200 p-5 sm:p-7"
+                className="group block overflow-hidden rounded-window bg-hull p-6 sm:p-10"
                 aria-label={`Buka sertifikat ${cert.certificate_number}`}
               >
                 <CertificateSheet
                   {...toCertificateSheet(cert)}
                   name={cert.student_name || profile?.full_name || 'Tanpa nama'}
-                  className="transition-transform duration-700 ease-hoist group-hover:-translate-y-1.5"
+                  className="transition-transform duration-700 ease-hoist group-hover:-translate-y-2 group-hover:rotate-[-1deg]"
                 />
               </Link>
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-1 pt-5">
                 <div className="min-w-0">
-                  <h2 className="semiwide text-lg font-bold leading-tight">
-                    Test {cert.test_number || 1}, skor {cert.score}
+                  <h2 className="text-xl font-semibold leading-tight tracking-[-0.022em]">
+                    {getPackage(cert.test_number || 1).title}, skor {cert.score}
                   </h2>
                   <p className="font-data mt-1 text-sm text-ink-2 [overflow-wrap:anywhere]">{cert.certificate_number}</p>
                   <p className="text-sm text-ink-2">Terbit {formatDateIndo(cert.issued_at || cert.completion_date)}</p>

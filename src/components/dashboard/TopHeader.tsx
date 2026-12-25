@@ -172,7 +172,7 @@ export default function TopHeader({
     };
   }, []);
 
-  const displayName = profile?.full_name || 'Pelaut Indonesia';
+  const displayName = profile?.full_name || 'Peserta';
   const initials =
     displayName
       .split(' ')
@@ -316,13 +316,13 @@ export default function TopHeader({
     const category = item.category || 'system';
     switch (category) {
       case 'test':
-        return <span className="px-1.5 py-0.5 rounded text-2xs font-semibold bg-sky-100 text-signal">Ujian</span>;
+        return <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-sky-100 text-signal">Ujian</span>;
       case 'certificate':
-        return <span className="px-1.5 py-0.5 rounded text-2xs font-semibold bg-pass-wash text-pass">Sertifikat</span>;
+        return <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-pass-wash text-pass">Sertifikat</span>;
       case 'token':
-        return <span className="px-1.5 py-0.5 rounded text-2xs font-semibold bg-warn-wash text-warn">Akses</span>;
+        return <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-warn-wash text-warn">Akses</span>;
       default:
-        return <span className="px-1.5 py-0.5 rounded text-2xs font-semibold bg-slate-100 text-slate-600">Sistem</span>;
+        return <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-600">Sistem</span>;
     }
   };
 
@@ -344,7 +344,7 @@ export default function TopHeader({
 
           <div className="relative w-full min-w-0">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-ink-3 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 placeholder="Cari paket, materi, atau halaman"
@@ -352,7 +352,7 @@ export default function TopHeader({
                 value={localQuery}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onFocus={() => setIsSearchOpen(true)}
-                className="w-full h-11 pl-10 pr-8 rounded-sm bg-fog border border-line text-sm text-hull placeholder-slate-400 focus:outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-signal/15 transition-all"
+                className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-10 text-sm text-hull placeholder-ink-3 transition-[border-color,box-shadow] focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
               />
               {localQuery.length > 0 && (
                 <button
@@ -367,16 +367,15 @@ export default function TopHeader({
             </form>
 
             {isSearchOpen && (
-              <div className="animate-dropdown-enter absolute top-full left-0 mt-2 w-full min-w-[290px] sm:min-w-[460px] max-w-[540px] bg-white rounded-lg shadow-2xl border border-line overflow-hidden z-50 font-sans">
-                <div className="px-4 py-2.5 bg-hull text-white flex items-center justify-between">
+              <div className="animate-dropdown-enter absolute top-full left-0 mt-2 w-full min-w-[290px] sm:min-w-[460px] max-w-[540px] overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)] z-50">
+                <div className="px-5 pt-4 pb-1 text-hull flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Search className="w-3.5 h-3.5 text-sky-300" />
-                    <span className="text-xs font-semibold">
+                    <span className="font-semibold">
                       {queryTrimmed ? `Hasil untuk "${localQuery}"` : 'Cari di portal'}
                     </span>
                   </div>
                   {queryTrimmed && (
-                    <span className="text-2xs px-2 py-0.5 rounded bg-white/10 text-blue-100 tabular-nums">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-ink-2 tabular-nums">
                       {totalResultsCount} hasil
                     </span>
                   )}
@@ -386,7 +385,7 @@ export default function TopHeader({
                   {!queryTrimmed && (
                     <div className="space-y-4 p-2">
                       <div>
-                        <p className="text-2xs font-semibold text-slate-400 mb-2">
+                        <p className="text-xs font-semibold text-ink-3 mb-2">
                           Sering dicari
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -395,7 +394,7 @@ export default function TopHeader({
                               key={tag}
                               type="button"
                               onClick={() => handleSelectTag(tag)}
-                              className="px-2.5 py-1 rounded-md text-xs font-medium bg-fog hover:bg-signal text-slate-700 hover:text-white border border-slate-200 transition-colors"
+                              className="px-2.5 py-1 rounded-lg text-sm font-medium bg-fog hover:bg-signal text-slate-700 hover:text-white border border-slate-200 transition-colors"
                             >
                               {tag}
                             </button>
@@ -404,7 +403,7 @@ export default function TopHeader({
                       </div>
 
                       <div>
-                        <p className="text-2xs font-semibold text-slate-400 mb-2">
+                        <p className="text-xs font-semibold text-ink-3 mb-2">
                           Buka halaman
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
@@ -417,12 +416,12 @@ export default function TopHeader({
                                 onClick={() => setIsSearchOpen(false)}
                                 className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-sky-100/70 border border-transparent hover:border-sky-200 transition-colors group"
                               >
-                                <div className="w-7 h-7 rounded-md bg-sky-100 text-signal group-hover:bg-signal group-hover:text-white transition-colors flex items-center justify-center shrink-0">
+                                <div className="w-7 h-7 rounded-lg bg-sky-100 text-signal group-hover:bg-signal group-hover:text-white transition-colors flex items-center justify-center shrink-0">
                                   <IconComponent className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="min-w-0 flex-1">
-                                  <p className="text-xs font-semibold text-hull truncate">{s.title}</p>
-                                  <p className="text-2xs text-slate-500 truncate">{s.subtitle}</p>
+                                  <p className="text-sm font-semibold text-hull truncate">{s.title}</p>
+                                  <p className="text-xs text-ink-2 truncate">{s.subtitle}</p>
                                 </div>
                               </Link>
                             );
@@ -437,13 +436,13 @@ export default function TopHeader({
                       {matchingTests.length > 0 && (
                         <div className="space-y-1">
                           <div className="flex items-center justify-between px-2 py-1">
-                            <span className="text-2xs font-semibold text-slate-400">
+                            <span className="text-xs font-semibold text-ink-3">
                               Paket ujian ({matchingTests.length})
                             </span>
                             <Link
                               href={`/student/tests?search=${encodeURIComponent(queryTrimmed)}`}
                               onClick={() => setIsSearchOpen(false)}
-                              className="text-2xs font-semibold text-signal hover:underline"
+                              className="text-xs font-semibold text-signal hover:underline"
                             >
                               Lihat semua
                             </Link>
@@ -461,15 +460,15 @@ export default function TopHeader({
                                 <div className="flex items-center gap-2.5 min-w-0">
                                   <NumberBadge number={t.test_number} className="h-5 w-auto" />
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-hull truncate">{testTitle}</p>
-                                    <p className="text-2xs text-slate-500 truncate">{getPackage(t.test_number).summary}</p>
+                                    <p className="text-sm font-semibold text-hull truncate">{testTitle}</p>
+                                    <p className="text-xs text-ink-2 truncate">{getPackage(t.test_number).summary}</p>
                                   </div>
                                 </div>
                                 <div className="shrink-0 flex items-center gap-2">
-                                  <span className="text-2xs font-semibold text-slate-600 tabular-nums">
+                                  <span className="text-xs font-semibold text-slate-600 tabular-nums">
                                     {t.is_free || isTest1 ? 'Gratis' : t.price ? formatPriceIDR(t.price) : ''}
                                   </span>
-                                  <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-signal" />
+                                  <ArrowRight className="w-3.5 h-3.5 text-ink-3 group-hover:text-signal" />
                                 </div>
                               </Link>
                             );
@@ -480,13 +479,13 @@ export default function TopHeader({
                       {matchingArticles.length > 0 && (
                         <div className="space-y-1 pt-2 border-t border-slate-100">
                           <div className="flex items-center justify-between px-2 py-1">
-                            <span className="text-2xs font-semibold text-slate-400">
+                            <span className="text-xs font-semibold text-ink-3">
                               Materi ({matchingArticles.length})
                             </span>
                             <Link
                               href={`/student/articles?search=${encodeURIComponent(queryTrimmed)}`}
                               onClick={() => setIsSearchOpen(false)}
-                              className="text-2xs font-semibold text-signal hover:underline"
+                              className="text-xs font-semibold text-signal hover:underline"
                             >
                               Lihat semua
                             </Link>
@@ -499,15 +498,15 @@ export default function TopHeader({
                               className="flex items-center justify-between gap-2 p-2.5 rounded-lg hover:bg-fog transition-colors group"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="w-7 h-7 rounded-md bg-sky-100 text-signal flex items-center justify-center shrink-0">
+                                <div className="w-7 h-7 rounded-lg bg-sky-100 text-signal flex items-center justify-center shrink-0">
                                   <BookOpen className="w-3.5 h-3.5" />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-hull truncate">{a.title}</p>
-                                  <p className="text-2xs text-slate-500 truncate">{a.category}</p>
+                                  <p className="text-sm font-semibold text-hull truncate">{a.title}</p>
+                                  <p className="text-xs text-ink-2 truncate">{a.category}</p>
                                 </div>
                               </div>
-                              <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-signal shrink-0" />
+                              <ArrowRight className="w-3.5 h-3.5 text-ink-3 group-hover:text-signal shrink-0" />
                             </Link>
                           ))}
                         </div>
@@ -515,7 +514,7 @@ export default function TopHeader({
 
                       {matchingShortcuts.length > 0 && (
                         <div className="space-y-1 pt-2 border-t border-slate-100">
-                          <span className="text-2xs font-semibold text-slate-400 px-2 block">
+                          <span className="text-xs font-semibold text-ink-3 px-2 block">
                             Halaman ({matchingShortcuts.length})
                           </span>
                           {matchingShortcuts.map((s) => {
@@ -528,15 +527,15 @@ export default function TopHeader({
                                 className="flex items-center justify-between gap-2 p-2.5 rounded-lg hover:bg-fog transition-colors"
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                  <div className="w-7 h-7 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                                  <div className="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                                     <IconComponent className="w-3.5 h-3.5" />
                                   </div>
                                   <div className="min-w-0">
-                                    <p className="text-xs font-semibold text-hull truncate">{s.title}</p>
-                                    <p className="text-2xs text-slate-500 truncate">{s.subtitle}</p>
+                                    <p className="text-sm font-semibold text-hull truncate">{s.title}</p>
+                                    <p className="text-xs text-ink-2 truncate">{s.subtitle}</p>
                                   </div>
                                 </div>
-                                <span className="text-2xs font-medium text-slate-500">{s.badge}</span>
+                                <span className="text-xs font-medium text-ink-2">{s.badge}</span>
                               </Link>
                             );
                           })}
@@ -547,24 +546,24 @@ export default function TopHeader({
 
                   {queryTrimmed && totalResultsCount === 0 && (
                     <div className="py-8 px-4 text-center space-y-3">
-                      <p className="text-xs font-semibold text-hull">
+                      <p className="text-sm font-semibold text-hull">
                         Tidak ada hasil untuk &quot;{localQuery}&quot;
                       </p>
-                      <p className="text-2xs text-slate-500">
+                      <p className="text-xs text-ink-2">
                         Coba kata kunci seperti &quot;Test 1&quot;, &quot;housekeeping&quot;, &quot;bar&quot;, atau &quot;token&quot;.
                       </p>
                       <div className="flex items-center justify-center gap-2 pt-1">
                         <button
                           type="button"
                           onClick={handleClearSearch}
-                          className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
+                          className="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
                         >
                           Reset
                         </button>
                         <Link
                           href="/student/tests"
                           onClick={() => setIsSearchOpen(false)}
-                          className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-signal hover:bg-signal-dark transition-colors"
+                          className="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-white bg-signal hover:bg-signal-dark transition-colors"
                         >
                           Lihat paket ujian
                         </Link>
@@ -574,9 +573,9 @@ export default function TopHeader({
                 </div>
 
                 {queryTrimmed && (
-                  <div className="px-3 py-2 bg-fog border-t border-slate-100 flex items-center justify-between text-2xs">
-                    <span className="text-slate-500">
-                      Tekan <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-data text-2xs">Enter</kbd>
+                  <div className="px-3 py-2 bg-fog border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span className="text-ink-2">
+                      Tekan <kbd className="px-1.5 py-0.5 rounded bg-white border border-slate-200 font-data text-xs">Enter</kbd>
                     </span>
                     <button
                       type="button"
@@ -597,14 +596,14 @@ export default function TopHeader({
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/student/redeem"
-            className="btn btn-sm btn-signal hidden md:inline-flex"
+            className="btn btn-hull hidden !min-h-[3rem] !py-2 md:inline-flex"
           >
             <span>Pakai token</span>
           </Link>
 
           <Link
             href="/student/articles"
-            className="hidden sm:flex w-11 h-11 rounded-lg bg-white border border-line items-center justify-center text-slate-600 hover:text-signal hover:border-sky-200 transition-colors"
+            className="hidden h-12 w-12 items-center justify-center rounded-full border border-line bg-white text-ink-2 transition-colors hover:border-hull hover:text-hull"
             title="Materi belajar"
             aria-label="Buka materi belajar"
           >
@@ -616,30 +615,31 @@ export default function TopHeader({
             <button
               type="button"
               onClick={() => setNotifOpen(!notifOpen)}
-              className={`w-11 h-11 rounded-lg border transition-colors flex items-center justify-center relative ${
+              className={`relative flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
                 notifOpen
-                  ? 'bg-signal border-signal text-white'
-                  : 'bg-white border-slate-200 text-slate-600 hover:text-signal hover:border-sky-200'
+                  ? 'border-hull bg-hull text-white'
+                  : 'border-line bg-white text-ink-2 hover:border-hull hover:text-hull'
               }`}
               title="Pusat Notifikasi"
               aria-label="Buka notifikasi"
+              aria-expanded={notifOpen}
             >
-              <Bell className="w-4 h-4" />
+              <Bell className="h-5 w-5" strokeWidth={1.65} />
               {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] rounded-sm bg-fail text-white text-2xs font-semibold flex items-center justify-center px-1 ring-2 ring-white tabular-nums">
+                <span className="absolute -right-0.5 -top-0.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-buoy px-1 text-[0.75rem] font-bold text-hull ring-2 ring-fog tabular-nums">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="animate-dropdown-enter fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] bg-white rounded-lg shadow-2xl border border-line overflow-hidden z-50 font-sans">
-                <div className="p-4 bg-hull text-white flex items-center justify-between">
+              <div className="animate-dropdown-enter fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)] z-50">
+                <div className="px-5 pb-3 pt-5 text-hull flex items-center justify-between">
                   <div>
-                    <h3 className="font-heading font-semibold text-sm text-white leading-none">
+                    <h3 className="text-lg font-semibold leading-none">
                       Notifikasi
                     </h3>
-                    <p className="text-2xs text-blue-200/80 mt-1">
+                    <p className="mt-1.5 text-xs text-ink-2">
                       Hasil ujian, sertifikat, dan akses paket
                     </p>
                   </div>
@@ -647,7 +647,7 @@ export default function TopHeader({
                     <button
                       type="button"
                       onClick={markAllAsRead}
-                      className="text-2xs font-medium bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-md text-white inline-flex items-center gap-1 transition-colors"
+                      className="min-h-[36px] text-xs font-semibold bg-sky-100 hover:bg-sky-200 px-3 py-1 rounded-full text-hull inline-flex items-center gap-1 transition-colors"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       <span>Tandai dibaca</span>
@@ -655,7 +655,7 @@ export default function TopHeader({
                   )}
                 </div>
 
-                <div className="px-3 py-2 bg-fog border-b border-slate-100 flex items-center gap-1 overflow-x-auto text-2xs font-medium text-slate-500">
+                <div className="px-4 pb-3 border-b border-line flex items-center gap-1 overflow-x-auto text-xs font-medium text-ink-2">
                   {(
                     [
                       { id: 'all', label: `Semua (${notifications.length})` },
@@ -669,10 +669,10 @@ export default function TopHeader({
                       key={t.id}
                       type="button"
                       onClick={() => setNotifFilter(t.id)}
-                      className={`px-2.5 py-1 rounded-md whitespace-nowrap transition-colors ${
+                      className={`min-h-[34px] px-3 py-1 rounded-full whitespace-nowrap transition-colors ${
                         notifFilter === t.id
-                          ? 'bg-signal text-white font-semibold'
-                          : 'hover:text-hull'
+                          ? 'bg-hull text-white font-semibold'
+                          : 'bg-sky-100 hover:text-hull'
                       }`}
                     >
                       {t.label}
@@ -695,15 +695,15 @@ export default function TopHeader({
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-1.5 min-w-0">
                               {getCategoryBadge(item)}
-                              <h4 className="text-xs font-semibold text-hull truncate">
+                              <h4 className="text-sm font-semibold text-hull truncate">
                                 {item.title}
                               </h4>
                             </div>
-                            <span className="text-2xs text-slate-400 shrink-0 tabular-nums">
+                            <span className="text-xs text-ink-3 shrink-0 tabular-nums">
                               {getRelativeTime(item.created_at)}
                             </span>
                           </div>
-                          <p className="text-2xs text-slate-600 leading-relaxed">{item.body}</p>
+                          <p className="text-xs text-slate-600 leading-relaxed">{item.body}</p>
                           <div className="pt-1 flex items-center justify-between">
                             {item.action_url ? (
                               <Link
@@ -712,7 +712,7 @@ export default function TopHeader({
                                   markAsRead(item.id);
                                   setNotifOpen(false);
                                 }}
-                                className="inline-flex items-center gap-1 text-2xs font-semibold text-signal hover:underline"
+                                className="inline-flex items-center gap-1 text-xs font-semibold text-signal hover:underline"
                               >
                                 <span>{item.action_label || 'Buka rincian'}</span>
                                 <ArrowRight className="w-3 h-3" />
@@ -728,7 +728,7 @@ export default function TopHeader({
                                     e.stopPropagation();
                                     markAsRead(item.id);
                                   }}
-                                  className="p-1 rounded text-slate-400 hover:text-pass"
+                                  className="p-1 rounded text-ink-3 hover:text-pass"
                                   title="Tandai sudah dibaca"
                                 >
                                   <Check className="w-3.5 h-3.5" />
@@ -740,7 +740,7 @@ export default function TopHeader({
                                   e.stopPropagation();
                                   deleteNotification(item.id);
                                 }}
-                                className="p-1 rounded text-slate-400 hover:text-fail"
+                                className="p-1 rounded text-ink-3 hover:text-fail"
                                 title="Hapus notifikasi"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -752,18 +752,18 @@ export default function TopHeader({
                     ))
                   ) : (
                     <div className="p-8 text-center space-y-2">
-                      <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                      <div className="w-10 h-10 rounded-lg bg-slate-100 text-ink-3 flex items-center justify-center mx-auto">
                         <Inbox className="w-5 h-5" />
                       </div>
-                      <p className="text-xs font-semibold text-hull">Tidak ada notifikasi</p>
-                      <p className="text-2xs text-slate-500 max-w-[220px] mx-auto">
+                      <p className="text-sm font-semibold text-hull">Tidak ada notifikasi</p>
+                      <p className="text-xs text-ink-2 max-w-[220px] mx-auto">
                         Hasil ujian dan sertifikat baru akan muncul di sini.
                       </p>
                     </div>
                   )}
                 </div>
 
-                <div className="p-2.5 bg-fog border-t border-slate-100 flex items-center justify-between text-2xs">
+                <div className="p-2.5 bg-fog border-t border-slate-100 flex items-center justify-between text-xs">
                   <button
                     type="button"
                     onClick={handleRefresh}
@@ -793,9 +793,11 @@ export default function TopHeader({
             <button
               type="button"
               onClick={() => setDropdownOpen(!dropdownOpen)}
-              className="flex items-center gap-2.5 p-1 sm:pr-3 rounded-lg bg-white hover:border-sky-200 border border-slate-200 text-hull transition-colors"
+              aria-expanded={dropdownOpen}
+              aria-label={`Akun ${displayName}`}
+              className="flex h-12 items-center gap-2.5 rounded-full border border-line bg-white p-1 text-hull transition-colors hover:border-hull sm:pr-4"
             >
-              <div className="w-7 h-7 rounded-md bg-hull text-white flex items-center justify-center text-2xs font-semibold overflow-hidden shrink-0">
+              <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-hull text-sm font-semibold text-white">
                 {profile?.photo_url ? (
                   <img src={profile.photo_url} alt={displayName} className="w-full h-full object-cover" />
                 ) : (
@@ -804,29 +806,29 @@ export default function TopHeader({
               </div>
 
               <div className="text-left hidden sm:block">
-                <p className="font-semibold text-xs text-hull max-w-[120px] truncate leading-tight">
+                <p className="max-w-[130px] truncate text-sm font-semibold leading-tight text-hull">
                   {displayName}
                 </p>
-                <p className="text-2xs font-medium text-signal leading-none mt-0.5">
+                <p className="mt-0.5 text-xs leading-none text-ink-2">
                   Level {levelCode}
                 </p>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-slate-400 hidden sm:block" />
+              <ChevronDown className="w-3.5 h-3.5 text-ink-3 hidden sm:block" />
             </button>
 
             {dropdownOpen && (
-              <div className="animate-dropdown-enter absolute right-0 mt-2 w-64 bg-white rounded-lg p-1.5 shadow-xl border border-line z-50">
-                <div className="px-3 py-2.5 border-b border-slate-100 bg-fog rounded-lg mb-1">
+              <div className="animate-dropdown-enter absolute right-0 z-50 mt-2 w-72 rounded-3xl border border-line bg-white p-2 shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)]">
+                <div className="mb-1 rounded-2xl bg-fog px-4 py-3">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-hull truncate">{displayName}</p>
-                    <span className="text-2xs font-semibold px-1.5 py-0.5 rounded bg-sky-100 text-signal border border-sky-200">
+                    <p className="text-sm font-semibold text-hull truncate">{displayName}</p>
+                    <span className="text-xs font-semibold px-1.5 py-0.5 rounded bg-sky-100 text-signal border border-sky-200">
                       Level {levelCode}
                     </span>
                   </div>
-                  <p className="text-2xs text-slate-600 font-medium truncate mt-0.5">
+                  <p className="text-xs text-slate-600 font-medium truncate mt-0.5">
                     {profile?.job_title || 'Peserta LTE Cruise'}, {profile?.total_points ?? 0} poin
                   </p>
-                  <p className="text-2xs text-slate-400 truncate mt-0.5">
+                  <p className="text-xs text-ink-3 truncate mt-0.5">
                     {profile?.email}
                   </p>
                 </div>
@@ -835,7 +837,7 @@ export default function TopHeader({
                   <Link
                     href="/student/level"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex min-h-[44px] items-center justify-between px-3 py-2 text-sm text-hull transition-colors hover:bg-sky-100"
+                    className="flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2 text-sm text-hull transition-colors hover:bg-sky-100"
                   >
                     <span>Level saya</span>
                     <span className="font-semibold text-signal">{levelCode}</span>
@@ -844,36 +846,36 @@ export default function TopHeader({
                   <Link
                     href="/student/profile"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex min-h-[44px] items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
+                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
                   >
-                    <SeafarerProfileIcon size={15} className="text-slate-400" />
+                    <SeafarerProfileIcon size={15} className="text-ink-3" />
                     <span>Profil</span>
                   </Link>
 
                   <Link
                     href="/student/certificates"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex min-h-[44px] items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
+                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
                   >
-                    <MaritimeCertificateIcon size={15} className="text-slate-400" />
+                    <MaritimeCertificateIcon size={15} className="text-ink-3" />
                     <span>Sertifikat saya</span>
                   </Link>
 
                   <Link
                     href="/student/redeem"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex min-h-[44px] items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
+                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
                   >
-                    <AccessTokenIcon size={15} className="text-slate-400" />
+                    <AccessTokenIcon size={15} className="text-ink-3" />
                     <span>Aktivasi token</span>
                   </Link>
 
                   <Link
                     href="/verify"
                     onClick={() => setDropdownOpen(false)}
-                    className="flex min-h-[44px] items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
+                    className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-4 py-2 text-sm text-slate-700 hover:bg-sky-100 hover:text-signal transition-colors"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-slate-400" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-ink-3" />
                     <span>Cek sertifikat</span>
                   </Link>
                 </div>
@@ -885,7 +887,7 @@ export default function TopHeader({
                       setDropdownOpen(false);
                       signOut();
                     }}
-                    className="w-full flex min-h-[44px] items-center gap-2.5 px-3 py-2 text-sm font-medium text-fail hover:bg-fail-wash transition-colors text-left"
+                    className="w-full flex min-h-[44px] items-center gap-2.5 rounded-xl px-4 py-2 text-sm font-medium text-fail hover:bg-fail-wash transition-colors text-left"
                   >
                     <LogOut className="w-3.5 h-3.5" />
                     <span>Keluar</span>

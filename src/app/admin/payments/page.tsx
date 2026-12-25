@@ -1,31 +1,13 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Wallet,
-  CreditCard,
-  CheckCircle2,
-  TrendingUp,
-  Search,
-  Plus,
-  Trash2,
-  Download,
-  ShieldCheck,
-  QrCode,
-  KeyRound,
-  Users,
-  AlertCircle,
-  X,
-  Sparkles,
-  ArrowUpRight,
-  Filter,
-  Check,
-  Clock,
-  ExternalLink,
-  Eye,
-  MessageCircle,
-  Phone,
-} from 'lucide-react';
+import { Plus, Download, ShieldCheck, AlertCircle, X, Filter, Check } from 'lucide-react';
+import { EmptyState, PageHeader } from '@/components/student';
+import Skeleton from '@/components/ui/Skeleton';
+import StatRow from '@/components/admin/StatRow';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
+import { PACKAGES } from '@/lib/packages';
 import { supabase } from '@/lib/supabase/client';
 import { formatPriceIDR, formatDateIndo } from '@/lib/utils';
 import {
@@ -36,18 +18,7 @@ import {
   EntitlementItem,
 } from '@/lib/entitlements';
 
-const TEST_NAMES: Record<number, string> = {
-  1: 'Marlins Test 1 – Basic Maritime English',
-  2: 'Marlins Test 2 – Elementary Maritime Communication',
-  3: 'Marlins Test 3 – Intermediate VHF Radio Protocol',
-  4: 'Marlins Test 4 – Advanced Navigation & Engineering',
-  5: 'Marlins Test 5 – Offshore & Dynamic Positioning',
-  6: 'Marlins Test 6 – Container & Bulk Carrier Operations',
-  7: 'Marlins Test 7 – Ro-Ro Passenger Safety & Green Shipping',
-  8: 'Marlins Test 8 – Heavy Lift & Bio-Fouling Standards',
-  9: 'Marlins Test 9 – MASS & BRM Forensics',
-  10: 'Marlins Test 10 – Master & Chief Engineer Capstone',
-};
+const TEST_NAMES: Record<number, string> = Object.fromEntries(PACKAGES.map((item) => [item.number, item.title]));
 
 const TEST_PRICES: Record<number, number> = {
   1: 0,
@@ -61,6 +32,9 @@ const TEST_PRICES: Record<number, number> = {
   9: 89000,
   10: 99000,
 };
+
+/** Nominal yang dibayar siswa; daftar harga lama hanya cadangan untuk data tanpa catatan nominal. */
+const amountOf = (item: EntitlementItem) => item.amount ?? TEST_PRICES[item.test_number] ?? 0;
 
 export default function AdminPaymentsPage() {
   const [entitlements, setEntitlements] = useState<EntitlementItem[]>([]);
@@ -189,7 +163,7 @@ export default function AdminPaymentsPage() {
   };
 
   const handleRejectPayment = async (item: EntitlementItem) => {
-    const confirmReject = confirm(`Tolak pembayaran dari ${item.student_name} (${formatPriceIDR(TEST_PRICES[item.test_number] || 49000)})?`);
+    const confirmReject = confirm(`Tolak pembayaran dari ${item.student_name} (${formatPriceIDR(amountOf(item))})?`);
     if (!confirmReject) return;
 
     try {
@@ -272,7 +246,7 @@ export default function AdminPaymentsPage() {
     ];
 
     const rows = filteredList.map((item, index) => {
-      const price = TEST_PRICES[item.test_number] || 49000;
+      const price = amountOf(item);
       const statusLabel = item.source === 'qris_pending' && !item.is_active ? 'PENDING' : item.is_active ? 'LUNAS / AKTIF' : 'DICABUT';
       return [
         index + 1,
@@ -328,535 +302,232 @@ export default function AdminPaymentsPage() {
   // KPI Calculations
   const activeTransactions = entitlements.filter((e) => e.is_active);
   const totalRevenue = activeTransactions.reduce((acc, curr) => {
-    return acc + (TEST_PRICES[curr.test_number] || 0);
+    return acc + amountOf(curr);
   }, 0);
   const qrisRevenue = activeTransactions
     .filter((e) => e.source.includes('qris'))
-    .reduce((acc, curr) => acc + (TEST_PRICES[curr.test_number] || 0), 0);
+    .reduce((acc, curr) => acc + amountOf(curr), 0);
   const totalSuccessful = activeTransactions.length;
 
   return (
-    <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
+    <div className="min-w-0 space-y-6">
       
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-line">
-        <div className="space-y-1.5">
+      <PageHeader
+        title="Pembayaran"
+        description="Periksa transfer QRIS yang masuk, lalu buka akses paketnya."
+        actions={
+          <>
+            <button type="button" onClick={handleExportCSV} className="btn btn-ghost">
+              <Download className="h-[18px] w-[18px]" />
+              Ekspor CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalError(null);
+                setModalSuccess(false);
+                setModalOpen(true);
+              }}
+              className="btn"
+            >
+              <Plus className="h-[18px] w-[18px]" />
+              Buka akses manual
+            </button>
+          </>
+        }
+      />
 
-          <h1 className="wide text-page-title font-bold">
-            Pembayaran
-          </h1>
-
-          <p className="text-base text-ink-2 font-normal max-w-2xl leading-relaxed">
-            Verifikasi konfirmasi transfer QRIS siswa, pantau arus kas masuk, dan kelola lisensi hak akses paket ujian Marlins.
-          </p>
-        </div>
-
-        {/* Top Actions */}
-        <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-sm border border-line bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-all cursor-pointer"
-          >
-            <Download className="w-4 h-4 text-slate-500" />
-            <span>Ekspor CSV</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setModalError(null);
-              setModalSuccess(false);
-              setModalOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs text-white bg-signal hover:bg-signal-dark transition-all hover:scale-[1.02] active:scale-98 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Buka Akses Manual</span>
-          </button>
-        </div>
-      </div>
-
-      {/* PENDING CONFIRMATION QUEUE BANNER */}
       {pendingRequests.length > 0 && (
-        <div className="bg-warn-wash border-2 border-warn/30 rounded-sm p-5 sm:p-6 space-y-4 animate-in fade-in">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-sm bg-buoy text-white flex items-center justify-center">
-                <Clock className="w-5 h-5 animate-spin" style={{ animationDuration: '6s' }} />
-              </div>
-              <div>
-                <h3 className="font-semibold text-warn text-sm sm:text-base">
-                  {pendingRequests.length} Konfirmasi Pembayaran Menunggu Verifikasi
-                </h3>
-                <p className="text-xs text-warn font-normal">
-                  Siswa telah mentransfer QRIS dan mengirimkan data konfirmasi. Periksa mutasi dan klik verifikasi untuk membuka akses ujian.
-                </p>
-              </div>
-            </div>
-
-            <span className="px-3 py-1 rounded-sm bg-warn/80 text-warn font-bold text-xs">
-              Antrean Baru
-            </span>
-          </div>
-
-          {/* Pending Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-1">
+        <section aria-labelledby="judul-antrean" className="rounded-window bg-hull p-5 text-white sm:p-7" data-tone="dark">
+          <h2 id="judul-antrean" className="wide text-2xl">
+            {pendingRequests.length} pembayaran menunggu diperiksa
+          </h2>
+          <p className="mt-2 max-w-[42rem] text-sky-200">
+            Cocokkan nominal dan nama pengirim dengan mutasi rekening sebelum membuka akses.
+          </p>
+          <ul className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {pendingRequests.map((item) => {
-              const price = TEST_PRICES[item.test_number] || 49000;
-              const isLoadingThis = actionLoadingId === item.id;
-
+              const busy = actionLoadingId === item.id;
               return (
-                <div
-                  key={item.id}
-                  className="bg-white rounded-lg p-4 border border-warn/30 space-y-3 flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <span className="px-2 py-0.5 rounded-md bg-sky-100 text-signal font-bold text-2xs border border-sky-200">
-                          Paket #{item.test_number}
-                        </span>
-                        <h4 className="font-bold text-hull text-xs mt-1">
-                          {item.student_name}
-                        </h4>
-                        <p className="text-2xs text-slate-400 truncate max-w-[200px]">
-                          {item.student_email}
-                        </p>
+                <li key={item.id} data-tone="light" className="settle-in flex flex-col rounded-3xl bg-white p-5 text-hull">
+                  <p className="font-data wide text-[2rem] leading-none">{formatPriceIDR(amountOf(item))}</p>
+                  <p className="mt-3 font-semibold">{item.student_name}</p>
+                  <p className="truncate text-sm text-ink-2">{item.student_email}</p>
+                  <dl className="mt-4 space-y-1.5 border-t border-line pt-4 text-sm">
+                    {(
+                      [
+                        ['Paket', `${item.test_number}, ${TEST_NAMES[item.test_number] ?? ''}`],
+                        ['Pengirim', item.sender_name || 'Tidak dicantumkan'],
+                        ...(item.sender_phone ? [['WhatsApp', item.sender_phone]] : []),
+                        ['Invoice', item.source_id || '-'],
+                      ] as Array<[string, string]>
+                    ).map(([label, value]) => (
+                      <div key={label} className="flex justify-between gap-4">
+                        <dt className="text-ink-3">{label}</dt>
+                        <dd className="font-data min-w-0 truncate text-right font-medium">{value}</dd>
                       </div>
-                      <span className="font-data font-bold text-sm text-pass">
-                        {formatPriceIDR(price)}
-                      </span>
-                    </div>
-
-                    <div className="p-2.5 rounded-sm bg-slate-50 border border-line space-y-1 text-2xs">
-                      <div className="flex justify-between">
-                        <span className="text-slate-400">Pengirim:</span>
-                        <span className="font-bold text-slate-800">{item.sender_name || 'Tidak dicantumkan'}</span>
-                      </div>
-                      {item.sender_phone && (
-                        <div className="flex justify-between">
-                          <span className="text-slate-400">WhatsApp:</span>
-                          <span className="font-medium text-slate-700">{item.sender_phone}</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between">
-                        <span className="text-slate-400">Invoice:</span>
-                        <span className="font-data text-slate-600">{item.source_id}</span>
-                      </div>
-                    </div>
-
-                    {item.proof_url && (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewProofUrl(item.proof_url || null)}
-                        className="w-full py-1.5 px-2.5 rounded-lg bg-sky-100 hover:bg-sky-100 text-signal font-bold text-2xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Lihat Bukti Struk Transfer</span>
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Actions */}
-                  <div className="flex items-center gap-2 pt-2 border-t border-slate-100">
+                    ))}
+                  </dl>
+                  {item.proof_url && (
                     <button
                       type="button"
-                      disabled={isLoadingThis}
-                      onClick={() => handleRejectPayment(item)}
-                      className="py-2 px-3 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                      onClick={() => setPreviewProofUrl(item.proof_url || null)}
+                      className="link mt-4 self-start py-1 text-sm"
                     >
+                      Lihat bukti transfer
+                    </button>
+                  )}
+                  <div className="mt-auto flex gap-2 pt-5">
+                    <button type="button" disabled={busy} onClick={() => handleApprovePayment(item)} className="btn btn-sm flex-1">
+                      {busy ? 'Memproses…' : 'Buka akses'}
+                    </button>
+                    <button type="button" disabled={busy} onClick={() => handleRejectPayment(item)} className="btn btn-sm btn-ghost btn-ghost-danger">
                       Tolak
                     </button>
-                    <button
-                      type="button"
-                      disabled={isLoadingThis}
-                      onClick={() => handleApprovePayment(item)}
-                      className="flex-1 py-2 px-3 rounded-sm bg-pass hover:bg-pass text-white font-semibold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 hover:scale-[1.01] active:scale-98"
-                    >
-                      {isLoadingThis ? (
-                        <span>Memproses...</span>
-                      ) : (
-                        <>
-                          <Check className="w-4 h-4" />
-                          <span>Verifikasi & Buka Akses</span>
-                        </>
-                      )}
-                    </button>
                   </div>
-
-                </div>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
-      {/* 4 Financial Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        
-        {/* Total Pendapatan Bruto */}
-        <div className="bg-signal text-white p-5 rounded-lg space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-blue-200">
-              Total Nilai Lisensi
-            </span>
-            <div className="w-8 h-8 rounded-sm bg-white/10 flex items-center justify-center">
-              <Wallet className="w-4 h-4 text-white" />
-            </div>
-          </div>
-          <div>
-            <span className="text-2xl sm:text-3xl font-bold text-white">
-              {formatPriceIDR(totalRevenue)}
-            </span>
-            <p className="text-2xs text-blue-100/90 mt-0.5 font-medium">Akumulasi Seluruh Akses Aktif</p>
-          </div>
-        </div>
+      <StatRow
+        items={[
+          { label: 'Nilai semua akses aktif', value: formatPriceIDR(totalRevenue) },
+          { label: 'Lewat QRIS', value: formatPriceIDR(qrisRevenue), note: 'sudah diperiksa' },
+          { label: 'Paket terbuka', value: totalSuccessful, note: 'akses aktif' },
+          {
+            label: 'Rata-rata per paket',
+            value: totalSuccessful > 0 ? formatPriceIDR(Math.round(totalRevenue / totalSuccessful)) : 'Rp 0',
+          },
+        ]}
+      />
 
-        {/* Pendapatan QRIS Otomatis */}
-        <div className="bg-white p-5 rounded-lg border border-line space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-slate-500">
-              Transaksi QRIS Terverifikasi
-            </span>
-            <div className="w-8 h-8 rounded-sm bg-pass-wash text-pass flex items-center justify-center">
-              <QrCode className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <span className="text-2xl sm:text-3xl font-bold text-pass">
-              {formatPriceIDR(qrisRevenue)}
-            </span>
-            <p className="text-2xs text-pass mt-0.5 font-bold">Lunas & Masuk Kas</p>
-          </div>
-        </div>
-
-        {/* Total Transaksi Lunas */}
-        <div className="bg-white p-5 rounded-lg border border-line space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-slate-500">
-              Paket Berhasil Dibeli
-            </span>
-            <div className="w-8 h-8 rounded-sm bg-sky-100 text-signal flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl sm:text-3xl font-bold text-hull">
-                {totalSuccessful}
-              </span>
-              <span className="text-xs text-slate-400 font-medium">transaksi</span>
-            </div>
-            <p className="text-2xs text-slate-500 mt-0.5 font-medium">Entitlement Aktif</p>
-          </div>
-        </div>
-
-        {/* Rata-Rata Order */}
-        <div className="bg-white p-5 rounded-lg border border-line space-y-2 flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs font-semibold text-slate-500">
-              Rata-Rata Pembelian
-            </span>
-            <div className="w-8 h-8 rounded-sm bg-blue-50 text-blue-600 flex items-center justify-center">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <span className="text-2xl sm:text-3xl font-bold text-hull">
-              {totalSuccessful > 0 ? formatPriceIDR(Math.round(totalRevenue / totalSuccessful)) : 'Rp 0'}
-            </span>
-            <p className="text-2xs text-blue-700 mt-0.5 font-bold">Nilai Rata-Rata per Sesi</p>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="bg-white p-4 rounded-lg border border-line flex flex-col md:flex-row md:items-center justify-between gap-3.5">
-        
-        {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Cari invoice, nama siswa, email, atau nama pengirim..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-sm bg-slate-50 border border-slate-200 text-xs text-hull placeholder-slate-400 focus:outline-none focus:bg-white focus:border-signal font-medium transition-all"
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap gap-3">
+          <FilterPills
+            label="Saring status"
+            items={[
+              { key: 'all', label: 'Semua status' },
+              { key: 'pending', label: `Menunggu (${pendingRequests.length})` },
+              { key: 'active', label: 'Aktif' },
+              { key: 'revoked', label: 'Dicabut' },
+            ]}
+            value={statusFilter}
+            onChange={setStatusFilter}
+          />
+          <FilterPills
+            label="Saring cara bayar"
+            items={[
+              { key: 'all', label: 'Semua cara' },
+              { key: 'qris', label: 'QRIS' },
+              { key: 'manual', label: 'Manual' },
+            ]}
+            value={sourceFilter}
+            onChange={setSourceFilter}
           />
         </div>
-
-        {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
-          
-          {/* Method Filter */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-sm text-xs font-bold text-slate-600 shrink-0">
-            <button
-              type="button"
-              onClick={() => setSourceFilter('all')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                sourceFilter === 'all' ? 'bg-signal text-white' : 'hover:text-hull'
-              }`}
-            >
-              Semua Metode
-            </button>
-            <button
-              type="button"
-              onClick={() => setSourceFilter('qris')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                sourceFilter === 'qris' ? 'bg-signal text-white' : 'hover:text-hull'
-              }`}
-            >
-              QRIS
-            </button>
-            <button
-              type="button"
-              onClick={() => setSourceFilter('manual')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                sourceFilter === 'manual' ? 'bg-signal text-white' : 'hover:text-hull'
-              }`}
-            >
-              Manual Admin
-            </button>
-          </div>
-
-          {/* Status Filter */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-sm text-xs font-bold text-slate-600 shrink-0">
-            <button
-              type="button"
-              onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                statusFilter === 'all' ? 'bg-hull text-white' : 'hover:text-hull'
-              }`}
-            >
-              Semua Status
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('pending')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                statusFilter === 'pending' ? 'bg-buoy text-white' : 'hover:text-hull'
-              }`}
-            >
-              Pending ({pendingRequests.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('active')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                statusFilter === 'active' ? 'bg-pass text-white' : 'hover:text-hull'
-              }`}
-            >
-              Aktif / Lunas
-            </button>
-            <button
-              type="button"
-              onClick={() => setStatusFilter('revoked')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                statusFilter === 'revoked' ? 'bg-fail text-white' : 'hover:text-hull'
-              }`}
-            >
-              Dicabut
-            </button>
-          </div>
-
-        </div>
+        <SearchField
+          id="cari-bayar"
+          label="Cari pembayaran"
+          placeholder="Cari invoice, siswa, atau pengirim"
+          value={search}
+          onChange={setSearch}
+          className="sm:w-96"
+        />
       </div>
 
-      {/* Transactions & Entitlements Table */}
-      <div className="bg-white rounded-lg border border-line overflow-hidden">
-        {loading ? (
-          <div className="p-12 text-center text-slate-400 text-xs space-y-2">
-            <div className="w-8 h-8 rounded-sm bg-sky-100 text-signal flex items-center justify-center mx-auto animate-pulse">
-              <CreditCard className="w-4 h-4" />
-            </div>
-            <p className="font-bold text-slate-700">Memuat data transaksi & keuangan...</p>
-          </div>
-        ) : filteredList.length === 0 ? (
-          <div className="p-12 text-center text-slate-500 text-xs space-y-3">
-            <div className="w-12 h-12 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-              <Wallet className="w-6 h-6" />
-            </div>
-            <p className="text-sm font-bold text-hull">Belum ada riwayat pembayaran yang cocok.</p>
-            <p className="text-slate-400">Pembayaran QRIS siswa atau pembukaan akses manual akan otomatis tercatat di sini.</p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-semibold text-2xs">
-                  <th className="py-3.5 px-4">Invoice & Tanggal</th>
-                  <th className="py-3.5 px-4">Siswa / Peserta</th>
-                  <th className="py-3.5 px-4">Pengirim / Catatan</th>
-                  <th className="py-3.5 px-4">Paket Ujian</th>
-                  <th className="py-3.5 px-4">Metode</th>
-                  <th className="py-3.5 px-4">Nominal</th>
-                  <th className="py-3.5 px-4 text-center">Status</th>
-                  <th className="py-3.5 px-4 text-right">Aksi</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
-                {filteredList.map((item) => {
-                  const price = TEST_PRICES[item.test_number] || 49000;
-                  const isQris = item.source.includes('qris');
-                  const isManual = item.source === 'manual_admin' || item.source === 'super_admin_grant';
-                  const isPending = item.source === 'qris_pending' && !item.is_active;
-
-                  return (
-                    <tr key={item.id} className="hover:bg-slate-50/60 transition-colors">
-                      
-                      {/* Invoice & Date */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-data font-bold text-hull block truncate max-w-[160px]">
-                          {item.source_id || `ENT-${item.id.substring(0, 8)}`}
-                        </span>
-                        <span className="text-2xs text-slate-400 block mt-0.5">
-                          {formatDateIndo(item.granted_at)}
-                        </span>
-                      </td>
-
-                      {/* Student Info */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-bold text-hull block truncate max-w-[160px]">
-                          {item.student_name}
-                        </span>
-                        <span className="text-2xs text-slate-400 block truncate max-w-[160px]">
-                          {item.student_email || item.user_id.substring(0, 12) + '...'}
-                        </span>
-                      </td>
-
-                      {/* Sender Info / Notes */}
-                      <td className="py-3.5 px-4">
-                        {item.sender_name ? (
-                          <div>
-                            <span className="font-semibold text-hull block truncate max-w-[150px]">
-                              {item.sender_name}
-                            </span>
-                            <span className="text-2xs text-slate-400 block">
-                              {item.sender_phone || 'QRIS Transfer'}
-                            </span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 text-2xs">-</span>
-                        )}
-                      </td>
-
-                      {/* Test Package */}
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md bg-sky-100 text-signal font-semibold text-2xs border border-sky-200">
-                            Paket #{item.test_number}
-                          </span>
-                          <span className="font-medium text-slate-700 truncate max-w-[150px]">
-                            {TEST_NAMES[item.test_number]?.split('–')[1] || 'Evaluasi Standar'}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Payment Method */}
-                      <td className="py-3.5 px-4">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold ${
-                            isQris
-                              ? 'bg-pass-wash text-pass border border-pass/30'
-                              : isManual
-                              ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                              : 'bg-warn-wash text-warn border border-warn/30'
-                          }`}
-                        >
-                          {isQris && <QrCode className="w-3 h-3" />}
-                          {isManual && <ShieldCheck className="w-3 h-3" />}
-                          <span>{isQris ? 'QRIS Dinamis' : isManual ? 'Manual Admin' : 'Voucher Token'}</span>
-                        </span>
-                      </td>
-
-                      {/* Amount */}
-                      <td className="py-3.5 px-4">
-                        <span className="font-semibold text-hull">
-                          {formatPriceIDR(price)}
-                        </span>
-                      </td>
-
-                      {/* Status */}
-                      <td className="py-3.5 px-4 text-center">
-                        <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold ${
-                            isPending
-                              ? 'bg-warn-wash text-warn'
-                              : item.is_active
-                              ? 'bg-pass-wash text-pass'
-                              : 'bg-fail-wash text-fail'
-                          }`}
-                        >
-                          {isPending ? 'PENDING' : item.is_active ? 'LUNAS / AKTIF' : 'DICABUT'}
-                        </span>
-                      </td>
-
-                      {/* Action */}
-                      <td className="py-3.5 px-4 text-right">
-                        {isPending ? (
-                          <div className="inline-flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => handleApprovePayment(item)}
-                              className="px-2.5 py-1 rounded-lg text-2xs font-semibold bg-pass hover:bg-pass text-white transition-colors cursor-pointer"
-                            >
-                              Verifikasi
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleRejectPayment(item)}
-                              className="px-2 py-1 rounded-lg text-2xs font-bold bg-fail-wash hover:bg-fail-wash text-fail border border-fail/30 transition-colors cursor-pointer"
-                            >
-                              Tolak
-                            </button>
-                          </div>
-                        ) : item.is_active ? (
-                          <button
-                            type="button"
-                            onClick={() => setRevokeConfirmId(item.id)}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-2xs font-bold text-fail bg-fail-wash hover:bg-fail-wash border border-fail/30 transition-colors cursor-pointer"
-                            title="Cabut Akses Ujian Siswa Ini"
-                          >
-                            <Trash2 className="w-3 h-3" />
-                            <span>Cabut</span>
-                          </button>
-                        ) : (
-                          <span className="text-2xs text-slate-400 italic">Nonaktif</span>
-                        )}
-                      </td>
-
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      {loading ? (
+        <Skeleton className="h-72" label="Memuat pembayaran" />
+      ) : filteredList.length === 0 ? (
+        <EmptyState
+          title="Tidak ada pembayaran di sini"
+          description="Pembayaran QRIS dan akses yang dibuka manual tercatat di halaman ini."
+        />
+      ) : (
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          {filteredList.map((item, i) => {
+            const isQris = item.source.includes('qris');
+            const isManual = item.source === 'manual_admin' || item.source === 'super_admin_grant';
+            const isPending = item.source === 'qris_pending' && !item.is_active;
+            const status = isPending
+              ? { text: 'Menunggu', tone: 'bg-warn-wash text-warn' }
+              : item.is_active
+                ? { text: 'Aktif', tone: 'bg-pass-wash text-pass' }
+                : { text: 'Dicabut', tone: 'bg-fail-wash text-fail' };
+            return (
+              <li
+                key={item.id}
+                className="settle-in grid items-center gap-x-6 gap-y-3 border-b border-line p-5 last:border-b-0 sm:grid-cols-2 sm:px-6 xl:grid-cols-[1.2fr_1.2fr_1fr_auto]"
+                style={{ '--delay': `${Math.min(i, 8) * 40}ms` } as React.CSSProperties}
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-semibold leading-snug tracking-[-0.018em] text-hull">{item.student_name}</p>
+                  <p className="truncate text-sm text-ink-2">{item.student_email || item.user_id.substring(0, 12)}</p>
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-hull">
+                    Paket {item.test_number}, {(TEST_NAMES[item.test_number] || 'ujian').toLowerCase()}
+                  </p>
+                  <p className="font-data truncate text-sm text-ink-3">
+                    {item.source_id || `ENT-${item.id.substring(0, 8)}`}, {formatDateIndo(item.granted_at)}
+                  </p>
+                </div>
+                <div>
+                  <p className="font-data text-lg font-semibold tracking-[-0.018em] text-hull">{formatPriceIDR(amountOf(item))}</p>
+                  <p className="truncate text-sm text-ink-2">
+                    {isQris ? 'QRIS' : isManual ? 'Manual' : 'Token'}
+                    {item.sender_name ? `, ${item.sender_name}` : ''}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 xl:w-52 xl:justify-end">
+                  <span className={`tag ${status.tone}`}>{status.text}</span>
+                  {isPending ? (
+                    <button
+                      type="button"
+                      disabled={actionLoadingId === item.id}
+                      onClick={() => handleApprovePayment(item)}
+                      className="btn btn-sm btn-hull"
+                    >
+                      Buka akses
+                    </button>
+                  ) : (
+                    item.is_active && (
+                      <button type="button" onClick={() => setRevokeConfirmId(item.id)} className="btn btn-sm btn-ghost btn-ghost-danger">
+                        Cabut
+                      </button>
+                    )
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
 
       {/* MODAL PREVIEW BUKTI TRANSFER */}
       {previewProofUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 rounded-sm border border-slate-200 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 className="font-semibold text-hull text-sm">Bukti Struk Transfer Siswa</h3>
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/70">
+          <div className="bg-white max-w-lg w-full p-6 rounded-window modal-panel border border-line space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
+              <h3 className="wide text-2xl text-hull">Bukti Struk Transfer Siswa</h3>
               <button
                 type="button"
                 onClick={() => setPreviewProofUrl(null)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="rounded-lg overflow-hidden border border-slate-200 max-h-[70vh] flex items-center justify-center bg-slate-50">
+            <div className="rounded-xl overflow-hidden border border-line max-h-[70vh] flex items-center justify-center bg-fog">
               <img src={previewProofUrl} alt="Bukti Transfer" className="max-w-full h-auto object-contain" />
             </div>
             <button
               type="button"
               onClick={() => setPreviewProofUrl(null)}
-              className="w-full py-2.5 rounded-sm bg-hull text-white font-bold text-xs"
+              className="w-full py-2.5 rounded-xl bg-hull text-white font-semibold text-sm"
             >
               Tutup Pratinjau
             </button>
@@ -866,17 +537,18 @@ export default function AdminPaymentsPage() {
 
       {/* Modal Buka Akses Manual */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-sm border border-line space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-2 text-signal">
                 <ShieldCheck className="w-5 h-5" />
-                <span className="font-semibold text-hull text-base">Buka Akses Ujian Siswa Manual</span>
+                <span className="wide text-2xl text-hull">Buka Akses Ujian Siswa Manual</span>
               </div>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -884,23 +556,23 @@ export default function AdminPaymentsPage() {
 
             {modalSuccess ? (
               <div className="p-8 text-center space-y-3">
-                <div className="w-14 h-14 rounded-lg bg-pass-wash text-pass flex items-center justify-center mx-auto border border-pass/30">
+                <div className="w-14 h-14 rounded-xl bg-pass-wash text-pass flex items-center justify-center mx-auto border border-transparent">
                   <Check className="w-7 h-7" />
                 </div>
-                <h3 className="text-base font-bold text-hull">Akses Ujian Berhasil Diaktifkan!</h3>
-                <p className="text-xs text-slate-500">Siswa kini dapat langsung membuka dan memulai paket ujian yang dipilih.</p>
+                <h3 className="wide text-2xl text-hull">Akses Ujian Berhasil Diaktifkan!</h3>
+                <p className="text-sm text-ink-2">Siswa kini dapat langsung membuka dan memulai paket ujian yang dipilih.</p>
               </div>
             ) : (
               <form onSubmit={handleGrantManual} className="space-y-4">
                 
                 {/* Select Student */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Pilih Siswa / Akun Peserta:</label>
+                  <label className="block text-sm font-semibold text-hull">Pilih Siswa / Akun Peserta:</label>
                   <select
                     value={selectedStudentId}
                     onChange={(e) => setSelectedStudentId(e.target.value)}
                     required
-                    className="w-full p-2.5 rounded-sm bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   >
                     <option value="">-- Pilih Siswa Terdaftar --</option>
                     {usersList.map((u) => (
@@ -913,15 +585,15 @@ export default function AdminPaymentsPage() {
 
                 {/* Select Test Package */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Pilih Paket Ujian:</label>
+                  <label className="block text-sm font-semibold text-hull">Pilih Paket Ujian:</label>
                   <select
                     value={selectedTestNum}
                     onChange={(e) => setSelectedTestNum(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-sm bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   >
                     {Object.entries(TEST_NAMES).map(([num, name]) => (
                       <option key={num} value={num}>
-                        {name} – {formatPriceIDR(TEST_PRICES[Number(num)] || 49000)}
+                        Paket {num}, {name}
                       </option>
                     ))}
                   </select>
@@ -929,18 +601,18 @@ export default function AdminPaymentsPage() {
 
                 {/* Reason Note */}
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Alasan / Catatan Admin:</label>
+                  <label className="block text-sm font-semibold text-hull">Alasan / Catatan Admin:</label>
                   <input
                     type="text"
                     value={grantReason}
                     onChange={(e) => setGrantReason(e.target.value)}
                     placeholder="Contoh: Pembayaran Tunai Kampus, Beasiswa Instansi..."
-                    className="w-full p-2.5 rounded-sm bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   />
                 </div>
 
                 {modalError && (
-                  <p className="text-xs text-fail bg-fail-wash p-2.5 rounded-sm border border-fail/30 font-medium">
+                  <p className="text-sm text-fail bg-fail-wash p-2.5 rounded-xl border border-transparent font-medium">
                     {modalError}
                   </p>
                 )}
@@ -949,14 +621,14 @@ export default function AdminPaymentsPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                    className="btn btn-sm btn-ghost flex-1"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
                     disabled={granting}
-                    className="flex-1 py-2.5 rounded-sm bg-signal hover:bg-signal-dark text-white font-bold text-xs cursor-pointer disabled:opacity-50"
+                    className="btn btn-sm btn-hull flex-1"
                   >
                     {granting ? 'Memproses...' : 'Aktifkan Akses Sekarang'}
                   </button>
@@ -970,14 +642,14 @@ export default function AdminPaymentsPage() {
 
       {/* Modal Revoke Confirmation */}
       {revokeConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 rounded-sm border border-line space-y-4 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-lg bg-fail-wash text-fail flex items-center justify-center mx-auto border border-fail/30">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-sm w-full p-6 rounded-window modal-panel border border-line space-y-4 text-center">
+            <div className="w-12 h-12 rounded-xl bg-fail-wash text-fail flex items-center justify-center mx-auto border border-transparent">
               <AlertCircle className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-hull">Cabut Akses Ujian Ini?</h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <h3 className="wide text-2xl text-hull">Cabut Akses Ujian Ini?</h3>
+              <p className="text-sm text-ink-2 leading-relaxed">
                 Akses ujian siswa akan segera dikunci kembali di halaman dasbor dan katalog ujian.
               </p>
             </div>
@@ -985,7 +657,7 @@ export default function AdminPaymentsPage() {
               <button
                 type="button"
                 onClick={() => setRevokeConfirmId(null)}
-                className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                className="btn btn-sm btn-ghost flex-1"
               >
                 Batal
               </button>
@@ -993,7 +665,7 @@ export default function AdminPaymentsPage() {
                 type="button"
                 disabled={revoking}
                 onClick={() => handleRevoke(revokeConfirmId)}
-                className="flex-1 py-2.5 rounded-sm bg-fail hover:bg-fail text-white font-bold text-xs cursor-pointer"
+                className="btn btn-sm btn-danger flex-1"
               >
                 {revoking ? 'Mencabut...' : 'Ya, Cabut Akses'}
               </button>

@@ -24,7 +24,7 @@ export default function CertificateTemplate({ certificate, allowPrint = true }: 
             <Link href={`/verify?code=${encodeURIComponent(certificateCode(certificate))}`} className="link">
               Lihat halaman cek
             </Link>
-            <button type="button" onClick={() => window.print()} className="btn btn-signal">
+            <button type="button" onClick={() => window.print()} className="btn">
               Cetak atau simpan PDF
             </button>
           </div>
@@ -32,7 +32,7 @@ export default function CertificateTemplate({ certificate, allowPrint = true }: 
       )}
       <CertificateSheet
         {...toCertificateSheet(certificate)}
-        className="certificate-print-area border border-line"
+        className="certificate-print-area overflow-hidden rounded-xl border border-line"
       />
     </div>
   );

@@ -4,27 +4,14 @@ export const dynamic = 'force-dynamic';
 
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import Link from 'next/link';
-import {
-  FileCheck2,
-  ChevronLeft,
-  ChevronRight,
-  Send,
-  Flag,
-  AlertCircle,
-  Clock,
-  LogOut,
-  AlertTriangle,
-  Loader2,
-  Grid,
-  X,
-  HelpCircle,
-  CheckCircle2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock, Flag, Grid, LogOut, Send } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { Question } from '@/lib/supabase/types';
 import { getCategoryInfo, formatStopwatch } from '@/lib/utils';
 import Logo from '@/components/brand/Logo';
+import PortalLoading from '@/components/dashboard/PortalLoading';
+import { EmptyState } from '@/components/student';
+import Modal from '@/components/ui/Modal';
 import MultipleChoiceQuestion from '@/components/test-engine/MultipleChoiceQuestion';
 import GapFillQuestion from '@/components/test-engine/GapFillQuestion';
 import SentenceReorderQuestion from '@/components/test-engine/SentenceReorderQuestion';
@@ -57,6 +44,13 @@ export default function TestTakingPage() {
   const [attempt, setAttempt] = useState<AttemptData | null>(null);
   const [loading, setLoading] = useState(true);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const workspaceRef = useRef<HTMLElement>(null);
+
+  // Soal baru selalu mulai dari atas.
+  useEffect(() => {
+    workspaceRef.current?.scrollTo({ top: 0 });
+  }, [currentIndex]);
+
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const answersRef = useRef<Record<string, any>>({});
   answersRef.current = answers;
@@ -316,33 +310,19 @@ export default function TestTakingPage() {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-fog flex items-center justify-center p-4">
-        <div className="p-8 text-center bg-white border border-slate-200 rounded-lg max-w-sm w-full space-y-3">
-          <div className="w-10 h-10 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto animate-pulse">
-            <Loader2 className="w-5 h-5 animate-spin" />
-          </div>
-          <h2 className="text-lg font-bold">Menyiapkan soal…</h2>
-        </div>
-      </div>
-    );
+    return <PortalLoading label="Menyiapkan soal…" />;
   }
 
   if (!attempt || !attempt.questions || attempt.questions.length === 0) {
     return (
-      <div className="min-h-screen bg-fog flex items-center justify-center p-4">
-        <div className="p-8 text-center bg-white border border-slate-200 rounded-lg max-w-md w-full space-y-4">
-          <div className="w-12 h-12 rounded-lg bg-fail-wash text-fail flex items-center justify-center mx-auto">
-            <AlertCircle className="w-6 h-6" />
-          </div>
-          <h2 className="text-base font-bold text-slate-900">Sesi ujian tidak ditemukan</h2>
-          <p className="text-xs text-slate-500">{errorMsg || 'Data sesi telah berakhir atau sudah diselesaikan.'}</p>
-          <Link
-            href="/student/tests"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-sm bg-signal text-white font-bold text-xs"
-          >
-            <span>Lihat paket ujian</span>
-          </Link>
+      <div className="grid min-h-[100svh] place-items-center bg-fog p-4">
+        <div className="w-full max-w-[44rem]">
+          <EmptyState
+            title="Sesi ujian tidak ditemukan"
+            description={errorMsg || 'Sesi ini sudah berakhir atau sudah dikirim.'}
+            actionLabel="Lihat paket ujian"
+            actionHref="/student/tests"
+          />
         </div>
       </div>
     );
@@ -359,12 +339,17 @@ export default function TestTakingPage() {
   const unansweredCount = totalQuestionsCount - answeredCount;
   const flaggedCount = flaggedQuestions.size;
   const categoryInfo = getCategoryInfo(currentQuestion.category);
-  const progressPercentage = Math.round(((currentIndex + 1) / totalQuestionsCount) * 100);
+  const isFilled = (q: Question) => {
+    const ans = answers[q.id];
+    return ans !== undefined && ans !== null && ans !== '' && (typeof ans !== 'object' || Object.keys(ans).length > 0);
+  };
 
   const getInstructionText = (q: Question) => {
     if (q.question_type === 'paragraph_title_match') return 'Choose the correct title for each paragraph from the dropdown menu.';
     if (q.question_type === 'gap_fill') return 'Choose the correct word or phrase from the dropdown menu to complete each blank.';
     if (q.question_type === 'sentence_reorder') return 'Click on the words below to arrange them into a grammatically correct sentence.';
+    if (q.question_type === 'drag_drop_label') return 'Choose a label, then choose the place where it belongs.';
+    if (q.question_type === 'image_choice') return 'Select the picture that answers the question.';
     if (q.question_type === 'audio_listening' || q.category === 'listening_comprehension') return 'Listen to the audio prompt carefully, then select the single correct answer.';
     if (q.category === 'time_and_numbers') return 'Look at the question and select the correct time, quantity, or number.';
     return 'Read the question carefully and select the single correct answer from the options below.';
@@ -388,93 +373,72 @@ export default function TestTakingPage() {
       onCopy={(e) => e.preventDefault()}
       className="fixed inset-0 h-[100dvh] w-screen bg-fog flex flex-col overflow-hidden select-none touch-manipulation exam-secure-mode font-sans text-hull"
     >
-      {/* 1. TOP HEADER — Clean Formal CBT Standard */}
-      <header className="shrink-0 w-full bg-white border-b border-slate-200 px-4 sm:px-8 py-3 z-30">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 sm:gap-6">
-          {/* Left: Logo & Test Title */}
-          <div className="flex items-center gap-3 min-w-0 flex-1">
-            <Logo size="sm" showSubtitle={false} href="/student/dashboard" hideTextOnMobile={true} />
-            <div className="h-4 w-px bg-slate-200 hidden sm:block" />
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <h1 className="sr-only sm:not-sr-only sm:block sm:truncate text-sm sm:text-base font-semibold text-hull" title={attempt.test_name}>
-                  {attempt.test_name || 'Marlins Test'}
-                </h1>
-              </div>
-            </div>
+      <header className="z-30 w-full shrink-0 border-b border-line bg-white px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[84rem] items-center justify-between gap-3 sm:gap-6">
+          <div className="flex min-w-0 flex-1 items-center gap-4">
+            <Logo size="sm" showSubtitle={false} href="" hideTextOnMobile={true} />
+            <h1 className="sr-only text-[0.98rem] font-medium text-ink-2 sm:not-sr-only sm:truncate" title={attempt.test_name}>
+              {attempt.test_name || 'Marlins Test'}
+            </h1>
           </div>
 
-          {/* Right: Stopwatch, Navigator Button & Exit */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="flex items-center gap-1.5 h-11 px-3 bg-fog border border-line text-hull font-data text-sm font-semibold tabular-nums">
-              <Clock className="w-3.5 h-3.5 text-slate-400" />
-              <span>{formatStopwatch(elapsedSeconds)}</span>
-            </div>
-
+          <div className="flex shrink-0 items-center gap-2">
+            <p className="font-data flex h-11 items-center gap-2 rounded-full bg-sky-100 px-4 text-[0.98rem] font-semibold" title="Waktu berjalan">
+              <Clock className="h-4 w-4 text-ink-3" />
+              {formatStopwatch(elapsedSeconds)}
+            </p>
             <button
               type="button"
               onClick={() => setNavigatorModalOpen(true)}
-              aria-label="Buka daftar soal"
-              className="inline-flex h-11 items-center gap-2 px-3 bg-sky-100 hover:bg-sky-200 text-hull text-sm font-semibold transition-colors cursor-pointer"
+              aria-label={`Buka daftar soal, ${answeredCount} dari ${totalQuestionsCount} terjawab`}
+              className="btn btn-sm btn-hull !px-4"
             >
-              <Grid className="w-3.5 h-3.5" />
+              <Grid className="h-4 w-4" />
               <span className="hidden sm:inline">Daftar soal</span>
-              <span className="px-1.5 py-0.5 rounded bg-signal text-white text-2xs font-semibold tabular-nums">
+              <span className="font-data">
                 {answeredCount}/{totalQuestionsCount}
               </span>
             </button>
-
             <button
               type="button"
               onClick={() => setExitModalOpen(true)}
               aria-label="Keluar dari ujian"
-              className="w-11 h-11 text-ink-2 hover:text-fail bg-white border border-line hover:border-fail flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title="Keluar dari ujian"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-fail hover:text-fail"
             >
-              <LogOut className="w-3.5 h-3.5" />
+              <LogOut className="h-[18px] w-[18px]" />
             </button>
           </div>
         </div>
       </header>
 
-      {/* 2. MAIN QUESTION WORKSPACE */}
-      <main className="flex-1 overflow-y-auto px-4 sm:px-6 py-5 sm:py-7 flex flex-col items-center">
-        <div className="w-full max-w-3xl space-y-4 my-auto pb-4">
-          {/* Active Question Card */}
-          <div className="bg-white p-5 sm:p-9 border border-line space-y-6 relative">
-            {/* Question Header */}
-            <div className="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
-              <div className="flex items-center gap-2 flex-wrap">
-                <span className="font-data text-lg font-bold">
-                  Soal {currentIndex + 1}
-                </span>
-
-                <span
-                  className={`text-sm text-ink-2`}
-                >
-                  {categoryInfo.name}
-                </span>
+      <main ref={workspaceRef} className="flex flex-1 flex-col items-center overflow-y-auto px-4 py-5 sm:px-6 sm:py-8">
+        <div className="my-auto w-full max-w-[52rem]">
+          <div key={currentQuestion.id} className="settle-in space-y-7 rounded-window border border-line bg-white p-5 sm:p-10">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="flex items-baseline gap-3">
+                  <span className="font-data wide text-[2rem] leading-none">{currentIndex + 1}</span>
+                  <span className="font-medium text-ink-2">{categoryInfo.name}</span>
+                </p>
+                <p lang="en" className="mt-3 max-w-[34rem] text-[0.98rem] leading-snug text-ink-2">
+                  {getInstructionText(currentQuestion)}
+                </p>
               </div>
-
               <button
                 type="button"
                 onClick={() => handleToggleFlag(currentIndex)}
                 aria-pressed={flaggedQuestions.has(currentIndex)}
-                className={`inline-flex h-11 items-center gap-2 px-3 text-sm font-medium transition-colors cursor-pointer border ${
+                aria-label={flaggedQuestions.has(currentIndex) ? 'Hapus tanda ragu' : 'Tandai ragu'}
+                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
                   flaggedQuestions.has(currentIndex)
-                    ? 'bg-buoy text-hull border-buoy font-semibold'
-                    : 'bg-white hover:bg-slate-50 text-slate-600 hover:text-hull border-slate-200'
+                    ? 'border-buoy bg-buoy text-hull'
+                    : 'border-line text-ink-2 hover:border-hull hover:text-hull'
                 }`}
               >
-                <Flag className={`w-3.5 h-3.5 ${flaggedQuestions.has(currentIndex) ? 'fill-hull text-hull' : ''}`} />
-                <span>{flaggedQuestions.has(currentIndex) ? 'Ditandai ragu' : 'Tandai ragu'}</span>
+                <Flag className={`h-4 w-4 ${flaggedQuestions.has(currentIndex) ? 'fill-hull' : ''}`} />
+                <span className="hidden sm:inline">{flaggedQuestions.has(currentIndex) ? 'Ditandai ragu' : 'Tandai ragu'}</span>
               </button>
-            </div>
-
-            {/* Instruction Strip */}
-            <div className="border-l-4 border-signal bg-sky-50 px-4 py-3 text-sm flex items-center gap-2.5">
-              <HelpCircle className="w-4 h-4 text-signal shrink-0" />
-              <p className="leading-snug">{getInstructionText(currentQuestion)}</p>
             </div>
 
             {/* Audio Component for Listening Questions */}
@@ -492,14 +456,14 @@ export default function TestTakingPage() {
 
             {/* Question Text */}
             {currentQuestion.question_type !== 'paragraph_title_match' && (
-              <h2 className="text-xl sm:text-[1.4rem] font-semibold tracking-[-0.01em] leading-snug break-words">
+              <h2 lang="en" className="break-words text-[clamp(1.35rem,2.3vw,1.85rem)] font-medium leading-[1.28] tracking-[-0.022em]">
                 {currentQuestion.question_text}
               </h2>
             )}
 
             {/* Optional Image Illustration */}
             {currentQuestion.image_url && (
-              <div className="flex justify-center p-3 rounded-lg bg-fog border border-slate-200">
+              <div className="flex justify-center rounded-2xl bg-fog p-4">
                 <img
                   src={currentQuestion.image_url}
                   alt="Ilustrasi Soal Marlins"
@@ -553,261 +517,148 @@ export default function TestTakingPage() {
         </div>
       </main>
 
-      {/* 3. BOTTOM CONTROL BAR */}
-      <footer className="shrink-0 w-full bg-white border-t border-slate-200 px-4 sm:px-8 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] z-30">
-        <div className="max-w-3xl mx-auto space-y-3">
-          {/* Progress Bar */}
-          <div className="w-full bg-sky-100 h-2 overflow-hidden">
-            <div
-              className="h-full bg-signal transition-[width] duration-500 ease-hoist"
-              style={{ width: `${progressPercentage}%` }}
-            />
+      <footer className="z-30 w-full shrink-0 border-t border-line bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6">
+        <div className="mx-auto max-w-[52rem]">
+          {/* Satu garis untuk tiap soal: tinggi = sedang dibuka, biru = terisi, emas = ragu. */}
+          <div aria-hidden="true" className="flex h-7 items-end gap-[2px] sm:gap-[4px]">
+            {questions.map((q, i) => (
+              <span
+                key={q.id || i}
+                className={`h-full flex-1 origin-bottom rounded-full transition-[transform,background-color] duration-300 ease-hoist ${
+                  i === currentIndex ? 'scale-y-100' : 'scale-y-[0.45]'
+                } ${flaggedQuestions.has(i) ? 'bg-buoy' : isFilled(q) ? 'bg-signal' : i === currentIndex ? 'bg-hull' : 'bg-sky-200'}`}
+              />
+            ))}
           </div>
 
-          {/* Navigation Controls */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="mt-3 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
               disabled={currentIndex === 0}
-              className="inline-flex items-center justify-center gap-1.5 h-12 px-4 sm:px-5 bg-white hover:border-hull border border-line text-hull font-semibold text-sm disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
+              className="btn btn-ghost !min-h-[3rem] !px-4 sm:!px-6"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="h-5 w-5" />
               <span className="sr-only sm:not-sr-only">Sebelumnya</span>
             </button>
 
-            <div className="text-center">
-              <span className="whitespace-nowrap text-sm font-semibold text-hull tabular-nums block">
-                Soal {currentIndex + 1} / {totalQuestionsCount}
-              </span>
-              <span className="text-2xs text-slate-500 hidden sm:block tabular-nums">
-                {answeredCount} terjawab, {unansweredCount} belum
-              </span>
-            </div>
+            <p className="font-data text-center text-[0.98rem] font-semibold" aria-live="polite">
+              Soal {currentIndex + 1} dari {totalQuestionsCount}
+              <span className="hidden text-sm font-normal text-ink-2 sm:block">{unansweredCount} belum dijawab</span>
+            </p>
 
-            <div>
-              {currentIndex < totalQuestionsCount - 1 ? (
-                <button
-                  type="button"
-                  onClick={() => setCurrentIndex((prev) => prev + 1)}
-                  className="inline-flex items-center justify-center gap-1.5 h-12 px-5 sm:px-7 bg-signal hover:bg-signal-dark text-white font-semibold text-sm transition-colors cursor-pointer"
-                >
-                  <span>Berikutnya</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setSubmitModalOpen(true)}
-                  className="inline-flex items-center justify-center gap-1.5 h-12 px-5 sm:px-7 bg-flagred hover:bg-fail text-white font-semibold text-sm transition-colors cursor-pointer"
-                >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>Selesai</span>
-                </button>
-              )}
-            </div>
+            {currentIndex < totalQuestionsCount - 1 ? (
+              <button type="button" onClick={() => setCurrentIndex((prev) => prev + 1)} className="btn !min-h-[3rem]">
+                Berikutnya
+                <ChevronRight className="h-5 w-5" />
+              </button>
+            ) : (
+              <button type="button" onClick={() => setSubmitModalOpen(true)} className="btn !min-h-[3rem]">
+                Selesai
+                <Send className="h-4 w-4" />
+              </button>
+            )}
           </div>
         </div>
       </footer>
 
-      {/* MODAL: 60 Question Grid Navigator */}
       {navigatorModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-hull/55 backdrop-blur-sm">
-          <div className="bg-white text-hull rounded-xl p-5 sm:p-6 max-w-xl w-full max-h-[85vh] overflow-y-auto space-y-4 shadow-2xl border border-slate-200">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div>
-                <h3 className="font-heading text-base font-bold text-hull">
-                  Daftar {totalQuestionsCount} soal
-                </h3>
-                <p className="text-xs text-slate-500">
-                  Pilih nomor soal untuk langsung menuju soal tersebut.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNavigatorModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-3 gap-2.5">
-              <div className="p-2.5 rounded-lg bg-pass-wash border border-pass/30 text-center">
-                <span className="text-2xs font-medium text-pass block">Terjawab</span>
-                <span className="text-base font-bold text-pass tabular-nums">{answeredCount}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-warn-wash border border-warn/30 text-center">
-                <span className="text-2xs font-medium text-warn block">Ragu</span>
-                <span className="text-base font-bold text-warn tabular-nums">{flaggedCount}</span>
-              </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-center">
-                <span className="text-2xs font-medium text-slate-600 block">Belum</span>
-                <span className="text-base font-bold text-hull tabular-nums">{unansweredCount}</span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-6 sm:grid-cols-10 gap-1.5 pt-1">
-              {questions.map((q, idx) => {
-                const isAnswered =
-                  answers[q.id] !== undefined &&
-                  answers[q.id] !== null &&
-                  answers[q.id] !== '';
-                const isFlagged = flaggedQuestions.has(idx);
-                const isCurrent = idx === currentIndex;
-
-                return (
-                  <button
-                    key={q.id || idx}
-                    type="button"
-                    onClick={() => {
-                      setCurrentIndex(idx);
-                      setNavigatorModalOpen(false);
-                    }}
-                    className={`h-11 text-sm font-semibold tabular-nums transition-colors cursor-pointer relative flex items-center justify-center ${
-                      isCurrent
-                        ? 'ring-2 ring-signal ring-offset-1 bg-signal text-white z-10'
-                        : isFlagged
-                        ? 'bg-buoy text-hull'
-                        : isAnswered
-                        ? 'bg-hull text-white'
-                        : 'bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-hull'
-                    }`}
-                  >
-                    <span>{idx + 1}</span>
-                    {isFlagged && !isCurrent && (
-                      <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-warn" />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5">
-              {unansweredCount > 0 ? (
+        <Modal
+          wide
+          title={`Daftar ${totalQuestionsCount} soal`}
+          description={`${answeredCount} terjawab, ${flaggedCount} ragu, ${unansweredCount} belum. Pilih nomor untuk membukanya.`}
+          onClose={() => setNavigatorModalOpen(false)}
+        >
+          <div className="grid grid-cols-6 gap-2 sm:grid-cols-10">
+            {questions.map((q, idx) => {
+              const flagged = flaggedQuestions.has(idx);
+              const filled = isFilled(q);
+              return (
                 <button
+                  key={q.id || idx}
                   type="button"
-                  onClick={handleJumpToFirstUnanswered}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-sky-100 hover:bg-sky-200 text-signal font-semibold text-xs border border-sky-200 transition-colors cursor-pointer"
+                  aria-current={idx === currentIndex ? 'true' : undefined}
+                  aria-label={`Soal ${idx + 1}${flagged ? ', ragu' : ''}${filled ? ', terjawab' : ', belum dijawab'}`}
+                  onClick={() => {
+                    setCurrentIndex(idx);
+                    setNavigatorModalOpen(false);
+                  }}
+                  className={`font-data grid h-12 place-items-center rounded-xl text-[0.98rem] font-semibold transition-colors ${
+                    flagged
+                      ? 'bg-buoy text-hull'
+                      : filled
+                        ? 'bg-signal text-white hover:bg-signal-dark'
+                        : 'bg-sky-100 text-hull hover:bg-sky-200'
+                  } ${idx === currentIndex ? 'ring-2 ring-hull ring-offset-2' : ''}`}
                 >
-                  <span>Ke soal yang masih kosong</span>
+                  {idx + 1}
                 </button>
-              ) : (
-                <span className="text-xs font-semibold text-pass flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Semua {totalQuestionsCount} soal sudah terisi.</span>
-                </span>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setNavigatorModalOpen(false)}
-                className="w-full sm:w-auto px-5 py-2 rounded-lg bg-hull hover:bg-signal text-white font-semibold text-xs transition-colors cursor-pointer"
-              >
-                Tutup
-              </button>
-            </div>
+              );
+            })}
           </div>
-        </div>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+            <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2" aria-hidden="true">
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-signal" />Terjawab</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-buoy" />Ragu</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-sky-200" />Belum</li>
+            </ul>
+            {unansweredCount > 0 ? (
+              <button type="button" onClick={handleJumpToFirstUnanswered} className="btn btn-sm btn-hull">
+                Ke soal yang masih kosong
+              </button>
+            ) : (
+              <p className="font-semibold text-pass">Semua soal sudah terisi.</p>
+            )}
+          </div>
+        </Modal>
       )}
 
-      {/* MODAL: Submit Confirmation */}
       {submitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-hull/55 backdrop-blur-sm">
-          <div className="bg-white text-hull rounded-xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-center border border-slate-200">
-            <div className="w-12 h-12 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto border border-sky-200">
-              <FileCheck2 className="w-6 h-6" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="font-heading text-base font-bold text-hull">
-                Selesaikan ujian sekarang?
-              </h3>
-              <p className="text-sm text-ink-2">
-                Anda telah menjawab <strong className="text-signal">{answeredCount}</strong> dari{' '}
-                <strong className="text-hull">{totalQuestionsCount}</strong> soal.
-                {unansweredCount > 0 && (
-                  <span className="block text-warn font-medium mt-2.5 p-2.5 rounded-lg bg-warn-wash border border-warn/30 text-left">
-                    Masih ada {unansweredCount} soal yang belum Anda isi.
-                  </span>
-                )}
-              </p>
-              {errorMsg && (
-                <p role="alert" className="text-sm text-fail font-medium p-2.5 rounded-lg bg-fail-wash border border-fail/30 text-left">
-                  {errorMsg}
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setSubmitModalOpen(false)}
-                disabled={submitting}
-                className="flex-1 min-h-[44px] py-2.5 px-3 bg-fog hover:bg-sky-100 text-hull font-semibold text-sm transition-colors cursor-pointer"
-              >
-                Periksa lagi
-              </button>
-
-              <button
-                type="button"
-                onClick={handleFinalSubmit}
-                disabled={submitting}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2.5 px-3 bg-signal hover:bg-signal-dark text-white font-semibold text-sm transition-colors cursor-pointer disabled:opacity-50"
-              >
-                {submitting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Menilai…</span>
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-3.5 h-3.5" />
-                    <span>Kirim jawaban</span>
-                  </>
-                )}
-              </button>
-            </div>
+        <Modal
+          title="Kirim jawaban sekarang?"
+          description={`${answeredCount} dari ${totalQuestionsCount} soal sudah dijawab. Setelah dikirim, jawaban tidak bisa diubah.`}
+          onClose={() => !submitting && setSubmitModalOpen(false)}
+        >
+          {unansweredCount > 0 && (
+            <p className="rounded-2xl bg-warn-wash px-5 py-4 font-medium text-warn">
+              Masih ada {unansweredCount} soal kosong. Soal kosong dihitung salah.
+            </p>
+          )}
+          {errorMsg && (
+            <p role="alert" className="mt-3 rounded-2xl bg-fail-wash px-5 py-4 font-medium text-fail">
+              {errorMsg}
+            </p>
+          )}
+          <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setSubmitModalOpen(false)} disabled={submitting} className="btn btn-ghost">
+              Periksa lagi
+            </button>
+            <button type="button" onClick={handleFinalSubmit} disabled={submitting} className="btn">
+              {submitting ? 'Menilai…' : 'Kirim jawaban'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
 
-      {/* MODAL: Exit Confirmation */}
       {exitModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-hull/55 backdrop-blur-sm">
-          <div className="bg-white text-hull rounded-xl p-6 max-w-sm w-full space-y-4 shadow-2xl text-center border border-slate-200">
-            <div className="w-12 h-12 rounded-lg bg-fail-wash text-fail flex items-center justify-center mx-auto border border-fail/30">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-
-            <div className="space-y-1.5">
-              <h3 className="font-heading text-base font-bold text-hull">
-                Keluar dari ujian?
-              </h3>
-              <p className="text-sm text-ink-2">
-                Jika Anda keluar sekarang, sesi ujian akan dibatalkan dan progres jawaban Anda{' '}
-                <strong className="text-fail">tidak akan disimpan</strong>.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-center gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setExitModalOpen(false)}
-                className="flex-1 min-h-[44px] py-2.5 px-3 bg-fog hover:bg-sky-100 text-hull font-semibold text-sm transition-colors cursor-pointer"
-              >
-                Lanjutkan ujian
-              </button>
-              <button
-                type="button"
-                onClick={handleExitAndResetSession}
-                className="flex-1 min-h-[44px] py-2.5 px-3 bg-fail text-white font-semibold text-sm text-center transition-colors cursor-pointer"
-              >
-                Keluar
-              </button>
-            </div>
+        <Modal
+          title="Keluar dari ujian?"
+          description="Sesi ini dibatalkan dan jawaban Anda tidak disimpan."
+          onClose={() => setExitModalOpen(false)}
+        >
+          <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={handleExitAndResetSession}
+              className="btn btn-ghost [--btn-bg-hover:rgb(var(--fail))] [--btn-fg:rgb(var(--fail))] [--btn-fg-hover:#fff]"
+            >
+              Keluar tanpa menyimpan
+            </button>
+            <button type="button" onClick={() => setExitModalOpen(false)} className="btn">
+              Lanjutkan ujian
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

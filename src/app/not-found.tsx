@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
@@ -13,8 +14,7 @@ export default function NotFound() {
       </div>
       <div className="page-x mx-auto grid w-full max-w-page flex-1 content-center gap-10 py-16 md:grid-cols-2 md:items-center md:gap-16">
         <div>
-          <p className="text-sm font-semibold text-signal">Error 404</p>
-          <h1 className="wide mt-2 text-display text-hull">Kabin ini tidak ada di denah.</h1>
+          <h1 className="wide text-display text-hull">Kabin ini tidak ada di denah.</h1>
           <p className="mt-6 max-w-[30rem] text-lead text-ink-2">
             Halaman yang Anda cari sudah pindah atau alamatnya salah ketik.
           </p>
@@ -27,7 +27,7 @@ export default function NotFound() {
             </Link>
           </div>
         </div>
-        <DepartmentArt department="front-office" className="aspect-[8/5] rounded-3xl" />
+        <DepartmentArt department="linen" label="Petugas linen melipat handuk di ruang laundry kapal" className="window-open aspect-[5/4] rounded-window" style={{ '--frame': 'rgb(var(--fog))' } as React.CSSProperties} />
       </div>
     </main>
   );

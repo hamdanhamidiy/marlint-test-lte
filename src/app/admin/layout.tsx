@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/context/AuthContext';
 import AdminSidebar from '@/components/navbar/AdminSidebar';
 import { Menu } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
-import { StatusMark } from '@/components/brand/Badges';
+import PortalLoading from '@/components/dashboard/PortalLoading';
 
 export default function AdminLayout({
   children,
@@ -29,12 +29,7 @@ export default function AdminLayout({
   }, [user, loading, profile, isAdmin, router]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-fog text-hull" role="status">
-        <StatusMark code="K" className="h-14 w-auto" />
-        <p className="font-medium">Memuat portal…</p>
-      </div>
-    );
+    return <PortalLoading />;
   }
 
   if (!user) {
@@ -47,12 +42,12 @@ export default function AdminLayout({
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-fog text-hull font-sans">
-      <header className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-white px-4 py-2.5 lg:hidden">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex h-11 w-11 items-center justify-center border border-line bg-white text-hull"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 text-hull"
             aria-label="Buka menu"
           >
             <Menu className="w-4 h-4" />
@@ -60,7 +55,7 @@ export default function AdminLayout({
           <Logo size="sm" showBadge={false} href="/admin/dashboard" />
         </div>
 
-        <span className="px-2.5 py-0.5 rounded-md bg-hull text-white text-2xs font-semibold">
+        <span className="rounded-full bg-hull px-3 py-1 text-2xs font-semibold text-white">
           {badgeText}
         </span>
       </header>
@@ -70,10 +65,7 @@ export default function AdminLayout({
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <main
-        key={pathname}
-        className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto overflow-y-auto min-w-0 w-full animate-page-enter"
-      >
+      <main key={pathname} id="isi" className="page-rise mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
         {children}
       </main>
     </div>

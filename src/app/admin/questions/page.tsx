@@ -1,28 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  HelpCircle,
-  Search,
-  Eye,
-  Headphones,
-  Plus,
-  Edit2,
-  Trash2,
-  X,
-  Check,
-  AlertTriangle,
-  FileQuestion,
-  Image as ImageIcon,
-  ChevronLeft,
-  ChevronRight,
-  Shield,
-  Layers,
-  Sparkles,
-  ToggleLeft,
-  ToggleRight,
-  Filter,
-} from 'lucide-react';
+import { Eye, Plus, Edit2, Trash2, X, AlertTriangle, ChevronLeft, ChevronRight, Sparkles, Filter } from 'lucide-react';
+import { EmptyState, PageHeader } from '@/components/student';
+import Skeleton from '@/components/ui/Skeleton';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
+import Toggle from '@/components/admin/Toggle';
 import { supabase } from '@/lib/supabase/client';
 import { Question, QuestionCategory, QuestionType } from '@/lib/supabase/types';
 import { getCategoryInfo } from '@/lib/utils';
@@ -343,297 +327,164 @@ export default function AdminQuestionsPage() {
 
   const formatQuestionTypeName = (type: string) => {
     const map: Record<string, string> = {
-      multiple_choice: 'Multiple Choice',
-      gap_fill: 'Gap Fill',
-      sentence_reorder: 'Sentence Reorder',
-      drag_drop_label: 'Drag & Drop',
-      image_choice: 'Image Choice',
-      paragraph_title_match: 'Title Match',
-      audio_question: 'Audio Question',
-      audio_listening: 'Audio Listening',
+      multiple_choice: 'Pilihan ganda',
+      gap_fill: 'Isian',
+      sentence_reorder: 'Susun kalimat',
+      drag_drop_label: 'Tempel label',
+      image_choice: 'Pilih gambar',
+      paragraph_title_match: 'Cocokkan judul',
+      audio_question: 'Soal audio',
+      audio_listening: 'Listening',
     };
     return map[type] || type;
   };
 
   return (
-    <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
-      {/* Top Header & Add Action */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
-        <div className="space-y-2">
-
-          <h1 className="wide text-page-title font-bold">
-            Bank soal
-          </h1>
-
-          <p className="text-base text-ink-2 font-medium max-w-2xl leading-relaxed">
-            Total <strong className="text-hull font-bold">{allQuestions.length}</strong> pertanyaan aktif. Tambah, edit, kelola status, dan uji interaktif secara realtime.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-white bg-signal transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4 text-blue-200" />
-          <span>Tambah Soal Baru</span>
-        </button>
-      </div>
-
-      {/* Quick Test Package Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1.5 scrollbar-none">
-        {[
-          { label: 'Semua Paket', val: 'all', count: allQuestions.length },
-          { label: 'Paket #1', val: '1', count: allQuestions.filter((q) => q.marlint_test_number === 1).length },
-          { label: 'Paket #2', val: '2', count: allQuestions.filter((q) => q.marlint_test_number === 2).length },
-          { label: 'Paket #3', val: '3', count: allQuestions.filter((q) => q.marlint_test_number === 3).length },
-          { label: 'Paket #4', val: '4', count: allQuestions.filter((q) => q.marlint_test_number === 4).length },
-          { label: 'Paket #5', val: '5', count: allQuestions.filter((q) => q.marlint_test_number === 5).length },
-          { label: 'Paket #6', val: '6', count: allQuestions.filter((q) => q.marlint_test_number === 6).length },
-          { label: 'Paket #7', val: '7', count: allQuestions.filter((q) => q.marlint_test_number === 7).length },
-          { label: 'Paket #8', val: '8', count: allQuestions.filter((q) => q.marlint_test_number === 8).length },
-          { label: 'Paket #9', val: '9', count: allQuestions.filter((q) => q.marlint_test_number === 9).length },
-          { label: 'Paket #10', val: '10', count: allQuestions.filter((q) => q.marlint_test_number === 10).length },
-        ].map((tab) => (
-          <button
-            key={tab.val}
-            type="button"
-            onClick={() => {
-              setSelectedTestNum(tab.val);
-              setCurrentPage(1);
-            }}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              selectedTestNum === tab.val
-                ? 'bg-signal text-white'
-                : 'bg-white text-slate-600 hover:text-signal border border-line hover:bg-sky-100/40'
-            }`}
-          >
-            <span>{tab.label}</span>
-            <span className={`ml-1.5 px-2 py-0.5 rounded-full text-2xs ${
-              selectedTestNum === tab.val ? 'bg-white/20 text-white font-bold' : 'bg-slate-100 text-slate-600'
-            }`}>
-              {tab.count}
-            </span>
+    <div className="min-w-0 space-y-6">
+      <PageHeader
+        title="Bank soal"
+        description={`${allQuestions.length} soal di sepuluh paket.`}
+        actions={
+          <button type="button" onClick={handleOpenCreate} className="btn">
+            <Plus className="h-[18px] w-[18px]" />
+            Tambah soal
           </button>
-        ))}
-      </div>
+        }
+      />
 
-      {/* Modern Clean Filter Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-sm border border-line space-y-3.5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 items-center">
-          {/* Search Input */}
-          <div className="relative lg:col-span-6">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Cari kata kunci soal, kunci jawaban, atau opsi..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-sm bg-slate-50/80 border border-line text-xs sm:text-xs text-hull placeholder-slate-400 focus:outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 font-medium transition-all"
-            />
-          </div>
-
-          {/* Category Filter */}
-          <div className="lg:col-span-3">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-sm bg-slate-50/80 border border-line text-xs sm:text-xs text-slate-800 font-bold outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 transition-all cursor-pointer"
-            >
-              <option value="all">Semua Kategori</option>
-              <option value="grammar">Grammar</option>
-              <option value="vocabulary">Vocabulary</option>
-              <option value="listening_comprehension">Listening Comprehension</option>
-              <option value="reading_comprehension">Reading Comprehension</option>
-              <option value="time_and_numbers">Time & Numbers</option>
-              <option value="pronunciation">Pronunciation</option>
-            </select>
-          </div>
-
-          {/* Question Type Filter */}
-          <div className="lg:col-span-3">
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-sm bg-slate-50/80 border border-line text-xs sm:text-xs text-slate-800 font-bold outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 transition-all cursor-pointer"
-            >
-              <option value="all">Semua Tipe Soal</option>
-              <option value="multiple_choice">Multiple Choice</option>
-              <option value="gap_fill">Gap Fill</option>
-              <option value="sentence_reorder">Sentence Reorder</option>
-              <option value="drag_drop_label">Drag & Drop</option>
-              <option value="image_choice">Image Choice</option>
-              <option value="paragraph_title_match">Title Match</option>
-              <option value="audio_listening">Audio Listening</option>
-            </select>
-          </div>
+      <div className="flex flex-col gap-3">
+        <FilterPills
+          label="Pilih paket"
+          items={[
+            { key: 'all', label: 'Semua paket' },
+            ...Array.from({ length: 10 }, (_, i) => ({ key: String(i + 1), label: `Paket ${i + 1}` })),
+          ]}
+          value={selectedTestNum}
+          onChange={(key) => {
+            setSelectedTestNum(key);
+            setCurrentPage(1);
+          }}
+        />
+        <div className="flex flex-col gap-3 md:flex-row">
+          <SearchField
+            id="cari-bank"
+            label="Cari soal"
+            placeholder="Cari kata di soal atau kunci"
+            value={search}
+            onChange={setSearch}
+            className="md:w-80"
+          />
+          <select
+            aria-label="Bagian tes"
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="field field-sm md:w-52"
+          >
+            <option value="all">Semua bagian</option>
+            <option value="grammar">Grammar</option>
+            <option value="vocabulary">Vocabulary</option>
+            <option value="listening_comprehension">Listening</option>
+            <option value="reading_comprehension">Reading</option>
+            <option value="time_and_numbers">Time &amp; numbers</option>
+            <option value="pronunciation">Pronunciation</option>
+          </select>
+          <select
+            aria-label="Jenis soal"
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value)}
+            className="field field-sm md:w-52"
+          >
+            <option value="all">Semua jenis soal</option>
+            <option value="multiple_choice">Pilihan ganda</option>
+            <option value="gap_fill">Isian</option>
+            <option value="sentence_reorder">Susun kalimat</option>
+            <option value="drag_drop_label">Tempel label</option>
+            <option value="image_choice">Pilih gambar</option>
+            <option value="paragraph_title_match">Cocokkan judul</option>
+            <option value="audio_listening">Listening</option>
+          </select>
         </div>
-
-        {/* Filter Meta & Counter */}
-        <div className="flex items-center justify-between text-xs text-slate-500 font-medium pt-2 px-1 border-t border-slate-100">
-          <span>
-            Menampilkan <strong className="text-hull font-bold">{paginatedQuestions.length}</strong> dari{' '}
-            <strong className="text-hull font-bold">{questions.length}</strong> soal terfilter
-          </span>
+        <p className="text-[0.98rem] text-ink-2" aria-live="polite">
+          {questions.length} soal cocok.{' '}
           {(search || selectedCategory !== 'all' || selectedType !== 'all' || selectedTestNum !== 'all') && (
             <button
+              type="button"
               onClick={() => {
                 setSearch('');
                 setSelectedCategory('all');
                 setSelectedType('all');
                 setSelectedTestNum('all');
               }}
-              className="text-signal hover:text-signal-dark font-bold cursor-pointer transition-colors"
+              className="link text-hull"
             >
-              Reset Semua Filter
+              Hapus saringan
             </button>
           )}
-        </div>
+        </p>
       </div>
 
       {/* Questions Cards List */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-400 text-xs space-y-2.5">
-          <div className="w-10 h-10 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto animate-pulse border border-sky-200">
-            <HelpCircle className="w-5 h-5" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat bank soal dari database Supabase...</p>
-        </div>
+        <Skeleton className="h-96" label="Memuat soal" />
       ) : questions.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-500 text-sm space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto border border-sky-200">
-            <FileQuestion className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-heading font-bold text-hull text-base">Tidak Ada Soal yang Sesuai</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Coba sesuaikan kata kunci pencarian atau ubah filter kategori/tipe soal di atas.
-            </p>
-          </div>
-        </div>
+        <EmptyState title="Tidak ada soal yang cocok" description="Ubah paket, bagian, atau kata pencarian Anda." />
       ) : (
-        <div className="space-y-3.5">
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
           {paginatedQuestions.map((q, idx) => {
-            const catInfo = getCategoryInfo(q.category);
             const questionNumber = (currentPage - 1) * itemsPerPage + idx + 1;
-
+            const on = q.is_active !== false;
             return (
-              <div
+              <li
                 key={q.id}
-                className={`bg-white p-5 sm:p-6 rounded-sm border transition-all duration-200 ease-out hover:border-signal/50 group ${
-                  q.is_active === false
-                    ? 'border-slate-200 bg-slate-50/70 opacity-60'
-                    : 'border-line'
-                }`}
+                className="settle-in grid gap-x-6 gap-y-3 border-b border-line p-5 last:border-b-0 sm:p-6 lg:grid-cols-[3rem_1fr_auto]"
+                style={{ '--delay': `${idx * 35}ms` } as React.CSSProperties}
               >
-                {/* Header Row: Number + Badges + Actions Toolbar */}
-                <div className="flex items-center justify-between gap-3 flex-wrap pb-3 border-b border-slate-100">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="w-7 h-7 rounded-sm bg-sky-100 text-signal text-xs font-bold flex items-center justify-center shrink-0 border border-sky-200">
-                      {questionNumber}
-                    </span>
-
-                    <span
-                      className={`px-3 py-1 rounded-sm text-xs font-bold ${catInfo.bg} ${catInfo.color} border ${catInfo.border}`}
-                    >
-                      {catInfo.name}
-                    </span>
-
-                    {q.marlint_test_number && (
-                      <span className="px-3 py-1 rounded-sm bg-sky-100 text-signal-dark text-xs font-bold border border-sky-200">
-                        Paket #{q.marlint_test_number}
-                      </span>
-                    )}
-
-                    <span className="px-2.5 py-1 rounded-sm bg-slate-100 text-xs text-slate-600 font-medium hidden sm:inline-block">
-                      {formatQuestionTypeName(q.question_type)}
-                    </span>
-
-                    {q.audio_url && (
-                      <span className="flex items-center gap-1 text-xs text-signal font-bold bg-sky-100 px-2.5 py-1 rounded-sm border border-sky-200">
-                        <Headphones className="w-3.5 h-3.5 text-signal" /> Audio
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Right Actions Toolbar */}
-                  <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleActive(q)}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                        q.is_active !== false
-                          ? 'bg-pass-wash text-pass border border-pass/30 hover:bg-pass-wash'
-                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200 border border-slate-200'
-                      }`}
-                      title="Ubah Status Aktif"
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${q.is_active !== false ? 'bg-pass' : 'bg-slate-400'}`} />
-                      <span>{q.is_active !== false ? 'Aktif' : 'Nonaktif'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setPreviewQuestion(q)}
-                      className="p-2 rounded-sm text-xs font-bold text-slate-600 hover:text-signal hover:bg-sky-100 transition-all cursor-pointer flex items-center gap-1.5"
-                      title="Preview Soal"
-                    >
-                      <Eye className="w-4 h-4 text-slate-500 group-hover:text-signal" />
-                      <span className="hidden sm:inline text-xs">Preview</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEdit(q)}
-                      className="p-2 rounded-sm text-xs font-bold text-slate-600 hover:text-signal hover:bg-sky-100 transition-all cursor-pointer flex items-center gap-1.5"
-                      title="Edit Soal"
-                    >
-                      <Edit2 className="w-4 h-4 text-slate-500 group-hover:text-signal" />
-                      <span className="hidden sm:inline text-xs">Edit</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setDeleteConfirmId(q.id)}
-                      className="p-2 rounded-sm text-xs font-bold text-fail hover:text-fail hover:bg-fail-wash transition-all cursor-pointer"
-                      title="Hapus Soal"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Question Text */}
-                <div className="py-2">
-                  <p className="text-sm sm:text-base font-bold text-hull leading-relaxed break-words">
+                <span className="font-data text-lg text-ink-3">{questionNumber}</span>
+                <div className={`min-w-0 ${on ? '' : 'opacity-55'}`}>
+                  <p className="text-sm text-ink-3">
+                    {getCategoryInfo(q.category).name}, {formatQuestionTypeName(q.question_type).toLowerCase()}
+                    {q.marlint_test_number ? `, paket ${q.marlint_test_number}` : ''}, level {q.level || 'A1'}
+                    {q.audio_url ? ', dengan audio' : ''}
+                  </p>
+                  <p lang="en" className="mt-1 break-words text-lg font-medium leading-snug tracking-[-0.015em] text-hull">
                     {q.question_text}
                   </p>
-                </div>
-
-                {/* Answer Key Row */}
-                <div className="pt-2 flex items-center justify-between gap-3 text-xs flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-xs font-bold text-slate-400">Kunci:</span>
-                    <span className="px-3 py-1 rounded-sm bg-pass-wash text-pass font-bold border border-pass/30 text-xs truncate max-w-lg">
+                  <p className="mt-2 text-[0.95rem] text-ink-2">
+                    Kunci:{' '}
+                    <span lang="en" className="font-semibold text-pass">
                       {q.correct_answer || '-'}
                     </span>
-                  </div>
-
-                  <span className="text-xs font-semibold text-slate-400">
-                    Level {q.level || 'A1'}
-                  </span>
+                  </p>
                 </div>
-              </div>
+                <div className="flex items-center gap-1">
+                  <Toggle on={on} onChange={() => handleToggleActive(q)} label={`Status soal ${questionNumber}`} />
+                  <button type="button" onClick={() => setPreviewQuestion(q)} className="icon-btn" aria-label={`Lihat soal ${questionNumber}`} title="Lihat">
+                    <Eye className="h-[18px] w-[18px]" />
+                  </button>
+                  <button type="button" onClick={() => handleOpenEdit(q)} className="icon-btn" aria-label={`Ubah soal ${questionNumber}`} title="Ubah">
+                    <Edit2 className="h-[18px] w-[18px]" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeleteConfirmId(q.id)}
+                    className="icon-btn icon-btn-danger"
+                    aria-label={`Hapus soal ${questionNumber}`}
+                    title="Hapus"
+                  >
+                    <Trash2 className="h-[18px] w-[18px]" />
+                  </button>
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {/* Pagination Controls */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between gap-4 pt-2">
           <p className="text-base text-ink-2 font-medium">
-            Menampilkan <strong className="text-hull font-bold">{Math.min((currentPage - 1) * itemsPerPage + 1, questions.length)}</strong> - <strong className="text-hull font-bold">{Math.min(currentPage * itemsPerPage, questions.length)}</strong> dari <strong className="text-hull font-bold">{questions.length}</strong> soal
+            Menampilkan <strong className="text-hull font-semibold">{Math.min((currentPage - 1) * itemsPerPage + 1, questions.length)}</strong> - <strong className="text-hull font-semibold">{Math.min(currentPage * itemsPerPage, questions.length)}</strong> dari <strong className="text-hull font-semibold">{questions.length}</strong> soal
           </p>
 
           <div className="flex items-center gap-2">
@@ -641,18 +492,20 @@ export default function AdminQuestionsPage() {
               type="button"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="p-2.5 rounded-sm border border-line bg-white text-slate-700 hover:bg-sky-100 hover:text-signal disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
+              className="icon-btn"
+              aria-label="Halaman sebelumnya"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-xs sm:text-sm font-bold text-slate-800 px-2">
+            <span className="text-sm font-semibold text-hull px-2">
               Halaman {currentPage} dari {totalPages}
             </span>
             <button
               type="button"
               disabled={currentPage === totalPages}
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-              className="p-2.5 rounded-sm border border-line bg-white text-slate-700 hover:bg-sky-100 hover:text-signal disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
+              className="icon-btn"
+              aria-label="Halaman berikutnya"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -662,16 +515,16 @@ export default function AdminQuestionsPage() {
 
       {/* Modal: Delete Confirmation */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-lg border border-line space-y-4 shadow-2xl text-center">
-            <div className="w-14 h-14 rounded-lg bg-fail-wash text-fail flex items-center justify-center mx-auto border border-fail/30">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-4 text-center">
+            <div className="w-14 h-14 rounded-xl bg-fail-wash text-fail flex items-center justify-center mx-auto border border-transparent">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-heading text-base font-bold text-hull">
+              <h3 className="wide text-2xl text-hull">
                 Hapus Soal Ini?
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-sm text-ink-2 leading-relaxed">
                 Soal ini akan dihapus secara permanen dari bank soal database dan tidak dapat dipulihkan.
               </p>
             </div>
@@ -679,7 +532,7 @@ export default function AdminQuestionsPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmId(null)}
-                className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                className="btn btn-sm btn-ghost flex-1"
               >
                 Batal
               </button>
@@ -687,7 +540,7 @@ export default function AdminQuestionsPage() {
                 type="button"
                 disabled={saving}
                 onClick={() => handleDeleteQuestion(deleteConfirmId)}
-                className="flex-1 py-2.5 rounded-sm bg-fail hover:bg-fail text-white font-bold text-xs cursor-pointer"
+                className="btn btn-sm btn-danger flex-1"
               >
                 {saving ? 'Menghapus...' : 'Ya, Hapus'}
               </button>
@@ -698,21 +551,22 @@ export default function AdminQuestionsPage() {
 
       {/* Modal: Create / Edit Question */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-lg border border-slate-200 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3.5 border-b border-line">
               <div>
-                <span className="text-2xs font-semibold text-signal block">
+                <span className="text-xs font-semibold text-signal block">
                   {modalMode === 'create' ? 'Modul Soal Baru' : 'Perbarui Soal'}
                 </span>
-                <h3 className="font-heading text-lg font-bold text-hull">
+                <h3 className="wide text-2xl text-hull">
                   {modalMode === 'create' ? 'Tambah Soal Baru' : 'Edit Soal'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setModalMode(null)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -721,11 +575,11 @@ export default function AdminQuestionsPage() {
             <form onSubmit={handleSaveQuestion} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Paket Tes:</label>
+                  <label className="block text-sm font-semibold text-hull">Paket Tes:</label>
                   <select
                     value={formData.marlint_test_number}
                     onChange={(e) => setFormData({ ...formData, marlint_test_number: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm"
                   >
                     <option value={1}>Marlins Test 1</option>
                     <option value={2}>Marlins Test 2</option>
@@ -741,11 +595,11 @@ export default function AdminQuestionsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Kategori Modul:</label>
+                  <label className="block text-sm font-semibold text-hull">Kategori Modul:</label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as QuestionCategory })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm"
                   >
                     <option value="grammar">Grammar</option>
                     <option value="vocabulary">Vocabulary</option>
@@ -757,11 +611,11 @@ export default function AdminQuestionsPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Tipe Soal:</label>
+                  <label className="block text-sm font-semibold text-hull">Tipe Soal:</label>
                   <select
                     value={formData.question_type}
                     onChange={(e) => setFormData({ ...formData, question_type: e.target.value as QuestionType })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm"
                   >
                     <option value="multiple_choice">Multiple Choice</option>
                     <option value="gap_fill">Gap Fill</option>
@@ -775,19 +629,19 @@ export default function AdminQuestionsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700">Teks Pertanyaan / Instruksi:</label>
+                <label className="block text-sm font-semibold text-hull">Teks Pertanyaan / Instruksi:</label>
                 <textarea
                   rows={3}
                   required
                   value={formData.question_text}
                   onChange={(e) => setFormData({ ...formData, question_text: e.target.value })}
-                  placeholder="Ketik teks pertanyaan atau instruksi soal maritim..."
-                  className="w-full p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                  placeholder="Ketik teks pertanyaan atau instruksi soal..."
+                  className="field field-sm"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700">
+                <label className="block text-sm font-semibold text-hull">
                   Pilihan Opsi Jawaban (1 Baris per Opsi):
                 </label>
                 <textarea
@@ -795,70 +649,70 @@ export default function AdminQuestionsPage() {
                   value={formData.optionsRaw}
                   onChange={(e) => setFormData({ ...formData, optionsRaw: e.target.value })}
                   placeholder="Opsi A&#10;Opsi B&#10;Opsi C&#10;Opsi D"
-                  className="w-full p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-medium font-data outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                  className="field field-sm font-data"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Kunci Jawaban Benar:</label>
+                  <label className="block text-sm font-semibold text-hull">Kunci Jawaban Benar:</label>
                   <input
                     type="text"
                     required
                     value={formData.correct_answer}
                     onChange={(e) => setFormData({ ...formData, correct_answer: e.target.value })}
                     placeholder="Contoh: Option A atau kata kunci"
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Audio URL (Opsional):</label>
+                  <label className="block text-sm font-semibold text-hull">Audio URL (Opsional):</label>
                   <input
                     type="url"
                     value={formData.audio_url}
                     onChange={(e) => setFormData({ ...formData, audio_url: e.target.value })}
                     placeholder="https://.../audio.mp3"
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700">Ringkasan Pembahasan Singkat (Opsional):</label>
+                <label className="block text-sm font-semibold text-hull">Ringkasan Pembahasan Singkat (Opsional):</label>
                 <textarea
                   rows={2}
                   value={formData.explanation}
                   onChange={(e) => setFormData({ ...formData, explanation: e.target.value })}
                   placeholder="Ringkasan inti pembahasan..."
-                  className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100"
+                  className="field field-sm"
                 />
               </div>
 
               {/* Deep Explanation & Distractor Analysis Section */}
-              <div className="p-4 sm:p-5 rounded-sm bg-slate-50 border border-line space-y-3.5">
+              <div className="p-4 sm:p-5 rounded-xl bg-fog border border-line space-y-3.5">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-lg bg-sky-100 text-signal flex items-center justify-center">
+                  <div className="w-6 h-6 rounded-xl bg-sky-100 text-signal flex items-center justify-center">
                     <Sparkles className="w-3.5 h-3.5" />
                   </div>
-                  <h4 className="font-heading text-xs font-bold text-hull">
+                  <h4 className="text-sm font-semibold text-hull">
                     Pembahasan & Analisis Kesalahan Opsi (Sistem Review Ujian)
                   </h4>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">1. Alasan Mengapa Kunci Jawaban Benar:</label>
+                  <label className="block text-sm font-semibold text-hull">1. Alasan Mengapa Kunci Jawaban Benar:</label>
                   <textarea
                     rows={2}
                     value={formData.why_correct}
                     onChange={(e) => setFormData({ ...formData, why_correct: e.target.value })}
                     placeholder="Jelaskan alasan gramatikal / teknis mengapa opsi ini benar..."
-                    className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-hull font-medium outline-none focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">
+                  <label className="block text-sm font-semibold text-hull">
                     2. Analisis Kenapa Opsi Lain Salah (1 Opsi per Baris, Format: <code className="text-signal">Opsi : Alasan salah</code>):
                   </label>
                   <textarea
@@ -866,53 +720,53 @@ export default function AdminQuestionsPage() {
                     value={formData.distractor_reasons_raw}
                     onChange={(e) => setFormData({ ...formData, distractor_reasons_raw: e.target.value })}
                     placeholder="Opsi B : Salah karena bentuk past tense tidak sesuai&#10;Opsi C : Salah karena subjek tunggal..."
-                    className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-hull font-data text-2xs outline-none focus:border-signal focus:ring-2 focus:ring-sky-100"
+                    className="field field-sm font-data"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">3. Kaidah / Rumus Singkat (Opsional):</label>
+                    <label className="block text-sm font-semibold text-hull">3. Kaidah / Rumus Singkat (Opsional):</label>
                     <input
                       type="text"
                       value={formData.rule_or_formula}
                       onChange={(e) => setFormData({ ...formData, rule_or_formula: e.target.value })}
                       placeholder="Contoh: Subject + Verb-1 (s/es)"
-                      className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-hull font-medium outline-none focus:border-signal focus:ring-2 focus:ring-sky-100"
+                      className="field field-sm"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">4. Konteks Maritim & Standar IMO (Opsional):</label>
+                    <label className="block text-sm font-semibold text-hull">4. Dipakai saat bekerja di kapal (boleh dikosongkan):</label>
                     <input
                       type="text"
                       value={formData.maritime_context}
                       onChange={(e) => setFormData({ ...formData, maritime_context: e.target.value })}
-                      placeholder="Contoh: Prosedur evakuasi SOLAS / Komunikasi radio VHF"
-                      className="w-full p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-hull font-medium outline-none focus:border-signal focus:ring-2 focus:ring-sky-100"
+                      placeholder="Contoh: Saat tamu meminta handuk tambahan lewat telepon"
+                      className="field field-sm"
                     />
                   </div>
                 </div>
               </div>
 
               {formError && (
-                <p className="text-xs text-fail bg-fail-wash p-3 rounded-lg border border-fail/30 font-medium">
+                <p className="text-sm text-fail bg-fail-wash p-3 rounded-xl border border-transparent font-medium">
                   {formError}
                 </p>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
-                  className="px-4 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                  className="btn btn-sm btn-ghost"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2.5 rounded-sm bg-signal text-white font-bold text-xs hover:opacity-95 transition-all cursor-pointer"
+                  className="btn btn-sm btn-hull"
                 >
                   {saving ? 'Menyimpan...' : 'Simpan Soal'}
                 </button>
@@ -924,21 +778,22 @@ export default function AdminQuestionsPage() {
 
       {/* Modal: Interactive Preview */}
       {previewQuestion && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in duration-150">
-          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-lg border border-slate-200 space-y-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter duration-150">
+          <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-window modal-panel border border-line space-y-6 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-4 border-b border-line">
               <div>
-                <span className="text-xs font-bold text-signal">
-                  Interactive Preview: {previewQuestion.category}
+                <span className="text-sm font-semibold text-signal">
+                  Pratinjau: {previewQuestion.category}
                 </span>
-                <h3 className="font-heading text-lg font-bold text-hull">
+                <h3 className="wide text-2xl text-hull">
                   Tipe Soal: {formatQuestionTypeName(previewQuestion.question_type)}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewQuestion(null)}
-                className="p-2 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -951,11 +806,11 @@ export default function AdminQuestionsPage() {
 
             {/* Prompt */}
             <div className="space-y-2">
-              <p className="text-base sm:text-lg font-bold text-hull leading-relaxed">{previewQuestion.question_text}</p>
+              <p className="text-base sm:text-lg font-semibold text-hull leading-relaxed">{previewQuestion.question_text}</p>
             </div>
 
             {/* Interactive Renderer Preview */}
-            <div className="p-4 rounded-sm bg-slate-50 border border-line">
+            <div className="p-4 rounded-xl bg-fog border border-line">
               {previewQuestion.question_type === 'gap_fill' ? (
                 <GapFillQuestion question={previewQuestion} onAnswer={() => {}} />
               ) : previewQuestion.question_type === 'sentence_reorder' ? (
@@ -975,34 +830,34 @@ export default function AdminQuestionsPage() {
             {(() => {
               const rich = getRichQuestionExplanation(previewQuestion);
               return (
-                <div className="p-5 rounded-lg bg-sky-100/75 border border-sky-200 text-xs space-y-3">
+                <div className="p-5 rounded-xl bg-sky-100/75 border border-transparent text-sm space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-pass">
+                    <span className="font-semibold text-pass">
                       Kunci jawaban: <strong>{previewQuestion.correct_answer}</strong>
                     </span>
-                    <span className="px-2 py-0.5 rounded-sm bg-sky-100 text-signal-dark font-data text-2xs font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-sky-100 text-signal-dark font-data text-xs font-semibold">
                       Pembahasan
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <p className="font-bold text-slate-800 text-2xs">
-                      🎯 Mengapa Kunci Jawaban Benar:
+                    <p className="font-semibold text-hull text-xs">
+                      Mengapa Kunci Jawaban Benar:
                     </p>
-                    <p className="text-slate-700 leading-relaxed font-medium bg-white/80 p-2.5 rounded-sm border border-sky-200">
+                    <p className="text-hull leading-relaxed font-medium bg-white/80 p-2.5 rounded-xl border border-transparent">
                       {rich.whyCorrect}
                     </p>
                   </div>
 
                   {rich.distractors && rich.distractors.length > 0 && (
                     <div className="space-y-1.5 pt-1">
-                      <p className="font-bold text-fail text-2xs">
-                        ❌ Analisis Kenapa Opsi Lain Salah:
+                      <p className="font-semibold text-fail text-xs">
+                        Analisis Kenapa Opsi Lain Salah:
                       </p>
                       <div className="grid grid-cols-1 gap-1.5">
                         {rich.distractors.map((d, dIdx) => (
-                          <div key={dIdx} className="p-2 rounded-sm bg-fail-wash border border-fail/30 text-2xs">
-                            <span className="font-bold text-fail">✗ Opsi "{d.option}":</span> {d.reason}
+                          <div key={dIdx} className="p-2 rounded-xl bg-fail-wash border border-transparent text-xs">
+                            <span className="font-semibold text-fail">Opsi "{d.option}":</span> {d.reason}
                           </div>
                         ))}
                       </div>
@@ -1010,8 +865,8 @@ export default function AdminQuestionsPage() {
                   )}
 
                   {rich.maritimeContext && (
-                    <p className="text-slate-600 text-2xs italic pt-1 border-t border-sky-200/60">
-                      ⚓ Konteks Maritim: {rich.maritimeContext}
+                    <p className="text-ink-2 text-xs italic pt-1 border-t border-sky-200/60">
+                      Di kapal: {rich.maritimeContext}
                     </p>
                   )}
                 </div>

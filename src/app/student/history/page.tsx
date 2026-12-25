@@ -2,14 +2,16 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, BookOpen, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { StudentResult } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
 import { getPackage } from '@/lib/packages';
-import { NumberBadge } from '@/components/brand/Badges';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import FilterPills from '@/components/ui/FilterPills';
+import Skeleton from '@/components/ui/Skeleton';
 
 function formatDuration(seconds: number): string {
   if (!seconds || seconds <= 0) return '-';
@@ -20,8 +22,8 @@ function formatDuration(seconds: number): string {
 
 export default function StudentHistoryPage() {
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
-  const [results, setResults] = useState<StudentResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [results, setResults] = useViewCache<StudentResult[]>('riwayat', []);
+  const [loading, setLoading] = useState(() => !hasViewCache('riwayat'));
   const [activeFilter, setActiveFilter] = useState<'all' | 'passed' | 'failed'>('all');
 
   const isStaffRole =
@@ -36,7 +38,6 @@ export default function StudentHistoryPage() {
     if (!activeId) return;
 
     try {
-      setLoading(true);
       const { data: dbResults } = await supabase
         .from('student_results')
         .select('*')
@@ -109,74 +110,47 @@ export default function StudentHistoryPage() {
   });
 
   return (
-    <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
-      {/* Staff Switch Banner */}
+    <div className="mx-auto min-w-0 max-w-[84rem] space-y-6">
       {isStaffRole && (
-        <div className="px-5 py-4 rounded-xl bg-hull text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="w-4 h-4 text-sky-100 shrink-0" />
-            <div>
-              <span className="font-semibold block text-white">
-                Mode {profile?.role === 'super_admin' ? 'Super Administrator' : 'Instruktur'}
-              </span>
-              <span className="text-slate-300">
-                Halaman ini menampilkan riwayat sesi asesmen pribadi Anda.
-              </span>
-            </div>
-          </div>
-          <Link
-            href="/admin/students"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-hull font-semibold shrink-0 hover:bg-slate-100 transition-colors"
-          >
-            <Users className="w-3.5 h-3.5" />
-            <span>Data Seluruh Siswa</span>
+        <div className="flex flex-col justify-between gap-3 rounded-3xl bg-sky-100 px-5 py-4 text-[0.98rem] sm:flex-row sm:items-center">
+          <p>Anda masuk sebagai staf. Halaman ini hanya menampilkan ujian Anda sendiri.</p>
+          <Link href="/admin/students" className="btn btn-sm btn-hull shrink-0">
+            Nilai semua siswa
           </Link>
         </div>
       )}
 
       <PageHeader title="Riwayat nilai" description="Semua ujian yang sudah Anda selesaikan, lengkap dengan pembahasannya." />
 
-      <dl className="grid grid-cols-2 rounded-2xl border border-line bg-white lg:grid-cols-4">
-        {[
-          ['Ujian selesai', String(totalSessions)],
-          ['Rata-rata skor', avgScore !== null ? String(avgScore) : '-'],
-          ['Lulus', totalSessions > 0 ? `${passedSessions} dari ${totalSessions}` : '-'],
-          ['Level tercatat', highestLevel],
-        ].map(([label, value], i) => (
-          <div
-            key={label}
-            className={`border-line p-5 ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''} ${i === 1 ? 'lg:border-r' : ''}`}
-          >
-            <dt className="text-sm text-ink-2">{label}</dt>
-            <dd className="font-data mt-1 text-2xl font-bold">{value}</dd>
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-4">
+        {(
+          [
+            ['Ujian selesai', String(totalSessions)],
+            ['Rata-rata skor', avgScore !== null ? String(avgScore) : '-'],
+            ['Lulus', totalSessions > 0 ? `${passedSessions} dari ${totalSessions}` : '-'],
+            ['Level tercatat', highestLevel],
+          ] as const
+        ).map(([label, value]) => (
+          <div key={label} className="flex flex-col-reverse justify-end bg-white p-5 sm:p-6">
+            <dt className="mt-2 text-sm text-ink-2">{label}</dt>
+            <dd className="font-data wide text-[2.5rem] leading-none text-hull">{value}</dd>
           </div>
         ))}
       </dl>
 
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Saring riwayat">
-        {(
-          [
-            { id: 'all', label: `Semua (${totalSessions})` },
-            { id: 'passed', label: `Lulus (${passedSessions})` },
-            { id: 'failed', label: `Belum lulus (${totalSessions - passedSessions})` },
-          ] as const
-        ).map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            aria-pressed={activeFilter === tab.id}
-            onClick={() => setActiveFilter(tab.id)}
-            className={`h-11 px-4 text-sm font-semibold transition-colors ${
-              activeFilter === tab.id ? 'bg-hull text-white' : 'bg-white text-ink-2 hover:text-hull'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        label="Saring riwayat"
+        items={[
+          { key: 'all', label: 'Semua' },
+          { key: 'passed', label: `Lulus (${passedSessions})` },
+          { key: 'failed', label: `Belum lulus (${totalSessions - passedSessions})` },
+        ]}
+        value={activeFilter}
+        onChange={setActiveFilter}
+      />
 
       {loading ? (
-        <div className="h-64 animate-pulse bg-sky-100" />
+        <Skeleton className="h-64" />
       ) : filteredResults.length === 0 ? (
         <EmptyState
           title={activeFilter === 'all' ? 'Belum ada riwayat' : 'Tidak ada ujian di sini'}
@@ -191,38 +165,34 @@ export default function StudentHistoryPage() {
           actionHref="/student/tests"
         />
       ) : (
-        <ul className="rounded-2xl border border-line bg-white">
-          {filteredResults.map((item) => {
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          {filteredResults.map((item, i) => {
             const passed = item.is_passed || item.score >= 70;
             const number = item.marlint_test_number || 1;
             return (
               <li
                 key={item.id}
-                className="grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line p-5 last:border-b-0 md:grid-cols-[5rem_1fr_auto]"
+                className="settle-in grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line p-5 last:border-b-0 sm:grid-cols-[7.5rem_4.5rem_1fr] sm:p-4 lg:grid-cols-[7.5rem_4.5rem_1fr_auto]"
+                style={{ '--delay': `${Math.min(i, 8) * 50}ms` } as React.CSSProperties}
               >
-                <div>
-                  <p className="font-data text-3xl font-bold leading-none">{item.score}</p>
-                  <p className={`mt-1.5 text-sm font-semibold leading-tight ${passed ? 'text-pass' : 'text-warn'}`}>
-                    {passed ? 'Lulus' : 'Belum lulus'}
-                  </p>
-                </div>
+                <DepartmentArt number={number} className="hidden aspect-[4/3] rounded-2xl sm:block" sizes="120px" />
+                <p className="font-data wide text-[2.75rem] leading-none text-hull">{item.score}</p>
                 <div className="min-w-0">
-                  <h2 className="flex items-center gap-2.5 font-semibold">
-                    <NumberBadge number={number} className="h-5 w-auto" />
-                    <span className="min-w-0">
-                      Test {number}, {getPackage(number).title.toLowerCase()}
+                  <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold leading-snug tracking-[-0.018em]">
+                    {getPackage(number).title}
+                    <span className={`tag tracking-normal ${passed ? 'bg-pass-wash text-pass' : 'bg-warn-wash text-warn'}`}>
+                      {passed ? 'Lulus' : 'Belum lulus'}
                     </span>
                   </h2>
                   <p className="mt-1 text-sm text-ink-2">
-                    {formatDateIndo(item.created_at)}, level {item.level || 'A2'}
+                    Test {number}, {formatDateIndo(item.created_at)}, level {item.level || 'A2'}
                   </p>
-                  <p className="text-sm text-ink-2">
-                    Benar {item.correct_answers} dari {item.total_questions} soal, waktu{' '}
-                    {formatDuration(item.time_spent_seconds || 0)}
+                  <p className="text-sm text-ink-3">
+                    Benar {item.correct_answers} dari {item.total_questions}, waktu {formatDuration(item.time_spent_seconds || 0)}
                   </p>
                 </div>
-                <div className="col-span-2 flex flex-wrap items-center gap-x-6 gap-y-2 md:col-span-1 md:justify-end">
-                  <Link href={`/student/test/review/${item.attempt_id}`} className="link py-2 text-sm">
+                <div className="col-span-2 flex flex-wrap items-center gap-2 sm:col-span-3 lg:col-span-1 lg:pr-2">
+                  <Link href={`/student/test/review/${item.attempt_id}`} className="btn btn-sm btn-ghost">
                     Pembahasan
                   </Link>
                   <Link href={`/student/test/result/${item.attempt_id}`} className="btn btn-sm btn-hull">

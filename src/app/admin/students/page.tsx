@@ -1,42 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Users,
-  Plus,
-  Search,
-  Sparkles,
-  KeyRound,
-  FileCheck2,
-  X,
-  Award,
-  Clock,
-  Unlock,
-  Lock,
-  RotateCcw,
-  CheckCircle2,
-  Calendar,
-  Mail,
-  Phone,
-  Briefcase,
-  Globe,
-  Shield,
-  Layers,
-  ArrowRight,
-  Filter,
-  Edit2,
-  Trash2,
-  Save,
-  Check,
-  CheckCheck,
-  AlertTriangle,
-  ExternalLink,
-  BookOpen,
-  TrendingUp,
-  BarChart3,
-  Flame,
-} from 'lucide-react';
+import { Plus, KeyRound, FileCheck2, X, Unlock, Lock, Edit2, Trash2, Save, Check, BookOpen, BarChart3 } from 'lucide-react';
 import Link from 'next/link';
+import { EmptyState, PageHeader } from '@/components/student';
+import Skeleton from '@/components/ui/Skeleton';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
 import { supabase } from '@/lib/supabase/client';
 import { UserProfile, UserRole, StudentResult } from '@/lib/supabase/types';
 import { getLevelBadge, formatDateIndo, formatDuration } from '@/lib/utils';
@@ -807,252 +777,125 @@ export default function AdminStudentsPage() {
   });
 
   return (
-    <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
-        <div className="space-y-2">
-
-          <h1 className="wide text-page-title font-bold">
-            Siswa dan nilai
-          </h1>
-
-          <p className="text-base text-ink-2 font-medium max-w-2xl leading-relaxed">
-            Total <strong className="text-hull font-bold">{filteredStudents.length}</strong> siswa terdaftar. Kelola akses ujian Marlins (Test 1–10), pantau rekapitulasi nilai ujian, edit biodata, atau hapus akun siswa.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-white bg-signal transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4 text-blue-200" />
-          <span>Tambah Siswa Baru</span>
-        </button>
-      </div>
-
-      {/* Search and Category Filters */}
-      <div className="space-y-3">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Cari nama siswa, email, departemen, atau kebangsaan..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 rounded-sm bg-white border border-line text-xs sm:text-sm text-hull placeholder-slate-400 focus:outline-none focus:border-signal focus:ring-2 focus:ring-sky-100 transition-all font-medium"
-          />
-        </div>
-
-        {/* Clean Modern Filter Pills (No ugly scrollbar) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
-          <button
-            type="button"
-            onClick={() => setDeptFilter('all')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              deptFilter === 'all'
-                ? 'bg-signal text-white'
-                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
-            }`}
-          >
-            Semua Siswa ({students.length})
+    <div className="min-w-0 space-y-6">
+      <PageHeader
+        title="Siswa dan nilai"
+        description={`${filteredStudents.length} siswa. Buka paket, lihat nilai, atau ubah data mereka.`}
+        actions={
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="btn">
+            <Plus className="h-[18px] w-[18px]" />
+            Tambah siswa
           </button>
-          <button
-            type="button"
-            onClick={() => setDeptFilter('fb')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              deptFilter === 'fb'
-                ? 'bg-signal text-white'
-                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
-            }`}
-          >
-            F&B Service & Bar
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeptFilter('housekeeping')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              deptFilter === 'housekeeping'
-                ? 'bg-signal text-white'
-                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
-            }`}
-          >
-            Housekeeping & Laundry
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeptFilter('culinary')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              deptFilter === 'culinary'
-                ? 'bg-signal text-white'
-                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
-            }`}
-          >
-            Culinary & Galley
-          </button>
-          <button
-            type="button"
-            onClick={() => setDeptFilter('frontoffice')}
-            className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
-              deptFilter === 'frontoffice'
-                ? 'bg-signal text-white'
-                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
-            }`}
-          >
-            Front Office & Guest Service
-          </button>
-        </div>
+        }
+      />
+
+      <div className="flex flex-col gap-3">
+        <FilterPills
+          label="Saring departemen"
+          items={[
+            { key: 'all', label: `Semua (${students.length})` },
+            { key: 'fb', label: 'Restoran & bar' },
+            { key: 'housekeeping', label: 'Housekeeping' },
+            { key: 'culinary', label: 'Galley' },
+            { key: 'frontoffice', label: 'Front office' },
+          ]}
+          value={deptFilter}
+          onChange={setDeptFilter}
+        />
+        <SearchField
+          id="cari-siswa"
+          label="Cari siswa"
+          placeholder="Cari nama, email, atau posisi"
+          value={search}
+          onChange={setSearch}
+          className="sm:w-96"
+        />
       </div>
 
       {/* Student List */}
       {loading ? (
-        <div className="bg-white p-12 text-center rounded-sm border border-line space-y-2.5">
-          <div className="w-10 h-10 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto animate-pulse border border-sky-200">
-            <Users className="w-5 h-5" />
-          </div>
-          <p className="font-bold text-slate-800 text-xs">Memuat direktori siswa...</p>
-        </div>
+        <Skeleton className="h-96" label="Memuat siswa" />
       ) : filteredStudents.length === 0 ? (
-        <div className="bg-white p-12 text-center rounded-sm border border-line space-y-3">
-          <div className="w-12 h-12 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto border border-sky-200">
-            <Users className="w-6 h-6" />
-          </div>
-          <p className="font-bold text-hull text-sm">Tidak ada siswa ditemukan</p>
-          <p className="text-xs text-slate-500">Coba ubah kata kunci pencarian atau filter departemen.</p>
-        </div>
+        <EmptyState title="Tidak ada siswa yang cocok" description="Ubah departemen atau kata pencarian Anda." />
       ) : (
-        <div className="space-y-3.5">
-          {filteredStudents.map((st) => {
-            const initial = (st.full_name || 'S').charAt(0).toUpperCase();
-
-            return (
-              <div
-                key={st.id || st.email}
-                className="bg-white p-5 rounded-sm border border-line hover:border-signal/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 group"
-              >
-                {/* Student Info */}
-                <div className="flex items-start sm:items-center gap-4 min-w-0">
-                  {st.photo_url ? (
-                    <img
-                      src={st.photo_url}
-                      alt={st.full_name}
-                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
-                    />
-                  ) : (
-                    <div className="w-12 h-12 rounded-sm bg-hull text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
-                      {initial}
-                    </div>
-                  )}
-
-                  <div className="space-y-1 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-heading font-semibold text-hull text-sm sm:text-base group-hover:text-signal transition-colors truncate">
-                        {st.full_name}
-                      </h3>
-                      <span className="px-2.5 py-0.5 rounded-sm bg-sky-100 text-signal font-semibold text-2xs border border-sky-200">
-                        Siswa LTE Cruise
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap font-medium">
-                      <span>{st.email || '-'}</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="font-bold text-slate-700">{st.job_title || 'F&B Service / Waiter'}</span>
-                      {st.phone_number && (
-                        <>
-                          <span className="text-slate-300">•</span>
-                          <span>{st.phone_number}</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Badges & Actions */}
-                <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 pt-3 lg:pt-0 border-t lg:border-0 border-slate-100">
-                  {/* Badges */}
-                  <div className="flex items-center gap-1.5">
-                    <span className="px-3 py-1 rounded-sm bg-sky-100 text-signal font-semibold text-2xs border border-sky-200">
-                      Level {st.level_code || 'A1'}
-                    </span>
-                    <span className="px-3 py-1 rounded-sm bg-warn-wash text-warn font-semibold text-2xs border border-warn/30 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-warn" />
-                      <span>{st.total_points || 0} XP</span>
-                    </span>
-                  </div>
-
-                  {/* Buttons */}
-                  <div className="flex items-center gap-1.5">
-                    {/* Riwayat Nilai Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenStudentDetail(st, 'scores')}
-                      className="px-3.5 py-2 rounded-sm bg-sky-100 hover:bg-sky-100 border border-sky-200 text-signal font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <BarChart3 className="w-3.5 h-3.5 text-signal" />
-                      <span>Riwayat Nilai</span>
-                    </button>
-
-                    {/* Kelola Akses Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenStudentDetail(st, 'access')}
-                      className="px-4 py-2 rounded-sm bg-signal text-white font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]"
-                    >
-                      <KeyRound className="w-3.5 h-3.5 text-blue-200" />
-                      <span>Kelola Akses (1–10)</span>
-                    </button>
-
-                    {/* Edit Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleOpenEditModal(st)}
-                      title="Edit Biodata Siswa"
-                      className="p-2 rounded-sm bg-slate-100 hover:bg-sky-100 hover:text-signal text-slate-700 transition-colors cursor-pointer"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-
-                    {/* Delete Button */}
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteStudent(st)}
-                      title="Hapus Siswa"
-                      className="p-2 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail transition-colors cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          {filteredStudents.map((st, i) => (
+            <li
+              key={st.id || st.email}
+              className="settle-in grid grid-cols-[3.25rem_1fr] items-center gap-x-4 gap-y-4 border-b border-line p-4 last:border-b-0 sm:px-6 xl:grid-cols-[3.25rem_1fr_6rem_auto]"
+              style={{ '--delay': `${Math.min(i, 8) * 40}ms` } as React.CSSProperties}
+            >
+              {st.photo_url ? (
+                <img src={st.photo_url} alt="" className="h-[3.25rem] w-[3.25rem] rounded-full object-cover" />
+              ) : (
+                <span aria-hidden="true" className="grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full bg-hull text-lg font-semibold text-white">
+                  {(st.full_name || 'S').charAt(0).toUpperCase()}
+                </span>
+              )}
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-semibold leading-snug tracking-[-0.018em] text-hull">{st.full_name}</h3>
+                <p className="truncate text-[0.95rem] text-ink-2">
+                  {[st.job_title, st.email, st.phone_number].filter(Boolean).join(', ')}
+                </p>
               </div>
-            );
-          })}
-        </div>
+              <p className="hidden xl:block">
+                <span className="wide block text-xl leading-none text-hull">{st.level_code || 'A1'}</span>
+                <span className="font-data mt-1 block text-sm text-ink-3">{st.total_points || 0} poin</span>
+              </p>
+              <div className="col-span-2 flex flex-wrap items-center gap-2 xl:col-span-1">
+                <button type="button" onClick={() => handleOpenStudentDetail(st, 'access')} className="btn btn-sm btn-hull">
+                  Buka paket
+                </button>
+                <button type="button" onClick={() => handleOpenStudentDetail(st, 'scores')} className="btn btn-sm btn-ghost">
+                  Nilai
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenEditModal(st)}
+                  className="icon-btn"
+                  aria-label={`Ubah data ${st.full_name}`}
+                  title="Ubah data"
+                >
+                  <Edit2 className="h-[18px] w-[18px]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteStudent(st)}
+                  className="icon-btn icon-btn-danger"
+                  aria-label={`Keluarkan ${st.full_name}`}
+                  title="Hapus siswa"
+                >
+                  <Trash2 className="h-[18px] w-[18px]" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* Student Detail Modal: Access & Score Management */}
       {selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-2xl w-full p-5 sm:p-7 rounded-lg border border-line space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-2xl w-full p-5 sm:p-7 rounded-window modal-panel border border-line space-y-5 max-h-[92vh] overflow-y-auto">
             {/* Modal Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div className="flex items-center gap-3.5 min-w-0">
                 {selectedStudent.photo_url ? (
                   <img
                     src={selectedStudent.photo_url}
                     alt={selectedStudent.full_name}
-                    className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+                    className="w-12 h-12 rounded-xl object-cover border border-line shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-sm bg-hull text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
+                  <div className="w-12 h-12 rounded-xl bg-hull text-white flex items-center justify-center font-semibold text-base shrink-0">
                     {(selectedStudent.full_name || 'S').charAt(0)}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="font-heading font-semibold text-base sm:text-lg text-hull truncate">
+                  <h3 className="font-semibold text-base sm:text-lg text-hull truncate">
                     {selectedStudent.full_name}
                   </h3>
-                  <p className="text-xs text-slate-500 font-medium truncate">
+                  <p className="text-sm text-ink-2 font-medium truncate">
                     {selectedStudent.email} • {selectedStudent.job_title}
                   </p>
                 </div>
@@ -1064,7 +907,7 @@ export default function AdminStudentsPage() {
                   onClick={() => {
                     handleOpenEditModal(selectedStudent);
                   }}
-                  className="px-3.5 py-1.5 rounded-sm border border-sky-200 bg-sky-100 hover:bg-sky-100 text-xs font-bold text-signal transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="btn btn-sm btn-ghost"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                   <span>Edit Biodata</span>
@@ -1073,7 +916,8 @@ export default function AdminStudentsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedStudent(null)}
-                  className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                  className="icon-btn"
+                aria-label="Tutup"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1081,13 +925,13 @@ export default function AdminStudentsPage() {
             </div>
 
             {/* Modal Tab Switcher */}
-            <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-sm text-xs font-bold text-slate-600">
+            <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-xl text-sm font-semibold text-ink-2">
               <button
                 type="button"
                 onClick={() => setModalTab('access')}
                 className={`flex-1 py-2 rounded-full transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                   modalTab === 'access'
-                    ? 'bg-signal text-white'
+                    ? 'bg-hull text-white'
                     : 'hover:text-signal'
                 }`}
               >
@@ -1099,7 +943,7 @@ export default function AdminStudentsPage() {
                 onClick={() => setModalTab('scores')}
                 className={`flex-1 py-2 rounded-full transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                   modalTab === 'scores'
-                    ? 'bg-signal text-white'
+                    ? 'bg-hull text-white'
                     : 'hover:text-signal'
                 }`}
               >
@@ -1114,10 +958,10 @@ export default function AdminStudentsPage() {
                 {/* Action Bar */}
                 <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
                   <div>
-                    <h4 className="font-heading font-semibold text-hull text-sm">
+                    <h4 className="font-semibold text-hull text-sm">
                       Hak Akses Paket Ujian Marlins (1–10)
                     </h4>
-                    <p className="text-xs text-slate-500 font-medium">
+                    <p className="text-sm text-ink-2 font-medium">
                       Buka atau kunci hak akses simulasi ujian perhotelan kapal pesiar untuk siswa ini.
                     </p>
                   </div>
@@ -1127,7 +971,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={handleGrantAllAccess}
                       disabled={updatingAccess}
-                      className="px-3.5 py-1.5 rounded-sm bg-pass-wash hover:bg-pass-wash text-pass text-xs font-bold border border-pass/30 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-1.5 rounded-full bg-pass-wash hover:bg-pass-wash text-pass text-sm font-semibold border border-transparent transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Buka Semua (1–10)</span>
@@ -1136,7 +980,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={handleRevokeAllAccess}
                       disabled={updatingAccess}
-                      className="px-3.5 py-1.5 rounded-sm bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="btn btn-sm btn-ghost"
                     >
                       <Lock className="w-3.5 h-3.5" />
                       <span>Kunci Berbayar</span>
@@ -1154,26 +998,26 @@ export default function AdminStudentsPage() {
                         key={t.number}
                         className={`p-3.5 rounded-[22px] border transition-all flex items-center justify-between gap-3 ${
                           isUnlocked
-                            ? 'bg-pass-wash border-pass/30'
-                            : 'bg-slate-50/70 border-slate-200'
+                            ? 'bg-pass-wash border-transparent'
+                            : 'bg-slate-50/70 border-line'
                         }`}
                       >
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-heading font-semibold text-xs text-hull">
+                            <span className="font-semibold text-sm text-hull">
                               {t.name}
                             </span>
                             {t.isFree ? (
-                              <span className="px-1.5 py-0.5 rounded-md bg-pass-wash text-pass text-2xs font-bold">
+                              <span className="px-1.5 py-0.5 rounded-full bg-pass-wash text-pass text-xs font-semibold">
                                 Gratis
                               </span>
                             ) : null}
                           </div>
-                          <p className="text-2xs text-slate-500 font-medium truncate">{t.subtitle}</p>
+                          <p className="text-xs text-ink-2 font-medium truncate">{t.subtitle}</p>
                         </div>
 
                         {t.isFree ? (
-                          <span className="px-3 py-1 rounded-sm bg-pass-wash text-pass font-semibold text-2xs shrink-0">
+                          <span className="px-3 py-1 rounded-full bg-pass-wash text-pass font-semibold text-xs shrink-0">
                             Terbuka
                           </span>
                         ) : (
@@ -1181,10 +1025,10 @@ export default function AdminStudentsPage() {
                             type="button"
                             onClick={() => handleToggleTestAccess(t.number)}
                             disabled={updatingAccess}
-                            className={`px-3 py-1.5 rounded-full text-2xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
                               isUnlocked
                                 ? 'bg-pass text-white hover:bg-pass'
-                                : 'bg-signal text-white hover:bg-signal-dark'
+                                : 'bg-hull text-white hover:bg-signal-dark'
                             }`}
                           >
                             {isUnlocked ? (
@@ -1211,23 +1055,23 @@ export default function AdminStudentsPage() {
             {modalTab === 'scores' && (
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-heading font-semibold text-hull text-sm">
+                  <h4 className="font-semibold text-hull text-sm">
                     Rekapitulasi Nilai & Sesi Ujian Siswa
                   </h4>
-                  <p className="text-xs text-slate-500 font-medium">
+                  <p className="text-sm text-ink-2 font-medium">
                     Daftar seluruh simulasi ujian yang telah diselesaikan oleh {selectedStudent.full_name}.
                   </p>
                 </div>
 
                 {loadingDetails ? (
-                  <div className="p-8 text-center bg-slate-50 rounded-lg text-slate-400 text-xs">
+                  <div className="p-8 text-center bg-fog rounded-xl text-ink-2 text-sm">
                     Memuat riwayat nilai...
                   </div>
                 ) : studentResults.length === 0 ? (
-                  <div className="p-8 text-center bg-slate-50 rounded-lg border border-line space-y-2">
+                  <div className="p-8 text-center bg-fog rounded-xl border border-line space-y-2">
                     <FileCheck2 className="w-8 h-8 text-slate-300 mx-auto" />
-                    <p className="font-bold text-slate-800 text-xs">Belum ada riwayat ujian tercatat.</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="font-semibold text-hull text-sm">Belum ada riwayat ujian tercatat.</p>
+                    <p className="text-sm text-ink-2">
                       Siswa ini belum menyelesaikan simulasi ujian Marlins.
                     </p>
                   </div>
@@ -1236,40 +1080,27 @@ export default function AdminStudentsPage() {
                     {studentResults.map((res) => (
                       <div
                         key={res.id || res.attempt_id}
-                        className="p-3.5 sm:p-4 rounded-sm border border-line bg-white hover:border-signal/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="p-3.5 sm:p-4 rounded-xl border border-line bg-white hover:border-signal/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-3.5 min-w-0">
-                          <div
-                            className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center font-bold text-xs shrink-0 border ${
-                              res.is_passed ? 'bg-pass-wash border-pass/30 text-pass' : 'bg-fail-wash border-fail/30 text-fail'
-                            }`}
-                          >
-                            <span className="font-heading text-sm font-bold leading-none">
-                              {res.score}%
-                            </span>
-                            <span className={`text-2xs font-semibold mt-1 px-1.5 py-0.5 rounded-full text-white ${
-                              res.is_passed ? 'bg-pass' : 'bg-fail'
-                            }`}>
-                              {res.is_passed ? 'LULUS' : 'REMED'}
-                            </span>
-                          </div>
+                          <p className="font-data wide w-12 shrink-0 text-[1.9rem] leading-none text-hull">{res.score}</p>
 
                           <div className="space-y-0.5 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-heading font-semibold text-xs sm:text-sm text-hull truncate">
+                              <span className="font-semibold text-sm text-hull truncate">
                                 {res.test_name || `Marlins Test #${res.marlint_test_number || 1}`}
                               </span>
-                              <span className={`px-2 py-0.5 rounded-full text-2xs font-semibold ${
+                              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
                                 res.is_passed ? 'bg-pass-wash text-pass' : 'bg-fail-wash text-fail'
                               }`}>
-                                {res.is_passed ? 'Lulus' : 'Remedial'}
+                                {res.is_passed ? 'Lulus' : 'Belum lulus'}
                               </span>
-                              <span className="px-2 py-0.5 rounded-sm bg-sky-100 text-signal text-2xs font-semibold border border-sky-200">
+                              <span className="px-2 py-0.5 rounded-full bg-sky-100 text-signal text-xs font-semibold border border-transparent">
                                 Level {res.level || 'A1'}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                            <div className="flex items-center gap-2 text-sm text-ink-2 font-medium">
                               <span>{formatDateIndo(res.created_at)}</span>
                               <span>•</span>
                               <span>Benar: <strong className="text-hull">{res.correct_answers}/{res.total_questions}</strong></span>
@@ -1283,7 +1114,7 @@ export default function AdminStudentsPage() {
                           <Link
                             href={`/student/test/review/${res.attempt_id || res.id}`}
                             target="_blank"
-                            className="px-3.5 py-1.5 rounded-sm border border-sky-200 bg-sky-100 hover:bg-sky-100 text-signal text-xs font-bold transition-all flex items-center gap-1.5"
+                            className="btn btn-sm btn-ghost"
                           >
                             <BookOpen className="w-3.5 h-3.5 text-signal" />
                             <span>Review</span>
@@ -1292,7 +1123,7 @@ export default function AdminStudentsPage() {
                           <button
                             type="button"
                             onClick={() => handleDeleteStudentResult(res.id)}
-                            className="p-2 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail transition-colors cursor-pointer"
+                            className="icon-btn icon-btn-danger"
                             title="Reset / Hapus Sesi Ujian"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1310,14 +1141,14 @@ export default function AdminStudentsPage() {
 
       {/* Edit Student Modal */}
       {isEditModalOpen && editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-line space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <span className="text-2xs font-semibold text-signal block">
+                <span className="text-xs font-semibold text-signal block">
                   Perbarui Informasi Siswa
                 </span>
-                <h3 className="font-heading text-lg font-bold text-hull">Edit Biodata Siswa</h3>
+                <h3 className="wide text-2xl text-hull">Edit Biodata Siswa</h3>
               </div>
               <button
                 type="button"
@@ -1325,63 +1156,64 @@ export default function AdminStudentsPage() {
                   setIsEditModalOpen(false);
                   setEditingStudent(null);
                 }}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveEdit} className="space-y-4 text-sm">
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Nama Lengkap</label>
+                <label className="font-semibold text-hull">Nama Lengkap</label>
                 <input
                   type="text"
                   required
                   value={editForm.full_name}
                   onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                  className="field field-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Email Akun</label>
+                  <label className="font-semibold text-hull">Email Akun</label>
                   <input
                     type="email"
                     disabled
                     value={editForm.email}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-100 border border-slate-200 text-slate-500 text-xs cursor-not-allowed font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-full bg-sky-100 border border-line text-ink-2 text-sm cursor-not-allowed font-medium"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Nomor Telepon / WhatsApp</label>
+                  <label className="font-semibold text-hull">Nomor Telepon / WhatsApp</label>
                   <input
                     type="tel"
                     value={editForm.phone_number}
                     onChange={(e) => setEditForm({ ...editForm, phone_number: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Departemen & Posisi di Kapal</label>
+                  <label className="font-semibold text-hull">Departemen & Posisi di Kapal</label>
                   <input
                     type="text"
                     value={editForm.job_title}
                     onChange={(e) => setEditForm({ ...editForm, job_title: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Level CEFR</label>
+                  <label className="font-semibold text-hull">Level CEFR</label>
                   <select
                     value={editForm.level_code}
                     onChange={(e) => setEditForm({ ...editForm, level_code: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs font-bold focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none cursor-pointer"
+                    className="field field-sm"
                   >
                     <option value="A1">Level A1 (Beginner)</option>
                     <option value="A2">Level A2 (Elementary)</option>
@@ -1395,52 +1227,52 @@ export default function AdminStudentsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Akumulasi XP</label>
+                  <label className="font-semibold text-hull">Akumulasi XP</label>
                   <input
                     type="number"
                     value={editForm.total_points}
                     onChange={(e) => setEditForm({ ...editForm, total_points: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Kewarganegaraan</label>
+                  <label className="font-semibold text-hull">Kewarganegaraan</label>
                   <input
                     type="text"
                     value={editForm.nationality}
                     onChange={(e) => setEditForm({ ...editForm, nationality: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Catatan / Minat Bidang Kerja Siswa</label>
+                <label className="font-semibold text-hull">Catatan / Minat Bidang Kerja Siswa</label>
                 <textarea
                   rows={3}
                   placeholder="Catatan keahlian, minat departemen perhotelan kapal pesiar..."
                   value={editForm.about}
                   onChange={(e) => setEditForm({ ...editForm, about: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none resize-none font-medium"
+                  className="field field-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => {
                     setIsEditModalOpen(false);
                     setEditingStudent(null);
                   }}
-                  className="px-4 py-2.5 rounded-sm text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="px-5 py-2.5 rounded-sm font-bold text-xs text-white bg-signal hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="btn btn-sm btn-hull"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
@@ -1453,80 +1285,81 @@ export default function AdminStudentsPage() {
 
       {/* Add New Student Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-line space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <span className="text-2xs font-semibold text-signal block">
+                <span className="text-xs font-semibold text-signal block">
                   Registrasi Siswa Baru LTE Cruise
                 </span>
-                <h3 className="font-heading text-lg font-bold text-hull">Tambah Data Siswa</h3>
+                <h3 className="wide text-2xl text-hull">Tambah Data Siswa</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateStudent} className="space-y-4 text-xs">
+            <form onSubmit={handleCreateStudent} className="space-y-4 text-sm">
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Nama Lengkap *</label>
+                <label className="font-semibold text-hull">Nama Lengkap *</label>
                 <input
                   type="text"
                   required
                   placeholder="Contoh: Ahmad Syahputra"
                   value={newStudentForm.full_name}
                   onChange={(e) => setNewStudentForm({ ...newStudentForm, full_name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                  className="field field-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Email Akun *</label>
+                  <label className="font-semibold text-hull">Email Akun *</label>
                   <input
                     type="email"
                     required
                     placeholder="nama@student.lte.id"
                     value={newStudentForm.email}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Nomor Telepon / WA</label>
+                  <label className="font-semibold text-hull">Nomor Telepon / WA</label>
                   <input
                     type="tel"
                     placeholder="08123456789"
                     value={newStudentForm.phone_number}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, phone_number: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Departemen & Posisi Kerja</label>
+                  <label className="font-semibold text-hull">Departemen & Posisi Kerja</label>
                   <input
                     type="text"
                     placeholder="Contoh: F&B Service / Waiter"
                     value={newStudentForm.job_title}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, job_title: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Level CEFR Awal</label>
+                  <label className="font-semibold text-hull">Level CEFR Awal</label>
                   <select
                     value={newStudentForm.level_code}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, level_code: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs font-bold focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none cursor-pointer"
+                    className="field field-sm"
                   >
                     <option value="A1">Level A1 (Beginner)</option>
                     <option value="A2">Level A2 (Elementary)</option>
@@ -1539,28 +1372,28 @@ export default function AdminStudentsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Catatan Minat / Pelatihan</label>
+                <label className="font-semibold text-hull">Catatan Minat / Pelatihan</label>
                 <textarea
                   rows={2}
                   placeholder="Informasi pelatihan di LTE Cruise atau minat kerja perhotelan kapal pesiar..."
                   value={newStudentForm.about}
                   onChange={(e) => setNewStudentForm({ ...newStudentForm, about: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none resize-none font-medium"
+                  className="field field-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-sm text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={addingStudent}
-                  className="px-5 py-2.5 rounded-sm font-bold text-xs text-white bg-signal hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="btn btn-sm btn-hull"
                 >
                   <Plus className="w-4 h-4 text-blue-200" />
                   <span>{addingStudent ? 'Menyimpan...' : 'Simpan Siswa'}</span>

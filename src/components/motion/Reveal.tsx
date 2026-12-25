@@ -1,0 +1,60 @@
+'use client';
+
+import React, { useEffect, useRef } from 'react';
+import { gsap, MOTION_OK } from './gsap';
+
+type RevealKind = 'rise' | 'window';
+
+interface RevealProps extends React.HTMLAttributes<HTMLElement> {
+  as?: 'div' | 'section' | 'ul' | 'ol' | 'dl' | 'li';
+  /** `rise`: naik pelan. `window`: membesar pelan, untuk foto. */
+  kind?: RevealKind;
+  /** Anak-anaknya masuk bergantian, bukan wadahnya sekaligus. */
+  group?: boolean;
+  delay?: number;
+  children: React.ReactNode;
+}
+
+/**
+ * Masuk saat pertama terlihat. Tanpa JavaScript atau dengan gerak dikurangi,
+ * isinya tampil biasa karena keadaan awal hanya dipasang oleh GSAP.
+ */
+export default function Reveal({ as: Tag = 'div', kind = 'rise', group, delay = 0, children, ...rest }: RevealProps) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    // Yang sudah tampak di layar pertama jangan disembunyikan lagi.
+    const targets = group ? Array.from(el.children) : [el];
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      const scrollTrigger = { trigger: el, start: 'top 90%', once: true };
+      if (kind === 'window') {
+        gsap.from(targets, {
+          autoAlpha: 0,
+          scale: 0.95,
+          duration: 0.9,
+          ease: 'power3.out',
+          delay,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger,
+        });
+        return;
+      }
+      gsap.from(targets, {
+        autoAlpha: 0,
+        y: 26,
+        duration: 0.85,
+        ease: 'power3.out',
+        delay,
+        stagger: Math.min(0.09, 0.6 / targets.length),
+        clearProps: 'transform,opacity,visibility',
+        scrollTrigger,
+      });
+    });
+    return () => mm.revert();
+  }, [kind, group, delay]);
+
+  return React.createElement(Tag, { ref, ...rest }, children);
+}

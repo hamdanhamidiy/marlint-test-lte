@@ -33,42 +33,21 @@ export default function MultipleChoiceQuestion({
             type="button"
             aria-pressed={isSelected}
             onClick={() => onAnswer(option)}
-            className={`group relative w-full flex items-center justify-between min-h-[56px] p-3 sm:p-3.5 border text-left transition-all duration-150 cursor-pointer ${
-              isSelected
-                ? 'bg-sky-100 border-signal text-hull ring-1 ring-signal/30'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-sky-300 hover:bg-fog'
+            className={`group flex min-h-[4rem] w-full items-center gap-4 rounded-2xl border-[1.5px] px-4 py-3 text-left transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.99] ${
+              isSelected ? 'border-hull bg-hull text-white' : 'border-line bg-white text-hull hover:border-hull'
             }`}
           >
-            <div className="flex items-center gap-3.5 min-w-0 flex-1 pr-2">
-              <span
-                className={`w-9 h-9 text-sm font-bold flex items-center justify-center transition-colors shrink-0 ${
-                  isSelected
-                    ? 'bg-signal text-white'
-                    : 'bg-slate-100 text-slate-700 group-hover:bg-sky-200 group-hover:text-signal'
-                }`}
-              >
-                {optionLabel}
-              </span>
-              <span
-                className={`text-base leading-snug transition-colors break-words ${
-                  isSelected
-                    ? 'font-semibold text-hull'
-                    : 'font-medium text-slate-800 group-hover:text-hull'
-                }`}
-              >
-                {option}
-              </span>
-            </div>
-
-            <div
-              className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
-                isSelected
-                  ? 'bg-signal border-signal text-white'
-                  : 'border-slate-300 bg-white group-hover:border-signal'
+            <span
+              aria-hidden="true"
+              className={`font-data grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold transition-colors duration-200 ${
+                isSelected ? 'bg-buoy text-hull' : 'bg-sky-100 text-hull'
               }`}
             >
-              {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-            </div>
+              {isSelected ? <Check className="h-[18px] w-[18px]" strokeWidth={2.6} /> : optionLabel}
+            </span>
+            <span lang="en" className="min-w-0 flex-1 break-words text-[1.0625rem] font-medium leading-snug">
+              {option}
+            </span>
           </button>
         );
       })}

@@ -2,32 +2,14 @@
 
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
-import {
-  FileCheck2,
-  Clock,
-  Award,
-  CheckCircle2,
-  Edit2,
-  Plus,
-  Trash2,
-  Copy,
-  X,
-  Sparkles,
-  DollarSign,
-  Layers,
-  ArrowRight,
-  Shield,
-  HelpCircle,
-  BookOpen,
-  Search,
-  Filter,
-  ExternalLink,
-  Check,
-  AlertTriangle,
-  ToggleLeft,
-  ToggleRight,
-  TrendingUp,
-} from 'lucide-react';
+import { CheckCircle2, Plus, Trash2, Copy, X, Search, Filter, AlertTriangle } from 'lucide-react';
+import { EmptyState, PageHeader } from '@/components/student';
+import Skeleton from '@/components/ui/Skeleton';
+import StatRow from '@/components/admin/StatRow';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
+import Toggle from '@/components/admin/Toggle';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 import { supabase } from '@/lib/supabase/client';
 import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
@@ -49,7 +31,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = PACKAGES.map((item) => ({
   currency: 'IDR',
   question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
   icon_url: null,
-  color: '#3B3B98',
+  color: '#0B5EA8',
   is_active: true,
   display_order: item.number,
   created_at: new Date().toISOString(),
@@ -185,7 +167,7 @@ export default function AdminTestsPage() {
     setFormData({
       test_number: nextNum,
       test_name: `Marlins Test ${nextNum} - Hotel Department Package`,
-      description: 'Simulasi bahasa Inggris maritim LTE Cruise.',
+      description: 'Simulasi Marlins Test LTE Cruise.',
       duration: 60,
       total_questions: 60,
       passing_grade: 70,
@@ -244,7 +226,7 @@ export default function AdminTestsPage() {
           price: formData.is_free ? 0 : Number(formData.price),
           currency: 'IDR',
           question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
-          color: '#3B3B98',
+          color: '#0B5EA8',
           is_active: formData.is_active,
           display_order: Number(formData.test_number),
           created_at: new Date().toISOString(),
@@ -396,309 +378,155 @@ export default function AdminTestsPage() {
   };
 
   return (
-    <div className="space-y-6 min-w-0 font-sans pb-16">
+    <div className="min-w-0 space-y-6">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-lg bg-hull text-white text-xs font-bold shadow-2xl animate-in fade-in slide-in-from-top-3 border border-slate-800">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-full bg-hull text-white text-sm font-semibold shadow-2xl slide-in-from-top-3 border border-slate-800">
           <CheckCircle2 className="w-4 h-4 text-pass shrink-0" />
           <span>{toastMsg}</span>
         </div>
       )}
 
-      {/* Top Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
-        <div className="space-y-1.5">
-
-          <h1 className="wide text-page-title font-bold">
-            Kelola ujian
-          </h1>
-
-          <p className="text-base text-ink-2 font-normal max-w-2xl leading-relaxed">
-            Atur parameter penilaian, passing grade, durasi pengerjaan, dan skema tarif untuk seluruh paket ujian.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-          <Link
-            href="/admin/questions"
-            className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-slate-700 bg-white hover:bg-slate-50 border border-line transition-all cursor-pointer"
-          >
-            <HelpCircle className="w-4 h-4 text-slate-500" />
-            <span>Kelola Bank Soal</span>
-          </Link>
-
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-white bg-hull hover:bg-neutral-800 transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Paket Ujian</span>
-          </button>
-        </div>
-      </div>
-
-      {/* KPI Overview Summary Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-slate-400 text-xs font-bold">Total Paket Ujian</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-hull font-data">{stats.total}</span>
-            <div className="w-9 h-9 rounded-lg bg-sky-100 text-signal flex items-center justify-center">
-              <Layers className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-pass text-xs font-bold">Paket Aktif</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-pass font-data">{stats.active}</span>
-            <div className="w-9 h-9 rounded-lg bg-pass-wash text-pass flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-signal-dark text-xs font-bold">Total Soal Terhubung</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-hull font-data">{stats.totalQuestions}</span>
-            <div className="w-9 h-9 rounded-lg bg-sky-100 text-signal flex items-center justify-center">
-              <BookOpen className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-warn text-xs font-bold">Paket Gratis (Free)</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-warn font-data">{stats.free}</span>
-            <div className="w-9 h-9 rounded-lg bg-warn-wash text-warn flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Search, Filter & Sort Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-sm border border-line flex flex-col md:flex-row items-center justify-between gap-3.5">
-        {/* Search Input */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            placeholder="Cari nama paket atau nomor..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-sm bg-fog border border-line text-xs sm:text-xs font-medium text-hull placeholder:text-slate-400 outline-none focus:bg-white focus:border-signal transition-all"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs"
-            >
-              <X className="w-3.5 h-3.5" />
+      <PageHeader
+        title="Kelola ujian"
+        description="Nama, harga, batas lulus, dan status tiap paket yang dilihat siswa."
+        actions={
+          <>
+            <Link href="/admin/questions" className="btn btn-ghost">
+              Bank soal
+            </Link>
+            <button type="button" onClick={handleOpenCreate} className="btn">
+              <Plus className="h-[18px] w-[18px]" />
+              Tambah paket
             </button>
-          )}
-        </div>
+          </>
+        }
+      />
 
-        {/* Filter Badges & Sort Selector */}
-        <div className="flex items-center gap-2.5 w-full md:w-auto overflow-x-auto pb-1 md:pb-0">
-          <div className="flex items-center gap-1 bg-fog p-1 rounded-sm border border-slate-200/70 shrink-0">
-            {(
-              [
-                { id: 'all', label: 'Semua' },
-                { id: 'active', label: 'Aktif' },
-                { id: 'inactive', label: 'Nonaktif' },
-                { id: 'free', label: 'Gratis' },
-                { id: 'paid', label: 'Berbayar' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setStatusFilter(tab.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                  statusFilter === tab.id
-                    ? 'bg-hull text-white'
-                    : 'text-slate-600 hover:text-black hover:bg-white/70'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+      <StatRow
+        items={[
+          { label: 'Paket ujian', value: stats.total },
+          { label: 'Aktif', value: stats.active },
+          { label: 'Soal terhubung', value: stats.totalQuestions },
+          { label: 'Paket gratis', value: stats.free },
+        ]}
+      />
 
+      <div className="flex flex-col gap-3">
+        <FilterPills
+          label="Saring paket"
+          items={[
+            { key: 'all', label: 'Semua' },
+            { key: 'active', label: 'Aktif' },
+            { key: 'inactive', label: 'Nonaktif' },
+            { key: 'free', label: 'Gratis' },
+            { key: 'paid', label: 'Berbayar' },
+          ]}
+          value={statusFilter}
+          onChange={setStatusFilter}
+        />
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <SearchField
+            id="cari-paket-admin"
+            label="Cari paket"
+            placeholder="Cari nama atau nomor paket"
+            value={searchTerm}
+            onChange={setSearchTerm}
+            className="sm:w-80"
+          />
           <select
+            aria-label="Urutkan paket"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="px-4 py-2.5 rounded-sm bg-fog border border-line text-xs sm:text-xs font-bold text-slate-800 outline-none focus:bg-white focus:border-signal shrink-0 cursor-pointer"
+            className="field field-sm sm:w-60"
           >
-            <option value="number-asc">Nomor Paket (1 - 10)</option>
-            <option value="number-desc">Nomor Paket (10 - 1)</option>
-            <option value="price-desc">Harga Tertinggi</option>
-            <option value="price-asc">Harga Termurah</option>
+            <option value="number-asc">Nomor paket, 1 ke 10</option>
+            <option value="number-desc">Nomor paket, 10 ke 1</option>
+            <option value="price-desc">Harga tertinggi</option>
+            <option value="price-asc">Harga terendah</option>
           </select>
         </div>
       </div>
 
       {/* Tests Listing Cards */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-400 text-xs space-y-2">
-          <div className="w-8 h-8 rounded-sm bg-sky-100 text-signal flex items-center justify-center mx-auto animate-pulse">
-            <FileCheck2 className="w-4 h-4" />
-          </div>
-          <p className="font-semibold text-slate-700">Memuat konfigurasi paket ujian dari database...</p>
-        </div>
+        <Skeleton className="h-96" label="Memuat paket" />
       ) : filteredTests.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-500 text-sm space-y-3">
-          <p className="font-semibold text-slate-700">Tidak ada paket ujian yang sesuai dengan filter.</p>
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-signal text-white text-xs font-bold cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Tambah Paket Sekarang</span>
-          </button>
-        </div>
+        <EmptyState title="Tidak ada paket yang cocok" description="Ubah saringan atau kata pencarian Anda." />
       ) : (
-        <div className="space-y-3.5">
-          {filteredTests.map((test) => {
-            return (
-              <div
-                key={test.id}
-                className="bg-white p-4.5 sm:p-5 rounded-sm border border-line flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:border-slate-300 transition-all"
-              >
-                {/* Left: Package Info & Metadata */}
-                <div className="space-y-2 flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3 py-0.5 rounded-sm bg-sky-100 text-signal-dark font-bold text-xs border border-sky-200">
-                      Paket #{test.test_number}
-                    </span>
-
-                    {test.is_free ? (
-                      <span className="px-2.5 py-0.5 rounded-sm bg-pass-wash text-pass text-2xs font-bold border border-pass/30">
-                        GRATIS
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-sm bg-warn-wash text-warn text-2xs font-bold border border-warn/30">
-                        {formatPriceIDR(test.price)}
-                      </span>
-                    )}
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleActive(test)}
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold transition-all cursor-pointer ${
-                        test.is_active
-                          ? 'bg-pass-wash text-pass border border-pass/30 hover:bg-pass-wash'
-                          : 'bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200'
-                      }`}
-                      title="Klik untuk mengubah status aktif"
-                    >
-                      <span className={`w-1.5 h-1.5 rounded-full ${test.is_active ? 'bg-pass' : 'bg-slate-400'}`} />
-                      <span>{test.is_active ? 'AKTIF' : 'NONAKTIF'}</span>
-                    </button>
-                  </div>
-
-                  {/* Title & Description */}
-                  <div>
-                    <h3 className="font-heading text-base sm:text-lg font-bold text-hull flex items-center gap-2">
-                      <span>{test.test_name.replace('Marlint', 'Marlins')}</span>
-                    </h3>
-                    <p className="text-xs text-slate-500 line-clamp-1 mt-0.5">
-                      {test.description || 'Simulasi bahasa Inggris maritim LTE Cruise.'}
-                    </p>
-                  </div>
-
-                  {/* Inline Stats Chips */}
-                  <div className="flex items-center gap-2 flex-wrap text-xs text-slate-600 font-medium pt-1">
-                    <span className="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-sm border border-slate-200/70">
-                      <Clock className="w-3.5 h-3.5 text-warn" />
-                      <span>Stopwatch Waktu</span>
-                    </span>
-
-                    <span className="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-sm border border-slate-200/70">
-                      <BookOpen className="w-3.5 h-3.5 text-signal" />
-                      <span>{test.total_questions >= 60 ? test.total_questions : 60} Soal</span>
-                    </span>
-
-                    <span className="inline-flex items-center gap-1 bg-slate-50 px-2.5 py-1 rounded-sm border border-slate-200/70">
-                      <Award className="w-3.5 h-3.5 text-pass" />
-                      <span>Passing {test.passing_grade}%</span>
-                    </span>
-                  </div>
-                </div>
-
-                {/* Right: Action Buttons */}
-                <div className="flex items-center gap-2 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 justify-end flex-wrap">
-                  {/* Bank Soal Quick Link */}
-                  <Link
-                    href={`/admin/questions`}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-sm text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition-all cursor-pointer"
-                    title="Kelola soal pada paket ini"
-                  >
-                    <BookOpen className="w-3.5 h-3.5 text-slate-500" />
-                    <span>Bank Soal</span>
-                  </Link>
-
-                  {/* Duplicate Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleDuplicateTest(test)}
-                    className="p-2 rounded-sm bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 transition-all cursor-pointer"
-                    title="Duplikat paket ujian"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
-
-                  {/* Edit Button */}
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEdit(test)}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm text-xs font-bold bg-signal hover:bg-signal-dark text-white transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                  >
-                    <Edit2 className="w-3.5 h-3.5" />
-                    <span>Edit Konfigurasi</span>
-                  </button>
-
-                  {/* Delete Button (Only for custom packages > 10 or test packages) */}
-                  <button
-                    type="button"
-                    onClick={() => setDeleteConfirmTest(test)}
-                    className="p-2 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail border border-fail/30 transition-all cursor-pointer"
-                    title="Hapus paket ujian"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          {filteredTests.map((test) => (
+            <li
+              key={test.id}
+              className="grid items-center gap-x-5 gap-y-4 border-b border-line p-4 last:border-b-0 sm:grid-cols-[7.5rem_1fr] xl:grid-cols-[7.5rem_1fr_auto]"
+            >
+              <DepartmentArt
+                number={test.test_number}
+                className={`hidden aspect-[4/3] rounded-2xl sm:block ${test.is_active ? '' : 'opacity-50 grayscale'}`}
+                sizes="120px"
+              />
+              <div className="min-w-0">
+                <p className="text-sm text-ink-3">
+                  Paket {test.test_number}, {test.total_questions >= 60 ? test.total_questions : 60} soal, lulus mulai {test.passing_grade}
+                </p>
+                <h3 className="mt-0.5 text-lg font-semibold leading-snug tracking-[-0.018em] text-hull">
+                  {test.test_name.replace('Marlint', 'Marlins')}
+                </h3>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className={`tag font-data ${test.is_free ? 'bg-pass-wash text-pass' : 'bg-sky-100 text-hull'}`}>
+                    {test.is_free ? 'Gratis' : formatPriceIDR(test.price)}
+                  </span>
+                  <Toggle on={test.is_active} onChange={() => handleToggleActive(test)} label={`Status paket ${test.test_number}`} />
                 </div>
               </div>
-            );
-          })}
-        </div>
+              <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-1 xl:pr-2">
+                <button type="button" onClick={() => handleOpenEdit(test)} className="btn btn-sm btn-hull">
+                  Atur paket
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDuplicateTest(test)}
+                  className="icon-btn"
+                  aria-label={`Duplikat paket ${test.test_number}`}
+                  title="Duplikat paket"
+                >
+                  <Copy className="h-[18px] w-[18px]" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmTest(test)}
+                  className="icon-btn icon-btn-danger"
+                  aria-label={`Hapus paket ${test.test_number}`}
+                  title="Hapus paket"
+                >
+                  <Trash2 className="h-[18px] w-[18px]" />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* CREATE & EDIT MODAL */}
       {modalMode && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-sm border border-line space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3.5 border-b border-line">
               <div className="space-y-0.5">
-                <h3 className="font-heading text-lg font-bold text-hull">
+                <h3 className="wide text-2xl text-hull">
                   {modalMode === 'create' ? 'Tambah Paket Ujian Baru' : `Konfigurasi Paket #${formData.test_number}`}
                 </h3>
-                <p className="text-xs text-slate-500 font-medium">
+                <p className="text-sm text-ink-2 font-medium">
                   {modalMode === 'create'
-                    ? 'Buat paket ujian baru standar maritim internasional IMO.'
+                    ? 'Buat paket ujian baru untuk siswa LTE Cruise.'
                     : 'Perbarui parameter soal, kelulusan, dan tarif paket.'}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalMode(null)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -707,7 +535,7 @@ export default function AdminTestsPage() {
             <form onSubmit={handleSaveTest} className="space-y-4">
               <div className="grid grid-cols-4 gap-3">
                 <div className="space-y-1 col-span-1">
-                  <label className="block text-xs font-bold text-slate-700">Nomor Paket:</label>
+                  <label className="block text-sm font-semibold text-hull">Nomor Paket:</label>
                   <input
                     type="number"
                     min={1}
@@ -715,37 +543,37 @@ export default function AdminTestsPage() {
                     required
                     value={formData.test_number}
                     onChange={(e) => setFormData({ ...formData, test_number: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm font-data"
                   />
                 </div>
 
                 <div className="space-y-1 col-span-3">
-                  <label className="block text-xs font-bold text-slate-700">Nama Paket Ujian:</label>
+                  <label className="block text-sm font-semibold text-hull">Nama Paket Ujian:</label>
                   <input
                     type="text"
                     required
-                    placeholder="Contoh: Marlins Test 11 - Port & Cargo"
+                    placeholder="Contoh: Marlins Test 11: Spa & Wellness"
                     value={formData.test_name}
                     onChange={(e) => setFormData({ ...formData, test_name: e.target.value })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold text-slate-700">Deskripsi Singkat:</label>
+                <label className="block text-sm font-semibold text-hull">Deskripsi Singkat:</label>
                 <textarea
                   rows={2}
                   placeholder="Ringkasan cakupan materi dan kompetensi yang diuji..."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-medium outline-none focus:bg-white focus:border-signal"
+                  className="field field-sm"
                 />
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Total Soal:</label>
+                  <label className="block text-sm font-semibold text-hull">Total Soal:</label>
                   <input
                     type="number"
                     min={10}
@@ -753,12 +581,12 @@ export default function AdminTestsPage() {
                     required
                     value={formData.total_questions}
                     onChange={(e) => setFormData({ ...formData, total_questions: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm font-data"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Passing Grade (%):</label>
+                  <label className="block text-sm font-semibold text-hull">Passing Grade (%):</label>
                   <input
                     type="number"
                     min={40}
@@ -766,16 +594,16 @@ export default function AdminTestsPage() {
                     required
                     value={formData.passing_grade}
                     onChange={(e) => setFormData({ ...formData, passing_grade: Number(e.target.value) })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm font-data"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Tingkat Kesulitan:</label>
+                  <label className="block text-sm font-semibold text-hull">Tingkat Kesulitan:</label>
                   <select
                     value={formData.difficulty_level}
                     onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   >
                     <option value="Foundation">Foundation</option>
                     <option value="Elementary">Elementary</option>
@@ -789,9 +617,9 @@ export default function AdminTestsPage() {
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Tipe Akses Paket:</label>
+                  <label className="block text-sm font-semibold text-hull">Tipe Akses Paket:</label>
                   <div className="flex items-center gap-4 pt-1.5">
-                    <label className="flex items-center gap-1.5 text-xs text-slate-800 font-bold cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-sm text-hull font-semibold cursor-pointer">
                       <input
                         type="radio"
                         name="is_free"
@@ -800,7 +628,7 @@ export default function AdminTestsPage() {
                       />
                       <span>Gratis</span>
                     </label>
-                    <label className="flex items-center gap-1.5 text-xs text-slate-800 font-bold cursor-pointer">
+                    <label className="flex items-center gap-1.5 text-sm text-hull font-semibold cursor-pointer">
                       <input
                         type="radio"
                         name="is_free"
@@ -812,39 +640,23 @@ export default function AdminTestsPage() {
                   </div>
                 </div>
 
-                {!formData.is_free ? (
+                {!formData.is_free && (
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">Tarif Harga (IDR):</label>
+                    <label className="block text-sm font-semibold text-hull">Tarif Harga (IDR):</label>
                     <input
                       type="number"
                       min={1000}
                       step={1000}
                       value={formData.price}
                       onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
-                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
+                      className="field field-sm font-data"
                     />
-                  </div>
-                ) : (
-                  <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">Tingkat Kesulitan:</label>
-                    <select
-                      value={formData.difficulty_level}
-                      onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
-                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal"
-                    >
-                      <option value="Foundation">Foundation (Dasar)</option>
-                      <option value="Elementary">Elementary</option>
-                      <option value="Pre-Intermediate">Pre-Intermediate</option>
-                      <option value="Intermediate">Intermediate</option>
-                      <option value="Advanced">Advanced</option>
-                      <option value="Capstone">Master / Capstone</option>
-                    </select>
                   </div>
                 )}
               </div>
 
-              <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
-                <label className="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+              <div className="pt-2 border-t border-line flex items-center justify-between">
+                <label className="flex items-center gap-2 text-sm font-semibold text-hull cursor-pointer">
                   <input
                     type="checkbox"
                     checked={formData.is_active}
@@ -856,7 +668,7 @@ export default function AdminTestsPage() {
               </div>
 
               {formError && (
-                <p className="text-xs text-fail bg-fail-wash p-3 rounded-lg border border-fail/30 font-medium">
+                <p className="text-sm text-fail bg-fail-wash p-3 rounded-xl border border-transparent font-medium">
                   {formError}
                 </p>
               )}
@@ -865,14 +677,14 @@ export default function AdminTestsPage() {
                 <button
                   type="button"
                   onClick={() => setModalMode(null)}
-                  className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer transition-all"
+                  className="btn btn-sm btn-ghost flex-1"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 py-2.5 rounded-sm bg-signal hover:bg-signal-dark text-white font-bold text-xs cursor-pointer transition-all disabled:opacity-50"
+                  className="btn btn-sm btn-hull flex-1"
                 >
                   {saving ? 'Menyimpan...' : modalMode === 'create' ? 'Buat Paket Ujian' : 'Simpan Konfigurasi'}
                 </button>
@@ -884,17 +696,17 @@ export default function AdminTestsPage() {
 
       {/* DELETE CONFIRMATION MODAL */}
       {deleteConfirmTest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 rounded-sm border border-slate-200 space-y-4 shadow-2xl text-center">
-            <div className="w-12 h-12 rounded-lg bg-fail-wash text-fail border border-fail/30 flex items-center justify-center mx-auto">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-sm w-full p-6 rounded-window modal-panel border border-line space-y-4 text-center">
+            <div className="w-12 h-12 rounded-xl bg-fail-wash text-fail border border-transparent flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
 
             <div className="space-y-1">
-              <h3 className="font-heading text-base font-bold text-hull">
+              <h3 className="wide text-2xl text-hull">
                 Hapus Paket Ujian #{deleteConfirmTest.test_number}?
               </h3>
-              <p className="text-xs text-slate-500 font-medium leading-relaxed">
+              <p className="text-sm text-ink-2 font-medium leading-relaxed">
                 Tindakan ini akan menghapus paket <strong>{deleteConfirmTest.test_name}</strong> dari daftar ujian siswa.
               </p>
             </div>
@@ -903,7 +715,7 @@ export default function AdminTestsPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmTest(null)}
-                className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                className="btn btn-sm btn-ghost flex-1"
               >
                 Batal
               </button>
@@ -911,7 +723,7 @@ export default function AdminTestsPage() {
                 type="button"
                 onClick={handleDeleteTest}
                 disabled={saving}
-                className="flex-1 py-2.5 rounded-sm bg-fail hover:bg-fail text-white font-bold text-xs cursor-pointer transition-all disabled:opacity-50"
+                className="btn btn-sm btn-danger flex-1"
               >
                 {saving ? 'Menghapus...' : 'Ya, Hapus'}
               </button>

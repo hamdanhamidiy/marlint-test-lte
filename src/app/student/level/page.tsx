@@ -6,7 +6,6 @@ import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { PageHeader, LearningJourney } from '@/components/student';
 import { CEFR_SCALE } from '@/lib/packages';
-import { LevelBadge } from '@/components/brand/Badges';
 
 /** Uraian tiap level. Ambang skornya diambil dari `CEFR_SCALE`, sama dengan penilaian ujian. */
 const ABOUT: Record<string, { desc: string; rank: string }> = {
@@ -16,7 +15,7 @@ const ABOUT: Record<string, { desc: string; rank: string }> = {
   },
   B1: {
     desc: 'Menangani percakapan kerja harian antar kru, laporan sederhana, dan prosedur standar.',
-    rank: 'Assistant steward, able seafarer',
+    rank: 'Assistant steward, galley utility',
   },
   'B1+': {
     desc: 'Memakai kosakata departemen dengan lancar dan memahami instruksi keselamatan.',
@@ -24,15 +23,15 @@ const ABOUT: Record<string, { desc: string; rank: string }> = {
   },
   B2: {
     desc: 'Lulus simulasi ini. Mampu menangani keluhan tamu dan koordinasi lintas departemen.',
-    rank: 'Supervisor, junior officer',
+    rank: 'Senior waiter, housekeeping supervisor',
   },
   C1: {
     desc: 'Mampu memimpin tim internasional dan berkomunikasi dalam situasi krisis.',
-    rank: 'Head waiter, senior officer',
+    rank: 'Head waiter, guest services manager',
   },
   C2: {
-    desc: 'Menguasai bahasa Inggris maritim untuk manajemen dan urusan dengan otoritas pelabuhan.',
-    rank: 'Department head, nakhoda, KKM',
+    desc: 'Menguasai bahasa Inggris untuk memimpin departemen dan bernegosiasi dengan mitra luar.',
+    rank: 'Department head, hotel director',
   },
 };
 
@@ -61,12 +60,12 @@ export default function StudentLevelPage() {
   const scale = [...CEFR_SCALE].reverse();
 
   return (
-    <div className="mx-auto min-w-0 max-w-[70rem] space-y-8 pb-16">
+    <div className="mx-auto min-w-0 max-w-[84rem] space-y-6">
       <PageHeader
         title="Jenjang CEFR"
         description="Skor ujian Anda langsung diterjemahkan ke level CEFR memakai ambang di bawah ini."
         actions={
-          <Link href="/student/tests" className="btn btn-sm btn-signal">
+          <Link href="/student/tests" className="btn btn-hull">
             Pilih paket ujian
           </Link>
         }
@@ -74,7 +73,7 @@ export default function StudentLevelPage() {
 
       <LearningJourney currentLevel={code} score={latest?.score ?? null} />
 
-      <ol className="rounded-2xl border border-line bg-white">
+      <ol className="overflow-hidden rounded-window border border-line bg-white">
         {scale.map((level, i) => {
           const on = level.code === code;
           const max = i === 0 ? 100 : scale[i - 1].min - 1;
@@ -83,20 +82,21 @@ export default function StudentLevelPage() {
             <li
               key={level.code}
               aria-current={on ? 'true' : undefined}
-              className={`grid gap-x-6 gap-y-3 border-b border-line p-5 last:border-b-0 sm:grid-cols-[6.5rem_1fr_auto] sm:items-center sm:p-6 ${
-                on ? 'bg-buoy' : ''
+              className={`settle-in grid gap-x-8 gap-y-2 border-b border-line px-6 py-6 last:border-b-0 sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:px-8 ${
+                on ? 'bg-hull text-white' : ''
               }`}
+              style={{ '--delay': `${i * 60}ms` } as React.CSSProperties}
             >
-              <LevelBadge level={level.code} className="h-9 w-auto" />
+              <p className="wide text-[2.75rem] leading-none">{level.code}</p>
               <div>
-                <h2 className="semiwide text-lg font-bold leading-tight">
-                  {level.code} {level.name}
+                <h2 className="text-lg font-semibold leading-tight tracking-[-0.018em]">
+                  {level.name}
                   {on && <span className="font-normal">, level Anda</span>}
                 </h2>
-                <p className={`mt-1.5 max-w-[40rem] text-sm ${on ? 'text-hull' : 'text-ink-2'}`}>{about.desc}</p>
-                <p className={`mt-1 text-sm ${on ? 'text-hull' : 'text-ink-2'}`}>Contoh posisi: {about.rank}</p>
+                <p className={`mt-1.5 max-w-[40rem] ${on ? 'text-sky-100' : 'text-ink-2'}`}>{about.desc}</p>
+                <p className={`mt-0.5 text-sm ${on ? 'text-sky-200' : 'text-ink-3'}`}>Contoh posisi: {about.rank}</p>
               </div>
-              <p className="font-data text-lg font-bold sm:text-right">
+              <p className="font-data text-lg font-semibold sm:text-right">
                 {level.min} sampai {max}
               </p>
             </li>

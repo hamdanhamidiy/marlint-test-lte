@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Question } from '@/lib/supabase/types';
-import { Check, Image as ImageIcon } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 interface ImageChoiceQuestionProps {
   question: Question;
@@ -10,85 +10,59 @@ interface ImageChoiceQuestionProps {
   onAnswer: (answer: string) => void;
 }
 
-export default function ImageChoiceQuestion({
-  question,
-  selectedAnswer,
-  onAnswer,
-}: ImageChoiceQuestionProps) {
+export default function ImageChoiceQuestion({ question, selectedAnswer, onAnswer }: ImageChoiceQuestionProps) {
   const options = question.options || [];
   const optionLabels = question.question_data?.option_labels || [];
 
   return (
-    <div className="space-y-4 pt-1">
-      {/* Image Grid Options */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-        {options.map((opt: string, idx: number) => {
-          const optionLabel = String.fromCharCode(65 + idx);
-          const customLabel = optionLabels[idx];
-          const isSelected =
-            selectedAnswer === opt ||
-            selectedAnswer === customLabel ||
-            selectedAnswer === String(idx);
-          const isUrl =
-            opt.startsWith('http://') || opt.startsWith('https://') || opt.startsWith('/');
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {options.map((opt: string, idx: number) => {
+        const optionLabel = String.fromCharCode(65 + idx);
+        const customLabel = optionLabels[idx];
+        const isSelected = selectedAnswer === opt || selectedAnswer === customLabel || selectedAnswer === String(idx);
+        const isUrl = opt.startsWith('http://') || opt.startsWith('https://') || opt.startsWith('/');
 
-          return (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => onAnswer(customLabel || opt)}
-              className={`group relative flex flex-col p-2.5 sm:p-3 rounded-lg border text-left transition-all duration-200 cursor-pointer overflow-hidden ${
-                isSelected
-                  ? 'bg-sky-100/90 border-signal ring-2 ring-signal/25 font-bold'
-                  : 'bg-white border-slate-200/90 hover:border-signal/50 hover:bg-slate-50/80'
-              }`}
-            >
-              {/* Badge label & Checkmark */}
-              <div className="flex items-center justify-between mb-2 w-full">
-                <span
-                  className={`w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center transition-colors ${
-                    isSelected ? 'bg-signal text-white' : 'bg-slate-100 text-slate-700'
-                  }`}
-                >
-                  {optionLabel}
+        return (
+          <button
+            key={idx}
+            type="button"
+            aria-pressed={isSelected}
+            onClick={() => onAnswer(customLabel || opt)}
+            className={`group flex flex-col rounded-3xl border-[1.5px] p-2.5 text-left transition-[background-color,border-color,transform] duration-200 active:scale-[0.98] ${
+              isSelected ? 'border-hull bg-hull text-white' : 'border-line bg-white text-hull hover:border-hull'
+            }`}
+          >
+            <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-sky-100">
+              {isUrl ? (
+                <img
+                  src={opt}
+                  alt={customLabel || `Gambar ${optionLabel}`}
+                  className="pointer-events-none h-full w-full select-none object-contain transition-transform duration-500 ease-hoist group-hover:scale-105"
+                />
+              ) : (
+                <span lang="en" className="p-3 text-center font-medium text-hull">
+                  {opt}
                 </span>
-                <div
-                  className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
-                    isSelected
-                      ? 'bg-signal border-signal text-white'
-                      : 'border-slate-300 bg-white'
-                  }`}
-                >
-                  {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
-                </div>
-              </div>
-
-              {/* Image preview */}
-              <div className="w-full aspect-square rounded-xl bg-slate-50 overflow-hidden flex items-center justify-center border border-slate-100/90 mb-1.5">
-                {isUrl ? (
-                  <img
-                    src={opt}
-                    alt={`Option ${optionLabel}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 pointer-events-none select-none"
-                  />
-                ) : (
-                  <div className="flex flex-col items-center justify-center p-3 text-center">
-                    <ImageIcon className="w-7 h-7 text-slate-400 mb-1" />
-                    <span className="text-xs text-slate-600 font-semibold">{opt}</span>
-                  </div>
-                )}
-              </div>
-
-              {customLabel && (
-                <p className="text-xs font-bold text-center text-slate-800 truncate w-full mt-1">
-                  {customLabel}
-                </p>
               )}
-            </button>
-          );
-        })}
-      </div>
+            </span>
+            <span className="flex min-h-[3.25rem] items-center gap-2.5 px-1.5 pt-1.5">
+              <span
+                aria-hidden="true"
+                className={`font-data grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${
+                  isSelected ? 'bg-buoy text-hull' : 'bg-sky-100'
+                }`}
+              >
+                {isSelected ? <Check className="h-4 w-4" strokeWidth={2.6} /> : optionLabel}
+              </span>
+              {customLabel && (
+                <span lang="en" className="min-w-0 text-[0.98rem] font-medium leading-tight">
+                  {customLabel}
+                </span>
+              )}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
-

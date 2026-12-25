@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
-import { Download, Clock, CheckCircle2 } from 'lucide-react';
+import { Download, Clock } from 'lucide-react';
 import {
   DEFAULT_STATIC_QRIS,
   convertStaticToDynamicQris,
@@ -45,7 +45,7 @@ export default function QrisPaymentDisplay({
           width: 248,
           margin: 2,
           color: {
-            dark: '#13183F',
+            dark: '#0A1E38',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',
@@ -82,88 +82,47 @@ export default function QrisPaymentDisplay({
   };
 
   return (
-    <div className="bg-white rounded-lg border border-line overflow-hidden font-sans">
-      {/* Crisp Midnight Navy QRIS Header */}
-      <div className="bg-hull px-5 py-3.5 text-white flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="bg-white px-2 py-0.5 rounded font-heading font-bold text-hull text-2xs shrink-0">
-            QRIS
-          </span>
-          <div className="min-w-0">
-            <p className="text-xs font-semibold text-white leading-tight truncate">
-              QRIS Dinamis
-            </p>
-            <p className="text-2xs text-blue-200/80 truncate">
-              Standar Pembayaran Nasional
-            </p>
-          </div>
-        </div>
-
-        <div
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/15 text-white text-xs font-data font-medium tabular-nums shrink-0"
+    <div className="rounded-window border border-line bg-white p-6 sm:p-9">
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-lg font-semibold tracking-[-0.02em] text-hull">Pindai QRIS</p>
+        <p
+          className={`font-data inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
+            timeLeft < 120 ? 'bg-warn-wash text-warn' : 'bg-sky-100 text-hull'
+          }`}
           title="Batas waktu sesi QR"
         >
-          <Clock className="w-3.5 h-3.5 text-buoy" />
-          <span>{formatTime(timeLeft)}</span>
-        </div>
+          <Clock className="h-4 w-4" />
+          {formatTime(timeLeft)}
+        </p>
       </div>
 
-      {/* Main QRIS Content */}
-      <div className="p-5 sm:p-6 flex flex-col items-center text-center space-y-5">
-        {/* Merchant Details */}
-        <div className="space-y-1">
-          <h2 className="font-heading text-base sm:text-lg font-semibold text-hull leading-snug">
-            {merchantInfo.merchantName}
-          </h2>
-          <p className="text-xs text-ink-2">
-            NMID <span className="font-data text-hull">{merchantInfo.nmid}</span> ·{' '}
-            {merchantInfo.merchantCity}
-          </p>
-        </div>
-
-        {/* Clean Unobstructed QR Code Container with Quiet Zone */}
+      <div className="mt-6 flex flex-col items-center rounded-3xl bg-hull px-5 py-8 text-center text-white" data-tone="dark">
         <div
-          className="p-3 bg-white border border-line rounded-lg inline-flex flex-col items-center"
+          className="rounded-3xl bg-white p-4"
           data-payload-ready={currentPayload ? 'true' : 'false'}
+          role="img"
           aria-label={`Kode QRIS untuk ${testName}`}
         >
-          <canvas ref={canvasRef} className="block max-w-full h-auto" />
+          <canvas ref={canvasRef} className="block h-auto max-w-full" />
         </div>
-
-        <p className="text-xs text-ink-2 max-w-sm leading-relaxed">
-          Nominal pembayaran terisi otomatis saat dipindai melalui aplikasi m-Banking atau e-Wallet (BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay).
+        <h2 className="mt-6 text-xl font-semibold tracking-[-0.022em]">{merchantInfo.merchantName}</h2>
+        <p className="font-data mt-1 text-sm text-sky-200">
+          NMID {merchantInfo.nmid}, {merchantInfo.merchantCity}
         </p>
+      </div>
 
-        {/* Actions */}
-        <div className="w-full pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <button
-            type="button"
-            onClick={handleDownloadQr}
-            className="sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-white hover:bg-fog border border-line hover:border-signal text-hull text-xs font-semibold transition-colors cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 text-ink-2" />
-            <span>Unduh QR</span>
-          </button>
+      <p className="mx-auto mt-6 max-w-[30rem] text-center text-[0.98rem] text-ink-2">
+        Nominal terisi otomatis saat dipindai. Berlaku untuk semua aplikasi bank dan e-wallet yang mendukung QRIS.
+      </p>
 
-          <button
-            type="button"
-            onClick={onPaymentSuccess}
-            disabled={processing}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-xs text-white bg-signal hover:bg-signal-dark transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {processing ? (
-              <>
-                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Memproses konfirmasi...</span>
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Saya sudah bayar</span>
-              </>
-            )}
-          </button>
-        </div>
+      <div className="mt-7 flex flex-col-reverse gap-2.5 sm:flex-row">
+        <button type="button" onClick={handleDownloadQr} className="btn btn-ghost">
+          <Download className="h-[18px] w-[18px]" />
+          Unduh QR
+        </button>
+        <button type="button" onClick={onPaymentSuccess} disabled={processing} className="btn flex-1">
+          {processing ? 'Mengirim konfirmasi…' : 'Saya sudah bayar'}
+        </button>
       </div>
     </div>
   );

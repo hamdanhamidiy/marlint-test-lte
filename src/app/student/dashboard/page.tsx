@@ -4,12 +4,15 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { MarlintTest, StudentResult, Article } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { getPackage } from '@/lib/packages';
 import { getUserUnlockedTests } from '@/lib/entitlements';
-import { AssessmentCard, LearningJourney, EmptyState, getArticleImage } from '@/components/student';
-import { LevelBadge, NumberBadge } from '@/components/brand/Badges';
+import { AssessmentCard, LearningJourney, EmptyState, articlePhoto } from '@/components/student';
+import { DEFAULT_ARTICLES } from '@/lib/articles';
+import Arrow from '@/components/ui/Arrow';
+import Skeleton from '@/components/ui/Skeleton';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 const LEVEL_NAMES: Record<string, string> = {
@@ -32,11 +35,11 @@ function greetingForHour(hour: number) {
 
 export default function StudentDashboardPage() {
   const { profile, user, isSuperAdmin, isInstructor } = useAuth();
-  const [tests, setTests] = useState<MarlintTest[]>([]);
-  const [entitlements, setEntitlements] = useState<Set<number>>(new Set([1]));
-  const [recentResults, setRecentResults] = useState<StudentResult[]>([]);
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [tests, setTests] = useViewCache<MarlintTest[]>('dasbor-paket', []);
+  const [entitlements, setEntitlements] = useViewCache<Set<number>>('akses', new Set([1]));
+  const [recentResults, setRecentResults] = useViewCache<StudentResult[]>('dasbor-hasil', []);
+  const [articles, setArticles] = useViewCache<Article[]>('dasbor-materi', []);
+  const [loading, setLoading] = useState(() => !hasViewCache('dasbor-hasil'));
   const [hour, setHour] = useState(9);
 
   useEffect(() => setHour(new Date().getHours()), []);
@@ -50,7 +53,6 @@ export default function StudentDashboardPage() {
 
   const loadData = async (silent: boolean = false) => {
     try {
-      if (!silent) setLoading(true);
       const activeId = user?.id || profile?.id;
 
       const [testsRes, resultsRes, unlockedTests, articlesRes] = await Promise.all([
@@ -155,8 +157,13 @@ export default function StudentDashboardPage() {
   const passedRecentCount = recentResults.filter((r) => r.is_passed || r.score >= 70).length;
   const unlockedCount = Math.min(Math.max(entitlements.size, 1), 10);
 
+  // Paket terbuka pertama yang belum lulus; kalau semua sudah lulus, kembali ke yang pertama.
+  const passedNumbers = new Set(
+    recentResults.filter((r) => r.is_passed || r.score >= 70).map((r) => r.marlint_test_number)
+  );
+  const openTests = tests.filter((t) => t.is_free || entitlements.has(t.test_number));
   const recommendedTest =
-    tests.find((t) => t.is_free || entitlements.has(t.test_number)) || tests[0] || null;
+    openTests.find((t) => !passedNumbers.has(t.test_number)) || openTests[0] || tests[0] || null;
   const recommendedCollection = [
     ...(recommendedTest ? [recommendedTest] : []),
     ...tests.filter((t) => !recommendedTest || t.test_number !== recommendedTest.test_number),
@@ -166,79 +173,97 @@ export default function StudentDashboardPage() {
   const nextPackage = getPackage(nextNumber);
   const greeting = greetingForHour(hour);
 
-  return (
-    <div className="mx-auto min-w-0 max-w-[80rem] space-y-10 pb-16">
-      <section className="relative grid overflow-hidden rounded-3xl bg-hull text-white lg:grid-cols-[1.1fr_1fr]" data-tone="dark">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-signal-soft/20 blur-3xl" />
-        <div className="relative z-10 flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-          <h1 className="wide text-page-title">
-            {greeting}, {firstName}.
-          </h1>
-          <p className="mt-3 max-w-[26rem] text-base text-sky-200">
-            Ujian berikutnya: Test {nextNumber}, {nextPackage.title.toLowerCase()}.
-          </p>
-          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link href={recommendedTest ? `/student/test/${nextNumber}` : '/student/tests'} className="btn btn-white">
-              Buka Test {nextNumber}
-            </Link>
-            <Link href="/student/tests" className="link-quiet font-medium text-sky-100">
-              Semua paket
-            </Link>
-          </div>
-        </div>
-        <div className="relative p-4 pt-0 sm:p-6 sm:pt-0 lg:p-6 lg:pl-0">
-          <DepartmentArt number={nextNumber} label={nextPackage.exam} className="aspect-[8/5] h-full w-full rounded-2xl" />
-        </div>
-      </section>
+  const reading = articles.length > 0 ? articles : DEFAULT_ARTICLES;
 
-      <section aria-label="Ringkasan" className="grid rounded-2xl border border-line bg-white sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
-        <div className="flex items-center gap-5 border-b border-line p-5 sm:col-span-2 lg:col-span-1 lg:border-b-0 lg:border-r">
-          <LevelBadge level={levelCode} className="h-12 w-auto" />
-          <div className="min-w-0">
-            <p className="semiwide text-xl font-bold leading-tight">
-              {levelCode} {levelTitle}
+  return (
+    <div className="mx-auto min-w-0 max-w-[84rem] space-y-12">
+      <div className="grid gap-4 xl:grid-cols-[1.75fr_1fr]">
+        <section
+          className="group relative flex min-h-[25rem] flex-col justify-end overflow-hidden rounded-window bg-hull text-white lg:min-h-[28rem]"
+          data-tone="dark"
+        >
+          <DepartmentArt
+            key={nextNumber}
+            number={nextNumber}
+            priority
+            className="!absolute inset-0"
+            sizes="(min-width: 1280px) 55vw, 100vw"
+          />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/95 via-hull-deep/50 to-hull-deep/5" />
+          <div className="relative p-6 sm:p-9">
+            <h1 className="wide text-[clamp(2.1rem,4vw,3.75rem)] leading-none">
+              {greeting}, {firstName}.
+            </h1>
+            <p className="mt-4 max-w-[30rem] text-lg text-sky-100">
+              Berikutnya: Test {nextNumber}, {nextPackage.title.toLowerCase()}.
             </p>
-            <Link href="/student/level" className="link mt-1 inline-block py-1 text-sm">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link href={recommendedTest ? `/student/test/${nextNumber}` : '/student/tests'} className="btn">
+                Buka Test {nextNumber}
+                <Arrow />
+              </Link>
+              <Link href="/student/tests" className="btn btn-glass">
+                Semua paket
+              </Link>
+            </div>
+          </div>
+        </section>
+
+        <section aria-label="Ringkasan" className="flex flex-col rounded-window border border-line bg-white p-6 sm:p-7">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="wide text-[clamp(3.5rem,6vw,5.25rem)] leading-[0.85] text-hull">{levelCode}</p>
+              <p className="mt-3 text-ink-2">{levelTitle}</p>
+            </div>
+            <Link href="/student/level" className="link py-1 text-sm">
               Arti level ini
             </Link>
           </div>
-        </div>
-        <Stat label="Skor terakhir" value={latestResult ? String(latestResult.score) : '-'}>
-          {latestResult ? formatDateIndo(latestResult.created_at) : 'Belum ada ujian'}
-        </Stat>
-        <Stat label="Sesi lulus" value={hasResults ? `${passedRecentCount} dari ${recentResults.length}` : '-'}>
-          {avgScore !== null ? `Rata-rata skor ${avgScore}` : 'Batas lulus 70'}
-        </Stat>
-        <Stat label="Paket terbuka" value={`${unlockedCount} dari 10`}>
-          <Link href="/student/redeem" className="link">
-            Pakai kode token
-          </Link>
-        </Stat>
-      </section>
+          <dl className="mt-auto pt-8">
+            <Stat label="Skor terakhir" value={latestResult ? latestResult.score : '-'}>
+              {latestResult ? formatDateIndo(latestResult.created_at).split(',')[0] : 'Belum ada ujian'}
+            </Stat>
+            <Stat label="Sesi lulus" value={hasResults ? `${passedRecentCount} dari ${recentResults.length}` : '-'}>
+              {avgScore !== null ? `Rata-rata ${avgScore}` : 'Lulus mulai 70'}
+            </Stat>
+            <Stat label="Paket terbuka" value={`${unlockedCount} dari 10`}>
+              <Link href="/student/redeem" className="link">
+                Pakai token
+              </Link>
+            </Stat>
+          </dl>
+        </section>
+      </div>
 
       <LearningJourney currentLevel={latestResult?.level || levelCode} score={latestResult?.score ?? null} />
 
       <section>
         <Heading title="Paket ujian" href="/student/tests" more="Semua paket" />
-        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {loading
-            ? [1, 2, 3].map((i) => <div key={i} className="h-80 animate-pulse bg-sky-100" />)
-            : recommendedCollection.map((t, i) => (
-                <AssessmentCard
-                  key={t.id}
-                  test={t}
-                  isUnlocked={t.is_free || entitlements.has(t.test_number)}
-                  className={i === 2 ? 'md:hidden xl:flex' : ''}
-                />
-              ))}
-        </div>
+        {loading ? (
+          <div className="grid gap-x-5 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="aspect-[4/3.8]" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid gap-x-5 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
+            {recommendedCollection.map((t, i) => (
+              <AssessmentCard
+                key={t.id}
+                test={t}
+                isUnlocked={t.is_free || entitlements.has(t.test_number)}
+                className={i === 2 ? 'md:hidden xl:flex' : ''}
+              />
+            ))}
+          </div>
+        )}
       </section>
 
-      <div className="grid items-start gap-10 lg:grid-cols-12 lg:gap-8">
+      <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-10">
         <section className="lg:col-span-7">
           <Heading title="Hasil terbaru" href="/student/history" more="Semua riwayat" />
           {loading ? (
-            <div className="h-48 animate-pulse bg-sky-100" />
+            <Skeleton className="h-48" />
           ) : recentResults.length === 0 ? (
             <EmptyState
               compact
@@ -248,7 +273,7 @@ export default function StudentDashboardPage() {
               actionHref="/student/test/1"
             />
           ) : (
-            <ul className="rounded-2xl border border-line bg-white">
+            <ul className="overflow-hidden rounded-3xl border border-line bg-white">
               {recentResults.map((res) => {
                 const passed = res.is_passed || res.score >= 70;
                 const number = res.marlint_test_number || 1;
@@ -256,22 +281,20 @@ export default function StudentDashboardPage() {
                   <li key={res.id} className="border-b border-line last:border-b-0">
                     <Link
                       href={`/student/test/result/${res.attempt_id}`}
-                      className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4 transition-colors hover:bg-sky-50"
+                      className="group grid grid-cols-[3.75rem_1fr_auto] items-center gap-4 px-5 py-4 transition-colors hover:bg-sky-50"
                     >
-                      <NumberBadge number={number} className="h-6 w-auto" />
+                      <span className="font-data wide text-[2rem] leading-none text-hull">{res.score}</span>
                       <span className="min-w-0">
-                        <span className="block truncate font-semibold">
-                          Test {number}, {getPackage(number).title.toLowerCase()}
-                        </span>
+                        <span className="block truncate font-semibold text-hull">{getPackage(number).title}</span>
                         <span className="block text-sm text-ink-2">
-                          {formatDateIndo(res.created_at)}, level {res.level || 'A2'}
+                          Test {number}, {formatDateIndo(res.created_at).split(',')[0]}, level {res.level || 'A2'}
+                          <span className={`font-semibold sm:hidden ${passed ? 'text-pass' : 'text-warn'}`}>
+                            {passed ? ', lulus' : ', belum lulus'}
+                          </span>
                         </span>
                       </span>
-                      <span className="text-right">
-                        <span className="font-data block text-xl font-bold leading-tight">{res.score}</span>
-                        <span className={`block text-sm font-semibold ${passed ? 'text-pass' : 'text-warn'}`}>
-                          {passed ? 'Lulus' : 'Belum lulus'}
-                        </span>
+                      <span className={`tag max-sm:hidden ${passed ? 'bg-pass-wash text-pass' : 'bg-warn-wash text-warn'}`}>
+                        {passed ? 'Lulus' : 'Belum lulus'}
                       </span>
                     </Link>
                   </li>
@@ -283,33 +306,27 @@ export default function StudentDashboardPage() {
 
         <section className="lg:col-span-5">
           <Heading title="Materi belajar" href="/student/articles" more="Semua materi" />
-          {articles.length === 0 ? (
-            <EmptyState
-              compact
-              title="Materi belum tersedia"
-              description="Materi baru akan muncul di sini setelah diterbitkan LTE Cruise."
-            />
-          ) : (
-            <ul className="rounded-2xl border border-line bg-white">
-              {articles.slice(0, 4).map((art) => {
-                const img = getArticleImage(art.category, art.id);
-                return (
-                  <li key={art.id} className="border-b border-line last:border-b-0">
-                    <Link
-                      href={`/student/articles/${art.id}`}
-                      className="flex items-center gap-4 p-3.5 transition-colors hover:bg-sky-50"
-                    >
-                      <img src={img.src} alt="" loading="lazy" className="h-14 w-20 shrink-0 object-cover" />
-                      <span className="min-w-0">
-                        <span className="line-clamp-2 block font-semibold leading-snug">{art.title}</span>
-                        <span className="block text-sm text-ink-2">{art.read_time_minutes || 5} menit baca</span>
-                      </span>
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          <ul className="space-y-2">
+            {reading.slice(0, 3).map((art) => (
+              <li key={art.id}>
+                <Link
+                  href={`/student/articles/${art.id}`}
+                  className="group flex items-center gap-4 rounded-3xl p-2 transition-colors hover:bg-white"
+                >
+                  <DepartmentArt
+                    department={articlePhoto(art.category, art.id)}
+                    zoom
+                    className="h-[4.75rem] w-28 shrink-0 rounded-2xl"
+                    sizes="112px"
+                  />
+                  <span className="min-w-0 pr-2">
+                    <span className="line-clamp-2 block font-semibold leading-snug text-hull">{art.title}</span>
+                    <span className="mt-0.5 block text-sm text-ink-2">{art.read_time_minutes || 5} menit baca</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </div>
@@ -318,8 +335,8 @@ export default function StudentDashboardPage() {
 
 function Heading({ title, href, more }: { title: string; href: string; more: string }) {
   return (
-    <div className="mb-4 flex items-baseline justify-between gap-4">
-      <h2 className="semiwide text-2xl font-bold tracking-[-0.02em]">{title}</h2>
+    <div className="mb-5 flex items-baseline justify-between gap-4">
+      <h2 className="wide text-[clamp(1.5rem,2vw,2rem)] text-hull">{title}</h2>
       <Link href={href} className="link shrink-0 py-1 text-sm">
         {more}
       </Link>
@@ -327,12 +344,12 @@ function Heading({ title, href, more }: { title: string; href: string; more: str
   );
 }
 
-function Stat({ label, value, children }: { label: string; value: string; children: React.ReactNode }) {
+function Stat({ label, value, children }: { label: string; value: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="border-b border-line p-5 last:border-b-0 sm:[&:nth-child(2)]:border-r sm:[&:nth-child(4)]:col-span-2 lg:border-b-0 lg:border-r lg:last:border-r-0 lg:[&:nth-child(4)]:col-span-1">
-      <p className="text-sm text-ink-2">{label}</p>
-      <p className="font-data mt-1 text-2xl font-bold leading-tight">{value}</p>
-      <p className="mt-1 text-sm text-ink-2">{children}</p>
+    <div className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-t border-line py-3.5 last:pb-0">
+      <dt className="text-[0.98rem] text-ink-2">{label}</dt>
+      <dd className="font-data text-xl font-semibold tracking-[-0.02em] text-hull">{value}</dd>
+      <dd className="col-span-2 -mt-0.5 text-sm text-ink-3">{children}</dd>
     </div>
   );
 }

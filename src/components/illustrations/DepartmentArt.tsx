@@ -1,10 +1,9 @@
 import React from 'react';
 import Image from 'next/image';
-import { getPackage } from '@/lib/packages';
-import { PHOTOS, type PhotoKey } from '@/lib/photos';
+import { PHOTOS, testPhoto, type PhotoKey } from '@/lib/photos';
 
 interface DepartmentArtProps {
-  /** Nomor paket: menampilkan foto departemen paket itu. */
+  /** Nomor paket: menampilkan foto khusus paket itu. */
   number?: number;
   /** Foto tertentu, mengalahkan `number`. */
   department?: PhotoKey;
@@ -30,7 +29,7 @@ export default function DepartmentArt({
   style,
   children,
 }: DepartmentArtProps) {
-  const photo = PHOTOS[department ?? getPackage(number).department];
+  const photo = department ? PHOTOS[department] : testPhoto(number);
 
   return (
     <div className={`relative overflow-hidden bg-sky-200 ${className}`} style={style}>

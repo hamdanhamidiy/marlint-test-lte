@@ -19,6 +19,11 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Model 3D jarang berubah: simpan sehari di peramban.
+        source: '/3d/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
         source: '/:path*',
         headers: [
           {

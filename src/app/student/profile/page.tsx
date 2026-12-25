@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import CrewBadge from '@/components/three/CrewBadge';
+import DotSea from '@/components/motion/DotSea';
+import { LEVEL_NAMES } from '@/lib/packages';
 import { PageHeader } from '@/components/student';
 import { Field, FormError } from '@/components/auth/AuthShell';
 
@@ -188,16 +190,113 @@ export default function StudentProfilePage() {
   };
 
   const displayName = profile?.full_name || 'Peserta LTE Cruise';
-  const initials =
-    displayName
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((w) => w[0]?.toUpperCase())
-      .join('') || 'LT';
+  const levelCode = (profile?.level_code || 'A1').toUpperCase();
 
   return (
-    <div className="mx-auto max-w-[60rem] space-y-5">
+    <div className="min-w-0 space-y-10">
+      <PageHeader title="Profil" description="Nama di halaman ini tercetak di kartu kru dan sertifikat Anda." />
+
+      <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.25fr]">
+        <section aria-label="Kartu kru" className="relative isolate overflow-hidden rounded-[clamp(1.5rem,2.6vw,2.5rem)] bg-sky-100 pb-6">
+          <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 text-sky-300">
+            <DotSea />
+          </div>
+          <CrewBadge
+            hint={false}
+            className="h-[31rem] sm:h-[36rem]"
+            name={fullName.trim() || displayName}
+            role={jobTitle.trim() || 'Peserta LTE Cruise'}
+            level={levelCode}
+            levelName={LEVEL_NAMES[levelCode]}
+            photoUrl={profile?.photo_url}
+            seed={user?.id || 'peserta'}
+          />
+          <div className="relative flex flex-wrap items-center justify-center gap-3 px-6">
+            <button type="button" onClick={handleSelectPhoto} disabled={uploadingPhoto} className="btn btn-sm btn-white">
+              {uploadingPhoto ? 'Mengunggah…' : profile?.photo_url ? 'Ganti foto' : 'Unggah foto'}
+            </button>
+            {profile?.photo_url && (
+              <button type="button" onClick={handleRemovePhoto} disabled={uploadingPhoto} className="btn btn-sm btn-ghost-danger">
+                Hapus foto
+              </button>
+            )}
+          </div>
+          <div className="relative space-y-3 px-6 pt-4 empty:hidden">
+            {photoSuccess && (
+              <p role="status" className="rounded-2xl bg-pass-wash px-4 py-3 font-medium text-pass">
+                {photoSuccess}
+              </p>
+            )}
+            {photoError && <FormError>{photoError}</FormError>}
+          </div>
+        </section>
+
+        <div className="space-y-8">
+          <form onSubmit={handleSave} className="lg:py-4">
+            <h2 className="wide text-title text-hull">Data diri</h2>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <Field
+                  id="nama"
+                  label="Nama lengkap"
+                  hint="Tulis sesuai paspor atau KTP."
+                  type="text"
+                  autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+              </div>
+              <Field
+                id="posisi"
+                label="Posisi atau departemen"
+                type="text"
+                placeholder="Misalnya housekeeping"
+                autoComplete="organization-title"
+                value={jobTitle}
+                onChange={(e) => setJobTitle(e.target.value)}
+              />
+              <Field
+                id="telepon"
+                label="Nomor WhatsApp"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="0812…"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+              />
+              <Field
+                id="lahir"
+                label="Tanggal lahir (boleh dikosongkan)"
+                type="date"
+                autoComplete="bday"
+                value={dateOfBirth}
+                onChange={(e) => setDateOfBirth(e.target.value)}
+              />
+              <Field id="email" label="Email masuk" type="email" value={profile?.email || ''} readOnly disabled className="opacity-70" />
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
+              <button type="submit" disabled={saving} className="btn">
+                {saving ? 'Menyimpan…' : 'Simpan perubahan'}
+              </button>
+              {saveSuccess && (
+                <p role="status" className="font-medium text-pass">
+                  Perubahan tersimpan.
+                </p>
+              )}
+            </div>
+          </form>
+
+          <button
+            type="button"
+            onClick={() => signOut()}
+            className="min-h-[44px] text-sm font-semibold text-fail underline underline-offset-4"
+          >
+            Keluar dari akun
+          </button>
+        </div>
+      </div>
       <input
         ref={fileInputRef}
         type="file"
@@ -205,119 +304,6 @@ export default function StudentProfilePage() {
         onChange={handlePhotoChange}
         className="hidden"
       />
-
-      <PageHeader title="Profil" description="Nama di halaman ini tercetak di sertifikat Anda." />
-
-      <section className="flex flex-col gap-6 rounded-window border border-line bg-white p-6 sm:flex-row sm:p-8 sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-5">
-          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hull text-2xl font-semibold text-white">
-            {profile?.photo_url ? (
-              <img src={profile.photo_url} alt={`Foto ${displayName}`} className="h-full w-full object-cover" />
-            ) : (
-              <span aria-hidden="true">{initials}</span>
-            )}
-            {uploadingPhoto && (
-              <span className="absolute inset-0 flex items-center justify-center bg-hull/75">
-                <Loader2 className="h-5 w-5 animate-spin" />
-              </span>
-            )}
-          </div>
-          <div className="min-w-0">
-            <h2 className="wide truncate text-[1.75rem]">{displayName}</h2>
-            <p className="truncate text-sm text-ink-2">{profile?.email}</p>
-            <p className="text-sm text-ink-2">
-              {profile?.role === 'super_admin' ? 'Super admin' : profile?.role === 'instructor' ? 'Instruktur' : 'Peserta'},
-              level {profile?.level_code || 'A1'}
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button type="button" onClick={handleSelectPhoto} disabled={uploadingPhoto} className="btn btn-sm btn-ghost">
-            {profile?.photo_url ? 'Ganti foto' : 'Unggah foto'}
-          </button>
-          {profile?.photo_url && (
-            <button
-              type="button"
-              onClick={handleRemovePhoto}
-              disabled={uploadingPhoto}
-              className="min-h-[44px] text-sm font-semibold text-fail underline underline-offset-4"
-            >
-              Hapus foto
-            </button>
-          )}
-        </div>
-      </section>
-
-      {photoSuccess && (
-        <p role="status" className="rounded-2xl bg-pass-wash px-4 py-3 font-medium text-pass">
-          {photoSuccess}
-        </p>
-      )}
-      {photoError && <FormError>{photoError}</FormError>}
-
-      <form onSubmit={handleSave} className="rounded-window border border-line bg-white p-6 sm:p-9">
-        <h2 className="wide text-2xl">Data diri</h2>
-        <div className="mt-6 grid gap-6 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Field
-              id="nama"
-              label="Nama lengkap"
-              hint="Tulis sesuai paspor atau KTP."
-              type="text"
-              autoComplete="name"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              required
-            />
-          </div>
-          <Field
-            id="posisi"
-            label="Posisi atau departemen"
-            type="text"
-            placeholder="Misalnya housekeeping"
-            autoComplete="organization-title"
-            value={jobTitle}
-            onChange={(e) => setJobTitle(e.target.value)}
-          />
-          <Field
-            id="telepon"
-            label="Nomor WhatsApp"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder="0812…"
-            value={phoneNumber}
-            onChange={(e) => setPhoneNumber(e.target.value)}
-          />
-          <Field
-            id="lahir"
-            label="Tanggal lahir (boleh dikosongkan)"
-            type="date"
-            autoComplete="bday"
-            value={dateOfBirth}
-            onChange={(e) => setDateOfBirth(e.target.value)}
-          />
-          <Field id="email" label="Email masuk" type="email" value={profile?.email || ''} readOnly disabled className="opacity-70" />
-        </div>
-        <div className="mt-8 flex flex-wrap items-center gap-5">
-          <button type="submit" disabled={saving} className="btn">
-            {saving ? 'Menyimpan…' : 'Simpan perubahan'}
-          </button>
-          {saveSuccess && (
-            <p role="status" className="font-medium text-pass">
-              Perubahan tersimpan.
-            </p>
-          )}
-        </div>
-      </form>
-
-      <button
-        type="button"
-        onClick={() => signOut()}
-        className="min-h-[44px] text-sm font-semibold text-fail underline underline-offset-4"
-      >
-        Keluar dari akun
-      </button>
     </div>
   );
 }

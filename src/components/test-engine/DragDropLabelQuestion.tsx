@@ -77,7 +77,7 @@ export default function DragDropLabelQuestion({
         </div>
       </div>
 
-      <ol className="overflow-hidden rounded-3xl bg-fog">
+      <ol className="overflow-hidden rounded-window bg-sky-50">
         {dropZones.map((zone: any, i: number) => {
           const currentLabel = selectedAnswers[zone.id];
           const target = zone.label || zone.description || zone.hint || `Bagian ${i + 1}`;

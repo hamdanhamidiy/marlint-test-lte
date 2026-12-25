@@ -40,7 +40,7 @@ export default function SentenceReorderQuestion({
 
   return (
     <div className="space-y-5" lang="en">
-      <div className="rounded-3xl bg-fog p-5 sm:p-7">
+      <div className="rounded-window bg-sky-50 p-5 sm:p-7">
         <div className="flex min-h-[1.75rem] items-center justify-between gap-4" lang="id">
           <p className="font-semibold">Kalimat Anda</p>
           {selectedOrder.length > 0 && (

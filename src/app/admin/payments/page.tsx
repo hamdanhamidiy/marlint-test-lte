@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Plus, Download, ShieldCheck, AlertCircle, X, Filter, Check } from 'lucide-react';
-import { EmptyState, PageHeader } from '@/components/student';
+import { Plus, Download, AlertCircle, X, Filter, Check } from 'lucide-react';
+import { EmptyState } from '@/components/student';
+import AdminHero from '@/components/admin/AdminHero';
 import Skeleton from '@/components/ui/Skeleton';
 import StatRow from '@/components/admin/StatRow';
 import FilterPills from '@/components/ui/FilterPills';
@@ -310,9 +311,10 @@ export default function AdminPaymentsPage() {
   const totalSuccessful = activeTransactions.length;
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-8">
       
-      <PageHeader
+      <AdminHero
+        art="bell"
         title="Pembayaran"
         description="Periksa transfer QRIS yang masuk, lalu buka akses paketnya."
         actions={
@@ -446,7 +448,7 @@ export default function AdminPaymentsPage() {
           description="Pembayaran QRIS dan akses yang dibuka manual tercatat di halaman ini."
         />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="daftar border-t border-line">
           {filteredList.map((item, i) => {
             const isQris = item.source.includes('qris');
             const isManual = item.source === 'manual_admin' || item.source === 'super_admin_grant';
@@ -459,7 +461,7 @@ export default function AdminPaymentsPage() {
             return (
               <li
                 key={item.id}
-                className="settle-in grid items-center gap-x-6 gap-y-3 border-b border-line p-5 last:border-b-0 sm:grid-cols-2 sm:px-6 xl:grid-cols-[1.2fr_1.2fr_1fr_auto]"
+                className="settle-in grid items-center gap-x-6 gap-y-3 border-b border-line p-5  sm:grid-cols-2 sm:px-6 xl:grid-cols-[1.2fr_1.2fr_1fr_auto]"
                 style={{ '--delay': `${Math.min(i, 8) * 40}ms` } as React.CSSProperties}
               >
                 <div className="min-w-0">
@@ -511,7 +513,7 @@ export default function AdminPaymentsPage() {
         <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-black/70">
           <div className="bg-white max-w-lg w-full p-6 rounded-window modal-panel border border-line space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-line">
-              <h3 className="wide text-2xl text-hull">Bukti Struk Transfer Siswa</h3>
+              <h3 className="wide text-2xl text-hull">Bukti transfer</h3>
               <button
                 type="button"
                 onClick={() => setPreviewProofUrl(null)}
@@ -529,7 +531,7 @@ export default function AdminPaymentsPage() {
               onClick={() => setPreviewProofUrl(null)}
               className="w-full py-2.5 rounded-xl bg-hull text-white font-semibold text-sm"
             >
-              Tutup Pratinjau
+              Tutup
             </button>
           </div>
         </div>
@@ -540,10 +542,7 @@ export default function AdminPaymentsPage() {
         <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
           <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-line">
-              <div className="flex items-center gap-2 text-signal">
-                <ShieldCheck className="w-5 h-5" />
-                <span className="wide text-2xl text-hull">Buka Akses Ujian Siswa Manual</span>
-              </div>
+              <h2 className="wide text-2xl text-hull">Buka akses manual</h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
@@ -559,33 +558,33 @@ export default function AdminPaymentsPage() {
                 <div className="w-14 h-14 rounded-xl bg-pass-wash text-pass flex items-center justify-center mx-auto border border-transparent">
                   <Check className="w-7 h-7" />
                 </div>
-                <h3 className="wide text-2xl text-hull">Akses Ujian Berhasil Diaktifkan!</h3>
+                <h3 className="wide text-2xl text-hull">Akses sudah terbuka</h3>
                 <p className="text-sm text-ink-2">Siswa kini dapat langsung membuka dan memulai paket ujian yang dipilih.</p>
               </div>
             ) : (
               <form onSubmit={handleGrantManual} className="space-y-4">
                 
                 {/* Select Student */}
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Pilih Siswa / Akun Peserta:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Siswa</span>
                   <select
                     value={selectedStudentId}
                     onChange={(e) => setSelectedStudentId(e.target.value)}
                     required
                     className="field field-sm"
                   >
-                    <option value="">-- Pilih Siswa Terdaftar --</option>
+                    <option value="">Pilih siswa</option>
                     {usersList.map((u) => (
                       <option key={u.id} value={u.id}>
                         {u.full_name} ({u.email})
                       </option>
                     ))}
                   </select>
-                </div>
+                </label>
 
                 {/* Select Test Package */}
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Pilih Paket Ujian:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Paket ujian</span>
                   <select
                     value={selectedTestNum}
                     onChange={(e) => setSelectedTestNum(Number(e.target.value))}
@@ -597,11 +596,11 @@ export default function AdminPaymentsPage() {
                       </option>
                     ))}
                   </select>
-                </div>
+                </label>
 
                 {/* Reason Note */}
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Alasan / Catatan Admin:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Catatan</span>
                   <input
                     type="text"
                     value={grantReason}
@@ -609,7 +608,7 @@ export default function AdminPaymentsPage() {
                     placeholder="Contoh: Pembayaran Tunai Kampus, Beasiswa Instansi..."
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
                 {modalError && (
                   <p className="text-sm text-fail bg-fail-wash p-2.5 rounded-xl border border-transparent font-medium">
@@ -630,7 +629,7 @@ export default function AdminPaymentsPage() {
                     disabled={granting}
                     className="btn btn-sm flex-1"
                   >
-                    {granting ? 'Memproses...' : 'Aktifkan Akses Sekarang'}
+                    {granting ? 'Memproses…' : 'Aktifkan akses'}
                   </button>
                 </div>
 
@@ -648,7 +647,7 @@ export default function AdminPaymentsPage() {
               <AlertCircle className="w-6 h-6" />
             </div>
             <div className="space-y-1">
-              <h3 className="wide text-2xl text-hull">Cabut Akses Ujian Ini?</h3>
+              <h3 className="wide text-2xl text-hull">Cabut akses ujian ini?</h3>
               <p className="text-sm text-ink-2 leading-relaxed">
                 Akses ujian siswa akan segera dikunci kembali di halaman dasbor dan katalog ujian.
               </p>
@@ -667,7 +666,7 @@ export default function AdminPaymentsPage() {
                 onClick={() => handleRevoke(revokeConfirmId)}
                 className="btn btn-sm btn-danger flex-1"
               >
-                {revoking ? 'Mencabut...' : 'Ya, Cabut Akses'}
+                {revoking ? 'Mencabut…' : 'Cabut akses'}
               </button>
             </div>
           </div>

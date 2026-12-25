@@ -465,7 +465,7 @@ export default function TestReviewPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[84rem] space-y-5" role="status" aria-label="Memuat pembahasan">
+      <div className="space-y-5" role="status" aria-label="Memuat pembahasan">
         <Skeleton className="h-16 max-w-md" />
         <Skeleton className="h-72" />
         <Skeleton className="h-72" />
@@ -495,7 +495,7 @@ export default function TestReviewPage() {
   ];
 
   return (
-    <div className="printable mx-auto min-w-0 max-w-[84rem]">
+    <div className="printable min-w-0">
       <PageHeader
         title={`Pembahasan Test ${testNumber}`}
         description={`Skor ${score}, ${isPassed ? 'lulus' : 'belum lulus'}, level ${level}. Benar ${correctCount} dan salah ${incorrectCount} dari ${questions.length} soal.`}
@@ -521,7 +521,7 @@ export default function TestReviewPage() {
         </p>
       )}
 
-      <div className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_18rem]">
+      <div className="mt-9 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_20rem] lg:gap-12">
         <div className="min-w-0">
           <div className="no-print flex flex-col gap-3">
             <FilterPills label="Saring jawaban" items={statusTabs} value={statusFilter} onChange={setStatusFilter} />
@@ -586,7 +586,7 @@ export default function TestReviewPage() {
           </div>
         </div>
 
-        <aside className="no-print rounded-window border border-line bg-white p-5 max-lg:hidden lg:sticky lg:top-24">
+        <aside className="no-print rounded-window bg-sky-50 p-6 max-lg:hidden lg:sticky lg:top-24">
           <h2 className="text-lg font-semibold tracking-[-0.018em]">Lompat ke soal</h2>
           <div className="mt-4 grid grid-cols-6 gap-1.5">
             {evaluatedQuestions.map((item) => (
@@ -596,7 +596,7 @@ export default function TestReviewPage() {
                 onClick={() => scrollToQuestion(item.number)}
                 aria-label={`Soal ${item.number}, ${item.isCorrect ? 'benar' : item.isAnswered ? 'salah' : 'kosong'}`}
                 className={`font-data grid h-10 place-items-center rounded-lg text-sm font-semibold transition-[filter] hover:brightness-95 ${
-                  item.isCorrect ? 'bg-pass-wash text-pass' : item.isAnswered ? 'bg-fail text-white' : 'bg-sky-100 text-ink-2'
+                  item.isCorrect ? 'bg-pass-wash text-pass' : item.isAnswered ? 'bg-fail text-white' : 'bg-sky-200 text-ink-2'
                 }`}
               >
                 {item.number}

@@ -4,7 +4,10 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
-import { PageHeader, LearningJourney } from '@/components/student';
+import { LearningJourney } from '@/components/student';
+import Arrow from '@/components/ui/Arrow';
+import StagePanel from '@/components/ui/StagePanel';
+import Reveal from '@/components/motion/Reveal';
 import { CEFR_SCALE } from '@/lib/packages';
 
 /** Uraian tiap level. Ambang skornya diambil dari `CEFR_SCALE`, sama dengan penilaian ujian. */
@@ -60,20 +63,23 @@ export default function StudentLevelPage() {
   const scale = [...CEFR_SCALE].reverse();
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem] space-y-6">
-      <PageHeader
-        title="Jenjang CEFR"
-        description="Skor ujian Anda langsung diterjemahkan ke level CEFR memakai ambang di bawah ini."
-        actions={
+    <div className="min-w-0 space-y-6">
+      <StagePanel model="kapal" modelLabel="Kapal pesiar 3D, bisa diputar" photo="sea" className="lg:min-h-[33rem]">
+        <p className="font-medium text-signal">Level Anda sekarang</p>
+        <p className="wide mt-3 text-[clamp(6rem,14vw,13rem)] leading-[0.78] tracking-[-0.06em] text-hull">{code}</p>
+        <h1 className="wide mt-8 text-title">Jenjang CEFR</h1>
+        <p className="mt-3 max-w-[28rem] text-lg text-ink-2">Skor ujian Anda langsung diterjemahkan ke level CEFR memakai ambang di bawah ini.</p>
+        <div className="mt-7">
           <Link href="/student/tests" className="btn">
             Pilih paket ujian
+            <Arrow />
           </Link>
-        }
-      />
+        </div>
+      </StagePanel>
 
       <LearningJourney currentLevel={code} score={latest?.score ?? null} />
 
-      <ol className="overflow-hidden rounded-window border border-line bg-white">
+      <Reveal as="ol" group className="pt-8">
         {scale.map((level, i) => {
           const on = level.code === code;
           const max = i === 0 ? 100 : scale[i - 1].min - 1;
@@ -82,12 +88,11 @@ export default function StudentLevelPage() {
             <li
               key={level.code}
               aria-current={on ? 'true' : undefined}
-              className={`settle-in grid gap-x-8 gap-y-2 border-b border-line px-6 py-6 last:border-b-0 sm:grid-cols-[7rem_1fr_auto] sm:items-center sm:px-8 ${
-                on ? 'bg-hull text-white' : ''
+              className={`grid gap-x-8 gap-y-2 py-7 sm:grid-cols-[10rem_1fr_auto] sm:items-center ${
+                on ? 'my-3 rounded-[clamp(1.5rem,2.2vw,2rem)] bg-signal px-6 text-white sm:-mx-4 sm:px-8 lg:py-9' : 'border-b border-line'
               }`}
-              style={{ '--delay': `${i * 60}ms` } as React.CSSProperties}
             >
-              <p className="wide text-[2.75rem] leading-none">{level.code}</p>
+              <p className="wide text-[clamp(3rem,5vw,4.75rem)] leading-none">{level.code}</p>
               <div>
                 <h2 className="text-lg font-semibold leading-tight tracking-[-0.018em]">
                   {level.name}
@@ -102,7 +107,7 @@ export default function StudentLevelPage() {
             </li>
           );
         })}
-      </ol>
+      </Reveal>
       <p className="max-w-[44rem] text-sm text-ink-2">
         Akun baru mulai dari A1 sampai ujian pertama selesai. Contoh posisi hanya gambaran umum. Syarat tiap
         perusahaan pelayaran bisa berbeda.

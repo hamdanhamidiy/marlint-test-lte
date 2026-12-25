@@ -14,6 +14,7 @@ import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { EmptyState, LearningJourney } from '@/components/student';
 import PortalLoading from '@/components/dashboard/PortalLoading';
 import CountUp from '@/components/motion/CountUp';
+import HoistText from '@/components/motion/HoistText';
 import StagePanel from '@/components/ui/StagePanel';
 import Arrow from '@/components/ui/Arrow';
 
@@ -98,17 +99,24 @@ export default function TestResultPage() {
     .sort(([, x], [, y]) => x.correct / x.total - y.correct / y.total)[0];
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem] space-y-5">
-      <StagePanel photo={result.is_passed ? 'sunset' : undefined} number={number} tone={result.is_passed ? 'blue' : 'navy'} className="lg:min-h-[25rem]">
+    <div className="min-w-0 space-y-6">
+      <StagePanel
+        model={result.is_passed ? 'medal' : 'lifering'}
+        modelLabel={result.is_passed ? 'Medali kelulusan 3D, bisa diputar' : 'Pelampung 3D, bisa diputar'}
+        photo={result.is_passed ? 'sunset' : undefined}
+        number={number}
+        tone="navy"
+        className="lg:min-h-[34rem]"
+      >
         <p className="text-sky-100">
           Test {number}, {getPackage(number).title.toLowerCase()}
         </p>
         <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
-          <p className="font-data wide text-[clamp(5rem,10vw,8.5rem)] leading-[0.8] tracking-[-0.05em]">
+          <p className="font-data wide text-[clamp(6rem,14vw,13rem)] leading-[0.76] tracking-[-0.05em]">
             <CountUp value={result.score} />
             <span className="sr-only"> dari 100</span>
           </p>
-          <p className="rounded-lg bg-white/15 px-3.5 py-1.5 text-lg font-semibold">Level {result.level}</p>
+          <p className="rounded-full bg-white/15 px-4 py-1.5 text-lg font-semibold">Level {result.level}</p>
         </div>
         <h1 className="wide mt-6 text-title">
           {result.is_passed ? 'Lulus. Kapal Anda berangkat.' : `Belum lulus, kurang ${missing} poin.`}
@@ -143,9 +151,11 @@ export default function TestResultPage() {
         </div>
       </StagePanel>
 
-      <section className="rounded-window border border-line bg-white p-6 sm:p-9">
+      <section className="px-1 py-10 lg:py-14">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-          <h2 className="wide text-[clamp(1.5rem,2vw,2rem)] text-hull">Hasil tiap bagian</h2>
+          <HoistText as="h2" className="wide text-title text-hull">
+            Hasil tiap bagian
+          </HoistText>
           <p className="text-ink-2">
             Benar {result.correct_answers} dari {result.total_questions} soal
           </p>
@@ -157,7 +167,7 @@ export default function TestResultPage() {
             return (
               <div
                 key={key}
-                className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 border-t border-line py-4 sm:grid-cols-[9rem_1fr_7rem]"
+                className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-3 border-t border-line py-4 sm:grid-cols-[11rem_1fr_7rem] lg:py-5"
               >
                 <dt className="font-semibold text-hull">{sectionLabel(key)}</dt>
                 <dd className="font-data text-right sm:order-3">

@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import CountUp from '@/components/motion/CountUp';
 
 export interface Stat {
   label: string;
@@ -14,18 +15,22 @@ const COLUMNS: Record<number, string> = {
   4: 'lg:grid-cols-4',
 };
 
-/** Angka ringkasan dalam satu lembar, dipisah garis tipis. */
+/** Angka ringkasan di atas satu bidang biru muda. */
 export default function StatRow({ items }: { items: Stat[] }) {
   return (
-    <dl
-      className={`grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line ${COLUMNS[items.length] ?? ''}`}
-    >
-      {items.map((item) => (
-        <div key={item.label} className="flex flex-col bg-white p-4 last:odd:col-span-2 last:odd:lg:col-span-1 sm:p-6">
+    <dl className={`grid grid-cols-2 gap-x-8 gap-y-7 rounded-window bg-sky-50 p-6 sm:p-8 ${COLUMNS[items.length] ?? ''}`}>
+      {items.map((item, i) => (
+        <div
+          key={item.label}
+          className="settle-in flex flex-col last:odd:col-span-2 last:odd:lg:col-span-1"
+          style={{ '--delay': `${120 + i * 60}ms` } as React.CSSProperties}
+        >
           <dt className="text-[0.95rem] text-ink-2">{item.label}</dt>
-          <dd className="font-data wide mt-3 text-[clamp(1.6rem,2.6vw,2.6rem)] leading-none text-hull">{item.value}</dd>
+          <dd className="font-data wide mt-2.5 text-[clamp(1.8rem,3vw,3rem)] leading-none text-hull">
+            {typeof item.value === 'number' ? <CountUp value={item.value} /> : item.value}
+          </dd>
           {(item.note || item.href) && (
-            <dd className="mt-3 text-sm text-ink-3">
+            <dd className="mt-2.5 text-sm text-ink-2">
               {item.href ? (
                 <Link href={item.href} className="link text-hull">
                   {item.note}

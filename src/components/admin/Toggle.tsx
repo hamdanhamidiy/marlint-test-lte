@@ -4,10 +4,13 @@ interface ToggleProps {
   on: boolean;
   onChange: () => void;
   label: string;
+  /** Teks di samping sakelar: saat menyala, lalu saat mati. */
+  words?: [string, string];
+  disabled?: boolean;
 }
 
 /** Sakelar aktif / nonaktif. */
-export default function Toggle({ on, onChange, label }: ToggleProps) {
+export default function Toggle({ on, onChange, label, words = ['Aktif', 'Nonaktif'], disabled }: ToggleProps) {
   return (
     <button
       type="button"
@@ -15,7 +18,8 @@ export default function Toggle({ on, onChange, label }: ToggleProps) {
       aria-checked={on}
       aria-label={label}
       onClick={onChange}
-      className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full px-1.5 text-sm font-semibold text-hull"
+      disabled={disabled}
+      className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full px-1.5 text-sm font-semibold text-hull disabled:opacity-50"
     >
       <span
         aria-hidden="true"
@@ -27,7 +31,7 @@ export default function Toggle({ on, onChange, label }: ToggleProps) {
           }`}
         />
       </span>
-      {on ? 'Aktif' : 'Nonaktif'}
+      {on ? words[0] : words[1]}
     </button>
   );
 }

@@ -11,6 +11,7 @@ import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
 import CertificateSheet from '@/components/certificate/CertificateSheet';
 import Skeleton from '@/components/ui/Skeleton';
+import Tilt from '@/components/motion/Tilt';
 import { toCertificateSheet } from '@/lib/certificate';
 
 export default function StudentCertificatesPage() {
@@ -50,8 +51,11 @@ export default function StudentCertificatesPage() {
     loadCertificates();
   }, [user]);
 
+  // Sertifikat pertama tampil lebar, bersebelahan dengan keterangannya.
+  const single = certificates.length === 1;
+
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem] space-y-8">
+    <div className="min-w-0 space-y-8">
       <PageHeader
         title="Sertifikat"
         description="Terbit otomatis setiap kali skor Anda mencapai 70."
@@ -78,29 +82,28 @@ export default function StudentCertificatesPage() {
           secondaryHref="/student/history"
         />
       ) : (
-        <ul className="grid gap-6 md:grid-cols-2">
+        <ul className={single ? '' : 'grid gap-x-6 gap-y-12 md:grid-cols-2'}>
           {certificates.map((cert) => (
-            <li key={cert.id} className="settle-in flex flex-col">
+            <li key={cert.id} className={`settle-in ${single ? 'grid items-center gap-x-14 gap-y-8 lg:grid-cols-[1.5fr_1fr]' : 'flex flex-col'}`}>
               <Link
                 href={`/student/certificates/${cert.id}`}
-                className="group block overflow-hidden rounded-window bg-hull p-6 sm:p-10"
+                data-cursor="Buka sertifikat"
+                className="relative isolate block overflow-hidden rounded-[clamp(1.5rem,2.6vw,2.5rem)] bg-sky-100 p-6 sm:p-12"
                 aria-label={`Buka sertifikat ${cert.certificate_number}`}
               >
-                <CertificateSheet
-                  {...toCertificateSheet(cert)}
-                  name={cert.student_name || profile?.full_name || 'Tanpa nama'}
-                  className="transition-transform duration-700 ease-hoist group-hover:-translate-y-2 group-hover:rotate-[-1deg]"
-                />
+                <Tilt max={9} className="shadow-[0_34px_60px_-38px_rgb(11_31_63/0.6)]">
+                  <CertificateSheet {...toCertificateSheet(cert)} name={cert.student_name || profile?.full_name || 'Tanpa nama'} />
+                </Tilt>
               </Link>
-              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-1 pt-5">
+              <div className={single ? 'space-y-8' : 'flex flex-wrap items-center justify-between gap-x-6 gap-y-4 px-1 pt-5'}>
                 <div className="min-w-0">
-                  <h2 className="text-xl font-semibold leading-tight tracking-[-0.022em]">
+                  <h2 className={single ? 'wide text-title text-hull' : 'text-xl font-semibold leading-tight tracking-[-0.022em]'}>
                     {getPackage(cert.test_number || 1).title}, skor {cert.score}
                   </h2>
-                  <p className="font-data mt-1 text-sm text-ink-2 [overflow-wrap:anywhere]">{cert.certificate_number}</p>
+                  <p className="font-data mt-2 text-ink-2 [overflow-wrap:anywhere]">{cert.certificate_number}</p>
                   <p className="text-sm text-ink-2">Terbit {formatDateIndo(cert.issued_at || cert.completion_date)}</p>
                 </div>
-                <Link href={`/student/certificates/${cert.id}`} className="btn btn-sm">
+                <Link href={`/student/certificates/${cert.id}`} className={single ? 'btn' : 'btn btn-sm'}>
                   Buka dan cetak
                 </Link>
               </div>

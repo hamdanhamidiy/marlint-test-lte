@@ -5,18 +5,7 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ArrowRight,
-  Clock,
-  Upload,
-  X,
-  Phone,
-  User,
-  MessageCircle,
-  AlertCircle,
-} from 'lucide-react';
+import { MessageCircle, Upload } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications } from '@/lib/context/NotificationContext';
 import { supabase } from '@/lib/supabase/client';
@@ -25,7 +14,12 @@ import { formatPriceIDR } from '@/lib/utils';
 import { submitQrisPaymentRequest } from '@/lib/entitlements';
 import QrisPaymentDisplay from '@/components/payment/QrisPaymentDisplay';
 import { getPackage, PACKAGES } from '@/lib/packages';
-import { NumberBadge, StatusMark } from '@/components/brand/Badges';
+import { StatusMark } from '@/components/brand/Badges';
+import { PageHeader } from '@/components/student';
+import { Field, FormError } from '@/components/auth/AuthShell';
+import Arrow from '@/components/ui/Arrow';
+import Modal from '@/components/ui/Modal';
+import Skeleton from '@/components/ui/Skeleton';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 // Data cadangan kalau tabel marlint_tests tidak bisa dibaca. Nama dan deskripsi ikut PACKAGES.
@@ -275,386 +269,213 @@ export default function CheckoutPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto py-14 text-center space-y-3 font-sans">
-        <StatusMark code="K" className="mx-auto h-12 w-auto" />
-        <p className="font-medium">Menyiapkan pembayaran…</p>
+      <div className="mx-auto max-w-[84rem]" role="status" aria-label="Menyiapkan pembayaran">
+        <Skeleton className="h-14 max-w-sm" />
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
+          <Skeleton className="h-[34rem]" />
+          <Skeleton className="h-[34rem]" />
+        </div>
       </div>
     );
   }
 
-  // --- STATE 1: VERIFIED / ACCESS ACTIVE ---
+  // Akses sudah aktif
   if (paymentStatus === 'verified') {
     return (
-      <div className="max-w-xl mx-auto py-4 sm:py-8 font-sans">
-        <div className="bg-white rounded-lg border border-line overflow-hidden">
-          <div className="h-1 bg-pass" />
-          <div className="p-6 sm:p-8 space-y-6">
-            <div className="flex items-start gap-3.5">
-              <StatusMark code="C" className="mt-1 h-14 w-auto shrink-0" />
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-pass">Pembayaran terverifikasi</p>
-                <h1 className="font-heading text-xl sm:text-2xl font-semibold text-hull">
-                  Akses ujian Anda sudah aktif.
-                </h1>
-                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  Paket <strong className="text-hull font-medium">{formattedTestName}</strong> kini dapat dikerjakan kapan saja.
-                </p>
-              </div>
-            </div>
-
-            <div className="border-y border-line divide-y divide-line/70 text-xs">
-              <div className="py-3 flex items-center justify-between gap-4">
-                <span className="text-ink-2">Nomor invoice</span>
-                <span className="font-data font-medium text-hull">{invoiceId}</span>
-              </div>
-              <div className="py-3 flex items-center justify-between gap-4">
-                <span className="text-ink-2">Paket ujian</span>
-                <span className="font-medium text-hull text-right">{formattedTestName}</span>
-              </div>
-              <div className="py-3 flex items-center justify-between gap-4">
-                <span className="text-ink-2">Metode</span>
-                <span className="font-medium text-hull">QRIS Dinamis</span>
-              </div>
-              <div className="py-3 flex items-center justify-between gap-4 text-sm">
-                <span className="font-medium text-hull">Total dibayar</span>
-                <span className="font-heading font-semibold text-pass tabular-nums">
-                  {formatPriceIDR(price)}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <Link
-                href={`/student/test/${testNumber}`}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md text-xs sm:text-xs font-semibold text-white bg-signal hover:bg-signal-dark transition-colors"
-              >
-                <span>Mulai ujian sekarang</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                href="/student/tests"
-                className="inline-flex items-center justify-center px-4 py-2.5 rounded-md text-xs font-semibold text-hull bg-white hover:bg-fog border border-line transition-colors"
-              >
-                Kembali ke paket ujian
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Outcome
+        testNumber={testNumber}
+        mark="C"
+        title="Akses ujian Anda sudah aktif."
+        body={`${formattedTestName} bisa dikerjakan kapan saja.`}
+        rows={[
+          ['Nomor invoice', invoiceId],
+          ['Metode', 'QRIS dinamis'],
+          ['Total dibayar', formatPriceIDR(price)],
+        ]}
+      >
+        <Link href={`/student/test/${testNumber}`} className="btn">
+          Mulai ujian
+          <Arrow />
+        </Link>
+        <Link href="/student/tests" className="btn btn-ghost">
+          Paket ujian lain
+        </Link>
+      </Outcome>
     );
   }
 
-  // --- STATE 2: PENDING ADMIN VERIFICATION ---
+  // Menunggu verifikasi admin
   if (paymentStatus === 'pending') {
     return (
-      <div className="max-w-xl mx-auto py-4 sm:py-8 font-sans">
-        <div className="bg-white rounded-lg border border-line overflow-hidden">
-          <div className="h-1 bg-warn" />
-          <div className="p-6 sm:p-8 space-y-6">
-            <div className="flex items-start gap-3.5">
-              <StatusMark code="K" className="mt-1 h-14 w-auto shrink-0" />
-              <div className="space-y-1">
-                <p className="text-xs font-semibold text-warn">Menunggu verifikasi admin</p>
-                <h1 className="font-heading text-xl sm:text-2xl font-semibold text-hull">
-                  Konfirmasi pembayaran diterima.
-                </h1>
-                <p className="text-xs sm:text-sm text-ink-2 leading-relaxed">
-                  Admin sedang mencocokkan mutasi pembayaran Anda. Akses ujian akan terbuka otomatis pada halaman ini setelah diverifikasi.
-                </p>
-              </div>
-            </div>
-
-            <div className="border-y border-line divide-y divide-line/70 text-xs">
-              <div className="py-3 flex items-center justify-between gap-4">
-                <span className="text-ink-2">Nomor invoice</span>
-                <span className="font-data font-medium text-hull">{invoiceId}</span>
-              </div>
-              <div className="py-3 flex items-center justify-between gap-4">
-                <span className="text-ink-2">Paket ujian</span>
-                <span className="font-medium text-hull text-right">{formattedTestName}</span>
-              </div>
-              <div className="py-3 flex items-center justify-between gap-4">
-                <span className="text-ink-2">Nama pengirim</span>
-                <span className="font-medium text-hull">
-                  {senderName || profile?.full_name || 'Peserta'}
-                </span>
-              </div>
-              {submittedAt && (
-                <div className="py-3 flex items-center justify-between gap-4">
-                  <span className="text-ink-2">Waktu konfirmasi</span>
-                  <span className="font-medium text-hull">{submittedAt}</span>
-                </div>
-              )}
-              <div className="py-3 flex items-center justify-between gap-4 text-sm">
-                <span className="font-medium text-hull">Nominal tagihan</span>
-                <span className="font-heading font-semibold text-hull tabular-nums">
-                  {formatPriceIDR(price)}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-xs text-ink-2 bg-fog border border-line rounded-md px-3.5 py-2.5">
-              Status sinkronisasi otomatis aktif. Anda dapat menunggu di halaman ini atau menghubungi admin jika memerlukan percepatan.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-              <Link
-                href="/student/dashboard"
-                className="flex-1 inline-flex items-center justify-center px-4 py-2.5 rounded-md text-xs font-semibold text-hull bg-white hover:bg-fog border border-line transition-colors"
-              >
-                Kembali ke dashboard
-              </Link>
-
-              <a
-                href={`https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20sudah%20membayar%20QRIS%20Marlins%20${encodeURIComponent(
-                  formattedTestName
-                )}%20No%20Invoice%3A%20${invoiceId}%20atas%20nama%20${encodeURIComponent(senderName)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-md text-xs font-semibold text-white bg-signal hover:bg-signal-dark transition-colors"
-              >
-                <MessageCircle className="w-3.5 h-3.5" />
-                <span>Tanya admin lewat WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Outcome
+        testNumber={testNumber}
+        mark="K"
+        title="Konfirmasi Anda sudah kami terima."
+        body="Admin sedang mencocokkan mutasi pembayaran. Halaman ini membuka akses sendiri begitu selesai diperiksa."
+        rows={[
+          ['Nomor invoice', invoiceId],
+          ['Paket', formattedTestName],
+          ['Nama pengirim', senderName || profile?.full_name || 'Peserta'],
+          ...(submittedAt ? ([['Dikirim', submittedAt]] as Array<[string, string]>) : []),
+          ['Tagihan', formatPriceIDR(price)],
+        ]}
+      >
+        <a
+          href={`https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20sudah%20membayar%20QRIS%20Marlins%20${encodeURIComponent(
+            formattedTestName
+          )}%20No%20Invoice%3A%20${invoiceId}%20atas%20nama%20${encodeURIComponent(senderName)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-hull"
+        >
+          <MessageCircle className="h-[18px] w-[18px]" />
+          Tanya admin di WhatsApp
+        </a>
+        <Link href="/student/dashboard" className="btn btn-ghost">
+          Kembali ke beranda
+        </Link>
+      </Outcome>
     );
   }
 
-  // --- STATE 3: ACTIVE CHECKOUT ---
+  // Pembayaran
   return (
-    <div className="max-w-5xl mx-auto space-y-6 font-sans pb-16 min-w-0">
-      {/* Compact Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-line">
-        <div className="space-y-1.5">
-          <Link
-            href={`/student/test/${testNumber}`}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-2 hover:text-signal transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Kembali ke detail ujian</span>
-          </Link>
-          <h1 className="wide text-page-title font-bold">
-            Pembayaran
-          </h1>
-        </div>
+    <div className="mx-auto min-w-0 max-w-[84rem]">
+      <PageHeader
+        title="Pembayaran"
+        description={<>Invoice <span className="font-data">{invoiceId}</span></>}
+        backHref={`/student/test/${testNumber}`}
+        backLabel="Detail paket"
+      />
 
-        <div className="text-left sm:text-right">
-          <span className="text-2xs text-ink-3 block">Nomor invoice</span>
-          <span className="font-data text-xs font-medium text-hull">{invoiceId}</span>
-        </div>
-      </div>
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.15fr_1fr]">
+        <QrisPaymentDisplay
+          amount={price}
+          testName={formattedTestName}
+          invoiceId={invoiceId}
+          onPaymentSuccess={handleOpenConfirmModal}
+          processing={submitting}
+        />
 
-      {/* Main 2-Column Payment Grid (60:40 -> 7:5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: QRIS Payment Display (7 cols) */}
-        <div className="lg:col-span-7">
-          <QrisPaymentDisplay
-            amount={price}
-            testName={formattedTestName}
-            invoiceId={invoiceId}
-            onPaymentSuccess={handleOpenConfirmModal}
-            processing={submitting}
-          />
-        </div>
-
-        {/* Right Column: Clean Order Summary & Payment Steps (5 cols) */}
-        <div className="lg:col-span-5 lg:sticky lg:top-20">
-          <div className="bg-white rounded-lg border border-line overflow-hidden">
-            <DepartmentArt number={testNumber} label={pkg.exam} className="h-44" />
-            <div className="border-b border-line p-5 sm:px-6">
-              <p className="flex items-center gap-2.5 text-sm font-semibold">
-                <NumberBadge number={testNumber} className="h-5 w-auto" />
-                Test {testNumber}
-              </p>
-              <h2 className="semiwide mt-2 text-xl font-bold leading-tight">{pkg.title}</h2>
-              <p className="mt-1.5 text-sm text-ink-2">60 soal, sertifikat mulai skor 70.</p>
-            </div>
-
-            {/* Clean Price & Instructions Body (Zero Nested Cards) */}
-            <div className="p-5 sm:p-6 space-y-5">
-              <div className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between text-ink-2">
-                  <span>Lisensi paket ujian</span>
-                  <span className="font-medium text-hull tabular-nums">
-                    {formatPriceIDR(price)}
+        <div className="overflow-hidden rounded-window border border-line bg-white lg:sticky lg:top-24">
+          <DepartmentArt number={testNumber} morph={`paket-${testNumber}`} label={pkg.exam} className="h-52" />
+          <div className="p-6 sm:p-7">
+            <p className="text-sm text-ink-3">Test {testNumber}, level {pkg.level}</p>
+            <h2 className="wide mt-1 text-2xl text-hull">{pkg.title}</h2>
+            <dl className="mt-6 space-y-3 text-[0.98rem]">
+              <div className="flex justify-between gap-4 text-ink-2">
+                <dt>Paket 60 soal</dt>
+                <dd className="font-data font-medium text-hull">{formatPriceIDR(price)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 text-ink-2">
+                <dt>Biaya transaksi</dt>
+                <dd className="font-data font-medium text-pass">Rp 0</dd>
+              </div>
+              <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4">
+                <dt className="font-semibold text-hull">Total</dt>
+                <dd className="font-data wide text-[2rem] leading-none text-hull">{formatPriceIDR(price)}</dd>
+              </div>
+            </dl>
+            <ol className="mt-7 space-y-3.5 border-t border-line pt-6 text-[0.98rem] leading-snug text-ink-2">
+              {[
+                'Pindai kode QRIS dengan aplikasi bank atau e-wallet.',
+                'Periksa nama merchant dan nominal, lalu bayar.',
+                'Tekan “Saya sudah bayar”. Akses terbuka setelah admin memeriksa.',
+              ].map((step, i) => (
+                <li key={step} className="flex gap-3.5">
+                  <span className="font-data grid h-7 w-7 shrink-0 place-items-center rounded-full bg-sky-100 text-sm font-semibold text-hull">
+                    {i + 1}
                   </span>
-                </div>
-                <div className="flex items-center justify-between text-ink-2">
-                  <span>Biaya transaksi QRIS</span>
-                  <span className="font-medium text-pass">Rp 0</span>
-                </div>
-                <div className="flex items-center justify-between text-ink-2">
-                  <span>Aktivasi akses</span>
-                  <span className="font-medium text-hull">Verifikasi admin</span>
-                </div>
-
-                <div className="pt-3.5 mt-1 border-t border-line flex items-baseline justify-between">
-                  <span className="text-xs font-semibold text-hull">Total pembayaran</span>
-                  <span className="font-heading text-2xl font-semibold text-hull tabular-nums">
-                    {formatPriceIDR(price)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-line space-y-2.5">
-                <h3 className="text-xs font-semibold text-hull">Langkah pembayaran</h3>
-                <ol className="space-y-2 text-xs text-ink-2 leading-relaxed list-decimal list-inside">
-                  <li>Pindai kode QRIS dengan aplikasi m-Banking atau e-Wallet Anda.</li>
-                  <li>Pastikan nama merchant dan nominal sudah sesuai, lalu selesaikan transfer.</li>
-                  <li>
-                    Klik tombol <strong className="text-hull font-semibold">Saya sudah bayar</strong> untuk mengirim konfirmasi verifikasi.
-                  </li>
-                </ol>
-              </div>
-
-              <div className="pt-4 border-t border-line text-xs flex items-center justify-between">
-                <span className="text-ink-2">Punya token akademi?</span>
-                <Link
-                  href="/student/redeem"
-                  className="font-semibold text-signal hover:text-signal-dark hover:underline"
-                >
-                  Aktivasi token
-                </Link>
-              </div>
-            </div>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-6 text-sm text-ink-2">
+              Punya kode dari LTE Cruise?{' '}
+              <Link href="/student/redeem" className="link text-hull">
+                Pakai token
+              </Link>
+            </p>
           </div>
         </div>
       </div>
 
-      {/* PAYMENT CONFIRMATION MODAL — Clean Unified V5 Modal */}
       {modalConfirmOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="checkout-confirm-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-hull-deep/60 backdrop-blur-[2px] animate-page-enter"
-          onClick={() => !submitting && setModalConfirmOpen(false)}
-        >
-          <div
-            className="bg-white max-w-md w-full rounded-lg border border-line shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="px-6 py-4 border-b border-line flex items-center justify-between gap-3">
-              <div>
-                <h2
-                  id="checkout-confirm-title"
-                  className="font-heading text-base font-semibold text-hull"
-                >
-                  Konfirmasi Pembayaran
-                </h2>
-                <p className="text-xs text-ink-2 mt-0.5 tabular-nums">
-                  {formattedTestName} · {formatPriceIDR(price)}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => !submitting && setModalConfirmOpen(false)}
-                className="p-1.5 rounded-md text-ink-2 hover:text-hull hover:bg-fog transition-colors cursor-pointer"
-                aria-label="Tutup dialog"
-              >
-                <X className="w-4 h-4" />
+        <Modal title="Konfirmasi pembayaran" description={`${formattedTestName}, ${formatPriceIDR(price)}`} onClose={() => !submitting && setModalConfirmOpen(false)}>
+          <form onSubmit={handleSubmitPaymentForm} className="space-y-5">
+            <Field
+              id="sender-name-input"
+              label="Nama pemilik rekening atau e-wallet"
+              type="text"
+              required
+              value={senderName}
+              onChange={(e) => setSenderName(e.target.value)}
+            />
+            <Field
+              id="sender-phone-input"
+              label="Nomor WhatsApp (boleh dikosongkan)"
+              type="tel"
+              value={senderPhone}
+              onChange={(e) => setSenderPhone(e.target.value)}
+            />
+            <div>
+              <p className="font-semibold">Bukti transfer (boleh dikosongkan, maks. 3 MB)</p>
+              <label className="mt-2 flex min-h-[3.75rem] cursor-pointer items-center justify-center gap-3 rounded-2xl border-[1.5px] border-dashed border-ink-3/50 bg-fog px-4 font-medium text-hull transition-colors focus-within:border-signal hover:border-hull hover:bg-sky-100">
+                <Upload className="h-5 w-5 text-signal" strokeWidth={1.75} />
+                {proofImage ? 'Ganti gambar' : 'Pilih gambar'}
+                <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" />
+              </label>
+              {proofImage && <p className="mt-2 text-sm font-medium text-pass">Gambar terlampir.</p>}
+            </div>
+            {errorMsg && <FormError>{errorMsg}</FormError>}
+            <div className="flex flex-col-reverse gap-2.5 pt-1 sm:flex-row sm:justify-end">
+              <button type="button" disabled={submitting} onClick={() => setModalConfirmOpen(false)} className="btn btn-ghost">
+                Batal
+              </button>
+              <button type="submit" disabled={submitting} className="btn">
+                {submitting ? 'Mengirim…' : 'Kirim konfirmasi'}
               </button>
             </div>
-
-            <form
-              onSubmit={handleSubmitPaymentForm}
-              className="p-6 space-y-4 overflow-y-auto text-xs"
-            >
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="sender-name-input"
-                  className="block font-semibold text-hull"
-                >
-                  Nama Pemilik Rekening / E-Wallet <span className="text-fail">*</span>
-                </label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="sender-name-input"
-                    type="text"
-                    required
-                    placeholder="Contoh: Ahmad Hamdan / DANA - Budi"
-                    value={senderName}
-                    onChange={(e) => setSenderName(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-md bg-fog border border-line text-xs sm:text-xs text-hull placeholder-ink-3 focus:outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-signal/15 transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="sender-phone-input"
-                  className="block font-semibold text-hull"
-                >
-                  Nomor WhatsApp Aktif <span className="text-ink-3 font-normal">(Opsional)</span>
-                </label>
-                <div className="relative">
-                  <Phone className="w-4 h-4 text-ink-3 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    id="sender-phone-input"
-                    type="tel"
-                    placeholder="Contoh: 081234567890"
-                    value={senderPhone}
-                    onChange={(e) => setSenderPhone(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-md bg-fog border border-line text-xs sm:text-xs text-hull placeholder-ink-3 focus:outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-signal/15 transition-all"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="block font-semibold text-hull">
-                  Bukti Struk Transfer <span className="text-ink-3 font-normal">(Opsional, maks. 3MB)</span>
-                </label>
-                <label className="border border-dashed border-line hover:border-signal rounded-md p-3.5 flex items-center justify-center gap-2.5 cursor-pointer bg-fog hover:bg-sky-100/40 transition-colors">
-                  <Upload className="w-4 h-4 text-ink-2 shrink-0" />
-                  <span className="text-xs font-medium text-hull">
-                    {proofImage ? 'Ganti gambar bukti transfer' : 'Pilih gambar bukti pembayaran'}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleImageUpload}
-                    className="hidden"
-                  />
-                </label>
-                {proofImage && (
-                  <p className="text-2xs text-pass font-medium">
-                    Bukti transfer berhasil dilampirkan.
-                  </p>
-                )}
-              </div>
-
-              {errorMsg && (
-                <div className="p-3 rounded-md bg-fail-wash border border-fail/30 text-fail text-xs flex items-center gap-2 font-medium">
-                  <AlertCircle className="w-4 h-4 shrink-0" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-line">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => setModalConfirmOpen(false)}
-                  className="px-4 py-2 rounded-md bg-white hover:bg-fog border border-line text-hull font-semibold text-xs transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="px-5 py-2 rounded-md bg-signal hover:bg-signal-dark text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  {submitting ? 'Mengirim...' : 'Kirim konfirmasi'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </Modal>
       )}
+    </div>
+  );
+}
+
+/** Keadaan setelah membayar: menunggu diperiksa atau sudah aktif. */
+function Outcome({
+  testNumber,
+  mark,
+  title,
+  body,
+  rows,
+  children,
+}: {
+  testNumber: number;
+  mark: string;
+  title: string;
+  body: string;
+  rows: Array<[string, string]>;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="settle-in mx-auto grid max-w-[70rem] overflow-hidden rounded-window border border-line bg-white lg:grid-cols-[1fr_1.15fr]">
+      <DepartmentArt number={testNumber} className="h-56 lg:h-full" sizes="(min-width: 1024px) 40vw, 100vw" />
+      <div className="p-6 sm:p-10">
+        <StatusMark code={mark} className="h-14 w-14" />
+        <h1 className="wide mt-6 text-title text-hull">{title}</h1>
+        <p className="mt-3 max-w-[30rem] text-lg text-ink-2">{body}</p>
+        <dl className="mt-8 border-t border-line">
+          {rows.map(([label, value]) => (
+            <div key={label} className="flex justify-between gap-6 border-b border-line py-3.5 text-[0.98rem]">
+              <dt className="text-ink-2">{label}</dt>
+              <dd className="font-data text-right font-semibold text-hull">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-8 flex flex-wrap gap-3">{children}</div>
+      </div>
     </div>
   );
 }

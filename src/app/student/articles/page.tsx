@@ -3,16 +3,20 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
 import { DEFAULT_ARTICLES } from '@/lib/articles';
-import { PageHeader, EmptyState, getArticleImage } from '@/components/student';
+import { PageHeader, EmptyState, articlePhoto } from '@/components/student';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import Arrow from '@/components/ui/Arrow';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
+import Skeleton from '@/components/ui/Skeleton';
 
 function ArticlesContent() {
   const searchParams = useSearchParams();
   const [articles, setArticles] = useState<Article[]>(DEFAULT_ARTICLES);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState(
     searchParams.get('search') || searchParams.get('q') || ''
   );
@@ -30,7 +34,6 @@ function ArticlesContent() {
   useEffect(() => {
     async function loadArticles() {
       try {
-        setLoading(true);
         const { data } = await supabase
           .from('articles')
           .select('*')
@@ -80,57 +83,37 @@ function ArticlesContent() {
   });
 
   const categories = [
-    { id: 'all', label: `Semua (${articles.length})` },
-    { id: 'guest', label: 'Layanan tamu' },
-    { id: 'vocab', label: 'Kosakata' },
-    { id: 'grammar', label: 'Grammar' },
-    { id: 'safety', label: 'Keselamatan' },
+    { key: 'all', label: 'Semua' },
+    { key: 'guest', label: 'Layanan tamu' },
+    { key: 'vocab', label: 'Kosakata' },
+    { key: 'grammar', label: 'Grammar' },
+    { key: 'safety', label: 'Keselamatan' },
   ] as const;
 
   return (
-    <div className="mx-auto min-w-0 max-w-[80rem] pb-16">
+    <div className="mx-auto min-w-0 max-w-[84rem]">
       <PageHeader
         title="Materi belajar"
-        description="Frasa layanan tamu, kosakata departemen hotel, grammar laporan kerja, dan keselamatan untuk dibaca sebelum ujian."
-      />
-
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:px-0" role="group" aria-label="Saring materi">
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              aria-pressed={selectedCategory === cat.id}
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`h-11 shrink-0 px-4 text-sm font-semibold transition-colors ${
-                selectedCategory === cat.id ? 'bg-hull text-white' : 'bg-white text-ink-2 hover:text-hull'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-        <div className="relative lg:w-72">
-          <label htmlFor="cari-materi" className="sr-only">
-            Cari materi
-          </label>
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
-          <input
+        description="Frasa, kosakata, dan grammar kerja hotel kapal. Baca sebelum ujian, dengarkan pengucapannya."
+        actions={
+          <SearchField
             id="cari-materi"
-            type="search"
+            label="Cari materi"
             placeholder="Cari topik atau frasa"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-11 w-full rounded-2xl border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
+            onChange={setSearchQuery}
+            className="w-full sm:w-80"
           />
-        </div>
-      </div>
+        }
+      />
+
+      <FilterPills label="Saring materi" items={categories} value={selectedCategory} onChange={setSelectedCategory} className="mt-7" />
 
       <div className="mt-6" aria-live="polite">
         {loading ? (
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="grid gap-x-5 gap-y-10 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-80 animate-pulse bg-sky-100" />
+              <Skeleton key={i} className="aspect-[16/11]" />
             ))}
           </div>
         ) : filteredArticles.length === 0 ? (
@@ -146,34 +129,36 @@ function ArticlesContent() {
             }}
           />
         ) : (
-          <div className="grid gap-5 md:grid-cols-2">
-            {filteredArticles.map((art) => {
-              const img = getArticleImage(art.category, art.id);
-              return (
-                <article
-                  key={art.id}
-                  className="group relative flex flex-col rounded-2xl border border-line bg-white transition-colors hover:border-hull/40"
-                >
-                  <div className="aspect-[16/8] overflow-hidden bg-sky-200">
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 ease-hoist group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-5 sm:p-6">
-                    <h2 className="semiwide text-xl font-bold leading-tight tracking-[-0.02em]">
-                      <Link href={`/student/articles/${art.id}`} className="after:absolute after:inset-0 after:content-['']">
+          <div key={selectedCategory} className="grid gap-x-5 gap-y-11 md:grid-cols-2">
+            {filteredArticles.map((art, i) => (
+              <article
+                key={art.id}
+                className="settle-in group relative"
+                style={{ '--delay': `${Math.min(i, 6) * 60}ms` } as React.CSSProperties}
+              >
+                <DepartmentArt
+                  department={articlePhoto(art.category, art.id)}
+                  morph={`materi-${art.id}`}
+                  zoom
+                  className="aspect-[16/10] rounded-3xl"
+                  sizes="(min-width: 768px) 42vw, 100vw"
+                />
+                <div className="flex items-start justify-between gap-6 px-1 pt-5">
+                  <div>
+                    <h2 className="text-[1.4rem] font-semibold leading-tight tracking-[-0.025em] text-hull">
+                      <Link href={`/student/articles/${art.id}`} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
                         {art.title}
                       </Link>
                     </h2>
-                    <p className="mt-2 line-clamp-2 text-sm text-ink-2">{art.summary || art.content}</p>
-                    <p className="mt-auto pt-4 text-sm font-medium">{art.read_time_minutes || 5} menit baca</p>
+                    <p className="mt-2 line-clamp-2 text-ink-2">{art.summary || art.content}</p>
+                    <p className="mt-2 text-sm text-ink-3">{art.read_time_minutes || 5} menit baca</p>
                   </div>
-                </article>
-              );
-            })}
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-white text-hull transition-colors duration-300 group-hover:border-hull group-hover:bg-hull group-hover:text-white">
+                    <Arrow to="up" />
+                  </span>
+                </div>
+              </article>
+            ))}
           </div>
         )}
       </div>
@@ -185,7 +170,7 @@ export default function StudentArticlesPage() {
   return (
     <Suspense
       fallback={
-        <div className="h-96 animate-pulse bg-sky-100" />
+        <Skeleton className="h-96" />
       }
     >
       <ArticlesContent />

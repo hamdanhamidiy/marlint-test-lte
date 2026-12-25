@@ -4,49 +4,47 @@ import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
-import type { Department } from '@/lib/packages';
+import type { PhotoKey } from '@/lib/photos';
 
 interface AuthShellProps {
-  /** Ilustrasi departemen di sisi kiri. Nilai lama berupa teks tetap diterima. */
-  flags?: string;
-  department?: Department | 'pare';
+  /** Foto departemen di sisi kiri. */
+  department?: PhotoKey;
   title: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** Kerangka halaman masuk dan daftar: panel indigo dengan ilustrasi, lalu formulir. */
+/** Kerangka halaman masuk dan daftar: foto kru di jendela besar, lalu formulir. */
 export default function AuthShell({ department = 'hospitality', title, children }: AuthShellProps) {
   return (
-    <div className="grid min-h-[100svh] bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <aside
-        className="relative flex flex-col overflow-hidden bg-hull px-[clamp(1.25rem,3.4vw,3.25rem)] pb-6 pt-5 text-white lg:sticky lg:top-0 lg:h-screen lg:pb-12"
-        data-tone="dark"
-      >
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-signal-soft/25 blur-3xl" />
-        <div className="relative flex items-center justify-between gap-4">
-          <Logo variant="light" subtitleText="LTE Cruise Kampung Inggris" />
-          <Link href="/" className="link-quiet font-medium text-sky-100 lg:hidden">
-            Beranda
-          </Link>
-        </div>
-        <div className="relative hidden flex-1 items-center py-10 lg:flex">
-          <DepartmentArt department={department} className="aspect-[8/5] w-full max-w-[34rem] rounded-3xl ring-1 ring-white/10" />
-        </div>
-        <div className="relative hidden lg:block">
-          <p className="wide break-words text-[clamp(2.6rem,4.4vw,4.75rem)] leading-[0.98]">{title}</p>
-          <p className="mt-5 max-w-[30rem] text-sky-200">
-            Simulasi Marlins Test untuk housekeeping, galley, restoran, bar, dan front office kapal pesiar.
-          </p>
+    <div className="grid min-h-[100svh] bg-white lg:grid-cols-[1.12fr_1fr]">
+      <aside className="p-3 pb-0 lg:sticky lg:top-0 lg:h-screen lg:pb-3 lg:pr-0" data-tone="dark">
+        <div className="relative flex h-[13.5rem] flex-col justify-between overflow-hidden rounded-window bg-hull p-4 text-white sm:h-64 lg:h-full lg:p-9">
+          <DepartmentArt
+            department={department}
+            className="window-open !absolute inset-0"
+            sizes="(min-width: 1024px) 55vw, 100vw"
+            priority
+          />
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/90 via-hull-deep/15 to-hull-deep/55" />
+          <div className="relative flex items-center justify-between gap-4">
+            <Logo variant="light" size="sm" subtitleText="LTE Cruise Kampung Inggris" />
+            <Link href="/" className="link-quiet py-2 font-medium lg:hidden">
+              Beranda
+            </Link>
+          </div>
+          <p className="wide relative max-w-[34rem] break-words text-[clamp(1.75rem,4.6vw,4.5rem)] leading-[0.98]">{title}</p>
         </div>
       </aside>
 
-      <main id="isi" className="flex flex-col px-[clamp(1.25rem,3.4vw,3.25rem)] py-8 lg:py-6">
+      <main id="isi" className="flex flex-col px-[clamp(1.25rem,3.4vw,3.25rem)] py-8 lg:py-7">
         <div className="hidden justify-end lg:flex">
           <Link href="/" className="link-quiet py-2 font-medium">
             Kembali ke beranda
           </Link>
         </div>
-        <div className="mx-auto w-full max-w-[27rem] lg:my-auto lg:py-10">{children}</div>
+        <div className="settle-in mx-auto w-full max-w-[27rem] lg:my-auto lg:py-10" style={{ '--delay': '120ms' } as React.CSSProperties}>
+          {children}
+        </div>
       </main>
     </div>
   );
@@ -115,7 +113,7 @@ export function PasswordField({ id, label, hint, ...props }: FieldProps) {
 
 export function FormError({ children }: { children: React.ReactNode }) {
   return (
-    <div role="alert" className="rounded-xl border-l-4 border-fail bg-fail-wash px-4 py-3 font-medium text-fail">
+    <div role="alert" className="rounded-2xl bg-fail-wash px-4 py-3 font-medium text-fail">
       {children}
     </div>
   );

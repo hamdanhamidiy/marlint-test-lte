@@ -23,10 +23,10 @@ export function LevelBadge({ level, className = 'h-10' }: { level: string; class
   return (
     <span
       aria-hidden="true"
-      className={`${className} inline-grid aspect-[1.35] shrink-0 place-items-center rounded-full border-2 border-signal-soft bg-white text-hull`}
+      className={`${className} inline-grid aspect-[1.35] shrink-0 place-items-center rounded-full bg-hull text-white`}
       style={{ containerType: 'size' }}
     >
-      <span className="font-display font-bold leading-none" style={{ fontSize: '50cqh' }}>
+      <span className="font-semibold tracking-[-0.03em] leading-none" style={{ fontSize: '50cqh' }}>
         {level}
       </span>
     </span>
@@ -46,7 +46,7 @@ export function StatusMark({ code, label, className = 'h-12 w-12' }: { code: str
     yes: 'bg-pass-wash text-pass',
     no: 'bg-fail-wash text-fail',
     wait: 'bg-sky-100 text-signal',
-    info: 'bg-buoy-wash text-signal',
+    info: 'bg-sky-100 text-signal',
   }[tone];
   return (
     <span

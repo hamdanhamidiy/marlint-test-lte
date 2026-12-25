@@ -27,7 +27,7 @@ export default function GapFillQuestion({
 
   return (
     <div className="space-y-6">
-      <div className="bg-white p-6 sm:p-7 rounded-xl border border-slate-100 leading-loose text-base sm:text-lg text-hull">
+      <div className="rounded-3xl bg-fog p-6 text-lg leading-[2.6] text-hull sm:p-8 sm:text-xl sm:leading-[2.5]" lang="en">
         {parts.map((part, index) => {
           if (index % 2 === 1) {
             const gapIndex = parseInt(part, 10);
@@ -39,12 +39,13 @@ export default function GapFillQuestion({
               <span key={index} className="inline-block mx-1.5 my-1 align-middle">
                 <span className="relative inline-flex items-center">
                   <select
+                    aria-label={`Isian ${gapIndex + 1}`}
                     value={currentVal}
                     onChange={(e) => handleGapChange(gapIndex, e.target.value)}
-                    className={`appearance-none font-bold px-4 py-2 pr-8 rounded-xl border min-h-[44px] text-base transition-colors cursor-pointer outline-none ${
+                    className={`min-h-[48px] cursor-pointer appearance-none rounded-full border-[1.5px] py-2 pl-5 pr-10 text-[1.0625rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 ${
                       currentVal
-                        ? 'bg-sky-100 border-signal text-signal ring-2 ring-signal/20'
-                        : 'bg-fog border-dashed border-line text-ink-2 hover:border-signal/60'
+                        ? 'border-hull bg-hull text-white'
+                        : 'border-dashed border-ink-3/70 bg-white text-ink-2 hover:border-hull'
                     }`}
                   >
                     <option value="" disabled className="bg-white text-slate-400">
@@ -56,7 +57,7 @@ export default function GapFillQuestion({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-signal absolute right-2.5 pointer-events-none" />
+                  <ChevronDown className={`pointer-events-none absolute right-4 h-4 w-4 ${currentVal ? 'text-white' : 'text-ink-3'}`} />
                 </span>
               </span>
             );
@@ -66,10 +67,7 @@ export default function GapFillQuestion({
         })}
       </div>
 
-      <p className="text-xs text-slate-500 flex items-center gap-2 font-medium">
-        <span className="w-2 h-2 rounded-full bg-signal" />
-        <span>Pilih satu kata untuk setiap bagian yang kosong.</span>
-      </p>
+      <p className="text-[0.98rem] text-ink-2">Pilih satu kata untuk setiap bagian yang kosong.</p>
     </div>
   );
 }

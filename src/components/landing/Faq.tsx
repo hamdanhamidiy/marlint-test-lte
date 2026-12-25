@@ -18,7 +18,7 @@ const ITEMS = [
   },
   {
     q: 'Saya melamar housekeeping. Paket mana yang cocok?',
-    a: 'Mulai dari Test 1 untuk dasar perhotelan, lalu Test 2 (housekeeping dan kabin), Test 7 (keselamatan), dan Test 10 sebagai simulasi akhir. Bagian Departemen di atas menunjukkan paket untuk tiap posisi.',
+    a: 'Mulai dari Test 1 untuk dasar perhotelan, lalu Test 2 (housekeeping dan kabin), Test 7 (keselamatan), dan Test 10 sebagai simulasi akhir. Bagian departemen di atas menunjukkan paket untuk tiap posisi.',
   },
   {
     q: 'Bagaimana cara membuka Test 2 sampai 10?',
@@ -39,9 +39,9 @@ export default function Faq() {
 
   return (
     <section id="tanya" className="bg-white">
-      <div className="page-x mx-auto grid max-w-page gap-x-8 gap-y-14 py-24 lg:grid-cols-12 lg:py-40">
-        <div className="lg:col-span-5">
-          <HoistText className="wide text-display text-hull">Pertanyaan yang sering muncul.</HoistText>
+      <div className="page-x mx-auto grid max-w-page gap-x-8 gap-y-14 pb-24 pt-4 lg:grid-cols-12 lg:pb-40 lg:pt-10">
+        <div className="lg:sticky lg:top-28 lg:col-span-5 lg:self-start">
+          <HoistText className="wide text-display text-hull">Yang sering ditanyakan.</HoistText>
           <p className="mt-6 max-w-[24rem] text-ink-2">
             Belum terjawab? Tanyakan ke admin LTE Cruise saat Anda membeli token atau mendaftar kelas.
           </p>
@@ -61,7 +61,7 @@ export default function Faq() {
                     id={`tanya-${i}`}
                     className="group flex w-full items-center justify-between gap-6 py-6 text-left lg:py-7"
                   >
-                    <span className="text-lg font-semibold leading-snug text-hull lg:text-xl">
+                    <span className="text-lg font-medium leading-snug tracking-[-0.018em] text-hull lg:text-[1.4rem]">
                       {item.q}
                     </span>
                     <span

@@ -100,14 +100,14 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
   let tick = 0;
 
   return (
-    <section id="coba" className="bg-fog">
-      <div className="page-x mx-auto max-w-page py-24 lg:py-40">
+    <section id="coba" data-tone="dark" className="bg-hull text-white">
+      <div className="page-x mx-auto max-w-page py-24 lg:py-36">
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <HoistText className="wide text-display text-hull lg:col-span-8">
-            Coba satu soal dari tiap bagian.
+          <HoistText className="wide text-display lg:col-span-8">
+            Lima soal, dua menit, tanpa daftar.
           </HoistText>
-          <p className="max-w-[34rem] text-lead text-ink-2 lg:col-span-4">
-            Tes lengkapnya berisi 60 soal. Lima ini hanya contoh dan nilainya tidak disimpan.
+          <p className="max-w-[34rem] text-lead text-sky-200 lg:col-span-4">
+            Satu contoh dari tiap bagian tes. Tes lengkapnya 60 soal, seperti jumlah garis di bawah ini.
           </p>
         </div>
 
@@ -143,20 +143,20 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
                   {Array.from({ length: section.count }, (_, t) => (
                     <span
                       key={start + t}
-                      className={`w-full max-w-[9px] flex-1 origin-bottom transition-[transform,background-color] duration-500 ease-hoist ${
-                        on ? 'bg-signal' : 'scale-y-[0.42] bg-slate-300 group-hover:scale-y-[0.62] group-hover:bg-hull'
+                      className={`w-full max-w-[9px] flex-1 origin-bottom rounded-full transition-[transform,background-color] duration-500 ease-hoist ${
+                        on ? 'bg-buoy' : 'scale-y-[0.42] bg-white/30 group-hover:scale-y-[0.62] group-hover:bg-white/70'
                       }`}
                       style={{ height: '100%', transitionDelay: on ? `${t * 16}ms` : '0ms' }}
                     />
                   ))}
                 </span>
-                <span className={`mt-3 block truncate text-sm sm:text-base ${on ? 'font-semibold text-hull' : 'text-ink-2'}`}>
+                <span className={`mt-3 block truncate text-sm sm:text-base ${on ? 'font-semibold text-white' : 'text-sky-200'}`}>
                   {section.label}
                 </span>
-                <span className="font-data block text-xs text-ink-2 sm:text-sm">
+                <span className="font-data block text-sm text-sky-300">
                   {section.count} soal
                   {state !== null && (
-                    <strong className={`ml-2 font-semibold ${state === SAMPLES[i].answer ? 'text-pass' : 'text-fail'}`}>
+                    <strong className={`ml-2 font-semibold ${state === SAMPLES[i].answer ? 'text-buoy' : 'text-white'}`}>
                       {state === SAMPLES[i].answer ? 'Benar' : 'Salah'}
                     </strong>
                   )}
@@ -170,11 +170,13 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
           id="panel-soal"
           role="tabpanel"
           aria-labelledby={`tab-${sample.section}`}
-          className="mt-8 grid overflow-hidden rounded-3xl border border-line bg-white lg:mt-10 lg:grid-cols-12"
+          data-tone="light"
+          className="mt-8 grid overflow-hidden rounded-window bg-white text-hull lg:mt-12 lg:grid-cols-12"
         >
           <div className="p-6 sm:p-10 lg:col-span-6 lg:p-14">
+            <p className="mb-6 text-sm font-semibold text-signal">{EXAM_FORMAT.sections[index].label}</p>
             {sample.passage && (
-              <p lang="en" className="mb-8 rounded-r-xl border-l-4 border-signal-soft bg-buoy-wash py-4 pl-5 pr-4 text-base leading-relaxed">
+              <p lang="en" className="mb-8 rounded-2xl bg-sky-100 p-5 text-base leading-relaxed">
                 {sample.passage}
               </p>
             )}
@@ -183,7 +185,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
               ref={headingRef}
               tabIndex={-1}
               lang="en"
-              className="text-[clamp(1.35rem,2.1vw,2rem)] font-semibold leading-[1.25] tracking-[-0.015em] text-hull outline-none"
+              className="text-[clamp(1.5rem,2.5vw,2.35rem)] font-medium leading-[1.2] tracking-[-0.028em] text-hull outline-none"
             >
               {sample.question}
             </p>
@@ -195,13 +197,13 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
                 const isAnswer = answered && i === sample.answer;
                 const isWrong = answered && i === chosen && !right;
                 return (
-                  <li key={option}>
+                  <li key={option} className="settle-in" style={{ '--delay': `${i * 45}ms` } as React.CSSProperties}>
                     <button
                       type="button"
                       onClick={() => select(i)}
                       aria-disabled={answered}
                       aria-pressed={chosen === i}
-                      className={`flex min-h-[3.5rem] w-full items-center gap-4 rounded-xl border-[1.5px] px-4 py-3 text-left text-lg transition-colors duration-200 ${
+                      className={`flex min-h-[3.5rem] w-full items-center gap-4 rounded-2xl border-[1.5px] px-5 py-3.5 text-left text-lg transition-[background-color,border-color,transform] duration-200 active:scale-[0.99] ${
                         isAnswer
                           ? 'border-pass bg-pass-wash font-semibold'
                           : isWrong
@@ -314,7 +316,7 @@ function Radio({ text, revealed }: { text: string; revealed: boolean }) {
           {Array.from({ length: 34 }, (_, i) => (
             <span
               key={i}
-              className={`radio-bar w-full max-w-[5px] flex-1 bg-sky-300 ${playing ? 'is-live' : ''}`}
+              className={`radio-bar w-full max-w-[4px] flex-1 rounded-full bg-sky-300 ${playing ? 'is-live' : ''}`}
               style={
                 {
                   '--h': 0.16 + 0.84 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.53)),

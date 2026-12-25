@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Question } from '@/lib/supabase/types';
-import { Tag, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 interface DragDropLabelQuestionProps {
   question: Question;
@@ -21,66 +21,53 @@ export default function DragDropLabelQuestion({
 
   const usedLabels = new Set(Object.values(selectedAnswers));
 
-  const handleZoneClick = (zoneId: string) => {
-    if (selectedLabel) {
-      const next = { ...selectedAnswers, [zoneId]: selectedLabel };
-      onAnswer(next);
-      setSelectedLabel(null);
-    } else if (selectedAnswers[zoneId]) {
-      const next = { ...selectedAnswers };
-      delete next[zoneId];
-      onAnswer(next);
-    }
-  };
-
-  const handleClearZone = (zoneId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const clearZone = (zoneId: string) => {
     const next = { ...selectedAnswers };
     delete next[zoneId];
     onAnswer(next);
   };
 
+  const handleZoneClick = (zoneId: string) => {
+    if (selectedLabel) {
+      onAnswer({ ...selectedAnswers, [zoneId]: selectedLabel });
+      setSelectedLabel(null);
+    } else if (selectedAnswers[zoneId]) {
+      clearZone(zoneId);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      {/* Optional Diagram / Image */}
-      {question.image_url && (
-        <div className="flex justify-center p-4 rounded-xl bg-slate-50 border border-slate-100">
-          <img
-            src={question.image_url}
-            alt="Maritime Diagram"
-            className="max-h-72 object-contain rounded-xl"
-          />
-        </div>
-      )}
-
-      {/* Available Labels Pool */}
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h4 className="text-xs font-bold text-signal flex items-center gap-1.5">
-            <Tag className="w-3.5 h-3.5 text-signal" />
-            <span>Label yang Tersedia:</span>
-          </h4>
-          <span className="text-xs text-slate-400 font-medium">
-            {selectedLabel ? `Dipilih: "${selectedLabel}" (Klik target di bawah)` : 'Klik label lalu klik target'}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2.5 p-4 rounded-xl bg-fog border border-slate-100">
+      <div>
+        <p className="text-[0.98rem] text-ink-2" aria-live="polite">
+          {selectedLabel ? (
+            <>
+              Sekarang pilih tempat untuk{' '}
+              <strong lang="en" className="text-hull">
+                {selectedLabel}
+              </strong>
+              .
+            </>
+          ) : (
+            'Pilih satu label, lalu pilih tempatnya.'
+          )}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2.5" lang="en">
           {labels.map((label: string, idx: number) => {
             const isUsed = usedLabels.has(label);
             const isSelected = selectedLabel === label;
-
             return (
               <button
                 key={idx}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelectedLabel(isSelected ? null : label)}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                className={`min-h-[48px] rounded-full border-[1.5px] px-5 py-2 text-[1.0625rem] font-medium transition-[background-color,border-color,transform] duration-200 active:scale-95 ${
                   isSelected
-                    ? 'bg-signal text-white ring-2 ring-sky-200 scale-105'
+                    ? 'border-buoy bg-buoy text-hull'
                     : isUsed
-                    ? 'bg-slate-100 text-slate-400 border border-slate-200 line-through opacity-70'
-                    : 'bg-white text-slate-800 border border-slate-200/80 hover:border-signal/50 hover:text-signal'
+                      ? 'border-transparent bg-sky-100 text-ink-3 line-through'
+                      : 'border-line bg-white text-hull hover:border-hull'
                 }`}
               >
                 {label}
@@ -90,57 +77,51 @@ export default function DragDropLabelQuestion({
         </div>
       </div>
 
-      {/* Drop Zones / Target List */}
-      <div className="space-y-3">
-        <h4 className="text-xs font-bold text-slate-400">
-          Area Target / Deskripsi Bagian:
-        </h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {dropZones.map((zone: any) => {
-            const currentLabel = selectedAnswers[zone.id];
-
-            return (
-              <div
-                key={zone.id}
+      <ol className="overflow-hidden rounded-3xl bg-fog">
+        {dropZones.map((zone: any, i: number) => {
+          const currentLabel = selectedAnswers[zone.id];
+          const target = zone.label || zone.description || zone.hint || `Bagian ${i + 1}`;
+          return (
+            <li key={zone.id} className="flex items-center gap-2 border-b border-line pr-3 last:border-b-0">
+              <button
+                type="button"
                 onClick={() => handleZoneClick(zone.id)}
-                className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 ${
-                  currentLabel
-                    ? 'bg-sky-100 border-signal text-slate-900'
-                    : 'bg-white border-dashed border-slate-300 hover:border-signal/50 hover:bg-slate-50/60'
+                aria-label={currentLabel ? `${target}: ${currentLabel}` : `${target}: kosong`}
+                className={`flex min-h-[4.25rem] flex-1 flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-3.5 text-left transition-colors duration-200 ${
+                  selectedLabel ? 'hover:bg-buoy-wash' : ''
                 }`}
               >
-                <div className="space-y-1">
-                  <span className="text-2xs font-bold text-slate-400">
-                    Target #{zone.id}
+                <span lang="en" className="min-w-0 flex-1 basis-48 font-medium">
+                  {target}
+                </span>
+                {currentLabel ? (
+                  <span lang="en" className="settle-in rounded-full bg-hull px-5 py-2 font-medium text-white">
+                    {currentLabel}
                   </span>
-                  <p className="text-xs sm:text-sm font-semibold text-slate-800">
-                    {zone.label || zone.description || zone.hint || `Area ${zone.id}`}
-                  </p>
-                </div>
-
-                <div className="shrink-0">
-                  {currentLabel ? (
-                    <div className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-sky-200 text-signal text-xs font-bold">
-                      <span>{currentLabel}</span>
-                      <button
-                        type="button"
-                        onClick={(e) => handleClearZone(zone.id, e)}
-                        className="hover:text-fail ml-1"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <span className="text-xs text-slate-400 italic">
-                      + Tempel di sini
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                ) : (
+                  <span
+                    className={`rounded-full border-[1.5px] border-dashed px-5 py-2 text-sm transition-colors ${
+                      selectedLabel ? 'border-hull text-hull' : 'border-ink-3/50 text-ink-3'
+                    }`}
+                  >
+                    {selectedLabel ? 'Tempel di sini' : 'Kosong'}
+                  </span>
+                )}
+              </button>
+              {currentLabel && (
+                <button
+                  type="button"
+                  onClick={() => clearZone(zone.id)}
+                  aria-label={`Lepas ${currentLabel}`}
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-white hover:text-fail"
+                >
+                  <X className="h-[18px] w-[18px]" />
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

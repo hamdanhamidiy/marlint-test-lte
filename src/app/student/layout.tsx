@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, ViewTransition } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import Sidebar from '@/components/dashboard/Sidebar';
 import TopHeader from '@/components/dashboard/TopHeader';
-import { StatusMark } from '@/components/brand/Badges';
+import BottomNav from '@/components/dashboard/BottomNav';
+import MobileDrawer from '@/components/dashboard/MobileDrawer';
+import PortalLoading from '@/components/dashboard/PortalLoading';
 
 export default function StudentLayout({
   children,
@@ -17,6 +19,8 @@ export default function StudentLayout({
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const closeMenu = useCallback(() => setMobileMenuOpen(false), []);
+
   const isExamTakingMode = pathname?.includes('/student/test/take/');
 
   useEffect(() => {
@@ -26,12 +30,7 @@ export default function StudentLayout({
   }, [user, loading, router]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-fog text-hull" role="status">
-        <StatusMark code="K" className="h-14 w-auto" />
-        <p className="font-medium">Memuat portal…</p>
-      </div>
-    );
+    return <PortalLoading />;
   }
 
   if (!user) {
@@ -47,32 +46,28 @@ export default function StudentLayout({
   }
 
   return (
-    <div className="min-h-screen bg-fog text-hull flex relative">
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-hull/55 transition-opacity"
-            onClick={() => setMobileMenuOpen(false)}
-          />
-          <div className="relative z-10 w-64 max-w-[85vw] h-full bg-white shadow-2xl">
-            <Sidebar onCloseMobile={() => setMobileMenuOpen(false)} />
-          </div>
-        </div>
-      )}
+    <div className="relative flex min-h-screen bg-fog text-hull">
+      <MobileDrawer open={mobileMenuOpen} onClose={closeMenu}>
+        <Sidebar onCloseMobile={closeMenu} />
+      </MobileDrawer>
 
-      <div className="hidden lg:block shrink-0 sticky top-0 h-screen">
+      <div className="no-print sticky top-0 hidden h-screen shrink-0 p-3 pr-0 lg:block">
         <Sidebar />
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0 bg-fog">
-        <div className="no-print px-4 sm:px-6 lg:px-8 py-2.5 border-b border-line bg-white/95 backdrop-blur-md sticky top-0 z-20">
-          <TopHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="no-print sticky top-0 z-20 bg-fog/95 px-4 py-3 sm:px-6 lg:px-9">
+          <TopHeader />
         </div>
 
-        <main key={pathname} className="flex-1 p-4 sm:p-6 lg:p-8 animate-page-enter">
-          {children}
-        </main>
+        <ViewTransition key={pathname} enter="page-in" exit="page-out" default="none">
+          <main id="isi" className="flex-1 px-4 pb-28 pt-3 sm:px-6 lg:px-9 lg:pb-12 lg:pt-5">
+            {children}
+          </main>
+        </ViewTransition>
       </div>
+
+      <BottomNav onOpenMenu={() => setMobileMenuOpen(true)} />
     </div>
   );
 }

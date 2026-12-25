@@ -5,34 +5,13 @@ export const dynamic = 'force-dynamic';
 import React, { useEffect, useState, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  BookOpen,
-  Clock,
-  User,
-  Calendar,
-  ArrowRight,
-  Sparkles,
-  Volume2,
-  Square,
-  Pause,
-  Share2,
-  CheckCircle2,
-  Bookmark,
-  Radio,
-  FileText,
-  Copy,
-  Check,
-  ChevronRight,
-  ChevronLeft,
-  HelpCircle,
-  Award,
-  RotateCcw,
-} from 'lucide-react';
+import { Bookmark, Check, CheckCircle2, Copy, Pause, RotateCcw, Share2, Square, Volume2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
-import { formatDateIndo } from '@/lib/utils';
-import { getArticleImage } from '@/components/student/articleImage';
+import { BackLink, articlePhoto } from '@/components/student';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import Arrow from '@/components/ui/Arrow';
+import Skeleton from '@/components/ui/Skeleton';
 import { ARTICLE_QUIZZES, DEFAULT_ARTICLES } from '@/lib/articles';
 
 const SAMPLE_MODULE_QUIZZES = ARTICLE_QUIZZES;
@@ -46,14 +25,14 @@ function parseInlineMarkdown(text: string): React.ReactNode[] {
   return parts.map((part, index) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
-        <strong key={index} className="font-bold text-slate-900">
+        <strong key={index} className="font-semibold text-hull">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (part.startsWith('*') && part.endsWith('*')) {
       return (
-        <em key={index} className="italic text-slate-800">
+        <em key={index} className="italic text-hull">
           {part.slice(1, -1)}
         </em>
       );
@@ -67,8 +46,10 @@ export default function SingleArticlePage() {
   const router = useRouter();
   const articleId = (params.id as string) || 'art-1';
 
-  const [article, setArticle] = useState<Article | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Materi bawaan langsung tampil; versi dari basis data menggantikannya kalau ada.
+  const bundled = DEFAULT_ARTICLES.find((item) => item.id === articleId) ?? null;
+  const [article, setArticle] = useState<Article | null>(bundled);
+  const [loading, setLoading] = useState(!bundled);
   const [isCopied, setIsCopied] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -106,7 +87,7 @@ export default function SingleArticlePage() {
   useEffect(() => {
     async function loadArticle() {
       try {
-        setLoading(true);
+        setLoading(!bundled);
         if (typeof window !== 'undefined' && window.speechSynthesis) {
           window.speechSynthesis.cancel();
           setIsPlayingAudio(false);
@@ -259,26 +240,21 @@ export default function SingleArticlePage() {
   const nextArticleId = currentIndex < ALL_MODULE_IDS.length - 1 ? ALL_MODULE_IDS[currentIndex + 1] : null;
   const currentQuizzes = SAMPLE_MODULE_QUIZZES[articleId] || [];
 
-  if (loading) {
+  if (loading || !article) {
     return (
-      <div className="p-16 text-center bg-white border border-slate-200/80 rounded-lg max-w-md mx-auto space-y-3">
-        <div className="w-8 h-8 rounded-full bg-sky-100 text-signal flex items-center justify-center mx-auto animate-spin">
-          <BookOpen className="w-4 h-4" />
-        </div>
-        <h2 className="text-xs font-bold text-slate-700">Memuat Modul Pembelajaran Maritim...</h2>
+      <div className="mx-auto max-w-[84rem]" role="status" aria-label="Memuat materi">
+        <Skeleton className="h-[24rem]" />
+        <Skeleton className="mt-10 h-40 max-w-[46rem]" />
       </div>
     );
   }
 
-  if (!article) return null;
-
-  // Custom typography size classes
   const textSizeClass =
     fontSize === 'large'
-      ? 'text-base sm:text-lg leading-relaxed'
+      ? 'text-[1.35rem] leading-relaxed'
       : fontSize === 'medium'
-      ? 'text-sm sm:text-base leading-relaxed'
-      : 'text-xs sm:text-sm leading-relaxed';
+        ? 'text-[1.2rem] leading-relaxed'
+        : 'text-[1.0625rem] leading-relaxed';
 
   /**
    * ROBUST ARTICLE PARSER:
@@ -333,19 +309,14 @@ export default function SingleArticlePage() {
         const restOfBlock = trimmed.split('\n').slice(1).join('\n').trim();
 
         return (
-          <div key={blockIdx} className="space-y-4 pt-6 border-t border-slate-100 first:pt-0 first:border-0">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-100 text-signal font-data text-2xs font-semibold border border-sky-200">
-                <span>BAGIAN #{num}</span>
-              </div>
-              <h2 className="font-heading text-lg sm:text-2xl font-semibold text-slate-950 flex items-center gap-2.5 text-hull">
-                <span className="w-1.5 h-6 rounded-full bg-signal shrink-0" />
-                <span>{headingTitle}</span>
-              </h2>
-            </div>
+          <section key={blockIdx} className="space-y-5 pt-4 first:pt-0">
+            <h2 className="wide flex items-baseline gap-4 text-[clamp(1.5rem,2.2vw,2rem)] text-hull">
+              <span className="font-data text-ink-3">{num}</span>
+              {headingTitle}
+            </h2>
 
             {restOfBlock && renderSubContent(restOfBlock, blockIdx, globalItemCounter, (val) => { globalItemCounter = val; })}
-          </div>
+          </section>
         );
       }
 
@@ -370,7 +341,7 @@ export default function SingleArticlePage() {
 
       if (isKeyValue) {
         return (
-          <div key={keyPrefix} className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 pb-2">
+          <div key={keyPrefix} className="grid grid-cols-1 border-t border-line">
             {lines.map((line, lIdx) => {
               const cleanLine = line.replace(/^[-*]\s*/, '');
               const match = cleanLine.match(/^\*\*(.*?)\*\*:\s*(.*)$/);
@@ -379,40 +350,37 @@ export default function SingleArticlePage() {
               if (match) {
                 const [, key, val] = match;
                 return (
-                  <div
-                    key={lIdx}
-                    className="p-4.5 rounded-lg bg-fog border border-slate-200/90 hover:border-signal/50 hover:bg-sky-100/20 transition-all duration-200 flex flex-col justify-between space-y-2.5 group"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="px-3 py-1 rounded-xl bg-sky-100 text-signal font-data text-xs font-semibold">
+                  <div key={lIdx} className="group flex items-start justify-between gap-3 border-b border-line py-4">
+                    <div className="min-w-0">
+                      <p lang="en" className="text-[1.15em] font-semibold leading-snug tracking-[-0.015em] text-hull">
                         {key}
-                      </span>
-                      <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition-opacity">
-                        <button
-                          type="button"
-                          onClick={() => handleSpeakPhrase(`${key}. ${val}`)}
-                          className="p-1.5 rounded-lg hover:bg-white text-slate-400 hover:text-signal transition-colors cursor-pointer"
-                          title="Dengarkan Pengucapan"
-                        >
-                          <Volume2 className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleCopyPhrase(`${key}: ${val}`, currentIndex)}
-                          className="p-1.5 rounded-lg hover:bg-white text-slate-400 hover:text-pass transition-colors cursor-pointer"
-                          title="Salin Frasa"
-                        >
-                          {copiedPhraseIndex === currentIndex ? (
-                            <Check className="w-3.5 h-3.5 text-pass" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
+                      </p>
+                      <p className="mt-1 leading-relaxed text-ink-2">{parseInlineMarkdown(val)}</p>
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                      {parseInlineMarkdown(val)}
-                    </p>
+                    <div className="flex shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => handleSpeakPhrase(key)}
+                        className="grid h-11 w-11 place-items-center rounded-full text-signal transition-colors hover:bg-sky-100"
+                        aria-label={`Dengarkan: ${key}`}
+                        title="Dengarkan"
+                      >
+                        <Volume2 className="h-5 w-5" strokeWidth={1.75} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyPhrase(`${key}: ${val}`, currentIndex)}
+                        className="grid h-11 w-11 place-items-center rounded-full text-ink-3 transition-colors hover:bg-sky-100 hover:text-hull"
+                        aria-label={`Salin: ${key}`}
+                        title="Salin"
+                      >
+                        {copiedPhraseIndex === currentIndex ? (
+                          <Check className="h-5 w-5 text-pass" />
+                        ) : (
+                          <Copy className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                        )}
+                      </button>
+                    </div>
                   </div>
                 );
               }
@@ -420,9 +388,9 @@ export default function SingleArticlePage() {
               return (
                 <div
                   key={lIdx}
-                  className="col-span-full flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-700"
+                  className="flex items-start gap-3.5 leading-relaxed text-ink-2"
                 >
-                  <span className="w-2 h-2 rounded-full bg-signal mt-1.5 shrink-0" />
+                  <span className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
                   <span>{parseInlineMarkdown(cleanLine)}</span>
                 </div>
               );
@@ -439,9 +407,9 @@ export default function SingleArticlePage() {
             return (
               <div
                 key={lIdx}
-                className="flex items-start gap-3 p-3.5 rounded-lg bg-fog border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed font-medium"
+                className="flex items-start gap-3.5 leading-relaxed text-ink-2"
               >
-                <div className="w-2 h-2 rounded-full bg-signal mt-1.5 shrink-0" />
+                <div className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
                 <span>{parseInlineMarkdown(cleanLine)}</span>
               </div>
             );
@@ -459,15 +427,15 @@ export default function SingleArticlePage() {
             return (
               <div
                 key={lIdx}
-                className="flex items-start gap-3 p-3.5 rounded-lg bg-fog border border-slate-200/80 text-xs sm:text-sm text-slate-700 leading-relaxed"
+                className="flex items-start gap-3.5 leading-relaxed text-ink-2"
               >
-                <span className="w-2 h-2 rounded-full bg-signal mt-1.5 shrink-0" />
+                <span className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-signal" />
                 <span>{parseInlineMarkdown(cleanLine)}</span>
               </div>
             );
           }
           return (
-            <p key={lIdx} className="leading-relaxed font-normal text-slate-600">
+            <p key={lIdx} className="leading-relaxed text-ink-2">
               {parseInlineMarkdown(line)}
             </p>
           );
@@ -476,395 +444,206 @@ export default function SingleArticlePage() {
     );
   };
 
+  const TEXT_SIZES = [
+    { key: 'normal', label: 'Teks normal', className: 'text-sm' },
+    { key: 'medium', label: 'Teks sedang', className: 'text-lg' },
+    { key: 'large', label: 'Teks besar', className: 'text-[1.4rem]' },
+  ] as const;
+  const siblingTitle = (id: string) => DEFAULT_ARTICLES.find((item) => item.id === id)?.title ?? 'Materi berikutnya';
+  const listening = isPlayingAudio && !isPausedAudio;
+
   return (
-    <div className="max-w-4xl mx-auto space-y-5 pb-16 font-sans min-w-0">
-      
-      {/* Sticky Reading Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 h-1 bg-slate-100 z-50">
-        <div
-          className="h-full bg-gradient-to-r from-signal via-signal-dark to-pass transition-all duration-150"
-          style={{ width: `${scrollProgress}%` }}
-        />
+    <div className="mx-auto min-w-0 max-w-[84rem]">
+      {/* Kemajuan baca */}
+      <div aria-hidden="true" className="no-print fixed inset-x-0 top-0 z-50 h-1">
+        <div className="h-full origin-left bg-buoy" style={{ transform: `scaleX(${scrollProgress / 100})` }} />
       </div>
 
-      {/* Top Header Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:p-4 rounded-xl border border-line">
-        <Link
-          href="/student/articles"
-          className="group inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-signal transition-colors"
+      <BackLink href="/student/articles">Semua materi</BackLink>
+
+      <div className="relative">
+        <DepartmentArt
+          department={articlePhoto(article.category, article.id)}
+          morph={`materi-${article.id}`}
+          priority
+          className="h-[20rem] rounded-window sm:h-[24rem] lg:h-[28rem]"
+          sizes="(min-width: 1024px) 80vw, 100vw"
         >
-          <div className="w-8 h-8 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 group-hover:border-signal group-hover:text-signal transition-all">
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-0.5 transition-transform" />
-          </div>
-          <span>Pusat Materi</span>
-        </Link>
+          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/90 via-hull-deep/35 to-transparent" />
+        </DepartmentArt>
+        <div className="settle-in absolute inset-x-6 bottom-6 text-white sm:inset-x-9 sm:bottom-9" style={{ '--delay': '140ms' } as React.CSSProperties}>
+          <h1 className="wide max-w-[52rem] text-[clamp(1.75rem,3.6vw,3.4rem)] leading-[1.04]">{article.title}</h1>
+          <p className="mt-4 text-sky-100">
+            {article.author || 'Tim LTE Cruise'}, {article.read_time_minutes || 5} menit baca
+          </p>
+        </div>
+      </div>
 
-        {/* Action Controls Toolbar: TTS Audio, Text Size, Bookmark, Share */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {/* Audio Player Controls */}
-          <div className="flex items-center gap-1 bg-sky-100 border border-sky-200 rounded-xl p-1">
-            <button
-              type="button"
-              onClick={handleToggleAudio}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                isPlayingAudio && !isPausedAudio
-                  ? 'bg-buoy text-white animate-pulse'
-                  : 'bg-signal text-white hover:bg-signal-dark'
-              }`}
-              title="Dengarkan Audio Pelafalan Bahasa Inggris"
-            >
-              {isPlayingAudio && !isPausedAudio ? (
-                <>
-                  <Pause className="w-3.5 h-3.5" />
-                  <span>Jeda Audio</span>
-                </>
-              ) : (
-                <>
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>{isPausedAudio ? 'Lanjutkan' : 'Dengarkan Audio'}</span>
-                </>
-              )}
+      <div className="mt-10 grid items-start gap-x-16 gap-y-8 lg:grid-cols-[1fr_17rem]">
+        <aside className="no-print space-y-3 lg:sticky lg:top-24 lg:order-2">
+          <div className="flex gap-2">
+            <button type="button" onClick={handleToggleAudio} className={`btn flex-1 ${listening ? '' : 'btn-hull'}`}>
+              {listening ? <Pause className="h-[18px] w-[18px]" /> : <Volume2 className="h-[18px] w-[18px]" />}
+              {listening ? 'Jeda' : isPausedAudio ? 'Lanjutkan' : 'Dengarkan'}
             </button>
-
             {isPlayingAudio && (
-              <button
-                type="button"
-                onClick={handleStopAudio}
-                className="p-1.5 rounded-lg bg-white text-slate-600 hover:text-fail border border-slate-200 text-xs cursor-pointer"
-                title="Hentikan Audio"
-              >
-                <Square className="w-3 h-3" />
+              <button type="button" onClick={handleStopAudio} aria-label="Hentikan audio" className="btn btn-ghost !px-4">
+                <Square className="h-4 w-4" />
               </button>
             )}
-
             <button
               type="button"
-              onClick={() => {
-                const nextSpeed = playbackSpeed === 1.0 ? 0.8 : 1.0;
-                setPlaybackSpeed(nextSpeed);
-              }}
-              className="px-2 py-1 rounded-lg text-2xs font-semibold text-signal bg-white border border-sky-200 cursor-pointer"
-              title="Kecepatan Bicara"
+              onClick={() => setPlaybackSpeed(playbackSpeed === 1.0 ? 0.8 : 1.0)}
+              aria-label={`Kecepatan bicara ${playbackSpeed} kali`}
+              className="btn btn-ghost font-data !px-4"
             >
               {playbackSpeed}x
             </button>
           </div>
-
-          {/* Text Size Adjuster */}
-          <div className="hidden sm:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200 text-2xs font-bold text-slate-600">
-            <button
-              type="button"
-              onClick={() => setFontSize('normal')}
-              className={`px-2 py-1 rounded-lg cursor-pointer transition-colors ${fontSize === 'normal' ? 'bg-white text-slate-950 font-semibold' : ''}`}
-            >
-              A
+          <div role="group" aria-label="Ukuran teks" className="flex rounded-full bg-sky-100 p-1">
+            {TEXT_SIZES.map((size) => (
+              <button
+                key={size.key}
+                type="button"
+                aria-pressed={fontSize === size.key}
+                aria-label={size.label}
+                onClick={() => setFontSize(size.key)}
+                className={`h-11 flex-1 rounded-full font-semibold leading-none transition-colors duration-300 ${size.className} ${
+                  fontSize === size.key ? 'bg-white text-hull' : 'text-ink-2 hover:text-hull'
+                }`}
+              >
+                A
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={toggleBookmark} aria-pressed={isBookmarked} className="btn btn-sm btn-ghost">
+              <Bookmark className={`h-4 w-4 ${isBookmarked ? 'fill-buoy' : ''}`} />
+              {isBookmarked ? 'Tersimpan' : 'Simpan'}
             </button>
-            <button
-              type="button"
-              onClick={() => setFontSize('medium')}
-              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors text-xs ${fontSize === 'medium' ? 'bg-white text-slate-950 font-semibold' : ''}`}
-            >
-              A+
-            </button>
-            <button
-              type="button"
-              onClick={() => setFontSize('large')}
-              className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors text-sm ${fontSize === 'large' ? 'bg-white text-slate-950 font-semibold' : ''}`}
-            >
-              A++
+            <button type="button" onClick={handleCopyLink} className="btn btn-sm btn-ghost">
+              {isCopied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+              {isCopied ? 'Tersalin' : 'Bagikan'}
             </button>
           </div>
+        </aside>
 
-          {/* Bookmark Button */}
-          <button
-            type="button"
-            onClick={toggleBookmark}
-            className={`p-2 rounded-xl border text-xs font-medium transition-all cursor-pointer ${
-              isBookmarked
-                ? 'bg-warn-wash border-warn/30 text-warn'
-                : 'bg-white border-slate-200 text-slate-600 hover:text-slate-950 hover:border-slate-300'
-            }`}
-            title={isBookmarked ? 'Tersimpan di Bookmark' : 'Simpan ke Bookmark'}
-          >
-            <Bookmark className={`w-3.5 h-3.5 ${isBookmarked ? 'fill-warn text-warn' : ''}`} />
-          </button>
+        <article className="min-w-0 max-w-[46rem]">
+          {article.summary && <p className="mb-10 text-lead font-medium text-hull">{article.summary}</p>}
 
-          {/* Share Button */}
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-slate-950 hover:border-slate-300 text-xs font-bold transition-all cursor-pointer"
-            title="Bagikan Tautan"
-          >
-            {isCopied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-pass" />
-                <span className="text-pass text-2xs">Tersalin</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span className="text-2xs hidden sm:inline">Bagikan</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
+          <div className={`space-y-9 ${textSizeClass}`}>{renderStructuredContent(article.content)}</div>
 
-      {/* Main Reading Card */}
-      <article className="bg-white rounded-lg border border-line overflow-hidden">
-        {/* Editorial Cover Photo */}
-        <div className="relative h-48 sm:h-56 bg-hull overflow-hidden">
-          <img
-            src={getArticleImage(article.category, article.id).src}
-            alt={getArticleImage(article.category, article.id).alt}
-            className="w-full h-full object-cover"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-hull-deep/70 via-hull-deep/20 to-transparent"
-          />
-          <span className="absolute bottom-4 left-6 sm:left-10 px-2.5 py-0.5 rounded bg-hull-deep/85 text-white font-data text-2xs font-medium">
-            {article.category || 'Materi'}
-          </span>
-        </div>
-
-        <div className="p-6 sm:p-10 space-y-7">
-        {/* Meta Header Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line">
-          <span className="text-xs font-medium text-ink-2">
-            {article.author || 'Instruktur Maritim LTE Cruise'}
-          </span>
-
-          <div className="flex items-center gap-4 text-xs text-ink-2 font-medium tabular-nums">
-            <span className="flex items-center gap-1.5 text-signal font-semibold">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{article.read_time_minutes || 5} menit baca</span>
-            </span>
-            <span className="flex items-center gap-1.5 text-ink-3">
-              <Calendar className="w-3.5 h-3.5" />
-              <span>{formatDateIndo(article.created_at)}</span>
-            </span>
-          </div>
-        </div>
-
-        {/* Article Title */}
-        <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-hull leading-snug">
-          {article.title}
-        </h1>
-
-        {/* Key Summary Block */}
-        {article.summary && (
-          <div className="p-4 sm:p-5 rounded-md bg-fog border-l-2 border-signal space-y-1">
-            <span className="font-data text-2xs font-medium text-signal block">
-              Ringkasan Materi
-            </span>
-            <p className="text-xs sm:text-sm text-hull leading-relaxed">
-              {article.summary}
-            </p>
-          </div>
-        )}
-
-        {/* Structured Reading Content */}
-        <div className={`space-y-6 pt-1 text-slate-700 ${textSizeClass}`}>
-          {renderStructuredContent(article.content)}
-        </div>
-
-        {/* Interactive Mini-Quiz Checkpoint Section */}
-        {currentQuizzes.length > 0 && (
-          <div className="mt-8 pt-8 border-t border-slate-200 space-y-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-sky-100 text-signal flex items-center justify-center border border-sky-200">
-                  <HelpCircle className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm sm:text-base font-semibold text-slate-950">
-                    Kuis Cepat Uji Pemahaman (Checkpoint)
-                  </h3>
-                  <p className="text-2xs text-slate-500 font-normal">
-                    Uji daya tangkap Anda terhadap materi sebelum melanjutkan ke simulasi ujian lengkap.
-                  </p>
-                </div>
+          {currentQuizzes.length > 0 && (
+            <section className="mt-14 rounded-window bg-white p-6 sm:p-9">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <h2 className="wide text-2xl text-hull">Cek pemahaman</h2>
+                {showQuizResults && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserAnswers({});
+                      setShowQuizResults(false);
+                    }}
+                    className="link inline-flex items-center gap-2 py-1 text-sm"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    Ulangi
+                  </button>
+                )}
               </div>
 
-              {showQuizResults && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setUserAnswers({});
-                    setShowQuizResults(false);
-                  }}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-signal hover:underline cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span>Ulangi Kuis</span>
-                </button>
-              )}
-            </div>
-
-            <div className="space-y-4">
-              {currentQuizzes.map((quiz, qIdx) => {
-                const selectedOption = userAnswers[qIdx];
-                const isAnswered = selectedOption !== undefined;
-                const isCorrect = isAnswered && selectedOption === quiz.correctIndex;
-
-                return (
-                  <div
-                    key={qIdx}
-                    className="p-4 sm:p-5 rounded-lg bg-fog border border-slate-200/90 space-y-3"
-                  >
-                    <p className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
-                      <span className="text-signal font-data mr-1.5">{qIdx + 1}.</span>
-                      {quiz.question}
-                    </p>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                      {quiz.options.map((opt, optIdx) => {
-                        const isChosen = selectedOption === optIdx;
-                        let btnStyle = 'bg-white border-slate-200 text-slate-700 hover:border-signal/50';
-
-                        if (showQuizResults) {
-                          if (optIdx === quiz.correctIndex) {
-                            btnStyle = 'bg-pass-wash border-pass/30 text-pass font-bold';
-                          } else if (isChosen) {
-                            btnStyle = 'bg-fail-wash border-fail/30 text-fail line-through';
-                          }
-                        } else if (isChosen) {
-                          btnStyle = 'bg-signal border-signal text-white font-bold  ';
-                        }
-
-                        return (
-                          <button
-                            key={optIdx}
-                            type="button"
-                            onClick={() => {
-                              if (!showQuizResults) {
-                                setUserAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
-                              }
-                            }}
-                            className={`p-3 rounded-xl border text-xs text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${btnStyle}`}
-                          >
-                            <span>{opt}</span>
-                            {showQuizResults && optIdx === quiz.correctIndex && (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-pass shrink-0" />
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {showQuizResults && (
-                      <div className={`p-3 rounded-xl text-xs ${isCorrect ? 'bg-pass-wash text-pass border border-pass/30' : 'bg-fail-wash text-fail border border-fail/30'}`}>
-                        <p className="font-bold">{isCorrect ? 'Benar! 🎉' : 'Kurang tepat!'}</p>
-                        <p className="mt-0.5 text-2xs font-normal">{quiz.explanation}</p>
+              <ol className="mt-7 space-y-9">
+                {currentQuizzes.map((quiz, qIdx) => {
+                  const selectedOption = userAnswers[qIdx];
+                  const isCorrect = selectedOption === quiz.correctIndex;
+                  return (
+                    <li key={qIdx}>
+                      <p className="text-lg font-semibold leading-snug text-hull">{quiz.question}</p>
+                      <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
+                        {quiz.options.map((opt, optIdx) => {
+                          const chosen = selectedOption === optIdx;
+                          const answer = showQuizResults && optIdx === quiz.correctIndex;
+                          const wrong = showQuizResults && chosen && !answer;
+                          return (
+                            <button
+                              key={optIdx}
+                              type="button"
+                              aria-pressed={chosen}
+                              aria-disabled={showQuizResults}
+                              onClick={() => {
+                                if (!showQuizResults) setUserAnswers((prev) => ({ ...prev, [qIdx]: optIdx }));
+                              }}
+                              className={`flex min-h-[3.25rem] items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left transition-colors duration-200 ${
+                                answer
+                                  ? 'border-pass bg-pass-wash font-semibold text-pass'
+                                  : wrong
+                                    ? 'border-fail bg-fail-wash text-fail'
+                                    : chosen
+                                      ? 'border-hull bg-hull text-white'
+                                      : 'border-line text-hull hover:border-hull'
+                              }`}
+                            >
+                              <span lang="en">{opt}</span>
+                              {answer && <Check className="h-5 w-5 shrink-0" />}
+                            </button>
+                          );
+                        })}
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-
+                      {showQuizResults && (
+                        <p className="settle-in mt-4 text-[0.98rem] text-ink-2">
+                          <strong className={isCorrect ? 'text-pass' : 'text-fail'}>{isCorrect ? 'Tepat.' : 'Belum tepat.'}</strong>{' '}
+                          {quiz.explanation}
+                        </p>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
               {!showQuizResults && (
                 <button
                   type="button"
                   onClick={() => setShowQuizResults(true)}
                   disabled={Object.keys(userAnswers).length === 0}
-                  className={`px-5 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
-                    Object.keys(userAnswers).length > 0
-                      ? 'bg-signal text-white'
-                      : 'bg-slate-200 text-slate-400 cursor-not-allowed'
-                  }`}
+                  className="btn btn-hull mt-8"
                 >
-                  Periksa Jawaban Kuis
+                  Periksa jawaban
                 </button>
               )}
-            </div>
-          </div>
-        )}
+            </section>
+          )}
 
-        {/* Mark as Completed & Author Footer */}
-        <div className="pt-7 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-sky-100 border border-sky-200 p-0.5 flex items-center justify-center shrink-0 text-xl">
-              <BookOpen className="h-5 w-5 text-signal" aria-hidden="true" />
-            </div>
-            <div>
-              <p className="font-bold text-slate-900 text-xs sm:text-sm">
-                {article.author || 'Tim LTE Cruise'}
-              </p>
-              <p className="text-2xs text-slate-400 font-normal">
-                Pengajar LTE Cruise Kampung Inggris
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={toggleCompleted}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
-                isCompleted
-                  ? 'bg-pass/10 text-pass border border-pass/30'
-                  : 'bg-fog text-hull hover:bg-sky-100 border border-line'
-              }`}
-            >
-              <CheckCircle2 className={`w-3.5 h-3.5 ${isCompleted ? 'text-pass' : 'text-ink-3'}`} />
-              <span>{isCompleted ? 'Selesai Dipelajari' : 'Tandai Selesai'}</span>
-            </button>
-
-            <Link
-              href="/student/tests"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2 rounded-md bg-signal hover:bg-signal-dark text-white font-semibold text-xs transition-colors cursor-pointer"
-            >
-              <span>Uji Pemahaman di Soal Marlins</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Link href="/student/tests" className="btn">
+              Latihan di paket ujian
+              <Arrow />
             </Link>
+            <button type="button" onClick={toggleCompleted} aria-pressed={isCompleted} className="btn btn-ghost">
+              <CheckCircle2 className={`h-[18px] w-[18px] ${isCompleted ? 'text-pass' : ''}`} />
+              {isCompleted ? 'Sudah dipelajari' : 'Tandai selesai'}
+            </button>
           </div>
-        </div>
-        </div>
-      </article>
 
-      {/* Bottom Navigation: Previous & Next Article */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-        {prevArticleId ? (
-          <Link
-            href={`/student/articles/${prevArticleId}`}
-            className="p-4 rounded-lg bg-white border border-slate-200/90 hover:border-signal/50 hover-lift flex items-center gap-3 text-left group"
-          >
-            <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center text-slate-500 group-hover:bg-sky-100 group-hover:text-signal transition-colors shrink-0">
-              <ChevronLeft className="w-4 h-4" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-2xs font-semibold text-slate-400 block">
-                Modul Sebelumnya
-              </span>
-              <span className="text-xs font-bold text-slate-900 truncate block group-hover:text-signal transition-colors">
-                Materi #{prevArticleId.replace('art-', '')}
-              </span>
-            </div>
-          </Link>
-        ) : <div />}
-
-        {nextArticleId && (
-          <Link
-            href={`/student/articles/${nextArticleId}`}
-            className="p-4 rounded-lg bg-white border border-slate-200/90 hover:border-signal/50 hover-lift flex items-center justify-between gap-3 text-right group ml-auto w-full sm:w-auto sm:min-w-[240px]"
-          >
-            <div className="min-w-0 text-left sm:text-right">
-              <span className="text-2xs font-semibold text-slate-400 block">
-                Modul Selanjutnya
-              </span>
-              <span className="text-xs font-bold text-slate-900 truncate block group-hover:text-signal transition-colors">
-                Materi #{nextArticleId.replace('art-', '')}
-              </span>
-            </div>
-            <div className="w-8 h-8 rounded-xl bg-slate-50 flex items-center justify-center text-slate-500 group-hover:bg-sky-100 group-hover:text-signal transition-colors shrink-0">
-              <ChevronRight className="w-4 h-4" />
-            </div>
-          </Link>
-        )}
+          {(prevArticleId || nextArticleId) && (
+            <nav aria-label="Materi lain" className="mt-14 border-t border-line">
+              {[prevArticleId, nextArticleId]
+                .filter((id): id is string => Boolean(id))
+                .map((id) => (
+                  <Link
+                    key={id}
+                    href={`/student/articles/${id}`}
+                    className="group flex items-center justify-between gap-6 border-b border-line py-5 text-hull"
+                  >
+                    <span>
+                      <span className="block text-sm text-ink-3">{id === prevArticleId ? 'Sebelumnya' : 'Berikutnya'}</span>
+                      <span className="mt-0.5 block text-lg font-semibold leading-snug">{siblingTitle(id)}</span>
+                    </span>
+                    <Arrow className="text-xl" />
+                  </Link>
+                ))}
+            </nav>
+          )}
+        </article>
       </div>
-
     </div>
   );
 }

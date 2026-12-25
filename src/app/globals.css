@@ -4,40 +4,42 @@
 
 @layer base {
   :root {
-    /* Palet dari logo LTE Cruise. Nilai RGB supaya opasitas bisa diatur.
-       Nama token lama dipertahankan agar seluruh halaman ikut berganti. */
-    --hull: 19 24 63; /* tinta indigo gelap #13183F */
-    --hull-deep: 11 15 46;
-    --signal: 59 59 152; /* indigo kapal LTE #3B3B98 */
-    --signal-dark: 44 44 122;
-    --signal-soft: 34 180 232; /* biru laguna pita logo #22B4E8 */
+    /* Diambil dari foto kapal di beranda: laut dalam, cahaya emas di lambung,
+       dan biru laguna pita logo LTE Cruise. Nilai RGB supaya opasitas bisa diatur. */
+    --hull: 10 30 56; /* laut dalam #0A1E38, tinta utama */
+    --hull-deep: 6 18 36;
+    --signal: 11 94 168; /* biru laut #0B5EA8, tautan dan data */
+    --signal-dark: 8 72 130;
+    --signal-soft: 41 182 240; /* laguna, aksen data di latar gelap */
     --flag-red: 217 83 79;
-    --buoy: 34 180 232; /* aksen terang di latar gelap */
-    --buoy-dark: 14 150 200;
-    --buoy-wash: 224 245 253;
-    --brass: 200 155 60; /* kuningan, hanya untuk hiasan */
-    --brass-wash: 248 241 224;
+    --buoy: 255 194 71; /* emas pelampung #FFC247, hanya untuk langkah berikutnya */
+    --buoy-dark: 240 170 32;
+    --buoy-wash: 255 246 224;
+    --brass: 196 148 48;
+    --brass-wash: 250 243 226;
 
-    --sky-50: 244 245 251;
-    --sky-100: 232 234 247;
-    --sky-200: 211 215 240;
-    --sky-300: 174 180 226;
-    --sky-400: 133 141 208;
+    --sky-50: 245 248 251;
+    --sky-100: 233 240 247;
+    --sky-200: 208 222 235;
+    --sky-300: 164 188 212;
+    --sky-400: 112 146 181;
 
-    --fog: 246 247 251;
-    --line: 223 226 238;
-    --ink-2: 74 80 114;
-    --ink-3: 95 101 133;
+    --fog: 244 246 249;
+    --line: 222 228 235;
+    --ink-2: 66 82 104;
+    --ink-3: 91 106 127;
 
-    --pass: 14 115 76;
-    --pass-wash: 226 245 236;
-    --warn: 146 92 10;
+    --pass: 14 112 74;
+    --pass-wash: 226 244 235;
+    --warn: 140 86 6;
     --warn-wash: 255 243 214;
-    --fail: 190 28 42;
-    --fail-wash: 253 233 234;
+    --fail: 186 30 42;
+    --fail-wash: 253 234 234;
 
     --ease-hoist: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-swap: cubic-bezier(0.65, 0, 0.35, 1);
+    /* Sudut jendela kabin: dipakai di semua foto dan panel besar. */
+    --window: clamp(1.25rem, 2.4vw, 2.25rem);
   }
 
   html {
@@ -79,9 +81,9 @@
   h4,
   h5,
   h6 {
-    font-weight: 700;
-    line-height: 1.14;
-    letter-spacing: -0.015em;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.024em;
     text-wrap: balance;
   }
 
@@ -92,11 +94,14 @@
   :focus-visible {
     outline: 3px solid rgb(var(--signal));
     outline-offset: 3px;
-    border-radius: 2px;
   }
 
   [data-tone='dark'] :focus-visible {
     outline-color: rgb(var(--buoy));
+  }
+
+  [data-tone='light'] :focus-visible {
+    outline-color: rgb(var(--signal));
   }
 
   ::selection {
@@ -111,65 +116,47 @@
   }
 
   /* ------------------------------------------------------------------
-     Tombol berbentuk kapsul. Warna kedua naik dari bawah saat disentuh.
-     Latar digambar di ::before/::after supaya cincin fokus tetap utuh.
+     Tombol kapsul. Emas hanya untuk langkah berikutnya; sisanya laut dalam
+     atau garis tipis. Ikon panah di dalamnya bergeser saat disentuh.
   ------------------------------------------------------------------- */
   .btn {
-    --btn-bg: rgb(var(--signal));
-    --btn-bg-hover: rgb(var(--hull));
-    --btn-fg: #fff;
-    --btn-fg-hover: #fff;
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
+    --btn-bg: rgb(var(--buoy));
+    --btn-bg-hover: rgb(var(--buoy-dark));
+    --btn-fg: rgb(var(--hull));
+    --btn-fg-hover: var(--btn-fg);
+    --btn-ring: transparent;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
     min-height: 3.25rem;
-    padding: 0.8rem 1.75rem;
+    padding: 0.8rem 1.6rem;
     border-radius: 999px;
+    background-color: var(--btn-bg);
     color: var(--btn-fg);
+    box-shadow: inset 0 0 0 1.5px var(--btn-ring);
     font-weight: 600;
     font-size: 1rem;
     line-height: 1.2;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.012em;
     text-align: center;
     cursor: pointer;
-    transition: color 0.3s var(--ease-hoist), box-shadow 0.3s var(--ease-hoist);
-  }
-
-  .btn::before,
-  .btn::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    transition: transform 0.45s var(--ease-hoist);
-  }
-
-  .btn::before {
-    background: var(--btn-bg);
-  }
-
-  .btn::after {
-    background: var(--btn-bg-hover);
-    transform: translateY(101%);
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      box-shadow 0.25s ease,
+      transform 0.2s var(--ease-hoist);
   }
 
   @media (hover: hover) {
     .btn:hover {
+      background-color: var(--btn-bg-hover);
       color: var(--btn-fg-hover);
-      box-shadow: 0 10px 24px -12px rgb(var(--hull) / 0.55);
-    }
-    .btn:hover::after {
-      transform: translateY(0);
     }
   }
 
   .btn:active {
-    transform: scale(0.985);
+    transform: scale(0.97);
   }
 
   .btn:disabled,
@@ -178,42 +165,72 @@
     opacity: 0.5;
   }
 
-  .btn-primary {
-    --btn-bg: rgb(var(--signal));
-    --btn-fg: #fff;
-  }
-
   .btn-hull {
     --btn-bg: rgb(var(--hull));
-    --btn-fg: #fff;
     --btn-bg-hover: rgb(var(--signal));
-  }
-
-  .btn-signal {
-    --btn-bg: rgb(var(--signal));
     --btn-fg: #fff;
-    --btn-bg-hover: rgb(var(--hull));
   }
 
   .btn-white {
     --btn-bg: #fff;
+    --btn-bg-hover: rgb(var(--sky-200));
     --btn-fg: rgb(var(--hull));
-    --btn-bg-hover: rgb(var(--signal-soft));
-    --btn-fg-hover: rgb(var(--hull));
   }
 
   .btn-ghost {
     --btn-bg: transparent;
-    --btn-fg: rgb(var(--hull));
     --btn-bg-hover: rgb(var(--hull));
+    --btn-fg: rgb(var(--hull));
     --btn-fg-hover: #fff;
-    box-shadow: inset 0 0 0 1.5px rgb(var(--hull) / 0.22);
+    --btn-ring: rgb(var(--hull) / 0.2);
+  }
+
+  [data-tone='dark'] .btn-ghost,
+  .btn-glass {
+    --btn-bg: rgb(255 255 255 / 0.1);
+    --btn-bg-hover: #fff;
+    --btn-fg: #fff;
+    --btn-fg-hover: rgb(var(--hull));
+    --btn-ring: rgb(255 255 255 / 0.28);
   }
 
   .btn-sm {
     min-height: 2.75rem;
-    padding: 0.55rem 1.25rem;
+    padding: 0.55rem 1.2rem;
     font-size: 0.9375rem;
+  }
+
+  /* Dua panah bergantian di dalam jendela kecil. */
+  .arrow {
+    position: relative;
+    display: inline-block;
+    width: 1.05em;
+    height: 1.05em;
+    overflow: hidden;
+    flex: none;
+  }
+
+  .arrow > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.45s var(--ease-hoist);
+  }
+
+  .arrow > svg:last-child {
+    transform: translateX(-110%);
+  }
+
+  @media (hover: hover) {
+    :is(.btn, a, button, .group):hover > .arrow > svg:first-child,
+    .group:hover .arrow > svg:first-child {
+      transform: translateX(110%);
+    }
+    :is(.btn, a, button, .group):hover > .arrow > svg:last-child,
+    .group:hover .arrow > svg:last-child {
+      transform: translateX(0);
+    }
   }
 
   /* Tautan teks: garis bawahnya ditarik ulang saat disentuh kursor. */
@@ -268,19 +285,21 @@
   .pro-card {
     background: #fff;
     border: 1px solid rgb(var(--line));
-    border-radius: 14px;
-    transition: border-color 0.2s var(--ease-hoist);
+    border-radius: 20px;
+    transition:
+      border-color 0.25s ease,
+      box-shadow 0.25s ease;
   }
 
   .pro-card:hover,
   .hover-lift:hover,
   .card-modern-hover:hover {
-    border-color: rgb(var(--signal) / 0.5);
+    border-color: rgb(var(--signal) / 0.45);
   }
 
   .hover-lift,
   .card-modern-hover {
-    transition: border-color 0.2s var(--ease-hoist);
+    transition: border-color 0.25s ease;
   }
 
   .table-row-hover {
@@ -296,8 +315,8 @@
     min-height: 3.25rem;
     padding: 0.75rem 1rem;
     background: #fff;
-    border: 1.5px solid rgb(var(--ink-3) / 0.45);
-    border-radius: 10px;
+    border: 1.5px solid rgb(var(--ink-3) / 0.5);
+    border-radius: 14px;
     color: rgb(var(--hull));
     font-size: 1.0625rem;
     transition:
@@ -538,15 +557,33 @@
 }
 
 /* --------------------------------------------------------------------
-   Armada: laut, kapal, pelampung
+   Jendela kabin: gerak khas situs ini. Foto terbuka dari bentuk jendela
+   kapal di beranda, dan bentuk yang sama membuka halaman berikutnya.
 -------------------------------------------------------------------- */
-@keyframes sea-drift {
+@keyframes window-open {
   from {
-    transform: translate3d(0, 0, 0);
+    clip-path: inset(22% 34% 22% 34% round 9rem);
   }
   to {
-    transform: translate3d(var(--sea-length), 0, 0);
+    clip-path: inset(0 0 0 0 round var(--open-to, 0px));
   }
+}
+
+.window-open {
+  animation: window-open 1.35s var(--ease-swap) both;
+}
+
+@keyframes slow-zoom {
+  from {
+    transform: scale(1.14);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.slow-zoom {
+  animation: slow-zoom 2.2s var(--ease-hoist) both;
 }
 
 @keyframes ship-bob {
@@ -564,76 +601,79 @@
   animation: ship-bob 6.5s ease-in-out infinite;
 }
 
-@keyframes radar-spin {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  50% {
-    transform: scaleX(0.12);
+@keyframes sea-drift {
+  to {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
-@keyframes pulse-out {
-  0% {
+.sea-drift {
+  animation: sea-drift var(--drift, 16s) linear infinite;
+}
+
+/* Perpindahan halaman (View Transitions). Peramban lama tetap berpindah biasa. */
+@keyframes vt-window {
+  from {
+    clip-path: inset(24vh 32vw calc(100% - 76vh) 32vw round 9rem);
+  }
+  to {
+    clip-path: inset(0 0 calc(100% - 100vh) 0 round 0);
+  }
+}
+
+@keyframes vt-dim {
+  to {
+    filter: brightness(0.45);
+  }
+}
+
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes vt-leave {
+  to {
     opacity: 0;
   }
-  35% {
-    opacity: 1;
+}
+
+::view-transition-new(.window-in) {
+  animation: vt-window 0.75s var(--ease-swap) both;
+}
+
+::view-transition-old(.window-out) {
+  animation: vt-dim 0.75s ease both;
+}
+
+::view-transition-new(.page-in) {
+  animation: vt-rise 0.42s 0.06s var(--ease-hoist) both;
+}
+
+::view-transition-old(.page-out) {
+  animation: vt-leave 0.14s ease both;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease-hoist);
+  z-index: 5;
+}
+
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes rotor-band {
-  0% {
-    transform: translate3d(0, -22px, 0);
-  }
-  100% {
-    transform: translate3d(0, 30px, 0);
-  }
-}
-
-/* Detail kecil hanya bergerak di kapal yang sedang dilihat. */
-.is-active .radar-spin {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: radar-spin 2.6s linear infinite;
-}
-
-.is-active .sat-link path,
-.is-active .lidar path {
-  animation: pulse-out 2s ease-out infinite;
-}
-
-.is-active .sat-link path:nth-child(2),
-.is-active .lidar path:nth-child(2) {
-  animation-delay: 0.28s;
-}
-
-.is-active .sat-link path:nth-child(3),
-.is-active .lidar path:nth-child(3) {
-  animation-delay: 0.56s;
-}
-
-.is-active .nav-lights path:nth-child(2) {
-  animation-delay: 0.5s;
-}
-
-@keyframes buoy-tilt {
-  0%,
-  100% {
-    transform: rotate(-7deg);
-  }
-  50% {
-    transform: rotate(6deg) translate3d(0, 4px, 0);
-  }
-}
-
-.buoy {
-  transform-origin: 50% 80%;
-  animation: buoy-tilt 4.6s ease-in-out infinite;
 }
 
 /* Gelombang suara di soal listening */
@@ -667,12 +707,14 @@
 
 .tide-range::-webkit-slider-runnable-track {
   height: 6px;
-  background: linear-gradient(to right, rgb(var(--buoy)) var(--fill), rgb(255 255 255 / 0.3) var(--fill));
+  border-radius: 99px;
+  background: linear-gradient(to right, rgb(var(--hull)) var(--fill), rgb(var(--sky-200)) var(--fill));
 }
 
 .tide-range::-moz-range-track {
   height: 6px;
-  background: linear-gradient(to right, rgb(var(--buoy)) var(--fill), rgb(255 255 255 / 0.3) var(--fill));
+  border-radius: 99px;
+  background: linear-gradient(to right, rgb(var(--hull)) var(--fill), rgb(var(--sky-200)) var(--fill));
 }
 
 .tide-range::-webkit-slider-thumb {
@@ -683,7 +725,7 @@
   border: 4px solid rgb(var(--hull));
   border-radius: 50%;
   background: rgb(var(--buoy));
-  box-shadow: 0 0 0 2px rgb(var(--buoy));
+  box-shadow: 0 0 0 2px rgb(var(--hull));
   transition: transform 0.2s var(--ease-hoist);
 }
 
@@ -693,7 +735,7 @@
   border: 4px solid rgb(var(--hull));
   border-radius: 50%;
   background: rgb(var(--buoy));
-  box-shadow: 0 0 0 2px rgb(var(--buoy));
+  box-shadow: 0 0 0 2px rgb(var(--hull));
 }
 
 .tide-range:active::-webkit-slider-thumb {
@@ -706,16 +748,47 @@
   margin-bottom: -0.18em;
 }
 
-@keyframes lamp-breathe {
-  0%,
-  100% {
-    opacity: 0.12;
+/* Kerangka isi yang sedang dimuat: kilau pelan seperti pantulan air. */
+.skeleton {
+  background: linear-gradient(100deg, rgb(var(--sky-100)) 30%, #fff 50%, rgb(var(--sky-100)) 70%) 0 0 / 220% 100%;
+  animation: glint 1.6s ease-in-out infinite;
+}
+
+@keyframes glint {
+  from {
+    background-position: 130% 0;
   }
-  50% {
-    opacity: 0.46;
+  to {
+    background-position: -60% 0;
   }
 }
 
-.is-active .nav-lights path {
-  animation: lamp-breathe 3.4s ease-in-out infinite;
+/* Batang nilai yang mengisi dari kiri saat tampil. */
+@keyframes fill-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.fill-bar {
+  transform-origin: 0 50%;
+  animation: fill-bar 1s var(--ease-hoist) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Dialog: naik pelan di atas layar yang meredup. */
+.modal::backdrop {
+  background: rgb(var(--hull-deep) / 0.6);
+  animation: page-enter 0.25s ease both;
+}
+
+.modal[open] {
+  animation: modal-in 0.45s var(--ease-hoist) both;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+  }
 }

@@ -4,27 +4,30 @@
 
 @layer base {
   :root {
-    /* Lambung kapal, bendera isyarat, langit. Nilai RGB supaya opasitas bisa diatur. */
-    --hull: 10 33 71;
-    --hull-deep: 6 22 52;
-    --signal: 11 73 189;
-    --signal-dark: 9 59 154;
-    --signal-soft: 90 166 230;
-    --flag-red: 212 35 46;
-    --buoy: 255 203 31;
-    --buoy-dark: 240 184 0;
-    --buoy-wash: 255 246 214;
+    /* Palet dari logo LTE Cruise. Nilai RGB supaya opasitas bisa diatur.
+       Nama token lama dipertahankan agar seluruh halaman ikut berganti. */
+    --hull: 19 24 63; /* tinta indigo gelap #13183F */
+    --hull-deep: 11 15 46;
+    --signal: 59 59 152; /* indigo kapal LTE #3B3B98 */
+    --signal-dark: 44 44 122;
+    --signal-soft: 34 180 232; /* biru laguna pita logo #22B4E8 */
+    --flag-red: 217 83 79;
+    --buoy: 34 180 232; /* aksen terang di latar gelap */
+    --buoy-dark: 14 150 200;
+    --buoy-wash: 224 245 253;
+    --brass: 200 155 60; /* kuningan, hanya untuk hiasan */
+    --brass-wash: 248 241 224;
 
-    --sky-50: 238 246 253;
-    --sky-100: 220 237 250;
-    --sky-200: 191 225 248;
-    --sky-300: 147 203 242;
-    --sky-400: 101 176 232;
+    --sky-50: 244 245 251;
+    --sky-100: 232 234 247;
+    --sky-200: 211 215 240;
+    --sky-300: 174 180 226;
+    --sky-400: 133 141 208;
 
-    --fog: 243 247 250;
-    --line: 212 223 233;
-    --ink-2: 65 85 112;
-    --ink-3: 82 101 125;
+    --fog: 246 247 251;
+    --line: 223 226 238;
+    --ink-2: 74 80 114;
+    --ink-3: 95 101 133;
 
     --pass: 14 115 76;
     --pass-wash: 226 245 236;
@@ -66,8 +69,8 @@
   body {
     min-height: 100vh;
     font-size: 1.0625rem;
-    line-height: 1.6;
-    font-weight: 430;
+    line-height: 1.65;
+    font-weight: 400;
   }
 
   h1,
@@ -76,9 +79,9 @@
   h4,
   h5,
   h6 {
-    font-weight: 680;
-    line-height: 1.12;
-    letter-spacing: -0.018em;
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
@@ -97,7 +100,7 @@
   }
 
   ::selection {
-    background: rgb(var(--buoy));
+    background: rgb(var(--signal-soft) / 0.35);
     color: rgb(var(--hull));
   }
 }
@@ -108,32 +111,32 @@
   }
 
   /* ------------------------------------------------------------------
-     Tombol. Bentuknya bendera berekor (swallowtail), sama seperti Alfa
-     dan Bravo. Latar digambar di ::before supaya cincin fokus tidak
-     ikut terpotong clip-path.
+     Tombol berbentuk kapsul. Warna kedua naik dari bawah saat disentuh.
+     Latar digambar di ::before/::after supaya cincin fokus tetap utuh.
   ------------------------------------------------------------------- */
   .btn {
-    --btn-bg: rgb(var(--buoy));
+    --btn-bg: rgb(var(--signal));
     --btn-bg-hover: rgb(var(--hull));
-    --btn-fg: rgb(var(--hull));
+    --btn-fg: #fff;
     --btn-fg-hover: #fff;
-    --notch: 0.72rem;
     position: relative;
     isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
     min-height: 3.25rem;
-    padding: 0.8rem 2.1rem 0.8rem 1.35rem;
+    padding: 0.8rem 1.75rem;
+    border-radius: 999px;
     color: var(--btn-fg);
-    font-weight: 640;
-    font-size: 1.0625rem;
+    font-weight: 600;
+    font-size: 1rem;
     line-height: 1.2;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     text-align: center;
     cursor: pointer;
-    transition: color 0.28s var(--ease-hoist);
+    transition: color 0.3s var(--ease-hoist), box-shadow 0.3s var(--ease-hoist);
   }
 
   .btn::before,
@@ -142,34 +145,30 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%);
-    transition:
-      clip-path 0.42s var(--ease-hoist),
-      transform 0.42s var(--ease-hoist);
+    border-radius: inherit;
+    transition: transform 0.45s var(--ease-hoist);
   }
 
   .btn::before {
     background: var(--btn-bg);
   }
 
-  /* Warna kedua dikerek naik dari bawah. */
   .btn::after {
     background: var(--btn-bg-hover);
-    clip-path: polygon(0 100%, 100% 100%, calc(100% - var(--notch)) 100%, 100% 100%, 0 100%);
+    transform: translateY(101%);
   }
 
   @media (hover: hover) {
     .btn:hover {
       color: var(--btn-fg-hover);
+      box-shadow: 0 10px 24px -12px rgb(var(--hull) / 0.55);
     }
-
     .btn:hover::after {
-      clip-path: polygon(0 0, 100% 0, calc(100% - var(--notch)) 50%, 100% 100%, 0 100%);
+      transform: translateY(0);
     }
   }
 
-  .btn:active::before,
-  .btn:active::after {
+  .btn:active {
     transform: scale(0.985);
   }
 
@@ -177,6 +176,11 @@
   .btn[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  .btn-primary {
+    --btn-bg: rgb(var(--signal));
+    --btn-fg: #fff;
   }
 
   .btn-hull {
@@ -194,14 +198,21 @@
   .btn-white {
     --btn-bg: #fff;
     --btn-fg: rgb(var(--hull));
-    --btn-bg-hover: rgb(var(--buoy));
+    --btn-bg-hover: rgb(var(--signal-soft));
     --btn-fg-hover: rgb(var(--hull));
   }
 
+  .btn-ghost {
+    --btn-bg: transparent;
+    --btn-fg: rgb(var(--hull));
+    --btn-bg-hover: rgb(var(--hull));
+    --btn-fg-hover: #fff;
+    box-shadow: inset 0 0 0 1.5px rgb(var(--hull) / 0.22);
+  }
+
   .btn-sm {
-    --notch: 0.5rem;
     min-height: 2.75rem;
-    padding: 0.55rem 1.55rem 0.55rem 1rem;
+    padding: 0.55rem 1.25rem;
     font-size: 0.9375rem;
   }
 
@@ -239,16 +250,16 @@
     padding-bottom: 0.12em;
   }
 
-  /* Label berekor kecil, dipakai untuk penanda berarti (nomor, status). */
+  /* Label kecil untuk penanda berarti (nomor, status). */
   .tag {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.28rem 0.95rem 0.28rem 0.6rem;
+    padding: 0.26rem 0.7rem;
+    border-radius: 999px;
     font-size: 0.8125rem;
-    font-weight: 640;
+    font-weight: 600;
     line-height: 1.3;
-    clip-path: polygon(0 0, 100% 0, calc(100% - 0.42rem) 50%, 100% 100%, 0 100%);
   }
 
   /* ------------------------------------------------------------------
@@ -257,7 +268,7 @@
   .pro-card {
     background: #fff;
     border: 1px solid rgb(var(--line));
-    border-radius: 5px;
+    border-radius: 14px;
     transition: border-color 0.2s var(--ease-hoist);
   }
 
@@ -285,8 +296,8 @@
     min-height: 3.25rem;
     padding: 0.75rem 1rem;
     background: #fff;
-    border: 1.5px solid rgb(var(--ink-3) / 0.55);
-    border-radius: 3px;
+    border: 1.5px solid rgb(var(--ink-3) / 0.45);
+    border-radius: 10px;
     color: rgb(var(--hull));
     font-size: 1.0625rem;
     transition:
@@ -375,26 +386,6 @@
   animation-delay: var(--delay, 0ms);
 }
 
-/* Bendera SVG berkibar, dipakai kalau WebGL tidak tersedia. */
-@keyframes flag-sway {
-  0%,
-  100% {
-    transform: perspective(600px) rotateY(0deg) skewY(0deg);
-  }
-  30% {
-    transform: perspective(600px) rotateY(-16deg) skewY(1.6deg);
-  }
-  65% {
-    transform: perspective(600px) rotateY(9deg) skewY(-1.2deg);
-  }
-}
-
-.flag-sway {
-  transform-origin: 0 50%;
-  animation: flag-sway 3.4s ease-in-out infinite;
-  animation-delay: var(--delay, 0ms);
-}
-
 @keyframes page-enter {
   from {
     opacity: 0;
@@ -421,24 +412,6 @@
 
 .animate-dropdown-enter {
   animation: dropdown-enter 0.2s var(--ease-hoist) both;
-}
-
-/* Kursor khusus hanya untuk mouse di halaman publik. */
-@media (hover: hover) and (pointer: fine) {
-  html.has-pennant-cursor,
-  html.has-pennant-cursor body,
-  html.has-pennant-cursor a,
-  html.has-pennant-cursor button,
-  html.has-pennant-cursor label,
-  html.has-pennant-cursor summary,
-  html.has-pennant-cursor [role='button'] {
-    cursor: none;
-  }
-
-  html.has-pennant-cursor input,
-  html.has-pennant-cursor textarea {
-    cursor: text;
-  }
 }
 
 ::-webkit-scrollbar {

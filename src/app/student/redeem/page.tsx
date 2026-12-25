@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications } from '@/lib/context/NotificationContext';
 import { PageHeader } from '@/components/student';
-import SignalFlag from '@/components/signal/SignalFlag';
+import { StatusMark } from '@/components/brand/Badges';
 
 function RedeemContent() {
   const searchParams = useSearchParams();
@@ -79,11 +79,6 @@ function RedeemContent() {
     executeRedeem(tokenCode);
   };
 
-  const sampleTokens = [
-    { code: 'MLT-SAMPLE-FULL-ACCESS', label: '10 Paket Ujian Penuh' },
-    { code: 'MLT-MARITIME-2026', label: 'Lisensi Siswa 2026' },
-  ];
-
   return (
     <div className="mx-auto max-w-[44rem] pb-16">
       <PageHeader
@@ -91,14 +86,14 @@ function RedeemContent() {
         description="Kode dari LTE Cruise Training Center langsung membuka paket ujian di akun Anda."
       />
 
-      <form onSubmit={handleSubmit} className="mt-8 border border-line bg-white p-6 sm:p-9">
+      <form onSubmit={handleSubmit} className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-9">
         <label htmlFor="token-code-input" className="block font-semibold">
           Kode token
         </label>
         <input
           id="token-code-input"
           type="text"
-          placeholder="MLT-XXXX-XXXX"
+          placeholder="LTE-XXXX-XXXX-XXXX"
           value={tokenCode}
           onChange={(e) => setTokenCode(e.target.value.toUpperCase())}
           autoComplete="off"
@@ -108,25 +103,12 @@ function RedeemContent() {
           className="field font-data mt-2 text-lg font-semibold uppercase tracking-wider"
         />
 
-        <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-ink-2">Kode uji coba:</span>
-          {sampleTokens.map((st) => (
-            <button
-              key={st.code}
-              type="button"
-              onClick={() => setTokenCode(st.code)}
-              title={`Isi kode ${st.label}`}
-              className="font-data min-h-[44px] border border-line bg-fog px-3 font-semibold transition-colors hover:border-hull"
-            >
-              {st.code}
-            </button>
-          ))}
-        </div>
+        <p className="mt-3 text-sm text-ink-2">Kode berbentuk LTE-XXXX-XXXX-XXXX dan bisa didapat dari admin LTE Cruise.</p>
 
         <div aria-live="polite">
           {status.type === 'success' && (
             <div className="mt-6 grid grid-cols-[auto_1fr] items-center gap-5 bg-pass-wash p-5">
-              <SignalFlag code="C" className="flag-sway h-12 w-auto" />
+              <StatusMark code="C" className="h-12 w-auto" />
               <div>
                 <p className="font-semibold text-pass">Token diterima</p>
                 <p className="mt-1 text-sm">{status.message}</p>
@@ -138,7 +120,7 @@ function RedeemContent() {
           )}
           {status.type === 'error' && (
             <div role="alert" className="mt-6 grid grid-cols-[auto_1fr] items-center gap-5 bg-fail-wash p-5">
-              <SignalFlag code="N" className="flag-sway h-12 w-auto" />
+              <StatusMark code="N" className="h-12 w-auto" />
               <p className="text-sm font-medium text-fail">{status.message}</p>
             </div>
           )}

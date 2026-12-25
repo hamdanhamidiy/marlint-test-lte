@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import ShipArt from '@/components/fleet/ShipArt';
-import SeaLayer from '@/components/fleet/Sea';
+import SeaLayer from '@/components/illustrations/Wave';
 import { gsap, MOTION_OK } from '@/components/motion/gsap';
 import { CEFR_SCALE, EXAM_FORMAT } from '@/lib/packages';
 
@@ -42,21 +41,21 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
   }, [position]);
 
   return (
-    <section ref={rootRef} className={`border border-line bg-white p-5 sm:p-7 ${className}`} aria-label="Rute level CEFR">
+    <section ref={rootRef} className={`rounded-2xl border border-line bg-white p-5 sm:p-7 ${className}`} aria-label="Rute level CEFR">
       <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
         <h2 className="semiwide text-xl font-bold">
           {score == null ? 'Kapal Anda masih di dermaga' : `Skor terakhir ${position}, level ${currentLevel}`}
         </h2>
         <p className="text-sm text-ink-2">
           {score == null
-            ? 'Selesaikan satu ujian untuk mulai berlayar.'
+            ? 'Selesaikan satu ujian untuk melihat posisi Anda.'
             : next
               ? `Butuh skor ${next.min} untuk ${next.code}.`
               : 'Ini level tertinggi.'}
         </p>
       </div>
 
-      <div className="relative mt-5 h-32 overflow-hidden bg-gradient-to-b from-sky-100 to-sky-50 sm:h-36" aria-hidden="true">
+      <div className="relative mt-5 h-32 overflow-hidden rounded-xl bg-gradient-to-b from-sky-100 to-sky-50 sm:h-36" aria-hidden="true">
         <div className="absolute inset-x-[7%] bottom-0 top-0 sm:inset-x-[5%]">
           {CEFR_SCALE.slice(1).map((level) => {
             const reached = position >= level.min && score != null;
@@ -71,8 +70,7 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
                   {level.code}
                 </span>
                 <span
-                  className={`block w-[7px] ${pass ? 'h-10' : 'h-6'} ${reached ? 'bg-signal' : pass ? 'bg-flagred' : 'bg-ink-3/45'}`}
-                  style={{ clipPath: 'polygon(28% 0, 72% 0, 100% 100%, 0 100%)' }}
+                  className={`block w-[3px] rounded-full ${pass ? 'h-10' : 'h-6'} ${reached ? 'bg-signal' : pass ? 'bg-brass' : 'bg-ink-3/45'}`}
                 />
               </span>
             );
@@ -82,8 +80,14 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
             className="absolute bottom-[1.75rem] w-[5.5rem] -translate-x-1/2 sm:w-[8rem]"
             style={{ left: `${position}%` }}
           >
-            <span className="ship-bob block">
-              <ShipArt number={1} className="block w-full" />
+            <span className="ship-bob mx-auto block w-14 sm:w-20">
+              <svg viewBox="0 0 80 44" className="block w-full" aria-hidden="true">
+                <path d="M30 6 h12 l2 10 h-16 z" fill="rgb(var(--hull))" />
+                <path d="M30 9 h13" stroke="rgb(var(--signal-soft))" strokeWidth="2.5" />
+                <path d="M16 16 H60 L64 24 H12 Z" fill="#fff" stroke="rgb(var(--hull))" strokeWidth="2" />
+                <path d="M4 24 H76 L66 40 Q64 43 60 43 H14 Q10 43 9 40 Z" fill="rgb(var(--signal))" stroke="rgb(var(--hull))" strokeWidth="2" />
+                <circle cx="22" cy="31" r="2" fill="#fff" /><circle cx="32" cy="31" r="2" fill="#fff" /><circle cx="42" cy="31" r="2" fill="#fff" /><circle cx="52" cy="31" r="2" fill="#fff" />
+              </svg>
             </span>
           </span>
         </div>

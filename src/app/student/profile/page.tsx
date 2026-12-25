@@ -208,7 +208,7 @@ export default function StudentProfilePage() {
 
       <PageHeader title="Profil" description="Nama di halaman ini tercetak di sertifikat Anda." />
 
-      <section className="flex flex-col gap-6 border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-6 rounded-2xl border border-line bg-white p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-5">
           <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden bg-hull text-2xl font-bold text-white">
             {profile?.photo_url ? (
@@ -255,7 +255,7 @@ export default function StudentProfilePage() {
       )}
       {photoError && <FormError>{photoError}</FormError>}
 
-      <form onSubmit={handleSave} className="border border-line bg-white p-6 sm:p-9">
+      <form onSubmit={handleSave} className="rounded-2xl border border-line bg-white p-6 sm:p-9">
         <h2 className="semiwide text-xl font-bold">Data diri</h2>
         <div className="mt-6 grid gap-6 sm:grid-cols-2">
           <div className="sm:col-span-2">

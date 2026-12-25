@@ -1,88 +1,88 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import Hoist from '@/components/scene/Hoist';
-import { readAloud, toSignalText } from '@/lib/signals';
+import ShipSection, { DECKS, type DeckKey } from './ShipSection';
+import { EXAM_FORMAT } from '@/lib/packages';
 
 interface HeroProps {
   ctaHref: string;
   ctaLabel: string;
 }
 
-const DEFAULT_TEXT = 'MARLINS';
-
 export default function Hero({ ctaHref, ctaLabel }: HeroProps) {
-  const [name, setName] = useState('');
-  const spelled = useMemo(() => toSignalText(name) || DEFAULT_TEXT, [name]);
+  const [active, setActive] = useState<DeckKey>('housekeeping');
+  const deck = DECKS.find((item) => item.key === active) ?? DECKS[0];
 
   return (
-    <section
-      id="top"
-      className="relative overflow-hidden bg-sky-200"
-      style={{
-        backgroundImage:
-          'linear-gradient(180deg, rgb(var(--sky-400)) 0%, rgb(var(--sky-300)) 26%, rgb(var(--sky-200)) 62%, rgb(var(--sky-100)) 100%)',
-      }}
-    >
-      <div
-        className="page-x mx-auto grid min-h-[100svh] max-w-page grid-rows-[minmax(18rem,1fr)_auto_auto_auto_auto] pb-9 pt-[5.25rem] [grid-template-areas:'flags''spell''title''text''cta'] lg:grid-cols-12 lg:grid-rows-[minmax(16rem,1fr)_auto_auto] lg:gap-x-8 lg:pb-11 lg:pt-24 lg:[grid-template-areas:'flags_flags_flags_flags_flags_flags_flags_flags_flags_flags_flags_flags''title_title_title_title_title_title_title_title_title_title_title_title''text_text_text_text_text_spell_spell_spell_spell_cta_cta_cta']"
-      >
-        <h1 className="wide pt-7 text-[17vw] font-bold leading-[0.9] tracking-[-0.042em] [grid-area:title] sm:text-hero lg:whitespace-nowrap lg:pt-3">
-          <span className="hoist-line lg:inline-block lg:align-top" style={{ '--delay': '80ms' } as React.CSSProperties}>
-            <span>Siap naik</span>
-          </span>{' '}
-          <span className="hoist-line lg:inline-block lg:align-top" style={{ '--delay': '170ms' } as React.CSSProperties}>
-            <span>kapal?</span>
-          </span>
-        </h1>
+    <section aria-labelledby="judul-utama" className="relative overflow-hidden bg-fog pt-28 lg:pt-36">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-signal-soft/10 blur-3xl" />
 
-        <p
-          className="settle-in max-w-[34rem] pt-4 text-lead text-hull [grid-area:text] lg:pt-7"
-          style={{ '--delay': '420ms' } as React.CSSProperties}
-        >
-          Uji dulu bahasa Inggris Anda lewat simulasi Marlins Test: 60 soal, hasilnya langsung
-          dipetakan ke level CEFR.
-        </p>
-
-        <div
-          className="settle-in flex flex-wrap items-center gap-x-7 gap-y-3 pt-6 [grid-area:cta] lg:justify-end lg:pt-7"
-          style={{ '--delay': '520ms' } as React.CSSProperties}
-        >
-          <Link href={ctaHref} className="btn">
-            {ctaLabel}
-          </Link>
+      <div className="page-x relative mx-auto max-w-page">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="settle-in inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-sm font-medium text-ink-2">
+              <span className="h-2 w-2 rounded-full bg-signal-soft" aria-hidden="true" />
+              LTE Cruise · Kampung Inggris Pare
+            </p>
+            <h1 id="judul-utama" className="wide mt-6 text-hero text-hull">
+              <span className="hoist-line">
+                <span>Bahasa Inggris</span>
+              </span>
+              <span className="hoist-line">
+                <span style={{ '--delay': '90ms' } as React.CSSProperties}>
+                  untuk hotel <em className="font-medium italic text-signal">terapung.</em>
+                </span>
+              </span>
+            </h1>
+          </div>
+          <div className="settle-in lg:col-span-5 lg:pb-4" style={{ '--delay': '220ms' } as React.CSSProperties}>
+            <p className="text-lead text-ink-2">
+              Simulasi Marlins Test untuk kru departemen hotel kapal pesiar: housekeeping, galley, restoran, bar,
+              dan front office. {EXAM_FORMAT.questions} soal, hasil langsung dalam level CEFR.
+            </p>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Link href={ctaHref} className="btn">
+                {ctaLabel}
+              </Link>
+              <Link href="#departemen" className="btn btn-ghost">
+                Lihat departemen
+              </Link>
+            </div>
+          </div>
         </div>
 
-        <form
-          className="settle-in pt-4 [grid-area:spell] lg:pt-7"
-          style={{ '--delay': '620ms' } as React.CSSProperties}
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <label htmlFor="eja-nama" className="block text-sm font-semibold">
-            Eja nama Anda dengan bendera isyarat
-          </label>
-          <input
-            id="eja-nama"
-            type="text"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            maxLength={24}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            enterKeyHint="done"
-            placeholder="Ketik nama depan"
-            aria-describedby="hasil-eja"
-            className="semiwide mt-1 w-full max-w-[24rem] rounded-none border-0 border-b-2 border-hull bg-transparent py-2 text-xl font-semibold uppercase tracking-[-0.01em] text-hull placeholder:font-medium placeholder:normal-case placeholder:tracking-normal placeholder:text-hull/70 focus:border-signal focus:outline-none focus-visible:outline-none"
-          />
-          <p id="hasil-eja" aria-live="polite" className="mt-2 max-w-[26rem] text-sm text-hull">
-            Dibaca: {readAloud(spelled)}
-          </p>
-        </form>
+        <div className="settle-in relative mt-14 lg:mt-20" style={{ '--delay': '320ms' } as React.CSSProperties}>
+          <ShipSection active={active} onSelect={setActive} />
 
-        <div className="min-h-0 [grid-area:flags]">
-          <Hoist text={spelled} cols={7} colsMobile={4} className="h-full w-full" />
+          {/* Di layar kecil label dek terlalu kecil, jadi pilihannya diulang sebagai tombol. */}
+          <div role="group" aria-label="Pilih departemen" className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1 sm:hidden">
+            {DECKS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={item.key === active}
+                onClick={() => setActive(item.key)}
+                className={`min-h-[44px] shrink-0 rounded-full border px-4 text-sm font-semibold ${
+                  item.key === active ? 'border-signal bg-signal text-white' : 'border-line bg-white text-hull'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Kalimat contoh dari departemen yang dipilih. */}
+          <div
+            aria-live="polite"
+            className="relative z-10 mx-auto mt-4 max-w-xl rounded-2xl border border-line bg-white p-5 shadow-[0_24px_48px_-28px_rgba(19,24,63,0.45)] sm:p-6 lg:absolute lg:-top-6 lg:right-0 lg:mt-0 lg:w-[22rem]"
+          >
+            <p className="text-sm font-semibold text-signal">{deck.deck}</p>
+            <p lang="en" key={deck.key} className="settle-in wide mt-2 text-[1.6rem] leading-tight text-hull">
+              “{deck.phrase}”
+            </p>
+            <p className="mt-3 hidden text-sm text-ink-2 sm:block">Arahkan atau ketuk dek lain di penampang kapal.</p>
+          </div>
         </div>
       </div>
     </section>

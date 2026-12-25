@@ -27,7 +27,7 @@ const MAIN = [
   { name: 'Sertifikat', href: '/student/certificates', icon: MaritimeCertificateIcon },
   { name: 'Jenjang CEFR', href: '/student/level', icon: CompetencyLevelIcon },
   { name: 'Riwayat nilai', href: '/student/history', icon: VoyageHistoryIcon },
-  { name: 'Materi SMCP', href: '/student/articles', icon: SMCPBookIcon },
+  { name: 'Materi belajar', href: '/student/articles', icon: SMCPBookIcon },
 ];
 
 const ACCOUNT = [

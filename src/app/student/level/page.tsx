@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { PageHeader, LearningJourney } from '@/components/student';
-import LevelFlags from '@/components/signal/LevelFlags';
 import { CEFR_SCALE } from '@/lib/packages';
+import { LevelBadge } from '@/components/brand/Badges';
 
 /** Uraian tiap level. Ambang skornya diambil dari `CEFR_SCALE`, sama dengan penilaian ujian. */
 const ABOUT: Record<string, { desc: string; rank: string }> = {
@@ -74,7 +74,7 @@ export default function StudentLevelPage() {
 
       <LearningJourney currentLevel={code} score={latest?.score ?? null} />
 
-      <ol className="border border-line bg-white">
+      <ol className="rounded-2xl border border-line bg-white">
         {scale.map((level, i) => {
           const on = level.code === code;
           const max = i === 0 ? 100 : scale[i - 1].min - 1;
@@ -87,7 +87,7 @@ export default function StudentLevelPage() {
                 on ? 'bg-buoy' : ''
               }`}
             >
-              <LevelFlags level={level.code} className="h-9 w-auto" />
+              <LevelBadge level={level.code} className="h-9 w-auto" />
               <div>
                 <h2 className="semiwide text-lg font-bold leading-tight">
                   {level.code} {level.name}

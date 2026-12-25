@@ -6,122 +6,8 @@ import { useSearchParams } from 'next/navigation';
 import { Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
+import { DEFAULT_ARTICLES } from '@/lib/articles';
 import { PageHeader, EmptyState, getArticleImage } from '@/components/student';
-
-const DEFAULT_ARTICLES: Article[] = [
-  {
-    id: 'art-1',
-    title: 'Standard Marine Communication Phrases (SMCP) Essentials',
-    summary:
-      'Panduan lengkap frasa komunikasi standar IMO untuk percakapan radio VHF antar kapal, VTS, dan stasiun pandu pelabuhan.',
-    content: `Standard Marine Communication Phrases (SMCP) merupakan instrumen penting keselamatan maritim internasional yang ditetapkan oleh International Maritime Organization (IMO).
-
-Dalam komunikasi navigasi maritim, kejelasan informasi dan penggunaan frasa yang seragam adalah kunci utama untuk mencegah salah pengertian dan bahaya tabrakan di laut.
-
-### 1. Penggunaan Message Markers
-Message Markers digunakan pada awal transmisi radio VHF untuk menegaskan maksud dari pesan yang disampaikan:
-- **INSTRUCTION**: Pesan yang mengikat secara regulasi navigasi (misal instruksi dari VTS).
-- **ADVICE**: Saran navigasi dari stasiun pandu atau otoritas pelabuhan.
-- **WARNING**: Peringatan bahaya navigasi mendesak (misal kapal hanyut, cuaca buruk, buoy padam).
-- **INFORMATION**: Informasi umum mengenai posisi, draft, atau perkiraan waktu kedatangan (ETA).
-- **QUESTION**: Permintaan informasi spesifik dari stasiun kapal lain.
-- **ANSWER**: Jawaban langsung atas pertanyaan yang telah diajukan.
-- **REQUEST**: Permintaan bantuan atau asistensi operasional (misal Tug assistance).
-- **INTENTION**: Pernyataan tindakan manuver yang akan segera dilakukan oleh kapal.
-
-### 2. Standar Respons Baku (Standard Responses)
-Dalam komunikasi SMCP, setiap respons harus ringkas, tegas, dan tidak boleh ambigu:
-- Hindari kata yang tidak pasti seperti *"Maybe"* atau *"I think so"*.
-- Gunakan frasa resmi: **"Understood"**, **"Mistake - correction"**, **"Say again"**, dan **"Stand by on VHF Channel 16"**.
-
-Pelajari dan praktikkan frasa ini secara teratur untuk memastikan kesiapan penuh menghadapi evaluasi Marlins English Test.`,
-    category: 'Radio Communication',
-    author: 'Capt. Maritime Instructor',
-    read_time_minutes: 6,
-    is_published: true,
-    created_at: '2026-02-15T00:00:00.000Z',
-  },
-  {
-    id: 'art-2',
-    title: 'Essential Maritime Vocabulary: Deck & Engine Terminology',
-    summary:
-      'Daftar istilah kunci kosakata maritim seputar peralatan geladak kapal, kamar mesin, tali-temali, dan penataan kargo.',
-    content: `Penguasaan kosakata teknis geladak (*deck*) dan kamar mesin (*engine room*) adalah fondasi mutlak bagi setiap pelaut yang bekerja di armada niaga maupun kapal pesiar internasional.
-
-### 1. Istilah Geladak & Olah Gerak (Deck Terminology)
-Kosakata harian operasional geladak kapal:
-- **Windlass**: Mesin derek jangkar untuk mengangkat dan menurunkan rantai jangkar.
-- **Fairlead**: Pemandu tali tambat agar tidak bergesekan langsung dengan lambung kapal.
-- **Bollard**: Tiang besi kokoh di dermaga atau geladak untuk mengikatkan tali tambat (*mooring line*).
-- **Heave Up**: Perintah untuk menarik tali atau rantai ke atas menggunakan mesin derek.
-- **Slack Away**: Perintah untuk mengendurkan tali tambat secara bertahap dan aman.
-
-### 2. Istilah Kamar Mesin (Engine Terminology)
-Istilah penting permesinan kapal:
-- **Auxiliary Engine**: Mesin bantu diesel penghasil daya listrik utama bagi seluruh sistem kapal.
-- **Bilge Pump**: Pompa khusus untuk membuang akumulasi air got dari bagian terendah lambung kapal.
-- **Scavenge Air**: Udara bertekanan bersih yang disuplai ke silinder mesin untuk pembakaran optimal.
-- **Fuel Oil Purifier**: Alat pemisah sentrifugal untuk memurnikan bahan bakar minyak dari kotoran dan air.`,
-    category: 'Vocabulary',
-    author: 'Chief Engineer Consultant',
-    read_time_minutes: 5,
-    is_published: true,
-    created_at: '2026-02-18T00:00:00.000Z',
-  },
-  {
-    id: 'art-3',
-    title: 'Mastering Prepositions and Directions at Sea',
-    summary:
-      'Memahami preposisi arah navigasi kapal: Ahead, Astern, Abeam, Port side, Starboard side, Forward, dan Aft.',
-    content: `Bahasa Inggris Maritim memiliki tata cara penunjukan arah dan posisi spasial yang sangat spesifik untuk mencegah kesalahan navigasi antar perwira jaga di anjungan (*bridge*).
-
-### 1. Kuadran Posisi Kapal (Relative Bearings)
-Penunjukan posisi relatif objek terhadap haluan kapal:
-- **Ahead**: Tepat lurus di depan haluan kapal (000° relatif).
-- **Astern**: Tepat lurus di belakang buritan kapal (180° relatif).
-- **Abeam Port**: Tepat 90 derajat di lambung kiri kapal.
-- **Abeam Starboard**: Tepat 90 derajat di lambung kanan kapal.
-- **On the Starboard Bow**: Berada di arah serong depan sebelah kanan kapal (kira-kira 045°).
-- **On the Port Quarter**: Berada di arah serong belakang sebelah kiri kapal (kira-kira 225°).
-
-### 2. Arah di Dalam Kapal (Internal Vessel Directions)
-Pergerakan di atas kapal:
-- **Forward (Fwd)**: Bergerak menuju ke arah haluan (depan kapal).
-- **Aft**: Bergerak menuju ke arah buritan (belakang kapal).
-- **Athwartships**: Melintang dari satu sisi lambung ke sisi lambung lainnya.`,
-    category: 'Grammar & Navigation',
-    author: 'Navigation Deck Officer',
-    read_time_minutes: 4,
-    is_published: true,
-    created_at: '2026-02-20T00:00:00.000Z',
-  },
-  {
-    id: 'art-4',
-    title: 'Emergency Drill Commands and Life-Saving Appliances (LSA)',
-    summary:
-      'Perintah baku saat latihan darurat kapal: Fire Drill, Abandon Ship, Man Overboard (MOB), dan pengoperasian LSA.',
-    content: `Kesiapan menghadapi situasi darurat di laut diatur secara ketat oleh konvensi SOLAS (*Safety of Life at Sea*). Setiap kru kapal wajib memahami komando audio dan terminologi keselamatan internasional.
-
-### 1. Isyarat Darurat Umum (Alarm Signals)
-Kenali bunyi tanda bahaya di atas kapal:
-- **General Emergency Alarm**: Tujuh tiupan/bunyi pendek disusul satu bunyi panjang (7 short blasts + 1 prolonged blast).
-- **Fire Alarm**: Bunyi sirine terus-menerus (*continuous ringing*).
-- **Abandon Ship Order**: Hanya diberikan langsung secara verbal oleh Nakhoda (*Master*).
-
-### 2. Peralatan Keselamatan Jiwa (Life-Saving Appliances)
-Peralatan wajib standar IMO SOLAS:
-- **Muster Station**: Titik kumpul yang telah ditentukan bagi seluruh penumpang dan awak kapal saat terjadi situasi darurat.
-- **Immersion Suit**: Pakaian pelindung termal tahan air untuk mencegah hipotermia di air laut dingin.
-- **EPIRB (Emergency Position Indicating Radio Beacon)**: Pemancar sinyal darurat satelit otomatis untuk lokasi kapal tenggelam.
-- **SART (Search and Rescue Transponder)**: Perangkat radar pencari lokasi sekoci penolong oleh kapal penolong.
-- **Lifebuoy with Self-Igniting Light**: Pelampung penolong yang dilengkapi lampu otomatis menyala saat tercebur ke laut.`,
-    category: 'Safety & Emergency',
-    author: 'Safety Officer & Auditor',
-    read_time_minutes: 7,
-    is_published: true,
-    created_at: '2026-02-22T00:00:00.000Z',
-  },
-];
 
 function ArticlesContent() {
   const searchParams = useSearchParams();
@@ -131,7 +17,7 @@ function ArticlesContent() {
     searchParams.get('search') || searchParams.get('q') || ''
   );
   const [selectedCategory, setSelectedCategory] = useState<
-    'all' | 'radio' | 'vocab' | 'grammar' | 'safety'
+    'all' | 'guest' | 'vocab' | 'grammar' | 'safety'
   >('all');
 
   useEffect(() => {
@@ -176,7 +62,8 @@ function ArticlesContent() {
 
     if (!matchesSearch) return false;
 
-    if (selectedCategory === 'radio') return art.category?.toLowerCase().includes('radio');
+    if (selectedCategory === 'guest')
+      return art.category?.toLowerCase().includes('guest') || art.category?.toLowerCase().includes('communication');
     if (selectedCategory === 'vocab') return art.category?.toLowerCase().includes('vocab');
     if (selectedCategory === 'grammar')
       return (
@@ -194,17 +81,17 @@ function ArticlesContent() {
 
   const categories = [
     { id: 'all', label: `Semua (${articles.length})` },
-    { id: 'radio', label: 'Radio SMCP' },
+    { id: 'guest', label: 'Layanan tamu' },
     { id: 'vocab', label: 'Kosakata' },
-    { id: 'grammar', label: 'Navigasi dan arah' },
+    { id: 'grammar', label: 'Grammar' },
     { id: 'safety', label: 'Keselamatan' },
   ] as const;
 
   return (
     <div className="mx-auto min-w-0 max-w-[80rem] pb-16">
       <PageHeader
-        title="Materi SMCP"
-        description="Frasa standar IMO, kosakata kapal, dan perintah keselamatan untuk dibaca sebelum ujian."
+        title="Materi belajar"
+        description="Frasa layanan tamu, kosakata departemen hotel, grammar laporan kerja, dan keselamatan untuk dibaca sebelum ujian."
       />
 
       <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -234,7 +121,7 @@ function ArticlesContent() {
             placeholder="Cari topik atau frasa"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-11 w-full border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
+            className="h-11 w-full rounded-2xl border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
           />
         </div>
       </div>
@@ -265,7 +152,7 @@ function ArticlesContent() {
               return (
                 <article
                   key={art.id}
-                  className="group relative flex flex-col border border-line bg-white transition-colors hover:border-hull/40"
+                  className="group relative flex flex-col rounded-2xl border border-line bg-white transition-colors hover:border-hull/40"
                 >
                   <div className="aspect-[16/8] overflow-hidden bg-sky-200">
                     <img

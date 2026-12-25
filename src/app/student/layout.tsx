@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import Sidebar from '@/components/dashboard/Sidebar';
 import TopHeader from '@/components/dashboard/TopHeader';
-import SignalFlag from '@/components/signal/SignalFlag';
+import { StatusMark } from '@/components/brand/Badges';
 
 export default function StudentLayout({
   children,
@@ -28,7 +28,7 @@ export default function StudentLayout({
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-fog text-hull" role="status">
-        <SignalFlag code="K" className="flag-sway h-14 w-auto" />
+        <StatusMark code="K" className="h-14 w-auto" />
         <p className="font-medium">Memuat portal…</p>
       </div>
     );

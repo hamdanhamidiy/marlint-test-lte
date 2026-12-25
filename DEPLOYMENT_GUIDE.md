@@ -24,11 +24,14 @@ Sebelum menghubungkan website ke domain publik, aktifkan perlindungan database:
 1. Buka [Supabase Dashboard](https://supabase.com/dashboard).
 2. Pilih project Anda (`xekfarqemnyfguxtpeoj` atau project produksi baru).
 3. Di bilah navigasi kiri, klik **SQL Editor**.
-4. Buka file `supabase_production_rls.sql` di project ini, lalu **salin (copy) seluruh kodenya**.
+4. Buka file `supabase/secure_setup.sql` di project ini, lalu **salin (copy) seluruh kodenya**.
+   File ini menggantikan semua skrip SQL lama (`supabase_production_rls.sql`, `FIX_DATABASE_PERMISSIONS.sql`, dan lainnya). Jangan jalankan skrip lama lagi karena sebagian mematikan RLS.
 5. Tempel (paste) ke SQL Editor Supabase, lalu klik tombol **Run** (atau `Ctrl + Enter`).
 6. Pastikan muncul pesan `Success. No rows returned`.
 
-> **Hasil:** Semua tabel (`users`, `student_results`, `certificates`, `test_entitlements`) kini terlindungi dengan *Row Level Security*. Siswa hanya bisa melihat datanya sendiri dan kunci jawaban tidak bisa dimanipulasi dari luar.
+> **Hasil:** Semua tabel kini terlindungi dengan *Row Level Security*. Siswa hanya bisa melihat datanya sendiri, tidak bisa mengubah role, poin, atau level, dan tidak bisa menulis hasil ujian langsung. Nilai dihitung di server (`/api/test/submit`), kunci jawaban tidak pernah dikirim ke browser, dan kode voucher contoh lama dinonaktifkan.
+>
+> Skrip ini aman dijalankan ulang. Setelah dijalankan, buat kode token baru dari halaman admin (`issue_access_token`).
 
 ---
 
@@ -52,7 +55,8 @@ Sebelum menghubungkan website ke domain publik, aktifkan perlindungan database:
    | :--- | :--- | :--- |
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://xekfarqemnyfguxtpeoj.supabase.co` | URL Supabase Anda |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `eyJhbGciOi...` | Anon Key Supabase |
-   | `SUPABASE_SERVICE_ROLE_KEY` | *(Salin dari Supabase Project Settings -> API -> service_role secret)* | Kunci Admin Rahasia |
+   | `SUPABASE_SERVICE_ROLE_KEY` | *(Salin dari Supabase Project Settings -> API -> service_role secret)* | **Wajib.** Kunci admin rahasia untuk API ujian |
+   | `EXAM_SIGNING_SECRET` | *(Hasil `openssl rand -hex 32`)* | Disarankan. Penandatangan token sesi ujian |
    | `NEXT_PUBLIC_APP_URL` | `https://domainanda.com` | Domain resmi website Anda |
 
 6. Klik **Deploy**. Tunggu 1–2 menit hingga build selesai.
@@ -152,8 +156,9 @@ Menggunakan Cloudflare di depan hosting Anda sangat disarankan untuk mencegah we
 
 ## 6. Checklist Pasca Peluncuran
 
-- [ ] Skrip SQL RLS (`supabase_production_rls.sql`) sudah dijalankan di Supabase SQL Editor.
-- [ ] Environment variable `SUPABASE_SERVICE_ROLE_KEY` sudah terpasang di Vercel / server.
+- [ ] Skrip SQL `supabase/secure_setup.sql` sudah dijalankan di Supabase SQL Editor.
+- [ ] Environment variable `SUPABASE_SERVICE_ROLE_KEY` dan `EXAM_SIGNING_SECRET` sudah terpasang di Vercel / server.
+- [ ] Semua akun admin dan instruktur punya kata sandi di Supabase Auth (login sekarang selalu memeriksa kata sandi).
 - [ ] Domain kustom sudah terpasang SSL (HTTPS gembok hijau aktif).
 - [ ] Uji coba pendaftaran akun siswa baru di `/register` dan verifikasi bahwa data masuk ke tabel `users`.
 - [ ] Uji coba pengerjaan 1 paket ujian sampai selesai:

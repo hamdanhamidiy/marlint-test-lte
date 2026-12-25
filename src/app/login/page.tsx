@@ -6,6 +6,14 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import AuthShell, { Field, FormError, PasswordField } from '@/components/auth/AuthShell';
 
+/** Hanya terima tujuan di situs ini sendiri: "/..." tapi bukan "//host" atau "/\\host". */
+function safeNext(): string | null {
+  if (typeof window === 'undefined') return null;
+  const next = new URLSearchParams(window.location.search).get('next');
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return null;
+  return next;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { signIn } = useAuth();
@@ -26,10 +34,12 @@ export default function LoginPage() {
         setErrorMessage(res.error.message || 'Email atau kata sandi tidak cocok. Periksa lagi, lalu coba masuk.');
       } else {
         const role = res?.profile?.role;
-        if (role === 'admin' || role === 'super_admin' || role === 'instructor') {
-          router.push('/admin/dashboard');
+        const staff = role === 'admin' || role === 'super_admin' || role === 'instructor';
+        const next = safeNext();
+        if (next && (staff || !next.startsWith('/admin'))) {
+          router.replace(next);
         } else {
-          router.push('/student/dashboard');
+          router.replace(staff ? '/admin/dashboard' : '/student/dashboard');
         }
       }
     } catch (err: any) {
@@ -40,8 +50,8 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell flags="AHOY" title="Ahoy.">
-      <h1 className="wide text-title font-bold">Masuk</h1>
+    <AuthShell department="front-office" title="Selamat datang kembali.">
+      <h1 className="wide text-title text-hull">Masuk</h1>
       <p className="mt-3 text-ink-2">
         Belum punya akun?{' '}
         <Link href="/register" className="link text-hull">
@@ -69,7 +79,7 @@ export default function LoginPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
-        <button type="submit" disabled={loading} className="btn btn-hull w-full">
+        <button type="submit" disabled={loading} className="btn w-full">
           {loading ? 'Memeriksa akun…' : 'Masuk'}
         </button>
       </form>

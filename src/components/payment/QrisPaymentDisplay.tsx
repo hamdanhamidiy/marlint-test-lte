@@ -45,7 +45,7 @@ export default function QrisPaymentDisplay({
           width: 248,
           margin: 2,
           color: {
-            dark: '#0A2147',
+            dark: '#13183F',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',

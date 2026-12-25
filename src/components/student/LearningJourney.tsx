@@ -1,11 +1,9 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import Image from 'next/image';
-import { SeaStrip } from '@/components/dashboard/PortalLoading';
 import { gsap, MOTION_OK } from '@/components/motion/gsap';
 import { CEFR_SCALE, EXAM_FORMAT } from '@/lib/packages';
-import sisi from '../../../public/images/3d/kapal-sisi.webp';
+import Ship from '@/components/illustrations/Ship';
 
 interface LearningJourneyProps {
   currentLevel: string;
@@ -15,7 +13,7 @@ interface LearningJourneyProps {
 }
 
 /**
- * Pelayaran dari skor 0 sampai 100. Penanda berdiri di ambang skor tiap level,
+ * Rute dari skor 0 sampai 100. Tiap level punya satu pelabuhan di rute itu, dan
  * kapal berlayar ke skor terakhir peserta.
  */
 export default function LearningJourney({ currentLevel, score, className = '' }: LearningJourneyProps) {
@@ -64,53 +62,36 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
         </p>
       </div>
 
-      <div className="relative mt-2 h-44 sm:h-48" aria-hidden="true">
-        <SeaStrip className="bottom-0 h-[4.75rem] text-signal/70" drift="22s" />
-        <div className="absolute inset-x-[8%] bottom-0 top-0 sm:inset-x-[6%]">
-          {CEFR_SCALE.slice(1).map((level) => {
-            const reached = score != null && position >= level.min;
-            const pass = level.min === EXAM_FORMAT.passing;
-            return (
+      <div className="relative mx-[9%] mt-3 h-40 sm:mx-[8%] sm:h-44" aria-hidden="true">
+        {/* Rute: titik-titik untuk seluruh jalur, garis penuh untuk yang sudah ditempuh. */}
+        <span className="absolute inset-x-0 top-[58%] h-[3px] -translate-y-1/2 bg-[radial-gradient(circle,rgb(var(--sky-400))_1.4px,transparent_1.7px)] bg-[length:11px_3px]" />
+        <span className="absolute inset-x-0 top-[58%] h-[3px] -translate-y-1/2 overflow-hidden rounded-full">
+          <span className="fill-bar block h-full rounded-full bg-signal-soft" style={{ width: `${position}%` }} />
+        </span>
+
+        {CEFR_SCALE.slice(1).map((level) => {
+          const reached = score != null && position >= level.min;
+          const pass = level.min === EXAM_FORMAT.passing;
+          return (
+            <span key={level.code} className="absolute top-[58%]" style={{ left: `${level.min}%` }}>
               <span
-                key={level.code}
-                className="absolute bottom-[4.25rem] flex -translate-x-1/2 flex-col items-center"
-                style={{ left: `${level.min}%` }}
-              >
-                <span className={`mb-1.5 text-2xs font-semibold sm:text-sm ${reached ? 'text-white' : 'text-sky-300'}`}>
-                  {level.code}
-                </span>
-                <span
-                  className={`block w-[3px] rounded-full ${pass ? 'h-14' : 'h-8'} ${
-                    pass ? 'bg-buoy' : reached ? 'bg-white' : 'bg-sky-400/60'
-                  }`}
-                />
-              </span>
-            );
-          })}
-          <span
-            data-ship
-            className="absolute inset-x-0 bottom-[2.9rem] block will-change-transform"
-            style={{ transform: `translate(${position}%, 0)` }}
-          >
-            <span className="ship-bob relative -ml-12 block aspect-[1/0.42] w-24 sm:-ml-[5.5rem] sm:w-44">
-              <Image src={sisi} alt="" fill sizes="180px" className="object-contain" />
+                className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-hull ${pass ? 'h-6 w-6' : 'h-[1.1rem] w-[1.1rem]'} ${
+                  reached ? 'bg-white' : 'bg-sky-400'
+                }`}
+              />
+              <span className={`absolute bottom-7 -translate-x-1/2 text-2xs font-semibold sm:text-base ${reached ? 'text-white' : 'text-sky-300'}`}>{level.code}</span>
+              <span className={`font-data absolute top-6 -translate-x-1/2 text-2xs sm:text-sm ${pass ? 'font-semibold text-white' : 'text-sky-300'}`}>{level.min}</span>
+            </span>
+          );
+        })}
+
+        <span data-ship className="absolute inset-x-0 top-[58%] block will-change-transform" style={{ transform: `translate(${position}%, 0)` }}>
+          <span className="absolute -ml-[4.4rem] block aspect-[2333/446] w-[4.6rem] -translate-y-1/2 sm:-ml-[8.6rem] sm:w-[9rem]">
+            <span className="apung absolute inset-0" style={{ '--ayun': '2px', '--lama': '3.2s' } as React.CSSProperties}>
+              <Ship sizes="150px" shadow="dark" />
             </span>
           </span>
-        </div>
-        <SeaStrip className="bottom-0 h-[3.9rem] text-signal" drift="13s" />
-        <div className="absolute inset-x-[8%] bottom-3 h-6 sm:inset-x-[6%]">
-          {[0, ...CEFR_SCALE.slice(1).map((level) => level.min), 100].map((mark) => (
-            <span
-              key={mark}
-              className={`font-data absolute -translate-x-1/2 text-2xs sm:text-sm ${
-                mark === EXAM_FORMAT.passing ? 'font-semibold text-white' : 'text-sky-100'
-              }`}
-              style={{ left: `${mark}%` }}
-            >
-              {mark}
-            </span>
-          ))}
-        </div>
+        </span>
       </div>
     </section>
   );

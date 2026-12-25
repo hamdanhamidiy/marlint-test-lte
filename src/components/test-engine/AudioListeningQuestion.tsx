@@ -236,7 +236,7 @@ function Choice<T extends string | number>({
           type="button"
           aria-pressed={option.value === value}
           onClick={() => onChange(option.value)}
-          className={`min-h-[44px] rounded-lg px-4 font-semibold transition-colors ${
+          className={`min-h-[44px] rounded-full px-4 font-semibold transition-colors ${
             option.value === value ? 'bg-white text-hull' : 'text-sky-100 hover:bg-white/10'
           }`}
         >

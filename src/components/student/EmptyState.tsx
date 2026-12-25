@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { SeaWindow } from '@/components/dashboard/PortalLoading';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 interface EmptyStateProps {
   title: string;
@@ -27,7 +27,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className={`flex flex-col items-start gap-6 rounded-3xl border border-line bg-white sm:flex-row sm:items-center sm:gap-8 ${compact ? 'p-6' : 'p-7 sm:p-10'}`}>
-      <SeaWindow className={`shrink-0 ${compact ? 'h-24 w-32' : 'h-32 w-44'}`} />
+      <DepartmentArt department="sea" className={`shrink-0 rounded-2xl ${compact ? 'h-24 w-32' : 'h-36 w-full sm:w-52'}`} sizes="220px" />
       <div>
         <h2 className="text-xl font-semibold tracking-[-0.022em]">{title}</h2>
         <p className="mt-2 max-w-[34rem] text-base text-ink-2">{description}</p>

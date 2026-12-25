@@ -32,7 +32,7 @@ export default function AssessmentCard({ test, isUnlocked, feature, className = 
           sizes={feature ? '(min-width: 768px) 80vw, 100vw' : '(min-width: 1280px) 26vw, (min-width: 768px) 45vw, 100vw'}
         />
         <p
-          className={`font-data absolute left-3 top-3 rounded-lg px-3 py-1.5 text-sm font-semibold ${
+          className={`font-data absolute left-3 top-3 rounded-full px-3.5 py-1.5 text-sm font-semibold ${
             isUnlocked ? 'bg-white text-pass' : 'bg-white text-hull'
           }`}
         >
@@ -52,7 +52,7 @@ export default function AssessmentCard({ test, isUnlocked, feature, className = 
           </h3>
           <p className="mt-1.5 text-[0.95rem] leading-snug text-ink-2">{pkg.summary}</p>
         </div>
-        <span className="mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-white text-hull transition-colors duration-300 group-hover:border-signal group-hover:bg-signal group-hover:text-white">
+        <span className="mt-1 grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-white text-hull transition-colors duration-300 group-hover:border-signal group-hover:bg-signal group-hover:text-white">
           <Arrow to="up" />
         </span>
       </div>

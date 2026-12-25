@@ -18,7 +18,7 @@ const ITEMS = [
   },
   {
     q: 'Saya melamar housekeeping. Paket mana yang cocok?',
-    a: 'Mulai dari Test 1 untuk dasar perhotelan, lalu Test 2 (housekeeping dan kabin), Test 7 (keselamatan), dan Test 10 sebagai simulasi akhir. Gambar kapal di atas menunjukkan paket untuk tiap departemen.',
+    a: 'Mulai dari Test 1 untuk dasar perhotelan, lalu Test 2 (housekeeping dan kabin), Test 7 (keselamatan), dan Test 10 sebagai simulasi akhir. Bagian departemen di atas menunjukkan paket untuk tiap posisi.',
   },
   {
     q: 'Bagaimana cara membuka Test 2 sampai 10?',
@@ -66,7 +66,7 @@ export default function Faq() {
                     </span>
                     <span
                       aria-hidden="true"
-                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border transition-colors duration-300 ${
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors duration-300 ${
                         on ? 'border-signal bg-signal text-white' : 'border-line text-hull group-hover:border-signal group-hover:text-signal'
                       }`}
                     >

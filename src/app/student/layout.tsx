@@ -1,12 +1,9 @@
 'use client';
 
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
-import Sidebar from '@/components/dashboard/Sidebar';
 import TopHeader from '@/components/dashboard/TopHeader';
-import BottomNav from '@/components/dashboard/BottomNav';
-import MobileDrawer from '@/components/dashboard/MobileDrawer';
 import PortalLoading from '@/components/dashboard/PortalLoading';
 
 export default function StudentLayout({
@@ -17,9 +14,6 @@ export default function StudentLayout({
   const { user, loading } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const closeMenu = useCallback(() => setMobileMenuOpen(false), []);
 
   const isExamTakingMode = pathname?.includes('/student/test/take/');
 
@@ -46,26 +40,11 @@ export default function StudentLayout({
   }
 
   return (
-    <div className="relative flex min-h-screen bg-fog text-hull">
-      <MobileDrawer open={mobileMenuOpen} onClose={closeMenu}>
-        <Sidebar onCloseMobile={closeMenu} />
-      </MobileDrawer>
-
-      <div className="no-print sticky top-0 hidden h-screen shrink-0 p-3 pr-0 lg:block">
-        <Sidebar />
-      </div>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="no-print sticky top-0 z-20 bg-fog/95 px-4 py-3 sm:px-6 lg:px-9">
-          <TopHeader />
-        </div>
-
-        <main key={pathname} id="isi" className="page-rise flex-1 px-4 pb-28 pt-3 sm:px-6 lg:px-9 lg:pb-12 lg:pt-5">
-          {children}
-        </main>
-      </div>
-
-      <BottomNav onOpenMenu={() => setMobileMenuOpen(true)} />
+    <div className="flex min-h-screen flex-col bg-fog text-hull">
+      <TopHeader />
+      <main key={pathname} id="isi" className="page-rise page-x mx-auto w-full max-w-page flex-1 pb-20 pt-6 lg:pt-9">
+        {children}
+      </main>
     </div>
   );
 }

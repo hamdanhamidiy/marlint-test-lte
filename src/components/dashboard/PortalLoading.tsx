@@ -1,43 +1,17 @@
 import React from 'react';
-import Image from 'next/image';
-import sisi from '../../../public/images/3d/kapal-sisi.webp';
+import Ship from '@/components/illustrations/Ship';
 
-/** Layar tunggu portal: kapal kecil dengan laut yang bergerak di bawahnya. */
-export default function PortalLoading({ label = 'Memuat portal…' }: { label?: string }) {
+/** Layar tunggu portal: kapal kecil di atas garis yang terus berjalan. */
+export default function PortalLoading({ label }: { label?: string }) {
   return (
-    <div className="flex min-h-[100svh] flex-col items-center justify-center gap-6 bg-fog text-hull" role="status">
-      <SeaWindow />
-      <p className="font-medium">{label}</p>
-    </div>
-  );
-}
-
-export function SeaWindow({ className = 'h-28 w-44' }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={`relative block overflow-hidden rounded-2xl bg-signal ${className}`}>
-      <span className="ship-bob absolute inset-x-[4%] bottom-[9%] block aspect-[1/0.42]">
-        <Image src={sisi} alt="" fill sizes="180px" loading="eager" className="object-contain" />
+    <div className={`flex flex-col items-center justify-center text-hull ${label ? 'min-h-[60svh]' : 'min-h-[100svh] bg-white'}`} role="status">
+      <span aria-hidden="true" className="apung relative block aspect-[2333/446] w-56" style={{ '--ayun': '4px', '--lama': '1.6s' } as React.CSSProperties}>
+        <Ship sizes="224px" />
       </span>
-      <SeaStrip className="bottom-0 h-[24%] text-signal-dark" drift="6s" />
-    </span>
-  );
-}
-
-/** Pita ombak yang bergeser tanpa sambungan: dua gelombang identik berdampingan. */
-export function SeaStrip({ className = '', drift = '14s' }: { className?: string; drift?: string }) {
-  return (
-    <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 block overflow-hidden ${className}`}>
-      <svg
-        viewBox="0 0 1200 40"
-        preserveAspectRatio="none"
-        className="sea-drift absolute left-0 top-0 h-full w-[200%]"
-        style={{ '--drift': drift } as React.CSSProperties}
-      >
-        <path
-          fill="currentColor"
-          d="M0 12c50-10 100-10 150 0s100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0V40H0z"
-        />
-      </svg>
-    </span>
+      <span aria-hidden="true" className="mt-7 block h-[3px] w-56 overflow-hidden rounded-full bg-sky-100">
+        <span className="muat-garis block h-full w-1/3 rounded-full bg-signal" />
+      </span>
+      <p className="mt-4 font-medium">{label ?? 'Memuat portal…'}</p>
+    </div>
   );
 }

@@ -383,7 +383,7 @@ export default function TestTakingPage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <p className="font-data flex h-11 items-center gap-2 rounded-xl bg-sky-100 px-4 text-[0.98rem] font-semibold" title="Waktu berjalan">
+            <p className="font-data flex h-11 items-center gap-2 rounded-full bg-sky-100 px-4 text-[0.98rem] font-semibold" title="Waktu berjalan">
               <Clock className="h-4 w-4 text-ink-3" />
               {formatStopwatch(elapsedSeconds)}
             </p>
@@ -404,7 +404,7 @@ export default function TestTakingPage() {
               onClick={() => setExitModalOpen(true)}
               aria-label="Keluar dari ujian"
               title="Keluar dari ujian"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line text-ink-2 transition-colors hover:border-fail hover:text-fail"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-fail hover:text-fail"
             >
               <LogOut className="h-[18px] w-[18px]" />
             </button>
@@ -430,7 +430,7 @@ export default function TestTakingPage() {
                 onClick={() => handleToggleFlag(currentIndex)}
                 aria-pressed={flaggedQuestions.has(currentIndex)}
                 aria-label={flaggedQuestions.has(currentIndex) ? 'Hapus tanda ragu' : 'Tandai ragu'}
-                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
                   flaggedQuestions.has(currentIndex)
                     ? 'border-flag bg-flag text-hull'
                     : 'border-line text-ink-2 hover:border-hull hover:text-hull'

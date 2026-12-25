@@ -12,7 +12,7 @@ import { StudentResult, Certificate } from '@/lib/supabase/types';
 import { sectionLabel } from '@/lib/certificate';
 import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { EmptyState, LearningJourney } from '@/components/student';
-import { SeaWindow } from '@/components/dashboard/PortalLoading';
+import PortalLoading from '@/components/dashboard/PortalLoading';
 import CountUp from '@/components/motion/CountUp';
 import StagePanel from '@/components/ui/StagePanel';
 import Arrow from '@/components/ui/Arrow';
@@ -73,10 +73,7 @@ export default function TestResultPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center gap-6 py-28 text-center" role="status">
-        <SeaWindow />
-        <p className="font-medium">Menghitung skor…</p>
-      </div>
+      <PortalLoading label="Menghitung skor…" />
     );
   }
 
@@ -102,7 +99,7 @@ export default function TestResultPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[84rem] space-y-5">
-      <StagePanel object={result.is_passed ? 'medal' : undefined} number={number} tone={result.is_passed ? 'blue' : 'navy'} className="lg:min-h-[25rem]">
+      <StagePanel photo={result.is_passed ? 'sunset' : undefined} number={number} tone={result.is_passed ? 'blue' : 'navy'} className="lg:min-h-[25rem]">
         <p className="text-sky-100">
           Test {number}, {getPackage(number).title.toLowerCase()}
         </p>

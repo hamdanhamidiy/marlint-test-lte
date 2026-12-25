@@ -45,6 +45,9 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title={firstName ? `Selamat bergabung, ${firstName.slice(0, 14)}.` : 'Mulai perjalanan Anda.'}
+      crew="concierge"
+      guest="Hello, is this your first contract?"
+      reply="Yes, it is. Happy to help!"
     >
       {confirmEmail ? (
         <div role="status">

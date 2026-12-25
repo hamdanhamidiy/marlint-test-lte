@@ -3,7 +3,8 @@
 import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Arrow from '@/components/ui/Arrow';
-import type { NavItem } from './NavPills';
+import { usePathname } from 'next/navigation';
+import { activeIndex, type NavItem } from './NavPills';
 
 interface MenuSheetProps {
   id: string;
@@ -17,6 +18,7 @@ interface MenuSheetProps {
 
 /** Menu layar kecil. Turun dari bawah navbar, jadi navbarnya sendiri tetap di atas. */
 export default function MenuSheet({ id, open, onClose, items, toggleRef, children }: MenuSheetProps) {
+  const active = activeIndex(items, usePathname() ?? '');
   const panelRef = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
@@ -66,15 +68,20 @@ export default function MenuSheet({ id, open, onClose, items, toggleRef, childre
       >
         <nav aria-label="Menu" className="page-x">
           <ul>
-            {items.map((item) => (
+            {items.map((item, i) => (
               <li key={item.href} className="border-b border-white/20">
                 <Link
                   href={item.href}
+                  aria-current={i === active ? 'page' : undefined}
                   onClick={() => close.current()}
                   className="wide group flex min-h-[3.75rem] items-center justify-between py-2.5 text-[1.6rem] leading-tight"
                 >
                   {item.label}
-                  <Arrow className="text-xl opacity-70" />
+                  {i === active ? (
+                    <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold tracking-normal text-signal">Sedang dibuka</span>
+                  ) : (
+                    <Arrow className="text-xl opacity-70" />
+                  )}
                 </Link>
               </li>
             ))}

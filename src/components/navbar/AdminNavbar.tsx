@@ -9,7 +9,7 @@ import { useAuth } from '@/lib/context/AuthContext';
 import MenuSheet, { MenuToggle } from './MenuSheet';
 import NavPills, { type NavItem } from './NavPills';
 
-/** Navbar admin dan instruktur. Selalu di atas; di layar kecil menunya bisa digeser. */
+/** Navbar admin dan instruktur. Selalu di atas; di layar kecil menunya ada di balik tombol menu. */
 export default function AdminNavbar() {
   const pathname = usePathname() ?? '';
   const { profile, signOut, isSuperAdmin, isInstructor } = useAuth();
@@ -61,9 +61,6 @@ export default function AdminNavbar() {
           </div>
         </div>
       </header>
-      <div className="no-print no-scrollbar page-x overflow-x-auto border-b border-line bg-white py-1.5 lg:hidden">
-        <NavPills items={items} pathname={pathname} label="Pintasan menu admin" scroll />
-      </div>
 
       <MenuSheet id="menu-admin" open={open} onClose={() => setOpen(false)} items={items} toggleRef={toggleRef}>
         <Link href="/student/dashboard" className="btn">

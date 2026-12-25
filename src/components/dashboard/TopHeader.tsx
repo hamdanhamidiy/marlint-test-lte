@@ -886,10 +886,6 @@ export default function TopHeader() {
       </div>
       </header>
 
-      <div className="no-print no-scrollbar page-x overflow-x-auto border-b border-line bg-white py-1.5 lg:hidden">
-        <NavPills items={STUDENT_NAV} pathname={pathname} label="Pintasan menu" scroll />
-      </div>
-
       <MenuSheet id="menu-siswa" open={menuOpen} onClose={() => setMenuOpen(false)} items={STUDENT_MENU} toggleRef={toggleRef}>
         <Link href="/student/redeem" className="btn" onClick={() => setMenuOpen(false)}>
           Pakai token

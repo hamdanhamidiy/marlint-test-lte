@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Arrow from '@/components/ui/Arrow';
-import { gsap, MOTION_OK } from '@/components/motion/gsap';
 import { PHOTOS, type PhotoKey } from '@/lib/photos';
 
 interface HeroProps {
@@ -22,37 +21,13 @@ const VOICES: Array<{ key: PhotoKey; team: string; phrase: string }> = [
 
 /** Layar pertama: laut dilihat dari jendela kabin yang terbuka penuh. */
 export default function Hero({ ctaHref, ctaLabel }: HeroProps) {
-  const rootRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const mm = gsap.matchMedia();
-    mm.add(MOTION_OK, () => {
-      const timeline = gsap.timeline({
-        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true },
-      });
-      timeline
-        .fromTo(
-          root,
-          { clipPath: 'inset(0px 0px 0px 0px round 0px)' },
-          { clipPath: 'inset(0px 16px 0px 16px round 0px 0px 44px 44px)', ease: 'none', duration: 0.45 },
-          0
-        )
-        .to(root.querySelector('[data-sea]'), { yPercent: 12, ease: 'none', duration: 1 }, 0)
-        .to(root.querySelector('[data-copy]'), { yPercent: -10, ease: 'none', duration: 1 }, 0);
-    });
-    return () => mm.revert();
-  }, []);
-
   return (
     <section
-      ref={rootRef}
       aria-labelledby="judul-utama"
       data-tone="dark"
       className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-hull-deep text-white"
     >
-      <div data-sea className="absolute inset-x-0 top-0 h-[66svh] lg:h-full">
+      <div className="sea-parallax absolute inset-x-0 top-0 h-[66svh] lg:h-full">
         <div className="window-open relative h-full w-full overflow-hidden">
           <Image
             src={PHOTOS.hospitality.src}
@@ -68,7 +43,7 @@ export default function Hero({ ctaHref, ctaLabel }: HeroProps) {
         <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-3/5 bg-gradient-to-t from-hull-deep via-hull-deep/55 to-transparent" />
       </div>
 
-      <div data-copy className="page-x relative mx-auto w-full max-w-page pb-8 pt-[46svh] lg:pb-12 lg:pt-40">
+      <div className="page-x relative mx-auto w-full max-w-page pb-[4.5rem] pt-[42svh] lg:pb-[5.5rem] lg:pt-40">
         <h1 id="judul-utama" className="wide text-[clamp(2.75rem,5.2vw,6rem)] leading-[0.96] tracking-[-0.045em]">
           <span className="hoist-line">
             <span>Siap Marlins Test,</span>
@@ -129,8 +104,8 @@ function VoiceCard() {
             alt=""
             fill
             sizes="112px"
-            className={`object-cover transition-[clip-path] duration-700 ease-swap ${
-              i === index ? 'z-10 [clip-path:inset(0_0_0_0)]' : '[clip-path:inset(100%_0_0_0)]'
+            className={`object-cover transition-opacity duration-500 ${
+              i === index ? 'opacity-100' : 'opacity-0'
             }`}
             style={{ objectPosition: PHOTOS[item.key].focus }}
           />

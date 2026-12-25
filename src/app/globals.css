@@ -51,23 +51,6 @@
     color: rgb(var(--hull));
   }
 
-  html.lenis,
-  html.lenis body {
-    height: auto;
-  }
-
-  .lenis.lenis-smooth {
-    scroll-behavior: auto !important;
-  }
-
-  .lenis.lenis-smooth [data-lenis-prevent] {
-    overscroll-behavior: contain;
-  }
-
-  .lenis.lenis-stopped {
-    overflow: hidden;
-  }
-
   body {
     min-height: 100vh;
     font-size: 1.0625rem;
@@ -385,23 +368,19 @@
 
 .hoist-line > span {
   display: block;
-  animation: hoist-in 1.05s var(--ease-hoist) both;
+  animation: hoist-in 0.95s var(--ease-hoist) backwards;
   animation-delay: var(--delay, 0ms);
 }
 
 @keyframes settle-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translate3d(0, 12px, 0);
   }
 }
 
 .settle-in {
-  animation: settle-in 0.7s var(--ease-hoist) both;
+  animation: settle-in 0.55s var(--ease-hoist) backwards;
   animation-delay: var(--delay, 0ms);
 }
 
@@ -415,7 +394,19 @@
 }
 
 .animate-page-enter {
-  animation: page-enter 0.28s ease both;
+  animation: page-enter 0.3s ease backwards;
+}
+
+/* Isi portal saat pindah menu. */
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+}
+
+.page-rise {
+  animation: page-rise 0.38s var(--ease-hoist) backwards;
 }
 
 @keyframes dropdown-enter {
@@ -561,30 +552,55 @@
    Jendela kabin: gerak khas situs ini. Foto terbuka dari bentuk jendela
    kapal di beranda, dan bentuk yang sama membuka halaman berikutnya.
 -------------------------------------------------------------------- */
-@keyframes window-open {
+/* Bingkai berlubang yang membesar melewati tepi foto. Hanya transform, jadi
+   dikerjakan kartu grafis; fotonya sendiri tidak digambar ulang. */
+@keyframes window-frame {
   from {
-    clip-path: inset(22% 34% 22% 34% round 9rem);
+    transform: scale(1);
   }
   to {
-    clip-path: inset(0 0 0 0 round var(--open-to, 0px));
+    transform: scale(3.9);
   }
 }
 
-.window-open {
-  animation: window-open 1.35s var(--ease-swap) both;
+.window-open::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 22% 34%;
+  border-radius: 9rem;
+  box-shadow: 0 0 0 100vmax var(--frame, rgb(var(--hull-deep)));
+  pointer-events: none;
+  will-change: transform;
+  transform: scale(3.9);
+  animation: window-frame 1.25s cubic-bezier(0.6, 0, 0.2, 1) backwards;
 }
 
 @keyframes slow-zoom {
   from {
-    transform: scale(1.14);
-  }
-  to {
-    transform: scale(1);
+    transform: scale(1.1);
   }
 }
 
 .slow-zoom {
-  animation: slow-zoom 2.2s var(--ease-hoist) both;
+  animation: slow-zoom 1.8s var(--ease-hoist) backwards;
+}
+
+/* Paralaks digerakkan langsung oleh gulir peramban, tanpa JavaScript. */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .sea-parallax {
+      animation: sea-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
+
+@keyframes sea-parallax {
+  to {
+    transform: translate3d(0, 11%, 0);
+  }
 }
 
 @keyframes ship-bob {
@@ -599,6 +615,7 @@
 
 .ship-bob {
   transform-origin: 50% 88%;
+  will-change: transform;
   animation: ship-bob 6.5s ease-in-out infinite;
 }
 
@@ -609,72 +626,8 @@
 }
 
 .sea-drift {
+  will-change: transform;
   animation: sea-drift var(--drift, 16s) linear infinite;
-}
-
-/* Perpindahan halaman (View Transitions). Peramban lama tetap berpindah biasa. */
-@keyframes vt-window {
-  from {
-    clip-path: inset(24vh 32vw calc(100% - 76vh) 32vw round 9rem);
-  }
-  to {
-    clip-path: inset(0 0 calc(100% - 100vh) 0 round 0);
-  }
-}
-
-@keyframes vt-dim {
-  to {
-    filter: brightness(0.45);
-  }
-}
-
-@keyframes vt-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-}
-
-@keyframes vt-leave {
-  to {
-    opacity: 0;
-  }
-}
-
-::view-transition-new(.window-in) {
-  animation: vt-window 0.75s var(--ease-swap) both;
-}
-
-::view-transition-old(.window-out) {
-  animation: vt-dim 0.75s ease both;
-}
-
-::view-transition-new(.page-in) {
-  animation: vt-rise 0.42s 0.06s var(--ease-hoist) both;
-}
-
-::view-transition-old(.page-out) {
-  animation: vt-leave 0.14s ease both;
-}
-
-::view-transition-group(.morph) {
-  animation-duration: 0.55s;
-  animation-timing-function: var(--ease-hoist);
-  z-index: 5;
-}
-
-::view-transition-old(.morph),
-::view-transition-new(.morph) {
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
-  }
 }
 
 /* Gelombang suara di soal listening */
@@ -749,18 +702,18 @@
   margin-bottom: -0.18em;
 }
 
-/* Kerangka isi yang sedang dimuat: kilau pelan seperti pantulan air. */
+/* Kerangka isi yang sedang dimuat. Baru muncul setelah jeda singkat, jadi
+   data yang datang cepat tidak berkedip lebih dulu. */
 .skeleton {
-  background: linear-gradient(100deg, rgb(var(--sky-100)) 30%, #fff 50%, rgb(var(--sky-100)) 70%) 0 0 / 220% 100%;
-  animation: glint 1.6s ease-in-out infinite;
+  background: rgb(var(--sky-100));
+  animation:
+    page-enter 0.25s 0.12s ease backwards,
+    breathe 1.5s 0.4s ease-in-out infinite alternate;
 }
 
-@keyframes glint {
-  from {
-    background-position: 130% 0;
-  }
+@keyframes breathe {
   to {
-    background-position: -60% 0;
+    opacity: 0.55;
   }
 }
 
@@ -773,7 +726,7 @@
 
 .fill-bar {
   transform-origin: 0 50%;
-  animation: fill-bar 1s var(--ease-hoist) both;
+  animation: fill-bar 0.9s var(--ease-hoist) backwards;
   animation-delay: var(--delay, 0ms);
 }
 

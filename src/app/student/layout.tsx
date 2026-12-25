@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useState, useEffect, ViewTransition } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import Sidebar from '@/components/dashboard/Sidebar';
@@ -60,11 +60,9 @@ export default function StudentLayout({
           <TopHeader />
         </div>
 
-        <ViewTransition key={pathname} enter="page-in" exit="page-out" default="none">
-          <main id="isi" className="flex-1 px-4 pb-28 pt-3 sm:px-6 lg:px-9 lg:pb-12 lg:pt-5">
-            {children}
-          </main>
-        </ViewTransition>
+        <main key={pathname} id="isi" className="page-rise flex-1 px-4 pb-28 pt-3 sm:px-6 lg:px-9 lg:pb-12 lg:pt-5">
+          {children}
+        </main>
       </div>
 
       <BottomNav onOpenMenu={() => setMobileMenuOpen(true)} />

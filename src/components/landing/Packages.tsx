@@ -121,8 +121,8 @@ export default function Packages({ signedIn }: PackagesProps) {
 
           <div ref={previewRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-20 hidden lg:block">
             <div
-              className={`relative -ml-10 -mt-28 h-56 w-80 overflow-hidden rounded-3xl transition-[clip-path,opacity] duration-500 ease-hoist ${
-                hovered ? 'opacity-100 [clip-path:inset(0_round_1.75rem)]' : 'opacity-0 [clip-path:inset(30%_35%_round_4rem)]'
+              className={`relative -ml-10 -mt-28 h-56 w-80 overflow-hidden rounded-3xl transition-[transform,opacity] duration-300 ease-hoist ${
+                hovered ? 'scale-100 opacity-100' : 'scale-90 opacity-0'
               }`}
             >
               {PACKAGES.map((item) => (

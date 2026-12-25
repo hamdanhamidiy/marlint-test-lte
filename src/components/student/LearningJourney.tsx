@@ -28,10 +28,10 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
     mm.add(MOTION_OK, () => {
       gsap.fromTo(
         root.querySelector('[data-ship]'),
-        { left: '0%' },
+        { xPercent: 0 },
         {
-          left: `${position}%`,
-          duration: 0.9 + position * 0.016,
+          xPercent: position,
+          duration: 0.9 + position * 0.012,
           ease: 'power2.inOut',
           scrollTrigger: { trigger: root, start: 'top 90%', once: true },
         }
@@ -83,8 +83,12 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
               </span>
             );
           })}
-          <span data-ship className="absolute bottom-[3.6rem] -translate-x-1/2" style={{ left: `${position}%` }}>
-            <span className="ship-bob block w-16 sm:w-24">
+          <span
+            data-ship
+            className="absolute inset-x-0 bottom-[3.6rem] block will-change-transform"
+            style={{ transform: `translate(${position}%, 0)` }}
+          >
+            <span className="ship-bob -ml-8 block w-16 sm:-ml-12 sm:w-24">
               <svg viewBox="0 0 80 44" className="block w-full" fill="none">
                 <path d="M34 6h10l2 9H32z" fill="#fff" />
                 <path d="M33.4 9.5h11.4" stroke="rgb(var(--buoy))" strokeWidth="2.6" />

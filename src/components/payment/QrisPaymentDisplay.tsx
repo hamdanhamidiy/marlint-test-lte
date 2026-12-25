@@ -98,8 +98,7 @@ export default function QrisPaymentDisplay({
 
       <div className="mt-6 flex flex-col items-center rounded-3xl bg-hull px-5 py-8 text-center text-white" data-tone="dark">
         <div
-          className="window-open rounded-3xl bg-white p-4"
-          style={{ '--open-to': '1.75rem' } as React.CSSProperties}
+          className="rounded-3xl bg-white p-4"
           data-payload-ready={currentPayload ? 'true' : 'false'}
           role="img"
           aria-label={`Kode QRIS untuk ${testName}`}

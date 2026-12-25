@@ -82,8 +82,8 @@ export default function Results() {
           <Reveal className="lg:col-span-7">
             <div className="relative">
               <div
-                className={`overflow-hidden rounded-xl bg-white shadow-[0_40px_80px_-40px_rgba(10,30,56,0.45)] transition-[transform,filter,opacity] duration-700 ease-hoist ${
-                  passed ? 'rotate-[-1.2deg]' : 'translate-y-3 scale-[0.97] opacity-60 grayscale'
+                className={`overflow-hidden rounded-xl bg-white shadow-[0_40px_80px_-40px_rgba(10,30,56,0.45)] transition-[transform,opacity] duration-700 ease-hoist ${
+                  passed ? 'rotate-[-1.2deg]' : 'translate-y-3 scale-[0.97] opacity-50'
                 }`}
               >
                 <CertificateSheet

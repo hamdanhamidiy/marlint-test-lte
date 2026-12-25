@@ -114,13 +114,12 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
           hidden && !open ? '-translate-y-[120%]' : ''
         }`}
       >
-        <div
-          className={`mx-auto flex items-center justify-between gap-6 rounded-full transition-[max-width,background-color,padding,height] duration-500 ease-hoist ${
-            solid
-              ? 'h-16 max-w-[70rem] bg-hull/95 pl-3 pr-2.5'
-              : 'h-[4.25rem] max-w-page bg-transparent pl-2 pr-2 lg:px-[clamp(0.5rem,2.4vw,2.25rem)]'
-          }`}
-        >
+        <div className="relative mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-6 rounded-full pl-3 pr-2.5">
+          {/* Latar kapsul memudar masuk; ukuran bilahnya tidak pernah berubah. */}
+          <span
+            aria-hidden="true"
+            className={`absolute inset-0 -z-10 rounded-full bg-hull/95 transition-opacity duration-300 ${solid ? 'opacity-100' : 'opacity-0'}`}
+          />
           <Logo variant="light" size="sm" />
 
           <nav aria-label="Navigasi utama" className="hidden items-center gap-8 lg:flex">
@@ -186,14 +185,14 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
         </div>
       </header>
 
-      {/* Menu ponsel: jendela yang membuka dari tombol menunya. */}
+      {/* Menu ponsel satu layar penuh. */}
       <div
         id="menu-publik"
         ref={panelRef}
         data-tone="dark"
         aria-hidden={!open}
-        className={`fixed inset-0 z-[110] flex flex-col justify-between overflow-y-auto bg-hull pb-8 pt-28 text-white transition-[clip-path,visibility] duration-500 ease-swap lg:hidden ${
-          open ? 'visible [clip-path:inset(0_0_0_0_round_0px)]' : 'invisible [clip-path:inset(1rem_1rem_calc(100%-4.5rem)_calc(100%-4.5rem)_round_2rem)]'
+        className={`fixed inset-0 z-[110] flex flex-col justify-between overflow-y-auto bg-hull pb-8 pt-28 text-white transition-[opacity,transform,visibility] duration-300 ease-hoist lg:hidden ${
+          open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-4 opacity-0'
         }`}
       >
         <nav aria-label="Menu" className="page-x">

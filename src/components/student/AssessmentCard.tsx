@@ -27,7 +27,6 @@ export default function AssessmentCard({ test, isUnlocked, feature, className = 
       <div className="relative">
         <DepartmentArt
           number={test.test_number}
-          morph={`paket-${test.test_number}`}
           zoom
           className={`aspect-[4/3] w-full rounded-3xl ${feature ? 'xl:aspect-[3.4/1]' : ''}`}
           sizes={feature ? '(min-width: 768px) 80vw, 100vw' : '(min-width: 1280px) 26vw, (min-width: 768px) 45vw, 100vw'}

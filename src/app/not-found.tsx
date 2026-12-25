@@ -27,7 +27,7 @@ export default function NotFound() {
             </Link>
           </div>
         </div>
-        <DepartmentArt department="linen" label="Petugas linen melipat handuk di ruang laundry kapal" className="window-open aspect-[5/4] rounded-window" style={{ '--open-to': 'var(--window)' } as React.CSSProperties} />
+        <DepartmentArt department="linen" label="Petugas linen melipat handuk di ruang laundry kapal" className="window-open aspect-[5/4] rounded-window" style={{ '--frame': 'rgb(var(--fog))' } as React.CSSProperties} />
       </div>
     </main>
   );

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { MarlintTest, StudentResult, Article } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { getPackage } from '@/lib/packages';
@@ -12,8 +13,6 @@ import { AssessmentCard, LearningJourney, EmptyState, articlePhoto } from '@/com
 import { DEFAULT_ARTICLES } from '@/lib/articles';
 import Arrow from '@/components/ui/Arrow';
 import Skeleton from '@/components/ui/Skeleton';
-import CountUp from '@/components/motion/CountUp';
-import Reveal from '@/components/motion/Reveal';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 const LEVEL_NAMES: Record<string, string> = {
@@ -36,11 +35,11 @@ function greetingForHour(hour: number) {
 
 export default function StudentDashboardPage() {
   const { profile, user, isSuperAdmin, isInstructor } = useAuth();
-  const [tests, setTests] = useState<MarlintTest[]>([]);
-  const [entitlements, setEntitlements] = useState<Set<number>>(new Set([1]));
-  const [recentResults, setRecentResults] = useState<StudentResult[]>([]);
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [tests, setTests] = useViewCache<MarlintTest[]>('dasbor-paket', []);
+  const [entitlements, setEntitlements] = useViewCache<Set<number>>('akses', new Set([1]));
+  const [recentResults, setRecentResults] = useViewCache<StudentResult[]>('dasbor-hasil', []);
+  const [articles, setArticles] = useViewCache<Article[]>('dasbor-materi', []);
+  const [loading, setLoading] = useState(() => !hasViewCache('dasbor-hasil'));
   const [hour, setHour] = useState(9);
 
   useEffect(() => setHour(new Date().getHours()), []);
@@ -54,7 +53,6 @@ export default function StudentDashboardPage() {
 
   const loadData = async (silent: boolean = false) => {
     try {
-      if (!silent) setLoading(true);
       const activeId = user?.id || profile?.id;
 
       const [testsRes, resultsRes, unlockedTests, articlesRes] = await Promise.all([
@@ -188,7 +186,7 @@ export default function StudentDashboardPage() {
             key={nextNumber}
             number={nextNumber}
             priority
-            className="window-open !absolute inset-0"
+            className="!absolute inset-0"
             sizes="(min-width: 1280px) 55vw, 100vw"
           />
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/95 via-hull-deep/50 to-hull-deep/5" />
@@ -222,7 +220,7 @@ export default function StudentDashboardPage() {
             </Link>
           </div>
           <dl className="mt-auto pt-8">
-            <Stat label="Skor terakhir" value={latestResult ? <CountUp value={latestResult.score} /> : '-'}>
+            <Stat label="Skor terakhir" value={latestResult ? latestResult.score : '-'}>
               {latestResult ? formatDateIndo(latestResult.created_at).split(',')[0] : 'Belum ada ujian'}
             </Stat>
             <Stat label="Sesi lulus" value={hasResults ? `${passedRecentCount} dari ${recentResults.length}` : '-'}>
@@ -248,7 +246,7 @@ export default function StudentDashboardPage() {
             ))}
           </div>
         ) : (
-          <Reveal group className="grid gap-x-5 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-x-5 gap-y-9 md:grid-cols-2 xl:grid-cols-3">
             {recommendedCollection.map((t, i) => (
               <AssessmentCard
                 key={t.id}
@@ -257,7 +255,7 @@ export default function StudentDashboardPage() {
                 className={i === 2 ? 'md:hidden xl:flex' : ''}
               />
             ))}
-          </Reveal>
+          </div>
         )}
       </section>
 

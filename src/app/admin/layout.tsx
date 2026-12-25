@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, ViewTransition } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import AdminSidebar from '@/components/navbar/AdminSidebar';
@@ -65,11 +65,9 @@ export default function AdminLayout({
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <ViewTransition key={pathname} enter="page-in" exit="page-out" default="none">
-        <main id="isi" className="mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
-      </ViewTransition>
+      <main key={pathname} id="isi" className="page-rise mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+        {children}
+      </main>
     </div>
   );
 }

@@ -358,7 +358,7 @@ export default function CheckoutPage() {
         />
 
         <div className="overflow-hidden rounded-window border border-line bg-white lg:sticky lg:top-24">
-          <DepartmentArt number={testNumber} morph={`paket-${testNumber}`} label={pkg.exam} className="h-52" />
+          <DepartmentArt number={testNumber} label={pkg.exam} className="h-52" />
           <div className="p-6 sm:p-7">
             <p className="text-sm text-ink-3">Test {testNumber}, level {pkg.level}</p>
             <h2 className="wide mt-1 text-2xl text-hull">{pkg.title}</h2>

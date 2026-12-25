@@ -4,6 +4,7 @@ import React, { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { MarlintTest } from '@/lib/supabase/types';
 import { getUserUnlockedTests } from '@/lib/entitlements';
 import { AssessmentCard, EmptyState, PageHeader } from '@/components/student';
@@ -23,9 +24,9 @@ const FILTERS: ReadonlyArray<{ key: FilterId; label: string }> = [
 function TestsCatalogContent() {
   const searchParams = useSearchParams();
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
-  const [tests, setTests] = useState<MarlintTest[]>([]);
-  const [entitlements, setEntitlements] = useState<Set<number>>(new Set([1]));
-  const [loading, setLoading] = useState(true);
+  const [tests, setTests] = useViewCache<MarlintTest[]>('paket', []);
+  const [entitlements, setEntitlements] = useViewCache<Set<number>>('akses', new Set([1]));
+  const [loading, setLoading] = useState(() => !hasViewCache('paket'));
   const [searchQuery, setSearchQuery] = useState(
     searchParams.get('search') || searchParams.get('q') || ''
   );
@@ -47,7 +48,6 @@ function TestsCatalogContent() {
 
   const loadTestsAndEntitlements = async (silent: boolean = false) => {
     try {
-      if (!silent) setLoading(true);
 
       const [testRes, unlockedTests] = await Promise.all([
         supabase

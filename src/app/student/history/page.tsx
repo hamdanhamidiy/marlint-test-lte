@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { StudentResult } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
@@ -21,8 +22,8 @@ function formatDuration(seconds: number): string {
 
 export default function StudentHistoryPage() {
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
-  const [results, setResults] = useState<StudentResult[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [results, setResults] = useViewCache<StudentResult[]>('riwayat', []);
+  const [loading, setLoading] = useState(() => !hasViewCache('riwayat'));
   const [activeFilter, setActiveFilter] = useState<'all' | 'passed' | 'failed'>('all');
 
   const isStaffRole =
@@ -37,7 +38,6 @@ export default function StudentHistoryPage() {
     if (!activeId) return;
 
     try {
-      setLoading(true);
       const { data: dbResults } = await supabase
         .from('student_results')
         .select('*')

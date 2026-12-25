@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { Certificate } from '@/lib/supabase/types';
 import { getPackage } from '@/lib/packages';
 import { formatDateIndo } from '@/lib/utils';
@@ -14,14 +15,13 @@ import { toCertificateSheet } from '@/lib/certificate';
 
 export default function StudentCertificatesPage() {
   const { user, profile } = useAuth();
-  const [certificates, setCertificates] = useState<Certificate[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [certificates, setCertificates] = useViewCache<Certificate[]>('sertifikat', []);
+  const [loading, setLoading] = useState(() => !hasViewCache('sertifikat'));
 
   useEffect(() => {
     async function loadCertificates() {
       if (!user) return;
       try {
-        setLoading(true);
         const { data, error } = await supabase
           .from('certificates')
           .select('*')

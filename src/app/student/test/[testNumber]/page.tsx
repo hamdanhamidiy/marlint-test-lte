@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { BadgeCheck, Headphones, Timer, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
+import { hasViewCache, useViewCache } from '@/lib/viewCache';
 import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
 import { getUserUnlockedTests } from '@/lib/entitlements';
@@ -25,9 +26,9 @@ export default function TestOverviewPage() {
   const { user, profile, isSuperAdmin, isInstructor } = useAuth();
   const testNumber = parseInt(params.testNumber as string, 10);
 
-  const [test, setTest] = useState<MarlintTest | null>(null);
-  const [hasEntitlement, setHasEntitlement] = useState<boolean>(false);
-  const [loading, setLoading] = useState(true);
+  const [test, setTest] = useViewCache<MarlintTest | null>(`paket-${testNumber}`, null);
+  const [hasEntitlement, setHasEntitlement] = useViewCache<boolean>(`akses-${testNumber}`, false);
+  const [loading, setLoading] = useState(() => !hasViewCache(`paket-${testNumber}`));
   const [starting, setStarting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -41,7 +42,6 @@ export default function TestOverviewPage() {
   useEffect(() => {
     async function loadTest() {
       try {
-        setLoading(true);
         const [testRes, unlockedTests] = await Promise.all([
           supabase
             .from('marlint_tests')
@@ -127,7 +127,6 @@ export default function TestOverviewPage() {
       <div className="relative">
         <DepartmentArt
           number={testNumber}
-          morph={`paket-${testNumber}`}
           label={pkg.exam}
           priority
           className="h-[19rem] rounded-window sm:h-[24rem] lg:h-[30rem]"

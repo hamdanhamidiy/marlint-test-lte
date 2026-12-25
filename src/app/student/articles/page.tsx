@@ -138,7 +138,6 @@ function ArticlesContent() {
               >
                 <DepartmentArt
                   department={articlePhoto(art.category, art.id)}
-                  morph={`materi-${art.id}`}
                   zoom
                   className="aspect-[16/10] rounded-3xl"
                   sizes="(min-width: 768px) 42vw, 100vw"

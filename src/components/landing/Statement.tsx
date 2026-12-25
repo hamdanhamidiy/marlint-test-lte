@@ -29,7 +29,7 @@ export default function Statement() {
   }, []);
 
   return (
-    <section className="bg-white">
+    <section className="relative z-10 -mt-10 rounded-t-[2.75rem] bg-white">
       <div className="page-x mx-auto max-w-page py-28 lg:py-48">
         <p
           ref={ref}

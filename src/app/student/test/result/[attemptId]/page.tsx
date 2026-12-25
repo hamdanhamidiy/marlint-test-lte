@@ -103,7 +103,7 @@ export default function TestResultPage() {
   return (
     <div className="mx-auto min-w-0 max-w-[84rem] space-y-5">
       <header className="relative overflow-hidden rounded-window bg-hull text-white" data-tone="dark">
-        <DepartmentArt number={number} priority className="window-open !absolute inset-0" sizes="(min-width: 1024px) 80vw, 100vw" />
+        <DepartmentArt number={number} priority className="!absolute inset-0" sizes="(min-width: 1024px) 80vw, 100vw" />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-hull-deep/95 via-hull-deep/75 to-hull-deep/30" />
         <div className="relative flex flex-col gap-8 p-6 sm:p-10 lg:min-h-[27rem] lg:flex-row lg:items-end lg:justify-between">
           <div className="lg:order-2 lg:text-right">

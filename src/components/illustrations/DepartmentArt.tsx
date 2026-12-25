@@ -1,4 +1,4 @@
-import React, { ViewTransition } from 'react';
+import React from 'react';
 import Image from 'next/image';
 import { getPackage } from '@/lib/packages';
 import { PHOTOS, type PhotoKey } from '@/lib/photos';
@@ -15,8 +15,6 @@ interface DepartmentArtProps {
   priority?: boolean;
   /** Foto membesar pelan saat induk `.group` disentuh kursor. */
   zoom?: boolean;
-  /** Nama bersama antar halaman: foto kartu berubah bentuk menjadi foto halaman tujuan. */
-  morph?: string;
   children?: React.ReactNode;
 }
 
@@ -30,11 +28,10 @@ export default function DepartmentArt({
   sizes = '(min-width: 1024px) 33vw, 100vw',
   priority,
   zoom,
-  morph,
   children,
 }: DepartmentArtProps) {
   const photo = PHOTOS[department ?? getPackage(number).department];
-  const frame = (
+  return (
     <div className={`relative overflow-hidden bg-sky-200 ${className}`} style={style}>
       <Image
         src={photo.src}
@@ -42,18 +39,11 @@ export default function DepartmentArt({
         aria-hidden={label ? undefined : true}
         fill
         sizes={sizes}
-        placeholder="blur"
         priority={priority}
         className={`object-cover ${zoom ? 'transition-transform duration-[1.1s] ease-hoist group-hover:scale-[1.045]' : ''}`}
         style={{ objectPosition: photo.focus }}
       />
       {children}
     </div>
-  );
-  if (!morph) return frame;
-  return (
-    <ViewTransition name={morph} share="morph" default="none">
-      {frame}
-    </ViewTransition>
   );
 }

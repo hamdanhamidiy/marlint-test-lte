@@ -113,9 +113,9 @@ export default function Departments() {
                   aria-hidden={i !== active}
                   fill
                   sizes="(min-width: 1024px) 58vw, 1px"
-                  className={`object-cover transition-[clip-path,transform] duration-[900ms] ease-swap ${
-                    i <= active ? '[clip-path:inset(0_0_0_0)]' : '[clip-path:inset(100%_0_0_0)]'
-                  } ${i === active ? 'scale-100' : 'scale-[1.06]'}`}
+                  className={`object-cover transition-opacity duration-500 ease-out ${
+                    i <= active ? 'opacity-100' : 'opacity-0'
+                  }`}
                   style={{ objectPosition: PHOTOS[team.key].focus, zIndex: i }}
                 />
               ))}
@@ -127,8 +127,8 @@ export default function Departments() {
                 {TEAMS.map((team, i) => (
                   <span
                     key={team.key}
-                    className={`h-1.5 rounded-full transition-[width,background-color] duration-500 ease-hoist ${
-                      i === active ? 'w-7 bg-buoy' : 'w-1.5 bg-white/60'
+                    className={`h-2 w-2 rounded-full transition-[transform,background-color] duration-300 ${
+                      i === active ? 'scale-125 bg-buoy' : 'scale-75 bg-white/60'
                     }`}
                   />
                 ))}

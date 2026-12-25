@@ -63,7 +63,7 @@ export default function SingleArticlePage() {
   const speechUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   // Scroll Progress
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const progressRef = useRef<HTMLDivElement>(null);
 
   // Mini-Quiz State
   const [userAnswers, setUserAnswers] = useState<Record<number, number>>({});
@@ -74,8 +74,8 @@ export default function SingleArticlePage() {
     const handleScroll = () => {
       const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (totalHeight > 0) {
-        const currentProgress = (window.scrollY / totalHeight) * 100;
-        setScrollProgress(Math.min(100, Math.max(0, currentProgress)));
+        const done = Math.min(1, Math.max(0, window.scrollY / totalHeight));
+        if (progressRef.current) progressRef.current.style.transform = `scaleX(${done})`;
       }
     };
 
@@ -456,7 +456,7 @@ export default function SingleArticlePage() {
     <div className="mx-auto min-w-0 max-w-[84rem]">
       {/* Kemajuan baca */}
       <div aria-hidden="true" className="no-print fixed inset-x-0 top-0 z-50 h-1">
-        <div className="h-full origin-left bg-buoy" style={{ transform: `scaleX(${scrollProgress / 100})` }} />
+        <div ref={progressRef} className="h-full origin-left bg-buoy" style={{ transform: 'scaleX(0)' }} />
       </div>
 
       <BackLink href="/student/articles">Semua materi</BackLink>
@@ -464,7 +464,6 @@ export default function SingleArticlePage() {
       <div className="relative">
         <DepartmentArt
           department={articlePhoto(article.category, article.id)}
-          morph={`materi-${article.id}`}
           priority
           className="h-[20rem] rounded-window sm:h-[24rem] lg:h-[28rem]"
           sizes="(min-width: 1024px) 80vw, 100vw"

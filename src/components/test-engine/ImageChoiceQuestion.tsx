@@ -15,7 +15,7 @@ export default function ImageChoiceQuestion({ question, selectedAnswer, onAnswer
   const optionLabels = question.question_data?.option_labels || [];
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:max-lg:grid-cols-4">
       {options.map((opt: string, idx: number) => {
         const optionLabel = String.fromCharCode(65 + idx);
         const customLabel = optionLabels[idx];

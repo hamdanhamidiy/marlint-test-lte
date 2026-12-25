@@ -91,7 +91,7 @@ function ArticlesContent() {
   ] as const;
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem]">
+    <div className="min-w-0">
       <PageHeader
         title="Materi belajar"
         description="Frasa, kosakata, dan grammar kerja hotel kapal. Baca sebelum ujian, dengarkan pengucapannya."
@@ -107,9 +107,9 @@ function ArticlesContent() {
         }
       />
 
-      <FilterPills label="Saring materi" items={categories} value={selectedCategory} onChange={setSelectedCategory} className="mt-7" />
+      <FilterPills label="Saring materi" items={categories} value={selectedCategory} onChange={setSelectedCategory} className="mt-9" />
 
-      <div className="mt-6" aria-live="polite">
+      <div className="mt-8" aria-live="polite">
         {loading ? (
           <div className="grid gap-x-5 gap-y-10 md:grid-cols-2">
             {[1, 2, 3, 4].map((i) => (
@@ -129,35 +129,42 @@ function ArticlesContent() {
             }}
           />
         ) : (
-          <div key={selectedCategory} className="grid gap-x-5 gap-y-11 md:grid-cols-2">
-            {filteredArticles.map((art, i) => (
-              <article
-                key={art.id}
-                className="settle-in group relative"
-                style={{ '--delay': `${Math.min(i, 6) * 60}ms` } as React.CSSProperties}
-              >
-                <DepartmentArt
-                  department={articlePhoto(art.category, art.id)}
-                  zoom
-                  className="aspect-[16/10] rounded-3xl"
-                  sizes="(min-width: 768px) 42vw, 100vw"
-                />
-                <div className="flex items-start justify-between gap-6 px-1 pt-5">
-                  <div>
-                    <h2 className="text-[1.4rem] font-semibold leading-tight tracking-[-0.025em] text-hull">
-                      <Link href={`/student/articles/${art.id}`} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+          <div key={selectedCategory} className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredArticles.map((art, i) => {
+              // Materi teratas tampil lebar, sisanya berbaris tiga.
+              const lead = i === 0 && filteredArticles.length > 1;
+              return (
+                <article
+                  key={art.id}
+                  data-cursor="Baca"
+                  className={`settle-in group relative ${
+                    lead ? 'overflow-hidden rounded-[clamp(1.5rem,2.6vw,2.5rem)] bg-sky-100 sm:col-span-2 sm:grid sm:grid-cols-[1.15fr_1fr] lg:col-span-3' : ''
+                  }`}
+                  style={{ '--delay': `${Math.min(i, 6) * 60}ms` } as React.CSSProperties}
+                >
+                  <DepartmentArt
+                    department={articlePhoto(art.category, art.id)}
+                    zoom
+                    className={lead ? 'aspect-[16/10] sm:aspect-auto sm:h-full sm:min-h-[22rem] lg:min-h-[27rem]' : 'aspect-[4/3] rounded-window'}
+                    sizes={lead ? '(min-width: 640px) 55vw, 100vw' : '(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 100vw'}
+                  />
+                  <div className={lead ? 'flex flex-col justify-center p-6 sm:p-10 lg:p-14' : 'px-1 pt-5'}>
+                    <h2 className={lead ? 'wide text-title text-hull' : 'text-[1.4rem] font-semibold leading-tight tracking-[-0.025em] text-hull'}>
+                      <Link href={`/student/articles/${art.id}`} className="after:absolute after:inset-0 after:rounded-window after:content-['']">
                         {art.title}
                       </Link>
                     </h2>
-                    <p className="mt-2 line-clamp-2 text-ink-2">{art.summary || art.content}</p>
-                    <p className="mt-2 text-sm text-ink-3">{art.read_time_minutes || 5} menit baca</p>
+                    <p className={`line-clamp-3 text-ink-2 ${lead ? 'mt-4 text-lg' : 'mt-2'}`}>{art.summary || art.content}</p>
+                    <p className={`flex items-center gap-3 text-sm text-ink-2 ${lead ? 'mt-7' : 'mt-3'}`}>
+                      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${lead ? 'bg-white' : 'bg-sky-100'} text-signal transition-colors duration-300 group-hover:bg-signal group-hover:text-white`}>
+                        <Arrow to="up" />
+                      </span>
+                      {art.read_time_minutes || 5} menit baca
+                    </p>
                   </div>
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line bg-white text-hull transition-colors duration-300 group-hover:border-hull group-hover:bg-hull group-hover:text-white">
-                    <Arrow to="up" />
-                  </span>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

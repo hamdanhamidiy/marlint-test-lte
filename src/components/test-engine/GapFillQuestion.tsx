@@ -27,7 +27,7 @@ export default function GapFillQuestion({
 
   return (
     <div className="space-y-6">
-      <div className="rounded-3xl bg-fog p-6 text-lg leading-[2.6] text-hull sm:p-8 sm:text-xl sm:leading-[2.5]" lang="en">
+      <div className="rounded-window bg-sky-50 p-6 text-lg leading-[2.6] text-hull sm:p-8 sm:text-xl sm:leading-[2.5]" lang="en">
         {parts.map((part, index) => {
           if (index % 2 === 1) {
             const gapIndex = parseInt(part, 10);

@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Eye, Plus, Edit2, Trash2, X, AlertTriangle, ChevronLeft, ChevronRight, Sparkles, Filter } from 'lucide-react';
-import { EmptyState, PageHeader } from '@/components/student';
+import { Eye, Plus, Edit2, Trash2, X, AlertTriangle, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
+import { EmptyState } from '@/components/student';
+import AdminHero from '@/components/admin/AdminHero';
 import Skeleton from '@/components/ui/Skeleton';
 import FilterPills from '@/components/ui/FilterPills';
 import SearchField from '@/components/ui/SearchField';
@@ -340,8 +341,9 @@ export default function AdminQuestionsPage() {
   };
 
   return (
-    <div className="min-w-0 space-y-6">
-      <PageHeader
+    <div className="min-w-0 space-y-8">
+      <AdminHero
+        art="speech"
         title="Bank soal"
         description={`${allQuestions.length} soal di sepuluh paket.`}
         actions={
@@ -378,7 +380,7 @@ export default function AdminQuestionsPage() {
             aria-label="Bagian tes"
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="field field-sm md:w-52"
+            className="field field-sm !rounded-full md:w-52"
           >
             <option value="all">Semua bagian</option>
             <option value="grammar">Grammar</option>
@@ -392,7 +394,7 @@ export default function AdminQuestionsPage() {
             aria-label="Jenis soal"
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value)}
-            className="field field-sm md:w-52"
+            className="field field-sm !rounded-full md:w-52"
           >
             <option value="all">Semua jenis soal</option>
             <option value="multiple_choice">Pilihan ganda</option>
@@ -429,14 +431,14 @@ export default function AdminQuestionsPage() {
       ) : questions.length === 0 ? (
         <EmptyState title="Tidak ada soal yang cocok" description="Ubah paket, bagian, atau kata pencarian Anda." />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="daftar border-t border-line">
           {paginatedQuestions.map((q, idx) => {
             const questionNumber = (currentPage - 1) * itemsPerPage + idx + 1;
             const on = q.is_active !== false;
             return (
               <li
                 key={q.id}
-                className="settle-in grid gap-x-6 gap-y-3 border-b border-line p-5 last:border-b-0 sm:p-6 lg:grid-cols-[3rem_1fr_auto]"
+                className="settle-in grid gap-x-6 gap-y-3 border-b border-line p-5  sm:p-6 lg:grid-cols-[3rem_1fr_auto]"
                 style={{ '--delay': `${idx * 35}ms` } as React.CSSProperties}
               >
                 <span className="font-data text-lg text-ink-3">{questionNumber}</span>
@@ -525,7 +527,7 @@ export default function AdminQuestionsPage() {
                 Hapus Soal Ini?
               </h3>
               <p className="text-sm text-ink-2 leading-relaxed">
-                Soal ini akan dihapus secara permanen dari bank soal database dan tidak dapat dipulihkan.
+                Soal ini hilang dari bank soal dan tidak bisa dikembalikan.
               </p>
             </div>
             <div className="flex items-center gap-2.5 pt-2">
@@ -542,7 +544,7 @@ export default function AdminQuestionsPage() {
                 onClick={() => handleDeleteQuestion(deleteConfirmId)}
                 className="btn btn-sm btn-danger flex-1"
               >
-                {saving ? 'Menghapus...' : 'Ya, Hapus'}
+                {saving ? 'Menghapus…' : 'Hapus soal'}
               </button>
             </div>
           </div>
@@ -555,11 +557,8 @@ export default function AdminQuestionsPage() {
           <div className="bg-white max-w-2xl w-full p-6 sm:p-8 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3.5 border-b border-line">
               <div>
-                <span className="text-xs font-semibold text-signal block">
-                  {modalMode === 'create' ? 'Modul Soal Baru' : 'Perbarui Soal'}
-                </span>
                 <h3 className="wide text-2xl text-hull">
-                  {modalMode === 'create' ? 'Tambah Soal Baru' : 'Edit Soal'}
+                  {modalMode === 'create' ? 'Tambah soal' : 'Ubah soal'}
                 </h3>
               </div>
               <button
@@ -574,8 +573,8 @@ export default function AdminQuestionsPage() {
 
             <form onSubmit={handleSaveQuestion} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Paket Tes:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Paket</span>
                   <select
                     value={formData.marlint_test_number}
                     onChange={(e) => setFormData({ ...formData, marlint_test_number: Number(e.target.value) })}
@@ -592,10 +591,10 @@ export default function AdminQuestionsPage() {
                     <option value={9}>Marlins Test 9</option>
                     <option value={10}>Marlins Test 10</option>
                   </select>
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Kategori Modul:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Bagian tes</span>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value as QuestionCategory })}
@@ -605,31 +604,31 @@ export default function AdminQuestionsPage() {
                     <option value="vocabulary">Vocabulary</option>
                     <option value="listening_comprehension">Listening</option>
                     <option value="reading_comprehension">Reading</option>
-                    <option value="time_and_numbers">Time & Numbers</option>
+                    <option value="time_and_numbers">Time &amp; numbers</option>
                     <option value="pronunciation">Pronunciation</option>
                   </select>
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Tipe Soal:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Jenis soal</span>
                   <select
                     value={formData.question_type}
                     onChange={(e) => setFormData({ ...formData, question_type: e.target.value as QuestionType })}
                     className="field field-sm"
                   >
-                    <option value="multiple_choice">Multiple Choice</option>
-                    <option value="gap_fill">Gap Fill</option>
-                    <option value="sentence_reorder">Sentence Reorder</option>
-                    <option value="drag_drop_label">Drag & Drop</option>
-                    <option value="image_choice">Image Choice</option>
-                    <option value="paragraph_title_match">Title Match</option>
-                    <option value="audio_listening">Audio Listening</option>
+                    <option value="multiple_choice">Pilihan ganda</option>
+                    <option value="gap_fill">Isian</option>
+                    <option value="sentence_reorder">Susun kalimat</option>
+                    <option value="drag_drop_label">Tempel label</option>
+                    <option value="image_choice">Pilih gambar</option>
+                    <option value="paragraph_title_match">Cocokkan judul</option>
+                    <option value="audio_listening">Listening dengan audio</option>
                   </select>
-                </div>
+                </label>
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-sm font-semibold text-hull">Teks Pertanyaan / Instruksi:</label>
+              <label className="block space-y-1">
+                <span className="block text-sm font-semibold text-hull">Teks soal</span>
                 <textarea
                   rows={3}
                   required
@@ -638,13 +637,14 @@ export default function AdminQuestionsPage() {
                   placeholder="Ketik teks pertanyaan atau instruksi soal..."
                   className="field field-sm"
                 />
-              </div>
+              </label>
 
               <div className="space-y-1">
-                <label className="block text-sm font-semibold text-hull">
-                  Pilihan Opsi Jawaban (1 Baris per Opsi):
+                <label htmlFor="pilihan-jawaban" className="block text-sm font-semibold text-hull">
+                  Pilihan jawaban, satu baris per pilihan
                 </label>
                 <textarea
+                  id="pilihan-jawaban"
                   rows={4}
                   value={formData.optionsRaw}
                   onChange={(e) => setFormData({ ...formData, optionsRaw: e.target.value })}
@@ -654,8 +654,8 @@ export default function AdminQuestionsPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Kunci Jawaban Benar:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Kunci jawaban</span>
                   <input
                     type="text"
                     required
@@ -664,10 +664,10 @@ export default function AdminQuestionsPage() {
                     placeholder="Contoh: Option A atau kata kunci"
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Audio URL (Opsional):</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Alamat audio (boleh dikosongkan)</span>
                   <input
                     type="url"
                     value={formData.audio_url}
@@ -675,11 +675,11 @@ export default function AdminQuestionsPage() {
                     placeholder="https://.../audio.mp3"
                     className="field field-sm"
                   />
-                </div>
+                </label>
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-sm font-semibold text-hull">Ringkasan Pembahasan Singkat (Opsional):</label>
+              <label className="block space-y-1">
+                <span className="block text-sm font-semibold text-hull">Ringkasan pembahasan (boleh dikosongkan)</span>
                 <textarea
                   rows={2}
                   value={formData.explanation}
@@ -687,21 +687,14 @@ export default function AdminQuestionsPage() {
                   placeholder="Ringkasan inti pembahasan..."
                   className="field field-sm"
                 />
-              </div>
+              </label>
 
               {/* Deep Explanation & Distractor Analysis Section */}
               <div className="p-4 sm:p-5 rounded-xl bg-fog border border-line space-y-3.5">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-xl bg-sky-100 text-signal flex items-center justify-center">
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </div>
-                  <h4 className="text-sm font-semibold text-hull">
-                    Pembahasan & Analisis Kesalahan Opsi (Sistem Review Ujian)
-                  </h4>
-                </div>
+                <h4 className="font-semibold text-hull">Pembahasan yang dibaca siswa</h4>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">1. Alasan Mengapa Kunci Jawaban Benar:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Kenapa kuncinya benar</span>
                   <textarea
                     rows={2}
                     value={formData.why_correct}
@@ -709,13 +702,14 @@ export default function AdminQuestionsPage() {
                     placeholder="Jelaskan alasan gramatikal / teknis mengapa opsi ini benar..."
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
                 <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">
-                    2. Analisis Kenapa Opsi Lain Salah (1 Opsi per Baris, Format: <code className="text-signal">Opsi : Alasan salah</code>):
+                  <label htmlFor="alasan-salah" className="block text-sm font-semibold text-hull">
+                    Kenapa pilihan lain salah, satu baris per pilihan: <code className="text-signal">Opsi : Alasan salah</code>
                   </label>
                   <textarea
+                    id="alasan-salah"
                     rows={3}
                     value={formData.distractor_reasons_raw}
                     onChange={(e) => setFormData({ ...formData, distractor_reasons_raw: e.target.value })}
@@ -725,8 +719,8 @@ export default function AdminQuestionsPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-hull">3. Kaidah / Rumus Singkat (Opsional):</label>
+                  <label className="block space-y-1">
+                    <span className="block text-sm font-semibold text-hull">Kaidah singkat (boleh dikosongkan)</span>
                     <input
                       type="text"
                       value={formData.rule_or_formula}
@@ -734,10 +728,10 @@ export default function AdminQuestionsPage() {
                       placeholder="Contoh: Subject + Verb-1 (s/es)"
                       className="field field-sm"
                     />
-                  </div>
+                  </label>
 
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-hull">4. Dipakai saat bekerja di kapal (boleh dikosongkan):</label>
+                  <label className="block space-y-1">
+                    <span className="block text-sm font-semibold text-hull">Dipakai saat bekerja di kapal (boleh dikosongkan)</span>
                     <input
                       type="text"
                       value={formData.maritime_context}
@@ -745,7 +739,7 @@ export default function AdminQuestionsPage() {
                       placeholder="Contoh: Saat tamu meminta handuk tambahan lewat telepon"
                       className="field field-sm"
                     />
-                  </div>
+                  </label>
                 </div>
               </div>
 
@@ -768,7 +762,7 @@ export default function AdminQuestionsPage() {
                   disabled={saving}
                   className="btn btn-sm"
                 >
-                  {saving ? 'Menyimpan...' : 'Simpan Soal'}
+                  {saving ? 'Menyimpan…' : 'Simpan soal'}
                 </button>
               </div>
             </form>
@@ -786,7 +780,7 @@ export default function AdminQuestionsPage() {
                   Pratinjau: {previewQuestion.category}
                 </span>
                 <h3 className="wide text-2xl text-hull">
-                  Tipe Soal: {formatQuestionTypeName(previewQuestion.question_type)}
+                  Jenis soal {formatQuestionTypeName(previewQuestion.question_type)}
                 </h3>
               </div>
               <button
@@ -842,7 +836,7 @@ export default function AdminQuestionsPage() {
 
                   <div className="space-y-1">
                     <p className="font-semibold text-hull text-xs">
-                      Mengapa Kunci Jawaban Benar:
+                      Kenapa kuncinya benar
                     </p>
                     <p className="text-hull leading-relaxed font-medium bg-white/80 p-2.5 rounded-xl border border-transparent">
                       {rich.whyCorrect}
@@ -852,7 +846,7 @@ export default function AdminQuestionsPage() {
                   {rich.distractors && rich.distractors.length > 0 && (
                     <div className="space-y-1.5 pt-1">
                       <p className="font-semibold text-fail text-xs">
-                        Analisis Kenapa Opsi Lain Salah:
+                        Kenapa pilihan lain salah
                       </p>
                       <div className="grid grid-cols-1 gap-1.5">
                         {rich.distractors.map((d, dIdx) => (

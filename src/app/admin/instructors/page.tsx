@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Edit3, Trash2, X, Check } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
-import { EmptyState, PageHeader } from '@/components/student';
+import { EmptyState } from '@/components/student';
+import AdminHero from '@/components/admin/AdminHero';
 import Skeleton from '@/components/ui/Skeleton';
 import StatRow from '@/components/admin/StatRow';
 import FilterPills from '@/components/ui/FilterPills';
@@ -293,8 +294,9 @@ export default function AdminInstructorsPage() {
   const activeCount = instructors.filter((i) => i.status === 'active').length;
 
   return (
-    <div className="min-w-0 space-y-6">
-      <PageHeader
+    <div className="min-w-0 space-y-8">
+      <AdminHero
+        art="medal"
         title="Instruktur"
         description="Pengajar LTE Cruise yang boleh mengelola soal, paket, dan token."
         actions={
@@ -340,11 +342,11 @@ export default function AdminInstructorsPage() {
       ) : filteredInstructors.length === 0 ? (
         <EmptyState title="Tidak ada instruktur yang cocok" description="Ubah status atau kata pencarian Anda." />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="daftar border-t border-line">
           {filteredInstructors.map((inst, i) => (
             <li
               key={inst.id || inst.email}
-              className="settle-in grid grid-cols-[3.25rem_1fr] items-center gap-x-4 gap-y-3 border-b border-line p-4 last:border-b-0 sm:px-6 lg:grid-cols-[3.25rem_1fr_auto]"
+              className="settle-in grid grid-cols-[3.25rem_1fr] items-center gap-x-4 gap-y-3 border-b border-line p-4  sm:px-6 lg:grid-cols-[3.25rem_1fr_auto]"
               style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
             >
               <span
@@ -388,11 +390,8 @@ export default function AdminInstructorsPage() {
           <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <span className="text-xs font-semibold text-signal block">
-                  {modalMode === 'add' ? 'Registrasi Pengajar Baru' : 'Perbarui Data Pengajar'}
-                </span>
                 <h3 className="wide text-2xl text-hull">
-                  {modalMode === 'add' ? 'Tambah instruktur' : 'Edit Data Instruktur'}
+                  {modalMode === 'add' ? 'Tambah instruktur' : 'Ubah data instruktur'}
                 </h3>
               </div>
               <button
@@ -412,8 +411,8 @@ export default function AdminInstructorsPage() {
             )}
 
             <form onSubmit={handleSaveInstructor} className="space-y-4 text-sm">
-              <div className="space-y-1">
-                <label className="font-semibold text-hull">Nama Lengkap & Gelar *</label>
+              <label className="block space-y-1">
+                <span className="block font-semibold text-hull">Nama lengkap dan gelar</span>
                 <input
                   type="text"
                   required
@@ -422,11 +421,11 @@ export default function AdminInstructorsPage() {
                   onChange={(e) => setFormName(e.target.value)}
                   className="field field-sm"
                 />
-              </div>
+              </label>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-hull">Email Login *</label>
+                <label className="block space-y-1">
+                  <span className="block font-semibold text-hull">Email masuk</span>
                   <input
                     type="email"
                     required
@@ -436,7 +435,7 @@ export default function AdminInstructorsPage() {
                     onChange={(e) => setFormEmail(e.target.value)}
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
                 {modalMode === 'add' && (
                   <div className="space-y-1">
@@ -455,8 +454,8 @@ export default function AdminInstructorsPage() {
                   </div>
                 )}
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-hull">Nomor Telepon / WA</label>
+                <label className="block space-y-1">
+                  <span className="block font-semibold text-hull">Nomor WhatsApp</span>
                   <input
                     type="tel"
                     placeholder="08123456789"
@@ -464,12 +463,12 @@ export default function AdminInstructorsPage() {
                     onChange={(e) => setFormPhone(e.target.value)}
                     className="field field-sm"
                   />
-                </div>
+                </label>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1">
-                  <label className="font-semibold text-hull">Jabatan Penguji</label>
+                <label className="block space-y-1">
+                  <span className="block font-semibold text-hull">Jabatan</span>
                   <input
                     type="text"
                     placeholder="Lead Instructor & Assessor"
@@ -477,10 +476,10 @@ export default function AdminInstructorsPage() {
                     onChange={(e) => setFormJobTitle(e.target.value)}
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="font-semibold text-hull">No. Sertifikat Penguji</label>
+                <label className="block space-y-1">
+                  <span className="block font-semibold text-hull">Nomor sertifikat</span>
                   <input
                     type="text"
                     placeholder="IMO-6.09-ID-2026-001"
@@ -488,23 +487,23 @@ export default function AdminInstructorsPage() {
                     onChange={(e) => setFormCertNumber(e.target.value)}
                     className="field field-sm"
                   />
-                </div>
+                </label>
               </div>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-hull">Status Keaktifan</label>
+              <label className="block space-y-1">
+                <span className="block font-semibold text-hull">Status</span>
                 <select
                   value={formStatus}
                   onChange={(e) => setFormStatus(e.target.value as any)}
                   className="field field-sm"
                 >
-                  <option value="active">Aktif (Memiliki Hak Kelola Soal)</option>
-                  <option value="inactive">Nonaktif (Akses Ditangguhkan)</option>
+                  <option value="active">Aktif, bisa mengelola soal</option>
+                  <option value="inactive">Nonaktif</option>
                 </select>
-              </div>
+              </label>
 
-              <div className="space-y-1">
-                <label className="font-semibold text-hull">Profil Singkat / Pengalaman Mengajar</label>
+              <label className="block space-y-1">
+                <span className="block font-semibold text-hull">Pengalaman mengajar</span>
                 <textarea
                   rows={2}
                   placeholder="Pengalaman mengajar bahasa Inggris perhotelan kapal pesiar..."
@@ -512,7 +511,7 @@ export default function AdminInstructorsPage() {
                   onChange={(e) => setFormAbout(e.target.value)}
                   className="field field-sm"
                 />
-              </div>
+              </label>
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
                 <button
@@ -526,7 +525,7 @@ export default function AdminInstructorsPage() {
                   type="submit"
                   className="btn btn-sm"
                 >
-                  {modalMode === 'add' ? 'Simpan Pengajar' : 'Simpan Perubahan'}
+                  {modalMode === 'add' ? 'Simpan instruktur' : 'Simpan perubahan'}
                 </button>
               </div>
             </form>

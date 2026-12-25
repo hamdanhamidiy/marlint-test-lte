@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications } from '@/lib/context/NotificationContext';
-import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import DotSea from '@/components/motion/DotSea';
+import HoistText from '@/components/motion/HoistText';
+import KeyCard from '@/components/three/KeyCard';
 import Skeleton from '@/components/ui/Skeleton';
 import { StatusMark } from '@/components/brand/Badges';
 
@@ -15,6 +17,8 @@ function RedeemContent() {
   const { addNotification } = useNotifications();
 
   const [tokenCode, setTokenCode] = useState('');
+  /** Kode yang baru diterima, tetap tercetak di kartu 3D. */
+  const [accepted, setAccepted] = useState('');
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState<{
     type: 'idle' | 'success' | 'error';
@@ -49,6 +53,7 @@ function RedeemContent() {
           action_label: 'Buka Paket Ujian',
         });
 
+        setAccepted(codeToRedeem.trim().toUpperCase());
         setTokenCode('');
       } else {
         setStatus({
@@ -81,12 +86,19 @@ function RedeemContent() {
   };
 
   return (
-    <div className="mx-auto max-w-[84rem]">
-      <div className="grid overflow-hidden rounded-window border border-line bg-white lg:grid-cols-2">
-        <DepartmentArt department="hospitality" priority className="h-56 sm:h-72 lg:h-full lg:min-h-[36rem]" sizes="(min-width: 1024px) 45vw, 100vw" />
-        <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
-          <h1 className="wide text-title text-hull">Punya kode token?</h1>
-          <p className="mt-4 max-w-[30rem] text-lg text-ink-2">
+    <div>
+      <div className="grid gap-x-14 gap-y-8 lg:min-h-[calc(100svh-var(--nav-h)-9rem)] lg:grid-cols-[1.08fr_1fr]">
+        <div className="relative isolate h-[19rem] overflow-hidden rounded-[clamp(1.5rem,2.6vw,2.5rem)] bg-sky-100 sm:h-[26rem] lg:h-auto lg:min-h-[34rem]">
+          <div className="absolute inset-x-0 bottom-0 -z-10 h-1/2 text-sky-300">
+            <DotSea />
+          </div>
+          <KeyCard code={tokenCode || accepted} state={loading ? 'busy' : status.type === 'success' ? 'open' : status.type === 'error' ? 'wrong' : 'idle'} />
+        </div>
+        <div className="flex flex-col justify-center lg:py-10">
+          <HoistText as="h1" className="wide text-display text-hull">
+            Punya kode token?
+          </HoistText>
+          <p className="mt-5 max-w-[28rem] text-lead text-ink-2">
             Kode dari LTE Cruise langsung membuka paket ujian di akun Anda, tanpa bayar lagi.
           </p>
 
@@ -99,7 +111,10 @@ function RedeemContent() {
               type="text"
               placeholder="LTE-XXXX-XXXX-XXXX"
               value={tokenCode}
-              onChange={(e) => setTokenCode(e.target.value.toUpperCase())}
+              onChange={(e) => {
+                setTokenCode(e.target.value.toUpperCase());
+                if (status.type !== 'idle') setStatus({ type: 'idle' });
+              }}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}

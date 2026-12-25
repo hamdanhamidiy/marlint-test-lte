@@ -177,6 +177,17 @@ export const CEFR_SCALE = [
   { code: 'C2', name: 'Proficient', min: 90 },
 ] as const;
 
+/** Nama tiap level, termasuk A1 untuk akun yang belum pernah ujian. */
+export const LEVEL_NAMES: Record<string, string> = {
+  A1: 'Beginner',
+  A2: 'Elementary',
+  B1: 'Intermediate',
+  'B1+': 'Strong intermediate',
+  B2: 'Upper intermediate',
+  C1: 'Advanced',
+  C2: 'Proficient',
+};
+
 export function levelForScore(score: number) {
   return [...CEFR_SCALE].reverse().find((level) => score >= level.min) ?? CEFR_SCALE[0];
 }

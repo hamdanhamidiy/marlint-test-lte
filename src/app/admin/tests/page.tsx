@@ -3,7 +3,8 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { CheckCircle2, Plus, Trash2, Copy, X, Search, Filter, AlertTriangle } from 'lucide-react';
-import { EmptyState, PageHeader } from '@/components/student';
+import { EmptyState } from '@/components/student';
+import AdminHero from '@/components/admin/AdminHero';
 import Skeleton from '@/components/ui/Skeleton';
 import StatRow from '@/components/admin/StatRow';
 import FilterPills from '@/components/ui/FilterPills';
@@ -378,7 +379,7 @@ export default function AdminTestsPage() {
   };
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="min-w-0 space-y-8">
       {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-hull text-white text-sm font-semibold shadow-2xl slide-in-from-top-3 border border-slate-800">
@@ -387,7 +388,8 @@ export default function AdminTestsPage() {
         </div>
       )}
 
-      <PageHeader
+      <AdminHero
+        art="headphones"
         title="Kelola ujian"
         description="Nama, harga, batas lulus, dan status tiap paket yang dilihat siswa."
         actions={
@@ -438,7 +440,7 @@ export default function AdminTestsPage() {
             aria-label="Urutkan paket"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as any)}
-            className="field field-sm sm:w-60"
+            className="field field-sm !rounded-full sm:w-60"
           >
             <option value="number-asc">Nomor paket, 1 ke 10</option>
             <option value="number-desc">Nomor paket, 10 ke 1</option>
@@ -454,11 +456,11 @@ export default function AdminTestsPage() {
       ) : filteredTests.length === 0 ? (
         <EmptyState title="Tidak ada paket yang cocok" description="Ubah saringan atau kata pencarian Anda." />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="daftar border-t border-line">
           {filteredTests.map((test) => (
             <li
               key={test.id}
-              className="grid items-center gap-x-5 gap-y-4 border-b border-line p-4 last:border-b-0 sm:grid-cols-[7.5rem_1fr] xl:grid-cols-[7.5rem_1fr_auto]"
+              className="grid items-center gap-x-5 gap-y-4 border-b border-line p-4  sm:grid-cols-[7.5rem_1fr] xl:grid-cols-[7.5rem_1fr_auto]"
             >
               <DepartmentArt
                 number={test.test_number}
@@ -514,7 +516,7 @@ export default function AdminTestsPage() {
             <div className="flex items-center justify-between pb-3.5 border-b border-line">
               <div className="space-y-0.5">
                 <h3 className="wide text-2xl text-hull">
-                  {modalMode === 'create' ? 'Tambah Paket Ujian Baru' : `Konfigurasi Paket #${formData.test_number}`}
+                  {modalMode === 'create' ? 'Tambah paket ujian' : `Atur paket ${formData.test_number}`}
                 </h3>
                 <p className="text-sm text-ink-2 font-medium">
                   {modalMode === 'create'
@@ -534,8 +536,8 @@ export default function AdminTestsPage() {
 
             <form onSubmit={handleSaveTest} className="space-y-4">
               <div className="grid grid-cols-4 gap-3">
-                <div className="space-y-1 col-span-1">
-                  <label className="block text-sm font-semibold text-hull">Nomor Paket:</label>
+                <label className="block space-y-1 col-span-1">
+                  <span className="block text-sm font-semibold text-hull">Nomor</span>
                   <input
                     type="number"
                     min={1}
@@ -545,10 +547,10 @@ export default function AdminTestsPage() {
                     onChange={(e) => setFormData({ ...formData, test_number: Number(e.target.value) })}
                     className="field field-sm font-data"
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1 col-span-3">
-                  <label className="block text-sm font-semibold text-hull">Nama Paket Ujian:</label>
+                <label className="block space-y-1 col-span-3">
+                  <span className="block text-sm font-semibold text-hull">Nama paket</span>
                   <input
                     type="text"
                     required
@@ -557,11 +559,11 @@ export default function AdminTestsPage() {
                     onChange={(e) => setFormData({ ...formData, test_name: e.target.value })}
                     className="field field-sm"
                   />
-                </div>
+                </label>
               </div>
 
-              <div className="space-y-1">
-                <label className="block text-sm font-semibold text-hull">Deskripsi Singkat:</label>
+              <label className="block space-y-1">
+                <span className="block text-sm font-semibold text-hull">Deskripsi singkat</span>
                 <textarea
                   rows={2}
                   placeholder="Ringkasan cakupan materi dan kompetensi yang diuji..."
@@ -569,11 +571,11 @@ export default function AdminTestsPage() {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="field field-sm"
                 />
-              </div>
+              </label>
 
               <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Total Soal:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Jumlah soal</span>
                   <input
                     type="number"
                     min={10}
@@ -583,10 +585,10 @@ export default function AdminTestsPage() {
                     onChange={(e) => setFormData({ ...formData, total_questions: Number(e.target.value) })}
                     className="field field-sm font-data"
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Passing Grade (%):</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Batas lulus</span>
                   <input
                     type="number"
                     min={40}
@@ -596,10 +598,10 @@ export default function AdminTestsPage() {
                     onChange={(e) => setFormData({ ...formData, passing_grade: Number(e.target.value) })}
                     className="field field-sm font-data"
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Tingkat Kesulitan:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Tingkat</span>
                   <select
                     value={formData.difficulty_level}
                     onChange={(e) => setFormData({ ...formData, difficulty_level: e.target.value })}
@@ -612,12 +614,12 @@ export default function AdminTestsPage() {
                     <option value="Advanced">Advanced</option>
                     <option value="Capstone">Capstone</option>
                   </select>
-                </div>
+                </label>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Tipe Akses Paket:</label>
+                  <p className="text-sm font-semibold text-hull">Akses</p>
                   <div className="flex items-center gap-4 pt-1.5">
                     <label className="flex items-center gap-1.5 text-sm text-hull font-semibold cursor-pointer">
                       <input
@@ -641,8 +643,8 @@ export default function AdminTestsPage() {
                 </div>
 
                 {!formData.is_free && (
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-hull">Tarif Harga (IDR):</label>
+                  <label className="block space-y-1">
+                    <span className="block text-sm font-semibold text-hull">Harga (Rp)</span>
                     <input
                       type="number"
                       min={1000}
@@ -651,7 +653,7 @@ export default function AdminTestsPage() {
                       onChange={(e) => setFormData({ ...formData, price: Number(e.target.value) })}
                       className="field field-sm font-data"
                     />
-                  </div>
+                  </label>
                 )}
               </div>
 
@@ -663,7 +665,7 @@ export default function AdminTestsPage() {
                     onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
                     className="w-4 h-4 rounded text-signal"
                   />
-                  <span>Aktifkan Paket (Tersedia dan dapat dikerjakan siswa)</span>
+                  <span>Paket aktif dan bisa dikerjakan siswa</span>
                 </label>
               </div>
 
@@ -686,7 +688,7 @@ export default function AdminTestsPage() {
                   disabled={saving}
                   className="btn btn-sm flex-1"
                 >
-                  {saving ? 'Menyimpan...' : modalMode === 'create' ? 'Buat Paket Ujian' : 'Simpan Konfigurasi'}
+                  {saving ? 'Menyimpan…' : modalMode === 'create' ? 'Buat paket' : 'Simpan perubahan'}
                 </button>
               </div>
             </form>
@@ -725,7 +727,7 @@ export default function AdminTestsPage() {
                 disabled={saving}
                 className="btn btn-sm btn-danger flex-1"
               >
-                {saving ? 'Menghapus...' : 'Ya, Hapus'}
+                {saving ? 'Menghapus…' : 'Hapus paket'}
               </button>
             </div>
           </div>

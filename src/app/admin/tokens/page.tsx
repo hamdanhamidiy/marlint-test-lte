@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { KeyRound, Plus, Copy, Check, X, Sparkles, Search, Trash2, AlertTriangle } from 'lucide-react';
-import { EmptyState, PageHeader } from '@/components/student';
+import { Plus, Copy, Check, X, Sparkles, Search, Trash2, AlertTriangle } from 'lucide-react';
+import { EmptyState } from '@/components/student';
+import AdminHero from '@/components/admin/AdminHero';
 import Skeleton from '@/components/ui/Skeleton';
 import StatRow from '@/components/admin/StatRow';
 import FilterPills from '@/components/ui/FilterPills';
@@ -152,8 +153,9 @@ export default function AdminTokensPage() {
   const totalUsedSessions = tokens.reduce((acc, curr) => acc + (curr.used_count || 0), 0);
 
   return (
-    <div className="min-w-0 space-y-6">
-      <PageHeader
+    <div className="min-w-0 space-y-8">
+      <AdminHero
+        art="kartu"
         title="Token akses"
         description="Kode voucher untuk kelas, sekolah, atau siswa tertentu. Satu kode bisa dipakai beberapa orang."
         actions={
@@ -199,14 +201,14 @@ export default function AdminTokensPage() {
       ) : filteredTokens.length === 0 ? (
         <EmptyState title="Belum ada token" description="Terbitkan token pertama untuk kelas atau siswa Anda." />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="daftar border-t border-line">
           {filteredTokens.map((tok, i) => {
             const isExhausted = tok.used_count >= tok.max_usage;
             const usagePercent = Math.min(100, Math.round(((tok.used_count || 0) / (tok.max_usage || 1)) * 100));
             return (
               <li
                 key={tok.id}
-                className="settle-in grid items-center gap-x-8 gap-y-4 border-b border-line p-5 last:border-b-0 sm:p-6 lg:grid-cols-[1.2fr_1fr_auto]"
+                className="settle-in grid items-center gap-x-8 gap-y-4 border-b border-line p-5  sm:p-6 lg:grid-cols-[1.2fr_1fr_auto]"
                 style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
               >
                 <div className="min-w-0">
@@ -291,10 +293,7 @@ export default function AdminTokensPage() {
         <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter duration-150">
           <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-window modal-panel border border-line space-y-5">
             <div className="flex items-center justify-between pb-3.5 border-b border-line">
-              <div className="flex items-center gap-2 text-warn font-semibold text-base">
-                <KeyRound className="w-5 h-5 text-warn" />
-                <span className="wide text-2xl text-hull">Terbitkan Token Akses Baru</span>
-              </div>
+              <h2 className="wide text-2xl text-hull">Terbitkan token</h2>
               <button
                 onClick={() => setModalOpen(false)}
                 className="icon-btn"
@@ -310,7 +309,7 @@ export default function AdminTokensPage() {
                   <Sparkles className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="wide text-2xl text-hull">Token Berhasil Dibuat!</h3>
+                  <h3 className="wide text-2xl text-hull">Token sudah jadi</h3>
                   <p className="text-sm text-ink-2 leading-relaxed">
                     Salin dan simpan kode token ini sekarang. Demi keamanan, kode lengkap hanya ditampilkan satu kali.
                   </p>
@@ -326,7 +325,7 @@ export default function AdminTokensPage() {
                     className="btn btn-sm"
                   >
                     {copiedId === 'new' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                    <span>{copiedId === 'new' ? 'Tersalin' : 'Salin Token'}</span>
+                    <span>{copiedId === 'new' ? 'Tersalin' : 'Salin token'}</span>
                   </button>
                 </div>
 
@@ -335,14 +334,14 @@ export default function AdminTokensPage() {
                   onClick={() => setModalOpen(false)}
                   className="btn btn-sm btn-ghost w-full"
                 >
-                  Tutup Jendela
+                  Tutup
                 </button>
               </div>
             ) : (
               <form onSubmit={handleIssueToken} className="space-y-4">
                 {/* Presets Row */}
                 <div className="space-y-1.5">
-                  <label className="block text-sm font-semibold text-hull">Pilih Preset Cepat:</label>
+                  <p className="text-sm font-semibold text-hull">Isi cepat</p>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
@@ -368,22 +367,22 @@ export default function AdminTokensPage() {
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Tipe Paket:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Paket yang dibuka</span>
                   <select
                     value={planType}
                     onChange={(e) => setPlanType(e.target.value)}
                     className="field field-sm"
                   >
-                    <option value="full_access">Full Access (Semua Paket Tes)</option>
-                    <option value="basic">Basic Plan (Tes 1-3)</option>
+                    <option value="full_access">Semua paket</option>
+                    <option value="basic">Test 1 sampai 3</option>
                     <option value="premium">Premium Enterprise</option>
                   </select>
-                </div>
+                </label>
 
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-hull">Maksimum Nomor Tes:</label>
+                  <label className="block space-y-1">
+                    <span className="block text-sm font-semibold text-hull">Sampai nomor test</span>
                     <input
                       type="number"
                       min={1}
@@ -393,10 +392,10 @@ export default function AdminTokensPage() {
                       required
                       className="field field-sm font-data"
                     />
-                  </div>
+                  </label>
 
-                  <div className="space-y-1">
-                    <label className="block text-sm font-semibold text-hull">Batas Kuota Pemakaian:</label>
+                  <label className="block space-y-1">
+                    <span className="block text-sm font-semibold text-hull">Kuota pemakaian</span>
                     <input
                       type="number"
                       min={1}
@@ -406,11 +405,11 @@ export default function AdminTokensPage() {
                       required
                       className="field field-sm font-data"
                     />
-                  </div>
+                  </label>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Nama Instansi / Akademi (Opsional):</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Instansi (boleh dikosongkan)</span>
                   <input
                     type="text"
                     placeholder="Contoh: SMK Perhotelan Kediri"
@@ -418,10 +417,10 @@ export default function AdminTokensPage() {
                     onChange={(e) => setOrganization(e.target.value)}
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
-                <div className="space-y-1">
-                  <label className="block text-sm font-semibold text-hull">Catatan / Deskripsi:</label>
+                <label className="block space-y-1">
+                  <span className="block text-sm font-semibold text-hull">Catatan</span>
                   <textarea
                     rows={2}
                     placeholder="Catatan batch penerbitan token..."
@@ -429,7 +428,7 @@ export default function AdminTokensPage() {
                     onChange={(e) => setDescription(e.target.value)}
                     className="field field-sm"
                   />
-                </div>
+                </label>
 
                 {errorMsg && (
                   <p className="text-sm text-fail bg-fail-wash p-2.5 rounded-xl border border-transparent font-medium">
@@ -442,7 +441,7 @@ export default function AdminTokensPage() {
                   disabled={issuing}
                   className="btn btn-sm w-full"
                 >
-                  {issuing ? 'Menerbitkan...' : 'Terbitkan token'}
+                  {issuing ? 'Menerbitkan…' : 'Terbitkan token'}
                 </button>
               </form>
             )}

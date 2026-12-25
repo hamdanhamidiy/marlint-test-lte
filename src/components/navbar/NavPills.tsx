@@ -54,7 +54,7 @@ export default function NavPills({ items, pathname, label, className = '', scrol
   useEffect(() => {
     if (!scroll) return;
     const item = listRef.current?.children[active] as HTMLElement | undefined;
-    const box = listRef.current?.parentElement?.parentElement;
+    const box = listRef.current?.closest('nav')?.parentElement;
     if (item && box) box.scrollLeft = item.offsetLeft - (box.clientWidth - item.offsetWidth) / 2;
   }, [active, scroll]);
 

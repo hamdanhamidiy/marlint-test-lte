@@ -242,7 +242,7 @@ export default function SingleArticlePage() {
 
   if (loading || !article) {
     return (
-      <div className="mx-auto max-w-[84rem]" role="status" aria-label="Memuat materi">
+      <div role="status" aria-label="Memuat materi">
         <Skeleton className="h-[24rem]" />
         <Skeleton className="mt-10 h-40 max-w-[46rem]" />
       </div>
@@ -453,7 +453,7 @@ export default function SingleArticlePage() {
   const listening = isPlayingAudio && !isPausedAudio;
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem]">
+    <div className="min-w-0">
       {/* Kemajuan baca */}
       <div aria-hidden="true" className="no-print fixed inset-x-0 top-0 z-50 h-1">
         <div ref={progressRef} className="h-full origin-left bg-buoy" style={{ transform: 'scaleX(0)' }} />
@@ -465,13 +465,13 @@ export default function SingleArticlePage() {
         <DepartmentArt
           department={articlePhoto(article.category, article.id)}
           priority
-          className="h-[20rem] rounded-window sm:h-[24rem] lg:h-[28rem]"
+          className="h-[22rem] rounded-[clamp(1.5rem,2.6vw,2.5rem)] sm:h-[26rem] lg:h-[33rem]"
           sizes="(min-width: 1024px) 80vw, 100vw"
         >
           <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/90 via-hull-deep/35 to-transparent" />
         </DepartmentArt>
         <div className="settle-in absolute inset-x-6 bottom-6 text-white sm:inset-x-9 sm:bottom-9" style={{ '--delay': '140ms' } as React.CSSProperties}>
-          <h1 className="wide max-w-[52rem] text-[clamp(1.75rem,3.6vw,3.4rem)] leading-[1.04]">{article.title}</h1>
+          <h1 className="wide max-w-[52rem] text-[clamp(1.9rem,4.4vw,4.25rem)] leading-[1.02]">{article.title}</h1>
           <p className="mt-4 text-sky-100">
             {article.author || 'Tim LTE Cruise'}, {article.read_time_minutes || 5} menit baca
           </p>
@@ -533,7 +533,7 @@ export default function SingleArticlePage() {
           <div className={`space-y-9 ${textSizeClass}`}>{renderStructuredContent(article.content)}</div>
 
           {currentQuizzes.length > 0 && (
-            <section className="mt-14 rounded-window bg-white p-6 sm:p-9">
+            <section className="mt-14 rounded-window bg-sky-50 p-6 sm:p-9">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <h2 className="wide text-2xl text-hull">Cek pemahaman</h2>
                 {showQuizResults && (
@@ -578,8 +578,8 @@ export default function SingleArticlePage() {
                                   : wrong
                                     ? 'border-fail bg-fail-wash text-fail'
                                     : chosen
-                                      ? 'border-hull bg-hull text-white'
-                                      : 'border-line text-hull hover:border-hull'
+                                      ? 'border-signal bg-signal text-white'
+                                      : 'border-line bg-white text-hull hover:border-signal'
                               }`}
                             >
                               <span lang="en">{opt}</span>

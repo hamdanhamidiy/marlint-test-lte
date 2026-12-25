@@ -127,7 +127,7 @@ function TestsCatalogContent() {
   };
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem]">
+    <div className="min-w-0">
       <PageHeader
         title="Paket ujian"
         description={
@@ -147,13 +147,13 @@ function TestsCatalogContent() {
         }
       />
 
-      <FilterPills label="Saring paket" items={FILTERS} value={activeFilter} onChange={setActiveFilter} className="mt-7" />
+      <FilterPills label="Saring paket" items={FILTERS} value={activeFilter} onChange={setActiveFilter} className="mt-9" />
 
-      <div className="mt-6" aria-live="polite">
+      <div className="mt-8" aria-live="polite">
         {loading ? (
-          <div className="grid gap-x-5 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
-            {[1, 2, 3, 4, 5, 6].map((i) => (
-              <Skeleton key={i} className="aspect-[4/3.8]" />
+          <div className="grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+              <Skeleton key={i} className="aspect-square" />
             ))}
           </div>
         ) : filteredTests.length === 0 ? (
@@ -168,13 +168,13 @@ function TestsCatalogContent() {
             onAction={reset}
           />
         ) : (
-          <div key={activeFilter} className="grid gap-x-5 gap-y-10 md:grid-cols-2 xl:grid-cols-3">
+          <div key={activeFilter} className="grid gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {filteredTests.map((t, i) => (
               <AssessmentCard
                 key={t.id}
                 test={t}
                 isUnlocked={isOpen(t)}
-                feature={filteredTests.length % 3 === 1 && filteredTests.length > 1 && i === filteredTests.length - 1}
+                feature={filteredTests.length > 4 && (i === 0 || i === filteredTests.length - 1)}
                 className="settle-in"
                 style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
               />

@@ -18,6 +18,8 @@ import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { BackLink, EmptyState } from '@/components/student';
 import Arrow from '@/components/ui/Arrow';
 import StagePanel from '@/components/ui/StagePanel';
+import HoistText from '@/components/motion/HoistText';
+import { modelForPackage } from '@/lib/models';
 import Skeleton from '@/components/ui/Skeleton';
 
 export default function TestOverviewPage() {
@@ -121,30 +123,38 @@ export default function TestOverviewPage() {
   const largest = Math.max(...sections.map(([, count]) => count));
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem]">
+    <div className="min-w-0">
       <BackLink href="/student/tests">Semua paket</BackLink>
 
-      <StagePanel number={testNumber} className="min-h-[20rem] lg:min-h-[23rem]">
-        <p className="text-sky-100">
+      <StagePanel model={modelForPackage(testNumber)} modelLabel={`Benda 3D untuk paket ${pkg.title}, bisa diputar`} number={testNumber} className="lg:min-h-[31rem]">
+        <p className="font-medium text-signal">
           Test {testNumber}, level {pkg.level}
         </p>
-        <h1 className="wide mt-2 text-display">{pkg.title}</h1>
-        <p className="mt-4 max-w-[30rem] text-lg text-sky-100">{pkg.summary}</p>
+        <HoistText key={testNumber} as="h1" className="wide mt-3 text-display text-hull">
+          {pkg.title}
+        </HoistText>
+        <p className="settle-in mt-5 max-w-[28rem] text-lead text-ink-2" style={{ '--delay': '220ms' } as React.CSSProperties}>
+          {pkg.summary}
+        </p>
+        <p className="settle-in mt-6 max-w-[28rem] text-[0.98rem] text-ink-2" style={{ '--delay': '300ms' } as React.CSSProperties}>
+          Cocok untuk: {pkg.roles}.
+        </p>
       </StagePanel>
 
-      <div className="mt-10 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[1fr_24rem]">
+      <div className="mt-14 grid items-start gap-x-16 gap-y-12 lg:mt-20 lg:grid-cols-[1fr_24rem]">
         <div>
-          <h2 className="wide text-2xl text-hull">Isi 60 soalnya</h2>
-          <p className="mt-2 text-ink-2">Cocok untuk: {pkg.roles}.</p>
+          <HoistText as="h2" className="wide text-title text-hull">
+            Isi 60 soalnya
+          </HoistText>
           <dl className="mt-5 border-t border-line">
             {sections.map(([label, count], i) => (
-              <div key={label} className="grid grid-cols-[8rem_1fr_2rem] items-center gap-4 border-b border-line py-3.5">
+              <div key={label} className="grid grid-cols-[8.5rem_1fr_2rem] items-center gap-4 border-b border-line py-5">
                 <dt className="font-medium text-hull">{label}</dt>
-                <span aria-hidden="true" className="flex h-7 gap-[4px]">
+                <span aria-hidden="true" className="flex h-8 gap-[5px]">
                   {Array.from({ length: largest }, (_, t) => (
                     <span
                       key={t}
-                      className={`h-full w-full max-w-[8px] rounded-full ${t < count ? 'settle-in bg-signal' : ''}`}
+                      className={`h-full w-full max-w-[1.6rem] rounded-[0.45rem] ${t < count ? 'settle-in bg-signal' : ''}`}
                       style={{ '--delay': `${200 + i * 60 + t * 18}ms` } as React.CSSProperties}
                     />
                   ))}
@@ -155,9 +165,9 @@ export default function TestOverviewPage() {
           </dl>
         </div>
 
-        <aside className="rounded-window border border-line bg-white p-6 sm:p-7 lg:sticky lg:top-24">
-          <h2 className="text-xl font-semibold text-hull">Sebelum mulai</h2>
-          <ul className="mt-5 space-y-4 text-[0.98rem] leading-snug text-ink-2">
+        <aside data-tone="dark" className="rounded-[clamp(1.5rem,2.2vw,2rem)] bg-hull p-6 text-white sm:p-8 lg:sticky lg:top-24">
+          <h2 className="wide text-2xl">Sebelum mulai</h2>
+          <ul className="mt-5 space-y-4 text-[0.98rem] leading-snug text-sky-100">
             <Note icon={Timer}>Waktu dicatat dengan stopwatch. Tidak ada batas menit.</Note>
             <Note icon={Headphones}>Audio listening bisa diputar tiga kali per soal. Siapkan earphone.</Note>
             <Note icon={BadgeCheck}>
@@ -181,7 +191,7 @@ export default function TestOverviewPage() {
               </button>
             ) : (
               <>
-                <p className="font-data wide text-[2.25rem] leading-none text-hull">{formatPriceIDR(test.price)}</p>
+                <p className="font-data wide text-[2.5rem] leading-none">{formatPriceIDR(test.price)}</p>
                 <Link href={`/student/checkout/${test.test_number}`} className="btn mt-5 w-full">
                   Bayar lewat QRIS
                   <Arrow />
@@ -201,7 +211,7 @@ export default function TestOverviewPage() {
 function Note({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
     <li className="flex gap-3.5">
-      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-signal" strokeWidth={1.75} />
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-buoy" strokeWidth={1.75} />
       <span>{children}</span>
     </li>
   );

@@ -34,7 +34,7 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-fog text-hull">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-white text-hull">
       <AdminNavbar />
       <main key={pathname} id="isi" className="page-rise page-x mx-auto w-full max-w-page flex-1 pb-20 pt-6 lg:pt-9">
         {children}

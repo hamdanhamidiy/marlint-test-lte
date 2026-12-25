@@ -9,6 +9,8 @@ import { StudentResult } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
 import { getPackage } from '@/lib/packages';
+import CountUp from '@/components/motion/CountUp';
+import ScoreTrend from '@/components/charts/ScoreTrend';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
 import FilterPills from '@/components/ui/FilterPills';
 import Skeleton from '@/components/ui/Skeleton';
@@ -96,7 +98,6 @@ export default function StudentHistoryPage() {
     totalSessions > 0
       ? Math.round(results.reduce((acc, r) => acc + (r.score || 0), 0) / totalSessions)
       : null;
-  const passRate = totalSessions > 0 ? Math.round((passedSessions / totalSessions) * 100) : null;
   const highestLevel =
     results.length > 0
       ? results.find((r) => r.level)?.level || profile?.level_code || 'A1'
@@ -110,7 +111,7 @@ export default function StudentHistoryPage() {
   });
 
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem] space-y-6">
+    <div className="min-w-0 space-y-10">
       {isStaffRole && (
         <div className="flex flex-col justify-between gap-3 rounded-3xl bg-sky-100 px-5 py-4 text-[0.98rem] sm:flex-row sm:items-center">
           <p>Anda masuk sebagai staf. Halaman ini hanya menampilkan ujian Anda sendiri.</p>
@@ -122,21 +123,45 @@ export default function StudentHistoryPage() {
 
       <PageHeader title="Riwayat nilai" description="Semua ujian yang sudah Anda selesaikan, lengkap dengan pembahasannya." />
 
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-3xl border border-line bg-line lg:grid-cols-4">
-        {(
-          [
-            ['Ujian selesai', String(totalSessions)],
-            ['Rata-rata skor', avgScore !== null ? String(avgScore) : '-'],
-            ['Lulus', totalSessions > 0 ? `${passedSessions} dari ${totalSessions}` : '-'],
-            ['Level tercatat', highestLevel],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="flex flex-col-reverse justify-end bg-white p-5 sm:p-6">
-            <dt className="mt-2 text-sm text-ink-2">{label}</dt>
-            <dd className="font-data wide text-[2.5rem] leading-none text-hull">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <section className="grid gap-x-14 gap-y-10 rounded-[clamp(1.5rem,2.6vw,2.5rem)] bg-sky-50 p-6 sm:p-9 lg:grid-cols-[1fr_1.7fr] lg:p-12">
+        <dl className="grid grid-cols-2 content-between gap-x-8 gap-y-8">
+          {(
+            [
+              ['Ujian selesai', totalSessions],
+              ['Rata-rata skor', avgScore ?? '-'],
+              ['Lulus', totalSessions > 0 ? `${passedSessions} dari ${totalSessions}` : '-'],
+              ['Level tercatat', highestLevel],
+            ] as const
+          ).map(([label, value]) => (
+            <div key={label} className="flex flex-col-reverse justify-end">
+              <dt className="mt-2 text-sm text-ink-2">{label}</dt>
+              <dd className="wide text-[clamp(2.1rem,3.4vw,3.25rem)] leading-none text-hull">{typeof value === 'number' ? <CountUp value={value} /> : value}</dd>
+            </div>
+          ))}
+        </dl>
+        <div>
+          <h2 className="text-lg font-semibold text-hull">Skor dari ujian ke ujian</h2>
+          {results.length > 0 ? (
+            <ScoreTrend
+              className="mt-3"
+              passing={70}
+              height={240}
+              points={[...results]
+                .slice(0, 12)
+                .reverse()
+                .map((item) => ({
+                  id: item.id,
+                  score: item.score,
+                  title: getPackage(item.marlint_test_number || 1).title,
+                  date: formatDateIndo(item.created_at).split(',')[0],
+                  level: item.level || 'A2',
+                }))}
+            />
+          ) : (
+            <p className="mt-3 max-w-[26rem] text-ink-2">Garis skornya muncul setelah ujian pertama selesai.</p>
+          )}
+        </div>
+      </section>
 
       <FilterPills
         label="Saring riwayat"
@@ -165,18 +190,18 @@ export default function StudentHistoryPage() {
           actionHref="/student/tests"
         />
       ) : (
-        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+        <ul className="daftar border-t border-line">
           {filteredResults.map((item, i) => {
             const passed = item.is_passed || item.score >= 70;
             const number = item.marlint_test_number || 1;
             return (
               <li
                 key={item.id}
-                className="settle-in grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line p-5 last:border-b-0 sm:grid-cols-[7.5rem_4.5rem_1fr] sm:p-4 lg:grid-cols-[7.5rem_4.5rem_1fr_auto]"
+                className="settle-in grid grid-cols-[4.5rem_1fr] items-center gap-x-5 gap-y-4 border-b border-line py-6 sm:grid-cols-[9rem_5rem_1fr] lg:grid-cols-[10rem_6rem_1fr_auto]"
                 style={{ '--delay': `${Math.min(i, 8) * 50}ms` } as React.CSSProperties}
               >
-                <DepartmentArt number={number} className="hidden aspect-[4/3] rounded-2xl sm:block" sizes="120px" />
-                <p className="font-data wide text-[2.75rem] leading-none text-hull">{item.score}</p>
+                <DepartmentArt number={number} className="hidden aspect-[4/3] rounded-[1.1rem] sm:block" sizes="120px" />
+                <p className="font-data wide text-[clamp(2.75rem,4vw,3.75rem)] leading-none text-hull">{item.score}</p>
                 <div className="min-w-0">
                   <h2 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold leading-snug tracking-[-0.018em]">
                     {getPackage(number).title}

@@ -269,7 +269,7 @@ export default function CheckoutPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-[84rem]" role="status" aria-label="Menyiapkan pembayaran">
+      <div role="status" aria-label="Menyiapkan pembayaran">
         <Skeleton className="h-14 max-w-sm" />
         <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
           <Skeleton className="h-[34rem]" />
@@ -340,7 +340,7 @@ export default function CheckoutPage() {
 
   // Pembayaran
   return (
-    <div className="mx-auto min-w-0 max-w-[84rem]">
+    <div className="min-w-0">
       <PageHeader
         title="Pembayaran"
         description={<>Invoice <span className="font-data">{invoiceId}</span></>}
@@ -348,7 +348,7 @@ export default function CheckoutPage() {
         backLabel="Detail paket"
       />
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1.15fr_1fr]">
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-[1.15fr_1fr]">
         <QrisPaymentDisplay
           amount={price}
           testName={formattedTestName}

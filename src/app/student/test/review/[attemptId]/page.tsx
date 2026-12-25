@@ -153,10 +153,10 @@ function ReviewAudioPlayer({ audioUrl, transcript }: { audioUrl?: string | null;
   };
 
   return (
-    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+    <div className="p-3 rounded-sm bg-slate-50 border border-slate-200 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-          <Headphones className="w-4 h-4 text-[#2949B8]" />
+          <Headphones className="w-4 h-4 text-signal" />
           <span>Audio Komunikasi VHF</span>
         </div>
 
@@ -165,7 +165,7 @@ function ReviewAudioPlayer({ audioUrl, transcript }: { audioUrl?: string | null;
             <button
               type="button"
               onClick={() => setShowTranscript(!showTranscript)}
-              className="text-[11px] font-medium text-[#2949B8] hover:underline cursor-pointer"
+              className="text-2xs font-medium text-signal hover:underline cursor-pointer"
             >
               {showTranscript ? 'Tutup Transkrip' : 'Lihat Transkrip'}
             </button>
@@ -174,7 +174,7 @@ function ReviewAudioPlayer({ audioUrl, transcript }: { audioUrl?: string | null;
           <button
             type="button"
             onClick={handlePlayAudio}
-            className="flex items-center gap-1 px-3 py-1 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs font-semibold transition-all shadow-xs cursor-pointer"
+            className="flex items-center gap-1 px-3 py-1 rounded-sm bg-signal hover:bg-signal-dark text-white text-xs font-semibold transition-all cursor-pointer"
           >
             {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
             <span>{isPlaying ? 'Jeda' : 'Putar Audio'}</span>
@@ -183,7 +183,7 @@ function ReviewAudioPlayer({ audioUrl, transcript }: { audioUrl?: string | null;
       </div>
 
       {showTranscript && transcript && (
-        <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed font-mono">
+        <div className="p-2.5 rounded-sm bg-white border border-slate-200 text-xs text-slate-700 leading-relaxed font-data">
           "{transcript}"
         </div>
       )}
@@ -202,14 +202,14 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
     if (Array.isArray(userAns)) {
       return (
         <div className="space-y-1.5">
-          <p className="font-medium text-slate-900 text-xs sm:text-sm leading-relaxed">
+          <p className="font-medium text-hull text-xs sm:text-sm leading-relaxed">
             "{userAns.join(' ')}"
           </p>
           <div className="flex flex-wrap gap-1 pt-0.5">
             {userAns.map((word, wIdx) => (
               <span
                 key={wIdx}
-                className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-[11px] font-mono text-slate-700"
+                className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-2xs font-data text-slate-700"
               >
                 {word}
               </span>
@@ -218,7 +218,7 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
         </div>
       );
     }
-    return <p className="font-medium text-slate-900 text-xs sm:text-sm">"{String(userAns)}"</p>;
+    return <p className="font-medium text-hull text-xs sm:text-sm">"{String(userAns)}"</p>;
   }
 
   // 2. Paragraph Title Match: userAns is Record<paragraph_num, title>
@@ -230,7 +230,7 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
         {entries.map(([k, v]) => (
           <div key={k} className="flex items-center gap-1.5">
             <span className="font-bold text-slate-600">Paragraf {k}:</span>
-            <span className="text-slate-900 font-medium">{String(v)}</span>
+            <span className="text-hull font-medium">{String(v)}</span>
           </div>
         ))}
       </div>
@@ -250,7 +250,7 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
           return (
             <div key={k} className="flex items-center gap-1.5">
               <span className="font-bold text-slate-600">{zoneName}:</span>
-              <span className="text-slate-900 font-medium">{String(v)}</span>
+              <span className="text-hull font-medium">{String(v)}</span>
             </div>
           );
         })}
@@ -264,7 +264,7 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
     return (
       <div className="flex flex-wrap gap-1.5 text-xs">
         {values.map((val, idx) => (
-          <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-slate-800">
+          <span key={idx} className="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-data text-slate-800">
             {idx + 1}. {String(val)}
           </span>
         ))}
@@ -273,16 +273,29 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
   }
 
   // 5. Default clean string
-  return <span className="font-medium text-slate-900 text-xs sm:text-sm">{String(userAns)}</span>;
+  return <span className="font-medium text-hull text-xs sm:text-sm">{String(userAns)}</span>;
 }
 
-// Formatter for Human-Readable Official Correct Answer
+const plain = (value: unknown) => String(value ?? '').trim().toLowerCase();
+
+/**
+ * Apakah pilihan ini kunci jawabannya. Pencocokan sebagian ("wear" di dalam
+ * "wearing") hanya dipakai kalau tidak ada pilihan yang persis sama.
+ */
+function isKeyOption(q: Question, option: string) {
+  const key = plain(q.correct_answer);
+  if (!key) return false;
+  const exact = (q.options || []).some((item) => plain(item) === key);
+  return exact ? plain(option) === key : plain(option).includes(key);
+}
+
+// Formatter for Human-Readable Correct Answer
 function renderFormattedCorrectAnswer(q: Question) {
   // 1. Sentence Reorder
   if (q.question_type === 'sentence_reorder') {
     const sent = q.correct_answer || q.question_data?.correct_sentence || '';
     return (
-      <p className="font-semibold text-emerald-950 text-xs sm:text-sm leading-relaxed">
+      <p className="font-semibold text-pass text-xs sm:text-sm leading-relaxed">
         "{sent}"
       </p>
     );
@@ -297,8 +310,8 @@ function renderFormattedCorrectAnswer(q: Question) {
         <div className="space-y-1 text-xs">
           {entries.map(([k, v]) => (
             <div key={k} className="flex items-center gap-1.5">
-              <span className="font-bold text-emerald-800">Paragraf {k}:</span>
-              <span className="text-emerald-950 font-semibold">{String(v)}</span>
+              <span className="font-bold text-pass">Paragraf {k}:</span>
+              <span className="text-pass font-semibold">{String(v)}</span>
             </div>
           ))}
         </div>
@@ -314,8 +327,8 @@ function renderFormattedCorrectAnswer(q: Question) {
         <div className="space-y-1 text-xs">
           {dropZones.map((dz: any, idx: number) => (
             <div key={dz.id || idx} className="flex items-center gap-1.5">
-              <span className="font-bold text-emerald-800">{dz.label || `Posisi ${idx + 1}`}:</span>
-              <span className="text-emerald-950 font-semibold">{dz.correct_label}</span>
+              <span className="font-bold text-pass">{dz.label || `Posisi ${idx + 1}`}:</span>
+              <span className="text-pass font-semibold">{dz.correct_label}</span>
             </div>
           ))}
         </div>
@@ -329,7 +342,7 @@ function renderFormattedCorrectAnswer(q: Question) {
     return (
       <div className="flex flex-wrap gap-1.5 text-xs">
         {correctParts.map((val, idx) => (
-          <span key={idx} className="px-2 py-0.5 rounded bg-emerald-100/90 border border-emerald-200 font-mono text-emerald-950 font-semibold">
+          <span key={idx} className="px-2 py-0.5 rounded bg-pass-wash/90 border border-pass/30 font-data text-pass font-semibold">
             {idx + 1}. {val}
           </span>
         ))}
@@ -339,7 +352,7 @@ function renderFormattedCorrectAnswer(q: Question) {
 
   // Default string
   return (
-    <span className="font-semibold text-emerald-950 text-xs sm:text-sm">
+    <span className="font-semibold text-pass text-xs sm:text-sm">
       {q.correct_answer || q.question_data?.correct_sentence || 'Kunci standar IMO SMCP'}
     </span>
   );
@@ -632,11 +645,11 @@ export default function TestReviewPage() {
   if (loading) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-6">
-        <div className="p-8 text-center bg-white border border-[#DDE2EC] rounded-xl max-w-sm w-full mx-auto space-y-3">
-          <div className="w-12 h-12 rounded-xl bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto">
-            <BookOpen className="w-6 h-6 animate-pulse text-[#2949B8]" />
+        <div className="p-8 text-center bg-white border border-line rounded-sm max-w-sm w-full mx-auto space-y-3">
+          <div className="w-12 h-12 rounded-sm bg-sky-100 text-signal flex items-center justify-center mx-auto">
+            <BookOpen className="w-6 h-6 animate-pulse text-signal" />
           </div>
-          <h2 className="font-heading text-base font-bold text-slate-900">Memuat Pembahasan...</h2>
+          <h2 className="font-heading text-base font-bold text-hull">Memuat Pembahasan...</h2>
           <p className="text-xs text-slate-500">Menyiapkan ulasan soal dan referensi IMO SMCP.</p>
         </div>
       </div>
@@ -644,47 +657,39 @@ export default function TestReviewPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-5 font-sans pb-16 px-3 sm:px-6 text-sm">
+    <div className="printable mx-auto min-w-0 max-w-[80rem] space-y-6 pb-16 text-sm">
       {/* Top Header Card (Clean & Compact) */}
-      <div className="bg-white p-5 rounded-xl border border-[#DDE2EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-            <Link href={`/student/test/result/${attemptId}`} className="hover:text-[#2949B8] flex items-center gap-1 transition-colors">
+          <div className="no-print text-sm text-ink-2 font-medium">
+            <Link href={`/student/test/result/${attemptId}`} className="inline-flex min-h-[44px] items-center gap-2 hover:text-hull">
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Lembar Nilai</span>
+              <span>Hasil ujian</span>
             </Link>
-            <span>/</span>
-            <span className="text-slate-900 font-semibold">Review Pembahasan</span>
           </div>
-          <h1 className="font-heading text-lg sm:text-xl font-bold text-slate-900">
-            {testName}
+          <h1 className="wide text-page-title font-bold">
+            Pembahasan Test {testNumber}
           </h1>
-          <div className="flex items-center gap-2 text-xs text-slate-500 flex-wrap">
-            <span className={`font-bold font-mono px-2 py-0.5 rounded-md ${isPassed ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'}`}>
-              Skor: {score}% ({isPassed ? 'Lulus' : 'Remedial'})
-            </span>
-            <span>•</span>
-            <span>{correctCount} Benar, {incorrectCount} Salah dari {questions.length} Soal</span>
-            <span>•</span>
-            <span>Level CEFR: <strong>{level}</strong></span>
-          </div>
+          <p className="pt-1 text-base text-ink-2">
+            Skor {score}, {isPassed ? 'lulus' : 'belum lulus'}. Benar {correctCount} dan salah {incorrectCount} dari {questions.length} soal, level {level}.
+          </p>
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
+        <div className="no-print flex items-center gap-2 flex-wrap shrink-0">
           <button
             type="button"
             onClick={handleToggleAllExplanations}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
           >
             {allExpanded ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            <span>{allExpanded ? 'Tutup Semua' : 'Buka Semua'}</span>
+            <span>{allExpanded ? 'Tutup semua' : 'Buka semua'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-sm border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5 text-slate-500" />
             <span>Cetak</span>
@@ -692,10 +697,10 @@ export default function TestReviewPage() {
 
           <Link
             href={`/student/test/${testNumber}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs font-semibold transition-all shadow-md shadow-sm"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 py-1.5 rounded-sm bg-signal hover:bg-signal-dark text-white text-xs font-semibold transition-all"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Ulangi Ujian</span>
+            <span>Ulangi ujian</span>
           </Link>
         </div>
       </div>
@@ -705,15 +710,15 @@ export default function TestReviewPage() {
         {/* Left Column: Filter & Questions List (3 Cols) */}
         <div className="lg:col-span-3 space-y-4">
           {/* Streamlined Filter Toolbar */}
-          <div className="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+          <div className="bg-white p-3 rounded-sm border border-slate-200 flex flex-wrap items-center justify-between gap-3">
             {/* Filter Tabs */}
             <div className="flex items-center gap-1.5 flex-wrap">
               <button
                 type="button"
                 onClick={() => setStatusFilter('all')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer ${
                   statusFilter === 'all'
-                    ? 'bg-[#2949B8] text-white shadow-xs'
+                    ? 'bg-signal text-white'
                     : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >
@@ -722,10 +727,10 @@ export default function TestReviewPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('correct')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                   statusFilter === 'correct'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200'
+                    ? 'bg-pass text-white'
+                    : 'bg-pass-wash text-pass hover:bg-pass-wash border border-pass/30'
                 }`}
               >
                 <Check className="w-3 h-3" />
@@ -734,10 +739,10 @@ export default function TestReviewPage() {
               <button
                 type="button"
                 onClick={() => setStatusFilter('incorrect')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+                className={`min-h-[44px] px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                   statusFilter === 'incorrect'
-                    ? 'bg-rose-600 text-white'
-                    : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200'
+                    ? 'bg-fail text-white'
+                    : 'bg-fail-wash text-fail hover:bg-fail-wash border border-fail/30'
                 }`}
               >
                 <X className="w-3 h-3" />
@@ -747,10 +752,10 @@ export default function TestReviewPage() {
                 <button
                   type="button"
                   onClick={() => setStatusFilter('unanswered')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                     statusFilter === 'unanswered'
-                      ? 'bg-amber-600 text-white'
-                      : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200'
+                      ? 'bg-warn text-white'
+                      : 'bg-warn-wash text-warn hover:bg-warn-wash border border-warn/30'
                   }`}
                 >
                   <AlertCircle className="w-3 h-3" />
@@ -761,10 +766,10 @@ export default function TestReviewPage() {
                 <button
                   type="button"
                   onClick={() => setStatusFilter('flagged')}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
+                  className={`min-h-[44px] px-3.5 py-1.5 rounded-sm text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                     statusFilter === 'flagged'
-                      ? 'bg-amber-500 text-white'
-                      : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200'
+                      ? 'bg-buoy text-white'
+                      : 'bg-warn-wash text-warn hover:bg-warn-wash border border-warn/30'
                   }`}
                 >
                   <Flag className="w-3 h-3" />
@@ -778,7 +783,7 @@ export default function TestReviewPage() {
               <select
                 value={categoryFilter}
                 onChange={(e) => setCategoryFilter(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:border-[#2949B8]"
+                className="px-2.5 py-1.5 rounded-sm bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 focus:outline-none focus:border-signal"
               >
                 <option value="all">Semua Kategori</option>
                 <option value="grammar">Grammar</option>
@@ -795,7 +800,7 @@ export default function TestReviewPage() {
                   placeholder="Cari kata..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-8 pr-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#2949B8]"
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded-sm bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-signal"
                 />
               </div>
             </div>
@@ -803,7 +808,7 @@ export default function TestReviewPage() {
 
           {/* Question List */}
           {filteredQuestions.length === 0 ? (
-            <div className="p-10 text-center bg-white border border-slate-200 rounded-lg text-slate-500 text-xs space-y-2">
+            <div className="p-10 text-center bg-white border border-slate-200 rounded-sm text-slate-500 text-xs space-y-2">
               <CheckCircle2 className="w-8 h-8 text-slate-300 mx-auto" />
               <p className="font-bold text-slate-800 text-sm">Tidak ada soal sesuai filter ini.</p>
               <button
@@ -813,7 +818,7 @@ export default function TestReviewPage() {
                   setCategoryFilter('all');
                   setSearchQuery('');
                 }}
-                className="text-[#2949B8] hover:underline font-semibold cursor-pointer"
+                className="text-signal hover:underline font-semibold cursor-pointer"
               >
                 Reset Filter
               </button>
@@ -832,28 +837,28 @@ export default function TestReviewPage() {
                   <div
                     key={q.id}
                     id={`review-question-${item.number}`}
-                    className={`bg-white rounded-lg border p-5 sm:p-6 shadow-xs space-y-4 transition-colors scroll-mt-20 ${
+                    className={`bg-white rounded-sm border p-5 sm:p-6 space-y-4 transition-colors scroll-mt-20 ${
                       item.isCorrect
-                        ? 'border-emerald-200'
+                        ? 'border-pass/30'
                         : item.isAnswered
-                        ? 'border-rose-200'
-                        : 'border-amber-200'
+                        ? 'border-fail/30'
+                        : 'border-warn/30'
                     }`}
                   >
                     {/* Header: Number, Category, Status */}
                     <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                       <div className="flex items-center gap-2">
-                        <span className="w-7 h-7 rounded-lg bg-slate-900 text-white font-mono font-bold text-xs flex items-center justify-center">
+                        <span className="w-7 h-7 rounded-sm bg-slate-900 text-white font-data font-bold text-xs flex items-center justify-center">
                           {item.number}
                         </span>
 
-                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${catInfo.bg} ${catInfo.color}`}>
+                        <span className={`px-2.5 py-0.5 rounded-sm text-xs font-semibold ${catInfo.bg} ${catInfo.color}`}>
                           {catInfo.name}
                         </span>
 
                         {item.isFlagged && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold border border-amber-200">
-                            <Flag className="w-3 h-3 text-amber-600" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-warn-wash text-warn text-2xs font-semibold border border-warn/30">
+                            <Flag className="w-3 h-3 text-warn" />
                             <span>Ragu</span>
                           </span>
                         )}
@@ -862,17 +867,17 @@ export default function TestReviewPage() {
                       {/* Status badge */}
                       <div>
                         {item.isCorrect ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-pass-wash text-pass border border-pass/30 text-xs font-bold">
                             <Check className="w-3.5 h-3.5" />
                             <span>Benar</span>
                           </span>
                         ) : item.isAnswered ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-fail-wash text-fail border border-fail/30 text-xs font-bold">
                             <X className="w-3.5 h-3.5" />
                             <span>Salah</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-warn-wash text-warn border border-warn/30 text-xs font-bold">
                             <AlertCircle className="w-3.5 h-3.5" />
                             <span>Tidak Dijawab</span>
                           </span>
@@ -890,7 +895,7 @@ export default function TestReviewPage() {
 
                     {/* Question Stimulus Image */}
                     {q.image_url && (
-                      <div className="rounded-xl overflow-hidden border border-slate-200 max-w-md mx-auto bg-slate-50">
+                      <div className="rounded-sm overflow-hidden border border-slate-200 max-w-md mx-auto bg-slate-50">
                         <img
                           src={q.image_url}
                           alt="Stimulus Soal"
@@ -902,7 +907,7 @@ export default function TestReviewPage() {
 
                     {/* Question Statement */}
                     <div>
-                      <h3 className="font-semibold text-slate-900 text-sm sm:text-base leading-relaxed">
+                      <h3 className="font-semibold text-hull text-base sm:text-lg leading-snug">
                         {q.question_text}
                       </h3>
                     </div>
@@ -930,17 +935,17 @@ export default function TestReviewPage() {
                             const isCorrectOpt =
                               String(q.correct_answer || '').trim() === opt.trim() ||
                               (optLabel && String(q.correct_answer || '').trim().toLowerCase() === optLabel.toLowerCase()) ||
-                              (q.correct_answer && String(opt).toLowerCase().includes(String(q.correct_answer).toLowerCase()));
+                              isKeyOption(q, opt);
 
                             let cardBorder = 'border-slate-200 bg-slate-50 text-slate-700';
                             let badgeStyle = 'bg-slate-200 text-slate-700';
 
                             if (isCorrectOpt) {
-                              cardBorder = 'border-emerald-300 bg-emerald-50/70 text-emerald-950 font-semibold ring-1 ring-emerald-300';
-                              badgeStyle = 'bg-emerald-600 text-white';
+                              cardBorder = 'border-pass/30 bg-pass-wash text-pass font-semibold ring-1 ring-pass';
+                              badgeStyle = 'bg-pass text-white';
                             } else if (isSelected && !isCorrectOpt) {
-                              cardBorder = 'border-rose-300 bg-rose-50/70 text-rose-950 font-semibold ring-1 ring-rose-300';
-                              badgeStyle = 'bg-rose-600 text-white';
+                              cardBorder = 'border-fail/30 bg-fail-wash text-fail font-semibold ring-1 ring-fail';
+                              badgeStyle = 'bg-fail text-white';
                             }
 
                             // If Option is Image
@@ -948,16 +953,16 @@ export default function TestReviewPage() {
                               return (
                                 <div
                                   key={optIdx}
-                                  className={`rounded-xl border p-2 flex flex-col items-center gap-1.5 transition-all ${cardBorder}`}
+                                  className={`rounded-sm border p-2 flex flex-col items-center gap-1.5 transition-all ${cardBorder}`}
                                 >
-                                  <div className="relative w-full h-28 sm:h-32 rounded-lg overflow-hidden bg-white border border-slate-200">
+                                  <div className="relative w-full h-28 sm:h-32 rounded-sm overflow-hidden bg-white border border-slate-200">
                                     <img
                                       src={opt}
                                       alt={optLabel || `Opsi ${String.fromCharCode(65 + optIdx)}`}
                                       className="w-full h-full object-cover object-center"
                                       loading="lazy"
                                     />
-                                    <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-bold absolute top-1 left-1 ${badgeStyle}`}>
+                                    <span className={`w-5 h-5 rounded-md flex items-center justify-center text-2xs font-data font-bold absolute top-1 left-1 ${badgeStyle}`}>
                                       {String.fromCharCode(65 + optIdx)}
                                     </span>
                                   </div>
@@ -970,13 +975,13 @@ export default function TestReviewPage() {
                                     )}
                                     <div className="flex items-center justify-center mt-0.5">
                                       {isCorrectOpt && (
-                                        <span className="text-[10px] font-bold text-emerald-700 flex items-center gap-0.5">
+                                        <span className="text-2xs font-bold text-pass flex items-center gap-0.5">
                                           <Check className="w-3 h-3" />
-                                          <span>Kunci Benar</span>
+                                          <span>Kunci</span>
                                         </span>
                                       )}
                                       {isSelected && !isCorrectOpt && (
-                                        <span className="text-[10px] font-bold text-rose-700 flex items-center gap-0.5">
+                                        <span className="text-2xs font-bold text-fail flex items-center gap-0.5">
                                           <X className="w-3 h-3" />
                                           <span>Pilihan Anda</span>
                                         </span>
@@ -991,10 +996,10 @@ export default function TestReviewPage() {
                             return (
                               <div
                                 key={optIdx}
-                                className={`p-3 rounded-xl border text-xs flex items-center justify-between gap-2.5 transition-all ${cardBorder}`}
+                                className={`p-3 rounded-sm border text-xs flex items-center justify-between gap-2.5 transition-all ${cardBorder}`}
                               >
                                 <div className="flex items-center gap-2 min-w-0">
-                                  <span className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${badgeStyle}`}>
+                                  <span className={`w-5 h-5 rounded-md flex items-center justify-center text-2xs font-data font-bold shrink-0 ${badgeStyle}`}>
                                     {String.fromCharCode(65 + optIdx)}
                                   </span>
                                   <span className="leading-relaxed">{opt}</span>
@@ -1002,13 +1007,13 @@ export default function TestReviewPage() {
 
                                 <div className="shrink-0 flex items-center gap-1">
                                   {isCorrectOpt && (
-                                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm bg-pass-wash text-pass font-bold text-2xs">
                                       <Check className="w-3 h-3" />
-                                      <span>Kunci Benar</span>
+                                      <span>Kunci</span>
                                     </span>
                                   )}
                                   {isSelected && !isCorrectOpt && (
-                                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px]">
+                                    <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-sm bg-fail-wash text-fail font-bold text-2xs">
                                       <X className="w-3 h-3" />
                                       <span>Pilihan Anda</span>
                                     </span>
@@ -1022,22 +1027,22 @@ export default function TestReviewPage() {
 
                       {/* 2. Non-MC / Sentence Reorder / Gap Fill Summary (Formatted as Human Readable Text) */}
                       {(!q.options || q.options.length === 0 || q.question_type === 'paragraph_title_match' || q.question_type === 'sentence_reorder' || q.question_type === 'gap_fill') && (
-                        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2.5">
+                        <div className="p-3.5 rounded-sm bg-slate-50 border border-slate-200 text-xs space-y-2.5">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 block">
+                              <span className="text-2xs font-bold text-slate-500 block">
                                 Jawaban Anda:
                               </span>
-                              <div className="p-3 rounded-lg bg-white border border-slate-200 text-slate-800">
+                              <div className="p-3 rounded-sm bg-white border border-slate-200 text-slate-800">
                                 {renderFormattedUserAnswer(userAns, q)}
                               </div>
                             </div>
 
                             <div className="space-y-1">
-                              <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
-                                Kunci Jawaban Resmi:
+                              <span className="text-2xs font-bold text-pass block">
+                                Kunci jawaban:
                               </span>
-                              <div className="p-3 rounded-lg bg-emerald-50/90 border border-emerald-200 text-emerald-950">
+                              <div className="p-3 rounded-sm bg-pass-wash border border-pass/30 text-pass">
                                 {renderFormattedCorrectAnswer(q)}
                               </div>
                             </div>
@@ -1047,7 +1052,7 @@ export default function TestReviewPage() {
                     </div>
 
                     {/* Pembahasan & Analisis Section (Clean Accordion) */}
-                    <div className="rounded-xl border border-slate-200 bg-slate-50/50 overflow-hidden text-xs">
+                    <div className="rounded-sm border border-slate-200 bg-slate-50/50 overflow-hidden text-xs">
                       {/* Toggle Bar */}
                       <button
                         type="button"
@@ -1055,15 +1060,15 @@ export default function TestReviewPage() {
                         className="w-full p-3 flex items-center justify-between gap-3 text-left hover:bg-slate-100/70 transition-colors cursor-pointer bg-white"
                       >
                         <div className="flex items-center gap-2">
-                          <div className="w-5 h-5 rounded-md bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                          <div className="w-5 h-5 rounded-md bg-warn-wash text-warn flex items-center justify-center shrink-0">
                             <Lightbulb className="w-3 h-3" />
                           </div>
-                          <span className="font-semibold text-slate-900 text-xs">
+                          <span className="font-semibold text-hull text-xs">
                             Pembahasan & Analisis Soal
                           </span>
                         </div>
 
-                        <div className="flex items-center gap-1 text-[11px] font-semibold text-[#2949B8] hover:text-[#1E3A9A] shrink-0">
+                        <div className="flex items-center gap-1 text-2xs font-semibold text-signal hover:text-signal-dark shrink-0">
                           <span>{isExpanded ? 'Tutup' : 'Lihat Pembahasan'}</span>
                           {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                         </div>
@@ -1072,17 +1077,17 @@ export default function TestReviewPage() {
                       {/* Expanded Content */}
                       {isExpanded && (
                         <div className="p-4 space-y-3 text-xs bg-white border-t border-slate-100">
-                          {/* 1. Alasan Kunci Benar */}
+                          {/* 1. Alasan Kunci */}
                           <div className="space-y-1">
-                            <span className="font-bold text-emerald-800 text-[11px] uppercase tracking-wider flex items-center gap-1">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                            <span className="font-bold text-pass text-2xs flex items-center gap-1">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-pass" />
                               <span>Alasan Kunci Jawaban Benar:</span>
                             </span>
-                            <div className="p-3 rounded-lg bg-emerald-50/80 border border-emerald-200 text-slate-800 leading-relaxed font-normal">
+                            <div className="p-3 rounded-sm bg-pass-wash border border-pass/30 text-slate-800 leading-relaxed font-normal">
                               <p>{expl.whyCorrect}</p>
                               {expl.ruleOrFormula && (
-                                <div className="mt-2 pt-2 border-t border-emerald-200/70 flex items-center gap-1.5 text-[11px] font-mono text-emerald-900">
-                                  <span className="px-1.5 py-0.5 rounded bg-emerald-200/80 font-semibold">Kaidah:</span>
+                                <div className="mt-2 pt-2 border-t border-pass/30 flex items-center gap-1.5 text-2xs font-data text-pass">
+                                  <span className="px-1.5 py-0.5 rounded bg-pass/80 font-semibold">Kaidah:</span>
                                   <span>{expl.ruleOrFormula}</span>
                                 </div>
                               )}
@@ -1092,14 +1097,14 @@ export default function TestReviewPage() {
                           {/* 2. Analisis Opsi Lain */}
                           {expl.distractors && expl.distractors.length > 0 && (
                             <div className="space-y-1 pt-1">
-                              <span className="font-bold text-rose-800 text-[11px] uppercase tracking-wider flex items-center gap-1">
-                                <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                              <span className="font-bold text-fail text-2xs flex items-center gap-1">
+                                <XCircle className="w-3.5 h-3.5 text-fail" />
                                 <span>Analisis Pilihan Lain:</span>
                               </span>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                 {expl.distractors.map((d, dIdx) => (
-                                  <div key={dIdx} className="p-2 rounded-lg bg-rose-50/60 border border-rose-200 text-[11px] text-slate-700 leading-relaxed">
-                                    <span className="font-semibold text-rose-900 block mb-0.5">
+                                  <div key={dIdx} className="p-2 rounded-sm bg-fail-wash border border-fail/30 text-2xs text-slate-700 leading-relaxed">
+                                    <span className="font-semibold text-fail block mb-0.5">
                                       Opsi "{d.option}":
                                     </span>
                                     <span>{d.reason}</span>
@@ -1112,11 +1117,11 @@ export default function TestReviewPage() {
                           {/* 3. Konteks Maritim */}
                           {expl.maritimeContext && (
                             <div className="space-y-1 pt-1">
-                              <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider flex items-center gap-1">
-                                <Anchor className="w-3.5 h-3.5 text-[#2949B8]" />
+                              <span className="font-bold text-slate-700 text-2xs flex items-center gap-1">
+                                <Anchor className="w-3.5 h-3.5 text-signal" />
                                 <span>Konteks Maritim:</span>
                               </span>
-                              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                              <div className="p-2.5 rounded-sm bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
                                 {expl.maritimeContext}
                               </div>
                             </div>
@@ -1133,26 +1138,26 @@ export default function TestReviewPage() {
 
         {/* Right Column: Sticky Question Navigator (1 Col) */}
         <div className="lg:col-span-1 space-y-4">
-          <div className="bg-white p-4 rounded-lg border border-slate-200 shadow-xs sticky top-20 space-y-3">
+          <div className="bg-white p-4 rounded-sm border border-slate-200 sticky top-20 space-y-3">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Compass className="w-4 h-4 text-[#2949B8]" />
+              <h3 className="font-heading text-xs font-bold text-hull flex items-center gap-1.5">
+                <Compass className="w-4 h-4 text-signal" />
                 <span>Navigator (1–{questions.length})</span>
               </h3>
             </div>
 
             {/* Compact Legend */}
-            <div className="flex items-center gap-3 text-[10px] font-medium pb-2 border-b border-slate-100 text-slate-600 flex-wrap">
+            <div className="flex items-center gap-3 text-2xs font-medium pb-2 border-b border-slate-100 text-slate-600 flex-wrap">
               <div className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+                <span className="w-2.5 h-2.5 rounded-full bg-pass" />
                 <span>Benar</span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                <span className="w-2.5 h-2.5 rounded-full bg-fail" />
                 <span>Salah</span>
               </div>
               <div className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                <span className="w-2.5 h-2.5 rounded-full bg-buoy" />
                 <span>Kosong</span>
               </div>
             </div>
@@ -1160,11 +1165,11 @@ export default function TestReviewPage() {
             {/* Grid 1 to 60 */}
             <div className="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-1 max-h-[320px] overflow-y-auto pr-0.5">
               {evaluatedQuestions.map((item) => {
-                let btnStyle = 'bg-amber-100 text-amber-900 border-amber-200';
+                let btnStyle = 'bg-warn-wash text-warn border-warn/30';
                 if (item.isCorrect) {
-                  btnStyle = 'bg-emerald-500 hover:bg-emerald-600 text-white border-emerald-600';
+                  btnStyle = 'bg-pass hover:bg-pass text-white border-pass';
                 } else if (item.isAnswered) {
-                  btnStyle = 'bg-rose-500 hover:bg-rose-600 text-white border-rose-600';
+                  btnStyle = 'bg-fail hover:bg-fail text-white border-fail';
                 }
 
                 return (
@@ -1172,12 +1177,12 @@ export default function TestReviewPage() {
                     key={item.number}
                     type="button"
                     onClick={() => scrollToQuestion(item.number)}
-                    className={`h-7 rounded-md font-mono font-bold text-xs border flex items-center justify-center relative transition-colors cursor-pointer ${btnStyle}`}
+                    className={`h-7 rounded-md font-data font-bold text-xs border flex items-center justify-center relative transition-colors cursor-pointer ${btnStyle}`}
                     title={`Soal #${item.number}`}
                   >
                     <span>{item.number}</span>
                     {item.isFlagged && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-yellow-300 absolute top-0.5 right-0.5" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-buoy absolute top-0.5 right-0.5" />
                     )}
                   </button>
                 );
@@ -1188,7 +1193,7 @@ export default function TestReviewPage() {
             <div className="space-y-1.5 pt-2 border-t border-slate-100">
               <Link
                 href={`/student/test/result/${attemptId}`}
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs font-bold transition-all shadow-md shadow-sm"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 rounded-sm bg-signal hover:bg-signal-dark text-white text-xs font-bold transition-all"
               >
                 <span>Lembar Hasil Ujian</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1196,7 +1201,7 @@ export default function TestReviewPage() {
 
               <Link
                 href="/student/history"
-                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors"
+                className="w-full flex items-center justify-center gap-1.5 py-2 px-4 rounded-sm bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors"
               >
                 <span>Riwayat Ujian</span>
               </Link>

@@ -29,7 +29,7 @@ export default function TestTimer({ startedAt }: TestTimerProps) {
   }, [startedAt]);
 
   return (
-    <div className="inline-flex items-center gap-1.5 text-[#101D42] text-xs sm:text-sm font-mono font-semibold tabular-nums tracking-wider">
+    <div className="inline-flex items-center gap-1.5 text-hull text-xs sm:text-sm font-data font-semibold tabular-nums">
       <Clock className="w-4 h-4 text-slate-500" />
       <span>{formatStopwatch(elapsedSeconds)}</span>
     </div>

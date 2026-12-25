@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut, X } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
+import FlagNav from '@/components/dashboard/FlagNav';
 import { useAuth } from '@/lib/context/AuthContext';
 import {
   MaritimeDashboardIcon,
@@ -21,142 +21,56 @@ interface SidebarProps {
   onCloseMobile?: () => void;
 }
 
+const MAIN = [
+  { name: 'Dashboard', href: '/student/dashboard', icon: MaritimeDashboardIcon },
+  { name: 'Paket ujian', href: '/student/tests', icon: AssessmentIcon },
+  { name: 'Sertifikat', href: '/student/certificates', icon: MaritimeCertificateIcon },
+  { name: 'Jenjang CEFR', href: '/student/level', icon: CompetencyLevelIcon },
+  { name: 'Riwayat nilai', href: '/student/history', icon: VoyageHistoryIcon },
+  { name: 'Materi SMCP', href: '/student/articles', icon: SMCPBookIcon },
+];
+
+const ACCOUNT = [
+  { name: 'Aktivasi token', href: '/student/redeem', icon: AccessTokenIcon },
+  { name: 'Profil', href: '/student/profile', icon: SeafarerProfileIcon },
+];
+
 export default function Sidebar({ onCloseMobile }: SidebarProps) {
-  const pathname = usePathname();
+  const pathname = usePathname() ?? '';
   const { signOut } = useAuth();
 
-  const mainNav = [
-    { name: 'Dashboard', href: '/student/dashboard', icon: MaritimeDashboardIcon },
-    { name: 'Paket Ujian', href: '/student/tests', icon: AssessmentIcon },
-    { name: 'Sertifikat', href: '/student/certificates', icon: MaritimeCertificateIcon },
-    { name: 'Jenjang CEFR', href: '/student/level', icon: CompetencyLevelIcon },
-    { name: 'Riwayat Nilai', href: '/student/history', icon: VoyageHistoryIcon },
-    { name: 'Materi SMCP', href: '/student/articles', icon: SMCPBookIcon },
-  ];
-
-  const secondaryNav = [
-    { name: 'Aktivasi Token', href: '/student/redeem', icon: AccessTokenIcon },
-    { name: 'Profil Pelaut', href: '/student/profile', icon: SeafarerProfileIcon },
-  ];
-
   return (
-    <aside className="w-[240px] bg-white flex flex-col justify-between px-4 py-5 border-r border-[#DDE2EC] select-none h-full overflow-y-auto shrink-0 font-sans">
-      <div className="space-y-8">
-        <div className="flex items-center justify-between px-2 pb-5 border-b border-[#DDE2EC]/70">
-          <Logo size="sm" showSubtitle={true} subtitleText="LTE Cruise" href="/student/dashboard" />
+    <aside className="flex h-full w-[248px] shrink-0 select-none flex-col justify-between overflow-y-auto border-r border-line bg-white py-5 pl-4 pr-3">
+      <div>
+        <div className="flex items-center justify-between pb-7 pl-2">
+          <Logo size="sm" showSubtitle subtitleText="LTE Cruise" href="/student/dashboard" />
           {onCloseMobile && (
             <button
               type="button"
               onClick={onCloseMobile}
-              className="lg:hidden p-1.5 rounded-lg border border-[#DDE2EC] text-[#667085] hover:text-[#101D42] transition-colors"
-              aria-label="Tutup menu navigasi"
+              className="flex h-11 w-11 items-center justify-center text-ink-2 hover:text-hull lg:hidden"
+              aria-label="Tutup menu"
             >
-              <X className="w-4 h-4" />
+              <X className="h-5 w-5" />
             </button>
           )}
         </div>
-
-        <div className="space-y-2">
-          <div className="px-3">
-            <span className="font-mono text-[10px] font-medium text-[#8490A4] tracking-[0.14em] uppercase">
-              Workspace
-            </span>
-          </div>
-
-          <nav className="space-y-0.5" aria-label="Navigasi utama siswa">
-            {mainNav.map((item) => {
-              const Icon = item.icon;
-              const isActive =
-                item.href === '/student/dashboard'
-                  ? pathname === '/student/dashboard'
-                  : pathname.startsWith(item.href);
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={onCloseMobile}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
-                    isActive
-                      ? 'bg-[#E8EDFC] text-[#2949B8] font-semibold'
-                      : 'text-[#667085] font-medium hover:text-[#101D42] hover:bg-[#F6F7F9]'
-                  }`}
-                >
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#2949B8]"
-                    />
-                  )}
-                  <Icon
-                    size={18}
-                    className={`shrink-0 transition-transform duration-200 ${
-                      isActive
-                        ? 'text-[#2949B8]'
-                        : 'text-[#8490A4] group-hover:text-[#2949B8] group-hover:scale-[1.06]'
-                    }`}
-                  />
-                  <span className="truncate">{item.name}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+        <FlagNav items={MAIN} pathname={pathname} label="Menu utama" onNavigate={onCloseMobile} />
       </div>
 
-      <div className="space-y-2 pt-5 border-t border-[#DDE2EC]/70">
-        <div className="px-3">
-          <span className="font-mono text-[10px] font-medium text-[#8490A4] tracking-[0.14em] uppercase">
-            Akun
-          </span>
-        </div>
-
-        <nav className="space-y-0.5" aria-label="Pengaturan akun siswa">
-          {secondaryNav.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onCloseMobile}
-                aria-current={isActive ? 'page' : undefined}
-                className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] transition-all duration-150 ${
-                  isActive
-                    ? 'bg-[#E8EDFC] text-[#2949B8] font-semibold'
-                    : 'text-[#667085] font-medium hover:text-[#101D42] hover:bg-[#F6F7F9]'
-                }`}
-              >
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#2949B8]"
-                  />
-                )}
-                <Icon
-                  size={18}
-                  className={`shrink-0 transition-colors ${
-                    isActive ? 'text-[#2949B8]' : 'text-[#8490A4] group-hover:text-[#2949B8]'
-                  }`}
-                />
-                <span className="truncate">{item.name}</span>
-              </Link>
-            );
-          })}
-
-          <button
-            type="button"
-            onClick={() => {
-              if (onCloseMobile) onCloseMobile();
-              signOut();
-            }}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13.5px] font-medium text-[#667085] hover:text-[#C43C46] hover:bg-rose-50/70 transition-colors text-left mt-1 cursor-pointer"
-          >
-            <LogOut className="w-[17px] h-[17px] shrink-0" />
-            <span>Keluar</span>
-          </button>
-        </nav>
+      <div className="mt-8 border-t border-line pt-4">
+        <FlagNav items={ACCOUNT} pathname={pathname} label="Akun" onNavigate={onCloseMobile} />
+        <button
+          type="button"
+          onClick={() => {
+            onCloseMobile?.();
+            signOut();
+          }}
+          className="flex h-[46px] w-full items-center gap-3 pl-3 text-left text-sm font-medium text-ink-2 transition-colors hover:text-fail"
+        >
+          <LogOut className="h-[18px] w-[18px] shrink-0" />
+          Keluar
+        </button>
       </div>
     </aside>
   );

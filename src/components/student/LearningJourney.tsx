@@ -1,413 +1,108 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
-import { MaritimeDashboardIcon } from '@/components/icons/maritime';
-
-gsap.registerPlugin(ScrollTrigger);
-
-export interface CEFRMilestone {
-  code: string;
-  label: string;
-  minScore: number;
-}
-
-export const CEFR_JOURNEY_MILESTONES: CEFRMilestone[] = [
-  { code: 'A1', label: 'Beginner', minScore: 0 },
-  { code: 'A2', label: 'Elementary', minScore: 40 },
-  { code: 'B1', label: 'Intermediate', minScore: 55 },
-  { code: 'B1+', label: 'Strong Int.', minScore: 65 },
-  { code: 'B2', label: 'Upper Int.', minScore: 70 },
-  { code: 'C1', label: 'Advanced', minScore: 85 },
-  { code: 'C2', label: 'Proficient', minScore: 95 },
-];
-
-// Coordinates along the flowing nautical voyage curve (viewBox 0 0 840 96)
-const WAYPOINT_COORDS = [
-  { x: 48, y: 60 },
-  { x: 172, y: 34 },
-  { x: 296, y: 58 },
-  { x: 420, y: 30 },
-  { x: 544, y: 56 },
-  { x: 668, y: 32 },
-  { x: 792, y: 48 },
-];
-
-function buildSmoothVoyagePath(points: { x: number; y: number }[]): string {
-  if (points.length === 0) return '';
-  let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i];
-    const p1 = points[i + 1];
-    const midX = (p0.x + p1.x) / 2;
-    d += ` C ${midX} ${p0.y}, ${midX} ${p1.y}, ${p1.x} ${p1.y}`;
-  }
-  return d;
-}
-
-const FULL_ROUTE_PATH = buildSmoothVoyagePath(WAYPOINT_COORDS);
+import ShipArt from '@/components/fleet/ShipArt';
+import SeaLayer from '@/components/fleet/Sea';
+import { gsap, MOTION_OK } from '@/components/motion/gsap';
+import { CEFR_SCALE, EXAM_FORMAT } from '@/lib/packages';
 
 interface LearningJourneyProps {
   currentLevel: string;
-  totalPoints?: number;
-  showCta?: boolean;
-  compact?: boolean;
+  /** Skor ujian terakhir. Tanpa skor, kapal masih di dermaga. */
+  score?: number | null;
+  className?: string;
 }
 
 /**
- * V6 Animated Maritime Voyage Route (Motion 05)
- * Flowing curved SVG nautical trajectory connecting actual CEFR milestones (A1–C2),
- * animated via stroke-dasharray/stroke-dashoffset when scrolled into view.
- * 100% legible without animation and respects prefers-reduced-motion.
+ * Alur pelayaran dari skor 0 sampai 100. Pelampung berdiri di ambang skor tiap
+ * level, kapal berada di skor terakhir peserta.
  */
-export default function LearningJourney({
-  currentLevel,
-  totalPoints = 0,
-  showCta = true,
-  compact = false,
-}: LearningJourneyProps) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const hasAnimated = useRef(false);
-
-  const normalizedCode = (currentLevel || 'A1').toUpperCase();
-  const activeIdx = Math.max(
-    0,
-    CEFR_JOURNEY_MILESTONES.findIndex((m) => m.code === normalizedCode)
-  );
-  const activeMilestone = CEFR_JOURNEY_MILESTONES[activeIdx] || CEFR_JOURNEY_MILESTONES[0];
-  const nextMilestone = CEFR_JOURNEY_MILESTONES[activeIdx + 1] || null;
-
-  const activeRoutePath =
-    activeIdx > 0
-      ? buildSmoothVoyagePath(WAYPOINT_COORDS.slice(0, activeIdx + 1))
-      : '';
+export default function LearningJourney({ currentLevel, score, className = '' }: LearningJourneyProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const position = score == null ? 0 : Math.min(100, Math.max(0, score));
+  const next = CEFR_SCALE.find((level) => level.min > position);
 
   useEffect(() => {
-    if (hasAnimated.current || !trackRef.current || typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      hasAnimated.current = true;
-      return;
-    }
-
-    hasAnimated.current = true;
-    const el = trackRef.current;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 88%',
-          once: true,
-        },
-      });
-
-      const baseRoute = el.querySelector<SVGPathElement>('.voyage-route-base');
-      const activeRoute = el.querySelector<SVGPathElement>('.voyage-route-active');
-
-      if (baseRoute && typeof baseRoute.getTotalLength === 'function') {
-        const baseLen = baseRoute.getTotalLength();
-        tl.fromTo(
-          baseRoute,
-          { strokeDashoffset: baseLen * 0.25, opacity: 0.35 },
-          {
-            strokeDashoffset: 0,
-            opacity: 1,
-            duration: 0.75,
-            ease: 'power2.out',
-            clearProps: 'opacity,strokeDashoffset',
-          },
-          0
-        );
-      }
-
-      if (activeRoute && typeof activeRoute.getTotalLength === 'function') {
-        const len = activeRoute.getTotalLength();
-        tl.fromTo(
-          activeRoute,
-          { strokeDasharray: len, strokeDashoffset: len },
-          {
-            strokeDashoffset: 0,
-            duration: 0.9,
-            ease: 'power3.out',
-            clearProps: 'strokeDasharray,strokeDashoffset',
-          },
-          0.1
-        );
-      }
-
-      tl.from(
-        '.voyage-waypoint',
+    const root = rootRef.current;
+    if (!root) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.fromTo(
+        root.querySelector('[data-ship]'),
+        { left: '0%' },
         {
-          scale: 0.72,
-          opacity: 0,
-          duration: 0.42,
-          stagger: 0.045,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        },
-        0.12
+          left: `${position}%`,
+          duration: 0.6 + position * 0.018,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: root, start: 'top 88%', once: true },
+        }
       );
-
-      // Brief one-time beacon pulse on current milestone (never continuous)
-      tl.fromTo(
-        '.voyage-current-beacon',
-        { scale: 0.85, opacity: 0.9 },
-        {
-          scale: 1.45,
-          opacity: 0,
-          duration: 0.75,
-          ease: 'power2.out',
-          clearProps: 'transform,opacity',
-        },
-        0.48
-      );
-    }, trackRef);
-
-    return () => ctx.revert();
-  }, []);
+    });
+    return () => mm.revert();
+  }, [position]);
 
   return (
-    <div
-      ref={trackRef}
-      className={`space-y-4 ${
-        compact ? '' : 'bg-white border border-[#DDE2EC] rounded-lg p-5 sm:p-6'
-      }`}
-    >
-      {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-md bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shrink-0">
-            <MaritimeDashboardIcon size={16} />
-          </span>
-          <div>
-            <div className="flex items-baseline gap-2 flex-wrap">
-              <h3 className="font-heading text-sm sm:text-base font-semibold text-[#101D42]">
-                Rute Jenjang CEFR · {activeMilestone.code}
-              </h3>
-              <span className="text-xs text-[#667085]">
-                {activeMilestone.label}
-                {totalPoints > 0 ? ` · ${totalPoints} XP` : ''}
-              </span>
-            </div>
-          </div>
-        </div>
+    <section ref={rootRef} className={`border border-line bg-white p-5 sm:p-7 ${className}`} aria-label="Rute level CEFR">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1">
+        <h2 className="semiwide text-xl font-bold">
+          {score == null ? 'Kapal Anda masih di dermaga' : `Skor terakhir ${position}, level ${currentLevel}`}
+        </h2>
+        <p className="text-sm text-ink-2">
+          {score == null
+            ? 'Selesaikan satu ujian untuk mulai berlayar.'
+            : next
+              ? `Butuh skor ${next.min} untuk ${next.code}.`
+              : 'Ini level tertinggi.'}
+        </p>
+      </div>
 
-        <div className="flex items-center gap-3.5 text-xs">
-          {nextMilestone && (
-            <span className="text-[#667085]">
-              Target berikutnya:{' '}
-              <strong className="font-semibold text-[#101D42]">{nextMilestone.code}</strong>{' '}
-              <span className="font-mono text-[11px] tabular-nums">
-                (≥{nextMilestone.minScore}%)
+      <div className="relative mt-5 h-32 overflow-hidden bg-gradient-to-b from-sky-100 to-sky-50 sm:h-36" aria-hidden="true">
+        <div className="absolute inset-x-[7%] bottom-0 top-0 sm:inset-x-[5%]">
+          {CEFR_SCALE.slice(1).map((level) => {
+            const reached = position >= level.min && score != null;
+            const pass = level.min === EXAM_FORMAT.passing;
+            return (
+              <span
+                key={level.code}
+                className="absolute bottom-[2.1rem] flex -translate-x-1/2 flex-col items-center"
+                style={{ left: `${level.min}%` }}
+              >
+                <span className={`mb-1 text-2xs font-semibold sm:text-xs ${reached ? 'text-hull' : 'text-ink-2'}`}>
+                  {level.code}
+                </span>
+                <span
+                  className={`block w-[7px] ${pass ? 'h-10' : 'h-6'} ${reached ? 'bg-signal' : pass ? 'bg-flagred' : 'bg-ink-3/45'}`}
+                  style={{ clipPath: 'polygon(28% 0, 72% 0, 100% 100%, 0 100%)' }}
+                />
               </span>
+            );
+          })}
+          <span
+            data-ship
+            className="absolute bottom-[1.75rem] w-[5.5rem] -translate-x-1/2 sm:w-[8rem]"
+            style={{ left: `${position}%` }}
+          >
+            <span className="ship-bob block">
+              <ShipArt number={1} className="block w-full" />
             </span>
-          )}
-          {showCta && (
-            <Link
-              href="/student/level"
-              className="inline-flex items-center gap-1 font-semibold text-[#2949B8] hover:text-[#1E3A9A] transition-colors shrink-0"
-            >
-              <span>Detail jenjang</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          )}
+          </span>
         </div>
+        <SeaLayer className="bottom-0 h-10" fill="rgb(var(--signal))" length={120} swell={4} period={8} />
       </div>
 
-      {/* Desktop / Tablet: Flowing Curved SVG Nautical Voyage Route */}
-      <div className="hidden sm:block relative pt-1">
-        <svg
-          viewBox="0 0 840 96"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          className="w-full h-[92px] overflow-visible"
-          role="img"
-          aria-label={`Rute progres jenjang CEFR saat ini pada posisi ${activeMilestone.code}`}
-        >
-          {/* Subtle architectural horizon guides */}
-          <line
-            x1="24"
-            y1="48"
-            x2="816"
-            y2="48"
-            stroke="#DDE2EC"
-            strokeOpacity="0.65"
-            strokeWidth="1"
-            strokeDasharray="2 6"
-          />
-
-          {/* Full Dashed Nautical Course */}
-          <path
-            className="voyage-route-base"
-            d={FULL_ROUTE_PATH}
-            stroke="#CBD5E1"
-            strokeWidth="2"
-            strokeDasharray="5 5"
-            strokeLinecap="round"
-            fill="none"
-          />
-
-          {/* Actual Active Progress Arc */}
-          {activeRoutePath && (
-            <path
-              className="voyage-route-active"
-              d={activeRoutePath}
-              stroke="#2949B8"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              fill="none"
-            />
-          )}
-
-          {/* Waypoint Checkpoints */}
-          {CEFR_JOURNEY_MILESTONES.map((step, idx) => {
-            const pt = WAYPOINT_COORDS[idx];
-            const isPassed = idx < activeIdx;
-            const isCurrent = idx === activeIdx;
-            const isPassingBenchmark = step.code === 'B2' && !isCurrent && !isPassed;
-
-            return (
-              <g key={step.code} className="voyage-waypoint" style={{ transformOrigin: `${pt.x}px ${pt.y}px` }}>
-                {isCurrent && (
-                  <>
-                    <circle
-                      className="voyage-current-beacon"
-                      cx={pt.x}
-                      cy={pt.y}
-                      r="14"
-                      stroke="#2949B8"
-                      strokeWidth="1.5"
-                      fill="none"
-                      style={{ transformOrigin: `${pt.x}px ${pt.y}px` }}
-                    />
-                    <circle cx={pt.x} cy={pt.y} r="11" fill="#E8EDFC" />
-                  </>
-                )}
-
-                <circle
-                  cx={pt.x}
-                  cy={pt.y}
-                  r={isCurrent ? 6.5 : 5.5}
-                  fill={
-                    isCurrent
-                      ? '#2949B8'
-                      : isPassed
-                      ? '#101D42'
-                      : isPassingBenchmark
-                      ? '#FBF5E6'
-                      : '#FFFFFF'
-                  }
-                  stroke={
-                    isCurrent
-                      ? '#2949B8'
-                      : isPassed
-                      ? '#101D42'
-                      : isPassingBenchmark
-                      ? '#D8B66B'
-                      : '#CBD5E1'
-                  }
-                  strokeWidth="2"
-                />
-
-                {(isCurrent || isPassed) && (
-                  <circle cx={pt.x} cy={pt.y} r="2" fill="#FFFFFF" />
-                )}
-
-                {isPassingBenchmark && (
-                  <text
-                    x={pt.x}
-                    y={pt.y - 13}
-                    textAnchor="middle"
-                    fill="#A66D16"
-                    fontSize="9"
-                    fontWeight="600"
-                    fontFamily="var(--font-mono), monospace"
-                  >
-                    PASS 70%
-                  </text>
-                )}
-              </g>
-            );
-          })}
-        </svg>
-
-        {/* Aligned Waypoint Labels */}
-        <ol className="grid grid-cols-7 gap-1 -mt-1">
-          {CEFR_JOURNEY_MILESTONES.map((step, idx) => {
-            const isPassed = idx < activeIdx;
-            const isCurrent = idx === activeIdx;
-            const isPassingBenchmark = step.code === 'B2' && !isCurrent && !isPassed;
-
-            return (
-              <li key={step.code} className="text-center">
-                <span
-                  className={`block font-mono text-xs tabular-nums ${
-                    isCurrent
-                      ? 'font-bold text-[#2949B8]'
-                      : isPassed
-                      ? 'font-semibold text-[#101D42]'
-                      : isPassingBenchmark
-                      ? 'font-semibold text-[#A66D16]'
-                      : 'font-medium text-[#8490A4]'
-                  }`}
-                >
-                  {step.code}
-                </span>
-                <span className="block text-[10px] text-[#8490A4] truncate">
-                  {step.label}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
+      <div className="relative mx-[7%] mt-2 h-5 sm:mx-[5%]" aria-hidden="true">
+        {[0, ...CEFR_SCALE.slice(1).map((level) => level.min), 100].map((mark) => (
+          <span
+            key={mark}
+            className={`font-data absolute -translate-x-1/2 text-2xs sm:text-xs ${
+              mark === EXAM_FORMAT.passing ? 'font-bold text-hull' : 'text-ink-2'
+            }`}
+            style={{ left: `${mark}%` }}
+          >
+            {mark}
+          </span>
+        ))}
       </div>
-
-      {/* Mobile Compact Adaptive Track */}
-      <div className="sm:hidden relative pt-2 pb-0.5">
-        <div
-          aria-hidden="true"
-          className="absolute left-3 right-3 top-[15px] h-[2px] border-t-2 border-dashed border-[#DDE2EC]"
-        />
-        <ol className="relative z-10 grid grid-cols-7 gap-1">
-          {CEFR_JOURNEY_MILESTONES.map((step, idx) => {
-            const isPassed = idx < activeIdx;
-            const isCurrent = idx === activeIdx;
-            const isPassingBenchmark = step.code === 'B2' && !isCurrent && !isPassed;
-
-            return (
-              <li key={step.code} className="flex flex-col items-center text-center">
-                <div
-                  className={`w-3.5 h-3.5 rounded-full flex items-center justify-center border-2 ${
-                    isCurrent
-                      ? 'bg-[#2949B8] border-[#2949B8] ring-4 ring-[#E8EDFC]'
-                      : isPassed
-                      ? 'bg-[#101D42] border-[#101D42]'
-                      : isPassingBenchmark
-                      ? 'bg-[#FBF5E6] border-[#D8B66B]'
-                      : 'bg-white border-[#CBD5E1]'
-                  }`}
-                />
-                <span
-                  className={`mt-1.5 font-mono text-[10px] tabular-nums ${
-                    isCurrent
-                      ? 'font-bold text-[#2949B8]'
-                      : isPassed
-                      ? 'font-semibold text-[#101D42]'
-                      : isPassingBenchmark
-                      ? 'font-semibold text-[#A66D16]'
-                      : 'font-medium text-[#8490A4]'
-                  }`}
-                >
-                  {step.code}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
-    </div>
+    </section>
   );
 }

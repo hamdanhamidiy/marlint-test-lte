@@ -77,22 +77,22 @@ export default function SingleCertificatePage() {
 
   if (loading) {
     return (
-      <div className="p-14 text-center bg-white border border-[#DDE2EC] rounded-xl max-w-md mx-auto space-y-3">
-        <div className="w-8 h-8 border-2 border-[#2949B8] border-t-transparent rounded-full animate-spin mx-auto" />
-        <h2 className="font-heading text-base font-bold text-[#101D42]">Memuat Sertifikat...</h2>
+      <div className="p-14 text-center bg-white border border-line rounded-xl max-w-md mx-auto space-y-3">
+        <div className="w-8 h-8 border-2 border-signal border-t-transparent rounded-full animate-spin mx-auto" />
+        <h2 className="font-heading text-base font-bold text-hull">Memuat Sertifikat...</h2>
       </div>
     );
   }
 
   if (!certificate) {
     return (
-      <div className="p-10 text-center bg-white border border-[#DDE2EC] rounded-xl max-w-lg mx-auto space-y-4">
-        <AlertCircle className="w-10 h-10 text-[#C43C46] mx-auto" />
-        <h2 className="font-heading text-base font-bold text-[#101D42]">Sertifikat Tidak Ditemukan</h2>
-        <p className="text-xs text-[#64748B]">{errorMsg || 'Data sertifikat tidak valid.'}</p>
+      <div className="p-10 text-center bg-white border border-line rounded-xl max-w-lg mx-auto space-y-4">
+        <AlertCircle className="w-10 h-10 text-fail mx-auto" />
+        <h2 className="font-heading text-base font-bold text-hull">Sertifikat Tidak Ditemukan</h2>
+        <p className="text-xs text-ink-2">{errorMsg || 'Data sertifikat tidak valid.'}</p>
         <Link
           href="/student/certificates"
-          className="inline-block px-5 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white font-semibold text-xs transition-colors"
+          className="inline-block px-5 py-2.5 rounded-lg bg-signal hover:bg-signal-dark text-white font-semibold text-xs transition-colors"
         >
           Kembali ke Daftar Sertifikat
         </Link>
@@ -105,7 +105,7 @@ export default function SingleCertificatePage() {
       <div className="no-print">
         <Link
           href="/student/certificates"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-[#2949B8] transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-signal transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Kembali ke Koleksi Sertifikat</span>

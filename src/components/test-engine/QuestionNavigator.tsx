@@ -34,20 +34,20 @@ export default function QuestionNavigator({
   const percentCompleted = totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
   return (
-    <div className="bg-white rounded-lg p-3.5 sm:p-4 border border-[#DDE2EC] shadow-2xs space-y-3 w-full">
+    <div className="bg-white rounded-lg p-3.5 sm:p-4 border border-line space-y-3 w-full">
       {/* Header Info with Mobile Toggle */}
       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-md bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center">
+          <div className="w-6 h-6 rounded-md bg-sky-100 text-signal flex items-center justify-center">
             <LayoutGrid className="w-3.5 h-3.5" />
           </div>
-          <h3 className="text-xs font-bold text-slate-900 tracking-tight">
+          <h3 className="text-xs font-bold text-slate-900">
             Navigasi Soal
           </h3>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-md bg-[#E8EDFC] text-[#2949B8] text-[11px] font-bold">
+          <span className="px-2 py-0.5 rounded-md bg-sky-100 text-signal text-2xs font-bold">
             {answeredCount}/{totalQuestions} ({percentCompleted}%)
           </span>
 
@@ -65,7 +65,7 @@ export default function QuestionNavigator({
       {/* Progress Bar */}
       <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
         <div
-          className="h-full bg-[#2949B8] rounded-full transition-all duration-300"
+          className="h-full bg-signal rounded-full transition-all duration-300"
           style={{ width: `${percentCompleted}%` }}
         />
       </div>
@@ -94,17 +94,17 @@ export default function QuestionNavigator({
                   }}
                   className={`relative aspect-square rounded-lg sm:rounded-xl text-xs font-bold transition-all flex items-center justify-center cursor-pointer ${
                     isCurrent
-                      ? 'bg-[#2949B8] text-white shadow-sm ring-2 ring-[#2949B8] ring-offset-1 font-bold z-10'
+                      ? 'bg-signal text-white ring-2 ring-signal ring-offset-1 font-bold z-10'
                       : isFlagged
-                      ? 'bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 font-semibold'
+                      ? 'bg-warn-wash text-warn border border-warn/30 hover:bg-warn-wash font-semibold'
                       : hasAnswer
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100 font-semibold'
+                      ? 'bg-pass-wash text-pass border border-pass/30 hover:bg-pass-wash font-semibold'
                       : 'bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 font-medium'
                   }`}
                 >
                   <span>{index + 1}</span>
                   {isFlagged && !isCurrent && (
-                    <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-1 ring-white" />
+                    <span className="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-buoy ring-1 ring-white" />
                   )}
                 </button>
               );
@@ -113,17 +113,17 @@ export default function QuestionNavigator({
         </div>
 
         {/* Status Legend */}
-        <div className="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500 font-medium px-1">
+        <div className="pt-2.5 mt-2 border-t border-slate-100 flex items-center justify-between text-2xs text-slate-500 font-medium px-1">
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#2949B8]" />
+            <span className="w-2 h-2 rounded-full bg-signal" />
             <span>Aktif</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-pass" />
             <span>Terjawab</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span className="w-2 h-2 rounded-full bg-buoy" />
             <span>Ragu</span>
           </div>
         </div>

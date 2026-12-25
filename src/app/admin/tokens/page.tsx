@@ -168,18 +168,12 @@ export default function AdminTokensPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
         <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-50 border border-[#DDE2EC] text-xs font-semibold text-slate-700 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#EA580C] animate-pulse"></span>
-            <span className="font-bold text-slate-900">Manajemen Voucher & Token</span>
-            <span className="text-slate-300">•</span>
-            <span className="text-slate-500 font-medium">Access Generator</span>
-          </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight leading-tight">
-            Access Token Generator
+          <h1 className="wide text-page-title font-bold">
+            Token akses
           </h1>
 
-          <p className="text-xs sm:text-[14px] text-slate-500 font-normal max-w-2xl leading-relaxed">
+          <p className="text-base text-ink-2 font-normal max-w-2xl leading-relaxed">
             Terbitkan kode voucher ujian Marlins untuk instansi maritim, akademi pelayaran, dan siswa khusus secara realtime.
           </p>
         </div>
@@ -189,7 +183,7 @@ export default function AdminTokensPage() {
             setGeneratedCode(null);
             setModalOpen(true);
           }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs sm:text-[13px] text-white bg-[#EA580C] hover:bg-[#C2410C] shadow-xs transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-white bg-signal hover:bg-signal-dark transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>Terbitkan Token Baru</span>
@@ -198,31 +192,31 @@ export default function AdminTokensPage() {
 
       {/* KPI Overview Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-slate-400 text-xs font-bold uppercase tracking-wider">Total Voucher Diterbitkan</span>
+        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
+          <span className="text-slate-400 text-xs font-bold">Total Voucher Diterbitkan</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-slate-950 font-mono">{totalIssued}</span>
-            <div className="w-9 h-9 rounded-lg bg-orange-50 text-[#EA580C] flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-hull font-data">{totalIssued}</span>
+            <div className="w-9 h-9 rounded-lg bg-warn-wash text-warn flex items-center justify-center">
               <KeyRound className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-emerald-700 text-xs font-bold uppercase tracking-wider">Token Aktif</span>
+        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
+          <span className="text-pass text-xs font-bold">Token Aktif</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-emerald-600 font-mono">{totalActiveTokens}</span>
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-pass font-data">{totalActiveTokens}</span>
+            <div className="w-9 h-9 rounded-lg bg-pass-wash text-pass flex items-center justify-center">
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        <div className="bg-white p-5 sm:p-6 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-[#1E3A9A] text-xs font-bold uppercase tracking-wider">Total Sesi Ujian Terpakai</span>
+        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
+          <span className="text-signal-dark text-xs font-bold">Total Sesi Ujian Terpakai</span>
           <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-[#2949B8] font-mono">{totalUsedSessions}</span>
-            <div className="w-9 h-9 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center shadow-2xs">
+            <span className="text-2xl sm:text-3xl font-semibold text-signal font-data">{totalUsedSessions}</span>
+            <div className="w-9 h-9 rounded-lg bg-sky-100 text-signal flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -230,7 +224,7 @@ export default function AdminTokensPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-xl border border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div className="bg-white p-4 sm:p-5 rounded-sm border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
@@ -238,18 +232,18 @@ export default function AdminTokensPage() {
             placeholder="Cari prefix token, nama instansi, atau keterangan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F8FAFC] border border-[#DDE2EC] text-xs sm:text-[13px] text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#2949B8] font-medium transition-all"
+            className="w-full pl-10 pr-4 py-2.5 rounded-sm bg-fog border border-line text-xs sm:text-xs text-hull placeholder-slate-400 focus:outline-none focus:bg-white focus:border-signal font-medium transition-all"
           />
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-[#F1F3F5] p-1 rounded-full border border-slate-200/70 shrink-0 overflow-x-auto">
+        <div className="flex items-center gap-1 bg-fog p-1 rounded-sm border border-slate-200/70 shrink-0 overflow-x-auto">
           <button
             type="button"
             onClick={() => setStatusFilter('all')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
               statusFilter === 'all'
-                ? 'bg-black text-white shadow-xs'
+                ? 'bg-hull text-white'
                 : 'text-slate-600 hover:text-black hover:bg-white/70'
             }`}
           >
@@ -260,7 +254,7 @@ export default function AdminTokensPage() {
             onClick={() => setStatusFilter('active')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
               statusFilter === 'active'
-                ? 'bg-black text-white shadow-xs'
+                ? 'bg-hull text-white'
                 : 'text-slate-600 hover:text-black hover:bg-white/70'
             }`}
           >
@@ -271,7 +265,7 @@ export default function AdminTokensPage() {
             onClick={() => setStatusFilter('exhausted')}
             className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
               statusFilter === 'exhausted'
-                ? 'bg-black text-white shadow-xs'
+                ? 'bg-hull text-white'
                 : 'text-slate-600 hover:text-black hover:bg-white/70'
             }`}
           >
@@ -282,19 +276,19 @@ export default function AdminTokensPage() {
 
       {/* Tokens List Cards */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-400 text-xs shadow-2xs space-y-2">
-          <div className="w-8 h-8 rounded-full bg-orange-50 text-[#EA580C] flex items-center justify-center mx-auto animate-pulse">
+        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-400 text-xs space-y-2">
+          <div className="w-8 h-8 rounded-sm bg-warn-wash text-warn flex items-center justify-center mx-auto animate-pulse">
             <KeyRound className="w-4 h-4" />
           </div>
           <p className="font-bold text-slate-700">Memuat daftar token akses...</p>
         </div>
       ) : filteredTokens.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-[#DDE2EC] rounded-xl text-slate-500 text-sm shadow-2xs space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-lg bg-orange-50 text-[#EA580C] flex items-center justify-center mx-auto border border-orange-100">
+        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-500 text-sm space-y-3 max-w-md mx-auto">
+          <div className="w-12 h-12 rounded-lg bg-warn-wash text-warn flex items-center justify-center mx-auto border border-warn/30">
             <KeyRound className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h3 className="font-heading font-bold text-slate-900 text-base">Belum Ada Token Akses</h3>
+            <h3 className="font-heading font-bold text-hull text-base">Belum Ada Token Akses</h3>
             <p className="text-xs text-slate-500 leading-relaxed">
               Klik tombol di atas untuk menerbitkan kode token voucher ujian baru.
             </p>
@@ -309,16 +303,16 @@ export default function AdminTokensPage() {
             return (
               <div
                 key={tok.id}
-                className={`bg-white p-5 sm:p-6 rounded-xl border transition-all duration-200 space-y-3.5 ${
+                className={`bg-white p-5 sm:p-6 rounded-sm border transition-all duration-200 space-y-3.5 ${
                   isExhausted
                     ? 'border-slate-200 bg-slate-50/50 opacity-75'
-                    : 'border-[#DDE2EC] shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:border-slate-300'
+                    : 'border-line hover:border-slate-300'
                 }`}
               >
                 {/* Top Row: Prefix, Status & Actions */}
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-sm text-[#C2410C] bg-orange-50 px-3 py-1 rounded-full border border-orange-200 shadow-2xs">
+                    <span className="font-data font-bold text-sm text-warn bg-warn-wash px-3 py-1 rounded-sm border border-warn/30">
                       Prefix: {tok.token_prefix || 'MLT-****'}
                     </span>
 
@@ -326,13 +320,13 @@ export default function AdminTokensPage() {
                       className={`px-3 py-1 rounded-full text-xs font-semibold ${
                         isExhausted
                           ? 'bg-slate-200 text-slate-600'
-                          : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-pass-wash text-pass border border-pass/30'
                       }`}
                     >
                       {isExhausted ? 'KUOTA HABIS' : 'AKTIF'}
                     </span>
 
-                    <span className="px-3 py-1 rounded-full bg-slate-100 text-xs font-bold text-slate-700 uppercase">
+                    <span className="px-3 py-1 rounded-sm bg-slate-100 text-xs font-bold text-slate-700">
                       {tok.plan_type?.replace('_', ' ')}
                     </span>
                   </div>
@@ -341,7 +335,7 @@ export default function AdminTokensPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteConfirmId(tok.id)}
-                      className="p-2 rounded-full text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors cursor-pointer shadow-2xs"
+                      className="p-2 rounded-sm text-xs font-bold text-fail bg-fail-wash hover:bg-fail-wash border border-fail/30 transition-colors cursor-pointer"
                       title="Hapus / Cabut Token Ini"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -351,37 +345,37 @@ export default function AdminTokensPage() {
 
                 {/* Middle Row: Description & Organization */}
                 <div className="space-y-1">
-                  <p className="text-sm sm:text-base font-semibold text-slate-950">
+                  <p className="text-sm sm:text-base font-semibold text-hull">
                     {tok.organization ? `Instansi: ${tok.organization}` : tok.description || 'Token Mandiri Siswa'}
                   </p>
                   {tok.description && tok.organization && (
-                    <p className="text-xs sm:text-[13px] text-slate-500 font-medium">{tok.description}</p>
+                    <p className="text-xs sm:text-xs text-slate-500 font-medium">{tok.description}</p>
                   )}
                 </div>
 
                 {/* Bottom Row: Usage Progress Bar & Meta */}
                 <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <div className="flex items-center justify-between text-xs sm:text-[13px] text-slate-500 font-medium">
+                  <div className="flex items-center justify-between text-xs sm:text-xs text-slate-500 font-medium">
                     <span>
                       Akses Paket: <strong className="text-slate-800 font-bold">s/d Paket #{tok.max_test_number}</strong>
                     </span>
                     <span>
-                      Penggunaan: <strong className="text-slate-900 font-bold">{tok.used_count}/{tok.max_usage} Kuota</strong> ({usagePercent}%)
+                      Penggunaan: <strong className="text-hull font-bold">{tok.used_count}/{tok.max_usage} Kuota</strong> ({usagePercent}%)
                     </span>
                   </div>
 
                   <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
-                        isExhausted ? 'bg-slate-400' : 'bg-[#2949B8]'
+                        isExhausted ? 'bg-slate-400' : 'bg-signal'
                       }`}
                       style={{ width: `${usagePercent}%` }}
                     />
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
+                  <div className="flex items-center justify-between text-2xs text-slate-400 pt-0.5">
                     <span>Diterbitkan: {formatDateIndo(tok.created_at)}</span>
-                    <span className="font-mono text-slate-400">ID: {tok.id.substring(0, 8)}...</span>
+                    <span className="font-data text-slate-400">ID: {tok.id.substring(0, 8)}...</span>
                   </div>
                 </div>
               </div>
@@ -392,13 +386,13 @@ export default function AdminTokensPage() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-xl border border-[#DDE2EC] space-y-4 shadow-2xl text-center">
-            <div className="w-14 h-14 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mx-auto border border-rose-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in">
+          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-sm border border-line space-y-4 shadow-2xl text-center">
+            <div className="w-14 h-14 rounded-lg bg-fail-wash text-fail flex items-center justify-center mx-auto border border-fail/30">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-heading text-base font-bold text-slate-950">
+              <h3 className="font-heading text-base font-bold text-hull">
                 Hapus / Cabut Token Ini?
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
@@ -409,7 +403,7 @@ export default function AdminTokensPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmId(null)}
-                className="flex-1 py-2.5 rounded-full bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
               >
                 Batal
               </button>
@@ -417,7 +411,7 @@ export default function AdminTokensPage() {
                 type="button"
                 disabled={deleting}
                 onClick={() => handleDeleteToken(deleteConfirmId)}
-                className="flex-1 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs cursor-pointer"
+                className="flex-1 py-2.5 rounded-sm bg-fail hover:bg-fail text-white font-bold text-xs cursor-pointer"
               >
                 {deleting ? 'Menghapus...' : 'Ya, Hapus'}
               </button>
@@ -428,16 +422,16 @@ export default function AdminTokensPage() {
 
       {/* Modal Issue Token */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-xl border border-[#DDE2EC] space-y-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in duration-150">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-sm border border-line space-y-5 shadow-2xl">
             <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
-              <div className="flex items-center gap-2 text-[#EA580C] font-bold text-base">
-                <KeyRound className="w-5 h-5 text-[#EA580C]" />
-                <span className="font-heading text-slate-950 font-bold">Terbitkan Token Akses Baru</span>
+              <div className="flex items-center gap-2 text-warn font-bold text-base">
+                <KeyRound className="w-5 h-5 text-warn" />
+                <span className="font-heading text-hull font-bold">Terbitkan Token Akses Baru</span>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -445,24 +439,24 @@ export default function AdminTokensPage() {
 
             {generatedCode ? (
               <div className="space-y-4 text-center py-2">
-                <div className="w-14 h-14 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+                <div className="w-14 h-14 rounded-lg bg-pass-wash text-pass flex items-center justify-center mx-auto border border-pass/30">
                   <Sparkles className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-heading text-lg font-bold text-slate-950">Token Berhasil Dibuat!</h3>
+                  <h3 className="font-heading text-lg font-bold text-hull">Token Berhasil Dibuat!</h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
                     Salin dan simpan kode token ini sekarang. Demi keamanan, kode lengkap hanya ditampilkan satu kali.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-lg bg-orange-50/80 border border-orange-200 flex items-center justify-between gap-3">
-                  <span className="font-mono text-base sm:text-lg font-bold text-[#C2410C] tracking-wider">
+                <div className="p-4 rounded-lg bg-warn-wash border border-warn/30 flex items-center justify-between gap-3">
+                  <span className="font-data text-base sm:text-lg font-bold text-warn">
                     {generatedCode}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(generatedCode, 'new')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-signal hover:bg-signal-dark text-white font-bold text-xs cursor-pointer transition-all"
                   >
                     {copiedId === 'new' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedId === 'new' ? 'Tersalin' : 'Salin Token'}</span>
@@ -472,7 +466,7 @@ export default function AdminTokensPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="w-full py-2.5 rounded-full bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                  className="w-full py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
                 >
                   Tutup Jendela
                 </button>
@@ -486,21 +480,21 @@ export default function AdminTokensPage() {
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('single')}
-                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-[#E8EDFC] border border-slate-200 text-slate-700 hover:text-[#2949B8] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="py-1.5 px-2 rounded-sm bg-slate-50 hover:bg-sky-100 border border-slate-200 text-slate-700 hover:text-signal text-2xs font-bold transition-colors cursor-pointer"
                     >
                       1 Siswa (1x)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('class')}
-                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-[#E8EDFC] border border-slate-200 text-slate-700 hover:text-[#2949B8] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="py-1.5 px-2 rounded-sm bg-slate-50 hover:bg-sky-100 border border-slate-200 text-slate-700 hover:text-signal text-2xs font-bold transition-colors cursor-pointer"
                     >
                       Kelas (30x)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('institution')}
-                      className="py-1.5 px-2 rounded-xl bg-slate-50 hover:bg-[#E8EDFC] border border-slate-200 text-slate-700 hover:text-[#2949B8] text-[11px] font-bold transition-colors cursor-pointer"
+                      className="py-1.5 px-2 rounded-sm bg-slate-50 hover:bg-sky-100 border border-slate-200 text-slate-700 hover:text-signal text-2xs font-bold transition-colors cursor-pointer"
                     >
                       Institusi (100x)
                     </button>
@@ -512,7 +506,7 @@ export default function AdminTokensPage() {
                   <select
                     value={planType}
                     onChange={(e) => setPlanType(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal"
                   >
                     <option value="full_access">Full Access (Semua Paket Tes)</option>
                     <option value="basic">Basic Plan (Tes 1-3)</option>
@@ -530,7 +524,7 @@ export default function AdminTokensPage() {
                       value={maxTestNumber}
                       onChange={(e) => setMaxTestNumber(Number(e.target.value))}
                       required
-                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
                     />
                   </div>
 
@@ -543,7 +537,7 @@ export default function AdminTokensPage() {
                       value={maxUsage}
                       onChange={(e) => setMaxUsage(Number(e.target.value))}
                       required
-                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 font-mono font-bold outline-none focus:bg-white focus:border-[#2949B8]"
+                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
                     />
                   </div>
                 </div>
@@ -555,7 +549,7 @@ export default function AdminTokensPage() {
                     placeholder="Contoh: Politeknik Pelayaran, PT Samudera..."
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-signal"
                   />
                 </div>
 
@@ -566,12 +560,12 @@ export default function AdminTokensPage() {
                     placeholder="Catatan batch penerbitan token..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-[#2949B8]"
+                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-signal"
                   />
                 </div>
 
                 {errorMsg && (
-                  <p className="text-xs text-rose-700 bg-rose-50 p-2.5 rounded-lg border border-rose-200 font-medium">
+                  <p className="text-xs text-fail bg-fail-wash p-2.5 rounded-lg border border-fail/30 font-medium">
                     {errorMsg}
                   </p>
                 )}
@@ -579,7 +573,7 @@ export default function AdminTokensPage() {
                 <button
                   type="submit"
                   disabled={issuing}
-                  className="w-full py-3 rounded-full font-bold text-xs text-white bg-[#EA580C] hover:bg-[#C2410C] shadow-md shadow-orange-500/20 transition-all cursor-pointer"
+                  className="w-full py-3 rounded-sm font-bold text-xs text-white bg-signal hover:bg-signal-dark shadow-orange-500/20 transition-all cursor-pointer"
                 >
                   {issuing ? 'Menerbitkan...' : 'Generate Token Akses'}
                 </button>

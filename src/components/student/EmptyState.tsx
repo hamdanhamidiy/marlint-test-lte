@@ -2,10 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
 
 interface EmptyStateProps {
-  illustration?: React.ReactNode;
   title: string;
   description: string;
   actionLabel?: string;
@@ -16,8 +14,26 @@ interface EmptyStateProps {
   compact?: boolean;
 }
 
+/** Tiang kerek tanpa bendera: belum ada yang dikibarkan di sini. */
+function BareHalyard({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 96 120" className={className} fill="none" aria-hidden="true">
+      <path d="M22 118V6" stroke="rgb(var(--hull))" strokeWidth="3" />
+      <path d="M12 118h20" stroke="rgb(var(--hull))" strokeWidth="3" />
+      <circle cx="22" cy="6" r="4" fill="rgb(var(--buoy))" />
+      <path d="M26 12C40 40 40 74 26 100" stroke="rgb(var(--hull))" strokeWidth="1.4" />
+      <path
+        d="M37 34H92L80 52L92 70H37"
+        stroke="rgb(var(--signal))"
+        strokeWidth="1.6"
+        strokeDasharray="4 5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function EmptyState({
-  illustration,
   title,
   description,
   actionLabel,
@@ -28,49 +44,31 @@ export default function EmptyState({
   compact = false,
 }: EmptyStateProps) {
   return (
-    <div
-      className={`bg-white border border-[#DDE2EC] rounded-lg text-center flex flex-col items-center justify-center ${
-        compact ? 'px-6 py-8' : 'px-6 py-12'
-      }`}
-    >
-      {illustration && <div className="mb-4">{illustration}</div>}
-      <h2 className="font-heading text-base sm:text-lg font-semibold text-[#101D42] tracking-tight">
-        {title}
-      </h2>
-      <p className="text-xs sm:text-sm text-[#667085] max-w-md mx-auto mt-1.5 leading-relaxed">
-        {description}
-      </p>
-
-      {(actionLabel || secondaryLabel) && (
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-          {actionLabel && actionHref && (
-            <Link
-              href={actionHref}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs sm:text-[13px] font-semibold transition-colors"
-            >
-              <span>{actionLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          )}
-          {actionLabel && !actionHref && onAction && (
-            <button
-              type="button"
-              onClick={onAction}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#2949B8] hover:bg-[#1E3A9A] text-white text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer"
-            >
-              <span>{actionLabel}</span>
-            </button>
-          )}
-          {secondaryLabel && secondaryHref && (
-            <Link
-              href={secondaryHref}
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white hover:bg-[#F6F7F9] text-[#101D42] border border-[#DDE2EC] text-xs sm:text-[13px] font-medium transition-colors"
-            >
-              <span>{secondaryLabel}</span>
-            </Link>
-          )}
-        </div>
-      )}
+    <div className={`flex items-center gap-7 border border-line bg-white ${compact ? 'p-6' : 'p-7 sm:p-10'}`}>
+      <BareHalyard className={`hidden shrink-0 sm:block ${compact ? 'h-24' : 'h-32'}`} />
+      <div>
+        <h2 className="semiwide text-xl font-bold">{title}</h2>
+        <p className="mt-2 max-w-[34rem] text-sm text-ink-2">{description}</p>
+        {(actionLabel || secondaryLabel) && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {actionLabel && actionHref && (
+              <Link href={actionHref} className="btn btn-sm btn-signal">
+                {actionLabel}
+              </Link>
+            )}
+            {actionLabel && !actionHref && onAction && (
+              <button type="button" onClick={onAction} className="btn btn-sm btn-signal">
+                {actionLabel}
+              </button>
+            )}
+            {secondaryLabel && secondaryHref && (
+              <Link href={secondaryHref} className="link text-sm">
+                {secondaryLabel}
+              </Link>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

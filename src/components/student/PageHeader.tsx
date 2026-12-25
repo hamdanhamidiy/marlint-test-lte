@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
 interface PageHeaderProps {
-  eyebrow?: string;
   title: string;
   description?: string;
   backHref?: string;
@@ -15,7 +14,6 @@ interface PageHeaderProps {
 }
 
 export default function PageHeader({
-  eyebrow,
   title,
   description,
   backHref,
@@ -24,35 +22,18 @@ export default function PageHeader({
   className = '',
 }: PageHeaderProps) {
   return (
-    <div
-      className={`flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#DDE2EC] ${className}`}
-    >
-      <div className="space-y-1.5 min-w-0">
+    <header className={`flex flex-col justify-between gap-5 md:flex-row md:items-end ${className}`}>
+      <div className="min-w-0">
         {backHref && (
-          <Link
-            href={backHref}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#667085] hover:text-[#2949B8] transition-colors mb-1"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{backLabel}</span>
+          <Link href={backHref} className="mb-2 inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-ink-2 hover:text-hull">
+            <ArrowLeft className="h-4 w-4" />
+            {backLabel}
           </Link>
         )}
-        {eyebrow && (
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#2949B8]">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="font-heading text-page-title font-semibold text-[#101D42] tracking-[-0.028em]">
-          {title}
-        </h1>
-        {description && (
-          <p className="text-sm text-[#667085] leading-relaxed max-w-2xl">
-            {description}
-          </p>
-        )}
+        <h1 className="wide text-page-title font-bold">{title}</h1>
+        {description && <p className="mt-2 max-w-[42rem] text-base text-ink-2">{description}</p>}
       </div>
-
-      {actions && <div className="shrink-0 flex items-center gap-2.5 flex-wrap">{actions}</div>}
-    </div>
+      {actions && <div className="flex shrink-0 flex-wrap items-center gap-3">{actions}</div>}
+    </header>
   );
 }

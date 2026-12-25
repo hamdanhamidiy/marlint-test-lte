@@ -44,7 +44,7 @@ export default function DragDropLabelQuestion({
     <div className="space-y-6">
       {/* Optional Diagram / Image */}
       {question.image_url && (
-        <div className="flex justify-center p-4 rounded-xl bg-slate-50 border border-slate-100 shadow-2xs">
+        <div className="flex justify-center p-4 rounded-xl bg-slate-50 border border-slate-100">
           <img
             src={question.image_url}
             alt="Maritime Diagram"
@@ -56,8 +56,8 @@ export default function DragDropLabelQuestion({
       {/* Available Labels Pool */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="text-xs font-bold text-[#2949B8] uppercase tracking-wider flex items-center gap-1.5">
-            <Tag className="w-3.5 h-3.5 text-[#2949B8]" />
+          <h4 className="text-xs font-bold text-signal flex items-center gap-1.5">
+            <Tag className="w-3.5 h-3.5 text-signal" />
             <span>Label yang Tersedia:</span>
           </h4>
           <span className="text-xs text-slate-400 font-medium">
@@ -65,7 +65,7 @@ export default function DragDropLabelQuestion({
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2.5 p-4 rounded-xl bg-[#F8FAFC] border border-slate-100">
+        <div className="flex flex-wrap gap-2.5 p-4 rounded-xl bg-fog border border-slate-100">
           {labels.map((label: string, idx: number) => {
             const isUsed = usedLabels.has(label);
             const isSelected = selectedLabel === label;
@@ -75,12 +75,12 @@ export default function DragDropLabelQuestion({
                 key={idx}
                 type="button"
                 onClick={() => setSelectedLabel(isSelected ? null : label)}
-                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-2xs cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                   isSelected
-                    ? 'bg-[#2949B8] text-white ring-2 ring-[#C7D4FA] shadow-md scale-105'
+                    ? 'bg-signal text-white ring-2 ring-sky-200 scale-105'
                     : isUsed
                     ? 'bg-slate-100 text-slate-400 border border-slate-200 line-through opacity-70'
-                    : 'bg-white text-slate-800 border border-slate-200/80 hover:border-[#2949B8]/50 hover:text-[#2949B8]'
+                    : 'bg-white text-slate-800 border border-slate-200/80 hover:border-signal/50 hover:text-signal'
                 }`}
               >
                 {label}
@@ -92,7 +92,7 @@ export default function DragDropLabelQuestion({
 
       {/* Drop Zones / Target List */}
       <div className="space-y-3">
-        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <h4 className="text-xs font-bold text-slate-400">
           Area Target / Deskripsi Bagian:
         </h4>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -105,12 +105,12 @@ export default function DragDropLabelQuestion({
                 onClick={() => handleZoneClick(zone.id)}
                 className={`p-4 rounded-lg border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                   currentLabel
-                    ? 'bg-[#E8EDFC] border-[#2949B8] text-slate-900 shadow-2xs'
-                    : 'bg-white border-dashed border-slate-300 hover:border-[#2949B8]/50 hover:bg-slate-50/60'
+                    ? 'bg-sky-100 border-signal text-slate-900'
+                    : 'bg-white border-dashed border-slate-300 hover:border-signal/50 hover:bg-slate-50/60'
                 }`}
               >
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase">
+                  <span className="text-2xs font-bold text-slate-400">
                     Target #{zone.id}
                   </span>
                   <p className="text-xs sm:text-sm font-semibold text-slate-800">
@@ -120,12 +120,12 @@ export default function DragDropLabelQuestion({
 
                 <div className="shrink-0">
                   {currentLabel ? (
-                    <div className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-[#C7D4FA] text-[#2949B8] text-xs font-bold shadow-2xs">
+                    <div className="flex items-center gap-1 px-3 py-1.5 rounded-md bg-white border border-sky-200 text-signal text-xs font-bold">
                       <span>{currentLabel}</span>
                       <button
                         type="button"
                         onClick={(e) => handleClearZone(zone.id, e)}
-                        className="hover:text-rose-500 ml-1"
+                        className="hover:text-fail ml-1"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

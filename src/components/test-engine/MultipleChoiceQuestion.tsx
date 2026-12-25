@@ -31,28 +31,29 @@ export default function MultipleChoiceQuestion({
           <button
             key={idx}
             type="button"
+            aria-pressed={isSelected}
             onClick={() => onAnswer(option)}
-            className={`group relative w-full flex items-center justify-between p-3.5 sm:p-4 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
+            className={`group relative w-full flex items-center justify-between min-h-[56px] p-3 sm:p-3.5 border text-left transition-all duration-150 cursor-pointer ${
               isSelected
-                ? 'bg-[#E8EDFC] border-[#2949B8] text-[#101D42] ring-1 ring-[#2949B8]/30'
-                : 'bg-white border-slate-200 text-slate-700 hover:border-[#93C5FD] hover:bg-[#F8FAFC]'
+                ? 'bg-sky-100 border-signal text-hull ring-1 ring-signal/30'
+                : 'bg-white border-slate-200 text-slate-700 hover:border-sky-300 hover:bg-fog'
             }`}
           >
             <div className="flex items-center gap-3.5 min-w-0 flex-1 pr-2">
               <span
-                className={`w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center transition-colors shrink-0 ${
+                className={`w-9 h-9 text-sm font-bold flex items-center justify-center transition-colors shrink-0 ${
                   isSelected
-                    ? 'bg-[#2949B8] text-white'
-                    : 'bg-slate-100 text-slate-700 group-hover:bg-[#C7D4FA] group-hover:text-[#2949B8]'
+                    ? 'bg-signal text-white'
+                    : 'bg-slate-100 text-slate-700 group-hover:bg-sky-200 group-hover:text-signal'
                 }`}
               >
                 {optionLabel}
               </span>
               <span
-                className={`text-xs sm:text-sm leading-relaxed transition-colors break-words ${
+                className={`text-base leading-snug transition-colors break-words ${
                   isSelected
-                    ? 'font-semibold text-[#101D42]'
-                    : 'font-medium text-slate-800 group-hover:text-[#101D42]'
+                    ? 'font-semibold text-hull'
+                    : 'font-medium text-slate-800 group-hover:text-hull'
                 }`}
               >
                 {option}
@@ -62,8 +63,8 @@ export default function MultipleChoiceQuestion({
             <div
               className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                 isSelected
-                  ? 'bg-[#2949B8] border-[#2949B8] text-white'
-                  : 'border-slate-300 bg-white group-hover:border-[#2949B8]'
+                  ? 'bg-signal border-signal text-white'
+                  : 'border-slate-300 bg-white group-hover:border-signal'
               }`}
             >
               {isSelected && <Check className="w-3 h-3 stroke-[3]" />}

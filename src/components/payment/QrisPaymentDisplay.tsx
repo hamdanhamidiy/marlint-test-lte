@@ -45,7 +45,7 @@ export default function QrisPaymentDisplay({
           width: 248,
           margin: 2,
           color: {
-            dark: '#101D42',
+            dark: '#0A2147',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',
@@ -82,28 +82,28 @@ export default function QrisPaymentDisplay({
   };
 
   return (
-    <div className="bg-white rounded-lg border border-[#DDE2EC] overflow-hidden font-sans">
+    <div className="bg-white rounded-lg border border-line overflow-hidden font-sans">
       {/* Crisp Midnight Navy QRIS Header */}
-      <div className="bg-[#101D42] px-5 py-3.5 text-white flex items-center justify-between gap-3">
+      <div className="bg-hull px-5 py-3.5 text-white flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="bg-white px-2 py-0.5 rounded font-heading font-bold text-[#101D42] text-[11px] tracking-tight shrink-0">
+          <span className="bg-white px-2 py-0.5 rounded font-heading font-bold text-hull text-2xs shrink-0">
             QRIS
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-white leading-tight truncate">
               QRIS Dinamis
             </p>
-            <p className="text-[11px] text-blue-200/80 truncate">
+            <p className="text-2xs text-blue-200/80 truncate">
               Standar Pembayaran Nasional
             </p>
           </div>
         </div>
 
         <div
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/15 text-white text-xs font-mono font-medium tabular-nums shrink-0"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-white/10 border border-white/15 text-white text-xs font-data font-medium tabular-nums shrink-0"
           title="Batas waktu sesi QR"
         >
-          <Clock className="w-3.5 h-3.5 text-[#D8B66B]" />
+          <Clock className="w-3.5 h-3.5 text-buoy" />
           <span>{formatTime(timeLeft)}</span>
         </div>
       </div>
@@ -112,25 +112,25 @@ export default function QrisPaymentDisplay({
       <div className="p-5 sm:p-6 flex flex-col items-center text-center space-y-5">
         {/* Merchant Details */}
         <div className="space-y-1">
-          <h2 className="font-heading text-base sm:text-lg font-semibold text-[#101D42] leading-snug">
+          <h2 className="font-heading text-base sm:text-lg font-semibold text-hull leading-snug">
             {merchantInfo.merchantName}
           </h2>
-          <p className="text-xs text-[#667085]">
-            NMID <span className="font-mono text-[#171C29]">{merchantInfo.nmid}</span> ·{' '}
+          <p className="text-xs text-ink-2">
+            NMID <span className="font-data text-hull">{merchantInfo.nmid}</span> ·{' '}
             {merchantInfo.merchantCity}
           </p>
         </div>
 
         {/* Clean Unobstructed QR Code Container with Quiet Zone */}
         <div
-          className="p-3 bg-white border border-[#DDE2EC] rounded-lg inline-flex flex-col items-center"
+          className="p-3 bg-white border border-line rounded-lg inline-flex flex-col items-center"
           data-payload-ready={currentPayload ? 'true' : 'false'}
           aria-label={`Kode QRIS untuk ${testName}`}
         >
           <canvas ref={canvasRef} className="block max-w-full h-auto" />
         </div>
 
-        <p className="text-xs text-[#667085] max-w-sm leading-relaxed">
+        <p className="text-xs text-ink-2 max-w-sm leading-relaxed">
           Nominal pembayaran terisi otomatis saat dipindai melalui aplikasi m-Banking atau e-Wallet (BCA, Mandiri, BRI, BNI, GoPay, OVO, DANA, ShopeePay).
         </p>
 
@@ -139,9 +139,9 @@ export default function QrisPaymentDisplay({
           <button
             type="button"
             onClick={handleDownloadQr}
-            className="sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-white hover:bg-[#F6F7F9] border border-[#DDE2EC] hover:border-[#2949B8] text-[#101D42] text-xs font-semibold transition-colors cursor-pointer"
+            className="sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-white hover:bg-fog border border-line hover:border-signal text-hull text-xs font-semibold transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5 text-[#667085]" />
+            <Download className="w-3.5 h-3.5 text-ink-2" />
             <span>Unduh QR</span>
           </button>
 
@@ -149,7 +149,7 @@ export default function QrisPaymentDisplay({
             type="button"
             onClick={onPaymentSuccess}
             disabled={processing}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md font-semibold text-xs sm:text-xs text-white bg-signal hover:bg-signal-dark transition-colors cursor-pointer disabled:opacity-50"
           >
             {processing ? (
               <>

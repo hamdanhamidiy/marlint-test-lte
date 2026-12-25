@@ -915,30 +915,24 @@ export default function AdminStudentsPage() {
   return (
     <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#DDE2EC]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E8EDFC] border border-[#C7D4FA] text-xs font-semibold text-[#2949B8] shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-[#2949B8] animate-pulse shrink-0"></span>
-            <span className="font-bold text-[#1E3A9A]">Direktori Siswa LTE Cruise</span>
-            <span className="text-[#9EB3F5]">•</span>
-            <span className="text-slate-500 font-medium">Sekolah Perhotelan & Kapal Pesiar</span>
-          </div>
 
-          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight leading-tight">
-            Data Siswa & Manajemen Nilai
+          <h1 className="wide text-page-title font-bold">
+            Siswa dan nilai
           </h1>
 
-          <p className="text-xs sm:text-sm text-slate-500 font-medium max-w-2xl leading-relaxed">
-            Total <strong className="text-slate-900 font-bold">{filteredStudents.length}</strong> siswa terdaftar. Kelola akses ujian Marlins (Test 1–10), pantau rekapitulasi nilai ujian, edit biodata, atau hapus akun siswa.
+          <p className="text-base text-ink-2 font-medium max-w-2xl leading-relaxed">
+            Total <strong className="text-hull font-bold">{filteredStudents.length}</strong> siswa terdaftar. Kelola akses ujian Marlins (Test 1–10), pantau rekapitulasi nilai ujian, edit biodata, atau hapus akun siswa.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setIsAddModalOpen(true)}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs sm:text-[13px] text-white bg-[#2949B8] shadow-md shadow-sm transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-white bg-signal transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
         >
-          <Plus className="w-4 h-4 text-cyan-200" />
+          <Plus className="w-4 h-4 text-blue-200" />
           <span>Tambah Siswa Baru</span>
         </button>
       </div>
@@ -952,7 +946,7 @@ export default function AdminStudentsPage() {
             placeholder="Cari nama siswa, email, departemen, atau kebangsaan..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-11 pr-4 py-3 rounded-full bg-white border border-[#DDE2EC] text-xs sm:text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] transition-all shadow-2xs font-medium"
+            className="w-full pl-11 pr-4 py-3 rounded-sm bg-white border border-line text-xs sm:text-sm text-hull placeholder-slate-400 focus:outline-none focus:border-signal focus:ring-2 focus:ring-sky-100 transition-all font-medium"
           />
         </div>
 
@@ -963,8 +957,8 @@ export default function AdminStudentsPage() {
             onClick={() => setDeptFilter('all')}
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               deptFilter === 'all'
-                ? 'bg-[#2949B8] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-[#2949B8] hover:bg-[#E8EDFC]/50 border border-[#DDE2EC]'
+                ? 'bg-signal text-white'
+                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
             }`}
           >
             Semua Siswa ({students.length})
@@ -974,8 +968,8 @@ export default function AdminStudentsPage() {
             onClick={() => setDeptFilter('fb')}
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               deptFilter === 'fb'
-                ? 'bg-[#2949B8] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-[#2949B8] hover:bg-[#E8EDFC]/50 border border-[#DDE2EC]'
+                ? 'bg-signal text-white'
+                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
             }`}
           >
             F&B Service & Bar
@@ -985,8 +979,8 @@ export default function AdminStudentsPage() {
             onClick={() => setDeptFilter('housekeeping')}
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               deptFilter === 'housekeeping'
-                ? 'bg-[#2949B8] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-[#2949B8] hover:bg-[#E8EDFC]/50 border border-[#DDE2EC]'
+                ? 'bg-signal text-white'
+                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
             }`}
           >
             Housekeeping & Laundry
@@ -996,8 +990,8 @@ export default function AdminStudentsPage() {
             onClick={() => setDeptFilter('culinary')}
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               deptFilter === 'culinary'
-                ? 'bg-[#2949B8] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-[#2949B8] hover:bg-[#E8EDFC]/50 border border-[#DDE2EC]'
+                ? 'bg-signal text-white'
+                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
             }`}
           >
             Culinary & Galley
@@ -1007,8 +1001,8 @@ export default function AdminStudentsPage() {
             onClick={() => setDeptFilter('frontoffice')}
             className={`px-4 py-2 rounded-full text-xs font-bold transition-all shrink-0 cursor-pointer ${
               deptFilter === 'frontoffice'
-                ? 'bg-[#2949B8] text-white shadow-xs'
-                : 'bg-white text-slate-600 hover:text-[#2949B8] hover:bg-[#E8EDFC]/50 border border-[#DDE2EC]'
+                ? 'bg-signal text-white'
+                : 'bg-white text-slate-600 hover:text-signal hover:bg-sky-100/50 border border-line'
             }`}
           >
             Front Office & Guest Service
@@ -1018,18 +1012,18 @@ export default function AdminStudentsPage() {
 
       {/* Student List */}
       {loading ? (
-        <div className="bg-white p-12 text-center rounded-xl border border-[#DDE2EC] space-y-2.5 shadow-2xs">
-          <div className="w-10 h-10 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto animate-pulse border border-[#C7D4FA]">
+        <div className="bg-white p-12 text-center rounded-sm border border-line space-y-2.5">
+          <div className="w-10 h-10 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto animate-pulse border border-sky-200">
             <Users className="w-5 h-5" />
           </div>
           <p className="font-bold text-slate-800 text-xs">Memuat direktori siswa...</p>
         </div>
       ) : filteredStudents.length === 0 ? (
-        <div className="bg-white p-12 text-center rounded-xl border border-[#DDE2EC] space-y-3 shadow-2xs">
-          <div className="w-12 h-12 rounded-lg bg-[#E8EDFC] text-[#2949B8] flex items-center justify-center mx-auto border border-[#C7D4FA]">
+        <div className="bg-white p-12 text-center rounded-sm border border-line space-y-3">
+          <div className="w-12 h-12 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto border border-sky-200">
             <Users className="w-6 h-6" />
           </div>
-          <p className="font-bold text-slate-900 text-sm">Tidak ada siswa ditemukan</p>
+          <p className="font-bold text-hull text-sm">Tidak ada siswa ditemukan</p>
           <p className="text-xs text-slate-500">Coba ubah kata kunci pencarian atau filter departemen.</p>
         </div>
       ) : (
@@ -1040,7 +1034,7 @@ export default function AdminStudentsPage() {
             return (
               <div
                 key={st.id || st.email}
-                className="bg-white p-5 rounded-xl border border-[#DDE2EC] shadow-xs hover:border-[#2949B8]/50 hover:shadow-md transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 group"
+                className="bg-white p-5 rounded-sm border border-line hover:border-signal/50 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4 group"
               >
                 {/* Student Info */}
                 <div className="flex items-start sm:items-center gap-4 min-w-0">
@@ -1048,20 +1042,20 @@ export default function AdminStudentsPage() {
                     <img
                       src={st.photo_url}
                       alt={st.full_name}
-                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0 shadow-2xs"
+                      className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-xl bg-[#101D42] text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
+                    <div className="w-12 h-12 rounded-sm bg-hull text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
                       {initial}
                     </div>
                   )}
 
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-heading font-semibold text-slate-950 text-sm sm:text-base group-hover:text-[#2949B8] transition-colors truncate">
+                      <h3 className="font-heading font-semibold text-hull text-sm sm:text-base group-hover:text-signal transition-colors truncate">
                         {st.full_name}
                       </h3>
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#E8EDFC] text-[#2949B8] font-semibold text-[9px] uppercase tracking-wider border border-[#C7D4FA]">
+                      <span className="px-2.5 py-0.5 rounded-sm bg-sky-100 text-signal font-semibold text-2xs border border-sky-200">
                         Siswa LTE Cruise
                       </span>
                     </div>
@@ -1084,11 +1078,11 @@ export default function AdminStudentsPage() {
                 <div className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 pt-3 lg:pt-0 border-t lg:border-0 border-slate-100">
                   {/* Badges */}
                   <div className="flex items-center gap-1.5">
-                    <span className="px-3 py-1 rounded-full bg-[#E8EDFC] text-[#2949B8] font-semibold text-[10px] border border-[#C7D4FA]">
+                    <span className="px-3 py-1 rounded-sm bg-sky-100 text-signal font-semibold text-2xs border border-sky-200">
                       Level {st.level_code || 'A1'}
                     </span>
-                    <span className="px-3 py-1 rounded-full bg-amber-50 text-amber-700 font-semibold text-[10px] border border-amber-200/80 flex items-center gap-1">
-                      <Sparkles className="w-3 h-3 text-amber-500" />
+                    <span className="px-3 py-1 rounded-sm bg-warn-wash text-warn font-semibold text-2xs border border-warn/30 flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-warn" />
                       <span>{st.total_points || 0} XP</span>
                     </span>
                   </div>
@@ -1099,9 +1093,9 @@ export default function AdminStudentsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenStudentDetail(st, 'scores')}
-                      className="px-3.5 py-2 rounded-full bg-[#E8EDFC] hover:bg-[#E8EDFC] border border-[#C7D4FA] text-[#2949B8] font-bold text-xs transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-sm bg-sky-100 hover:bg-sky-100 border border-sky-200 text-signal font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer"
                     >
-                      <BarChart3 className="w-3.5 h-3.5 text-[#2949B8]" />
+                      <BarChart3 className="w-3.5 h-3.5 text-signal" />
                       <span>Riwayat Nilai</span>
                     </button>
 
@@ -1109,9 +1103,9 @@ export default function AdminStudentsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenStudentDetail(st, 'access')}
-                      className="px-4 py-2 rounded-full bg-[#2949B8] text-white font-bold text-xs transition-all shadow-xs flex items-center gap-1.5 cursor-pointer hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]"
+                      className="px-4 py-2 rounded-sm bg-signal text-white font-bold text-xs transition-all flex items-center gap-1.5 cursor-pointer hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]"
                     >
-                      <KeyRound className="w-3.5 h-3.5 text-cyan-200" />
+                      <KeyRound className="w-3.5 h-3.5 text-blue-200" />
                       <span>Kelola Akses (1–10)</span>
                     </button>
 
@@ -1120,7 +1114,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={() => handleOpenEditModal(st)}
                       title="Edit Biodata Siswa"
-                      className="p-2 rounded-xl bg-slate-100 hover:bg-[#E8EDFC] hover:text-[#2949B8] text-slate-700 transition-colors cursor-pointer"
+                      className="p-2 rounded-sm bg-slate-100 hover:bg-sky-100 hover:text-signal text-slate-700 transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
@@ -1130,7 +1124,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={() => handleDeleteStudent(st)}
                       title="Hapus Siswa"
-                      className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors cursor-pointer"
+                      className="p-2 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1144,8 +1138,8 @@ export default function AdminStudentsPage() {
 
       {/* Student Detail Modal: Access & Score Management */}
       {selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-2xl w-full p-5 sm:p-7 rounded-lg border border-[#DDE2EC] space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
+          <div className="bg-white max-w-2xl w-full p-5 sm:p-7 rounded-lg border border-line space-y-5 shadow-2xl max-h-[92vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3.5 min-w-0">
@@ -1156,12 +1150,12 @@ export default function AdminStudentsPage() {
                     className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
                   />
                 ) : (
-                  <div className="w-12 h-12 rounded-xl bg-[#101D42] text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
+                  <div className="w-12 h-12 rounded-sm bg-hull text-white flex items-center justify-center font-heading font-bold text-base shrink-0">
                     {(selectedStudent.full_name || 'S').charAt(0)}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <h3 className="font-heading font-semibold text-base sm:text-lg text-slate-950 truncate">
+                  <h3 className="font-heading font-semibold text-base sm:text-lg text-hull truncate">
                     {selectedStudent.full_name}
                   </h3>
                   <p className="text-xs text-slate-500 font-medium truncate">
@@ -1176,7 +1170,7 @@ export default function AdminStudentsPage() {
                   onClick={() => {
                     handleOpenEditModal(selectedStudent);
                   }}
-                  className="px-3.5 py-1.5 rounded-full border border-[#C7D4FA] bg-[#E8EDFC] hover:bg-[#E8EDFC] text-xs font-bold text-[#2949B8] transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-sm border border-sky-200 bg-sky-100 hover:bg-sky-100 text-xs font-bold text-signal transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
                   <span>Edit Biodata</span>
@@ -1185,7 +1179,7 @@ export default function AdminStudentsPage() {
                 <button
                   type="button"
                   onClick={() => setSelectedStudent(null)}
-                  className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                  className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1193,14 +1187,14 @@ export default function AdminStudentsPage() {
             </div>
 
             {/* Modal Tab Switcher */}
-            <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-full text-xs font-bold text-slate-600">
+            <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-sm text-xs font-bold text-slate-600">
               <button
                 type="button"
                 onClick={() => setModalTab('access')}
                 className={`flex-1 py-2 rounded-full transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                   modalTab === 'access'
-                    ? 'bg-[#2949B8] text-white shadow-xs'
-                    : 'hover:text-[#2949B8]'
+                    ? 'bg-signal text-white'
+                    : 'hover:text-signal'
                 }`}
               >
                 <KeyRound className="w-3.5 h-3.5" />
@@ -1211,8 +1205,8 @@ export default function AdminStudentsPage() {
                 onClick={() => setModalTab('scores')}
                 className={`flex-1 py-2 rounded-full transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                   modalTab === 'scores'
-                    ? 'bg-[#2949B8] text-white shadow-xs'
-                    : 'hover:text-[#2949B8]'
+                    ? 'bg-signal text-white'
+                    : 'hover:text-signal'
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -1226,7 +1220,7 @@ export default function AdminStudentsPage() {
                 {/* Action Bar */}
                 <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
                   <div>
-                    <h4 className="font-heading font-semibold text-slate-950 text-sm">
+                    <h4 className="font-heading font-semibold text-hull text-sm">
                       Hak Akses Paket Ujian Marlins (1–10)
                     </h4>
                     <p className="text-xs text-slate-500 font-medium">
@@ -1239,7 +1233,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={handleGrantAllAccess}
                       disabled={updatingAccess}
-                      className="px-3.5 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-1.5 rounded-sm bg-pass-wash hover:bg-pass-wash text-pass text-xs font-bold border border-pass/30 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Buka Semua (1–10)</span>
@@ -1248,7 +1242,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={handleRevokeAllAccess}
                       disabled={updatingAccess}
-                      className="px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-1.5 rounded-sm bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
                       <Lock className="w-3.5 h-3.5" />
                       <span>Kunci Berbayar</span>
@@ -1266,26 +1260,26 @@ export default function AdminStudentsPage() {
                         key={t.number}
                         className={`p-3.5 rounded-[22px] border transition-all flex items-center justify-between gap-3 ${
                           isUnlocked
-                            ? 'bg-emerald-50/50 border-emerald-200/90'
+                            ? 'bg-pass-wash border-pass/30'
                             : 'bg-slate-50/70 border-slate-200'
                         }`}
                       >
                         <div className="space-y-0.5 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-heading font-semibold text-xs text-slate-950">
+                            <span className="font-heading font-semibold text-xs text-hull">
                               {t.name}
                             </span>
                             {t.isFree ? (
-                              <span className="px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[9px] font-bold">
+                              <span className="px-1.5 py-0.5 rounded-md bg-pass-wash text-pass text-2xs font-bold">
                                 Gratis
                               </span>
                             ) : null}
                           </div>
-                          <p className="text-[11px] text-slate-500 font-medium truncate">{t.subtitle}</p>
+                          <p className="text-2xs text-slate-500 font-medium truncate">{t.subtitle}</p>
                         </div>
 
                         {t.isFree ? (
-                          <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 font-semibold text-[11px] shrink-0">
+                          <span className="px-3 py-1 rounded-sm bg-pass-wash text-pass font-semibold text-2xs shrink-0">
                             Terbuka
                           </span>
                         ) : (
@@ -1293,10 +1287,10 @@ export default function AdminStudentsPage() {
                             type="button"
                             onClick={() => handleToggleTestAccess(t.number)}
                             disabled={updatingAccess}
-                            className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
+                            className={`px-3 py-1.5 rounded-full text-2xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
                               isUnlocked
-                                ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                                : 'bg-[#2949B8] text-white hover:bg-[#1E3A9A] shadow-2xs'
+                                ? 'bg-pass text-white hover:bg-pass'
+                                : 'bg-signal text-white hover:bg-signal-dark'
                             }`}
                           >
                             {isUnlocked ? (
@@ -1306,7 +1300,7 @@ export default function AdminStudentsPage() {
                               </>
                             ) : (
                               <>
-                                <Lock className="w-3 h-3 text-cyan-200" />
+                                <Lock className="w-3 h-3 text-blue-200" />
                                 <span>Buka Akses</span>
                               </>
                             )}
@@ -1323,7 +1317,7 @@ export default function AdminStudentsPage() {
             {modalTab === 'scores' && (
               <div className="space-y-4">
                 <div>
-                  <h4 className="font-heading font-semibold text-slate-950 text-sm">
+                  <h4 className="font-heading font-semibold text-hull text-sm">
                     Rekapitulasi Nilai & Sesi Ujian Siswa
                   </h4>
                   <p className="text-xs text-slate-500 font-medium">
@@ -1336,7 +1330,7 @@ export default function AdminStudentsPage() {
                     Memuat riwayat nilai...
                   </div>
                 ) : studentResults.length === 0 ? (
-                  <div className="p-8 text-center bg-slate-50 rounded-lg border border-[#DDE2EC] space-y-2">
+                  <div className="p-8 text-center bg-slate-50 rounded-lg border border-line space-y-2">
                     <FileCheck2 className="w-8 h-8 text-slate-300 mx-auto" />
                     <p className="font-bold text-slate-800 text-xs">Belum ada riwayat ujian tercatat.</p>
                     <p className="text-xs text-slate-400">
@@ -1348,19 +1342,19 @@ export default function AdminStudentsPage() {
                     {studentResults.map((res) => (
                       <div
                         key={res.id || res.attempt_id}
-                        className="p-3.5 sm:p-4 rounded-xl border border-[#DDE2EC] bg-white hover:border-[#2949B8]/50 hover:shadow-xs transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="p-3.5 sm:p-4 rounded-sm border border-line bg-white hover:border-signal/50 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-3.5 min-w-0">
                           <div
-                            className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center font-bold text-xs shrink-0 border shadow-2xs ${
-                              res.is_passed ? 'bg-emerald-50/50 border-emerald-200 text-emerald-700' : 'bg-rose-50/50 border-rose-200 text-rose-700'
+                            className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center font-bold text-xs shrink-0 border ${
+                              res.is_passed ? 'bg-pass-wash border-pass/30 text-pass' : 'bg-fail-wash border-fail/30 text-fail'
                             }`}
                           >
                             <span className="font-heading text-sm font-bold leading-none">
                               {res.score}%
                             </span>
-                            <span className={`text-[8px] font-semibold uppercase mt-1 px-1.5 py-0.5 rounded-full text-white ${
-                              res.is_passed ? 'bg-emerald-600' : 'bg-rose-500'
+                            <span className={`text-2xs font-semibold mt-1 px-1.5 py-0.5 rounded-full text-white ${
+                              res.is_passed ? 'bg-pass' : 'bg-fail'
                             }`}>
                               {res.is_passed ? 'LULUS' : 'REMED'}
                             </span>
@@ -1368,15 +1362,15 @@ export default function AdminStudentsPage() {
 
                           <div className="space-y-0.5 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-heading font-semibold text-xs sm:text-sm text-slate-950 truncate">
+                              <span className="font-heading font-semibold text-xs sm:text-sm text-hull truncate">
                                 {res.test_name || `Marlins Test #${res.marlint_test_number || 1}`}
                               </span>
-                              <span className={`px-2 py-0.5 rounded-full text-[9px] font-semibold ${
-                                res.is_passed ? 'bg-emerald-100 text-emerald-900' : 'bg-rose-100 text-rose-900'
+                              <span className={`px-2 py-0.5 rounded-full text-2xs font-semibold ${
+                                res.is_passed ? 'bg-pass-wash text-pass' : 'bg-fail-wash text-fail'
                               }`}>
                                 {res.is_passed ? 'Lulus' : 'Remedial'}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full bg-[#E8EDFC] text-[#2949B8] text-[9px] font-semibold border border-[#C7D4FA]">
+                              <span className="px-2 py-0.5 rounded-sm bg-sky-100 text-signal text-2xs font-semibold border border-sky-200">
                                 Level {res.level || 'A1'}
                               </span>
                             </div>
@@ -1384,7 +1378,7 @@ export default function AdminStudentsPage() {
                             <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
                               <span>{formatDateIndo(res.created_at)}</span>
                               <span>•</span>
-                              <span>Benar: <strong className="text-slate-900">{res.correct_answers}/{res.total_questions}</strong></span>
+                              <span>Benar: <strong className="text-hull">{res.correct_answers}/{res.total_questions}</strong></span>
                               <span>•</span>
                               <span>{formatDuration(res.time_spent_seconds || 1800)}</span>
                             </div>
@@ -1395,16 +1389,16 @@ export default function AdminStudentsPage() {
                           <Link
                             href={`/student/test/review/${res.attempt_id || res.id}`}
                             target="_blank"
-                            className="px-3.5 py-1.5 rounded-full border border-[#C7D4FA] bg-[#E8EDFC] hover:bg-[#E8EDFC] text-[#2949B8] text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
+                            className="px-3.5 py-1.5 rounded-sm border border-sky-200 bg-sky-100 hover:bg-sky-100 text-signal text-xs font-bold transition-all flex items-center gap-1.5"
                           >
-                            <BookOpen className="w-3.5 h-3.5 text-[#2949B8]" />
+                            <BookOpen className="w-3.5 h-3.5 text-signal" />
                             <span>Review</span>
                           </Link>
 
                           <button
                             type="button"
                             onClick={() => handleDeleteStudentResult(res.id)}
-                            className="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors cursor-pointer"
+                            className="p-2 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail transition-colors cursor-pointer"
                             title="Reset / Hapus Sesi Ujian"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1422,14 +1416,14 @@ export default function AdminStudentsPage() {
 
       {/* Edit Student Modal */}
       {isEditModalOpen && editingStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-[#DDE2EC] space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-line space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-semibold text-[#2949B8] uppercase tracking-wider block">
+                <span className="text-2xs font-semibold text-signal block">
                   Perbarui Informasi Siswa
                 </span>
-                <h3 className="font-heading text-lg font-bold text-slate-950">Edit Biodata Siswa</h3>
+                <h3 className="font-heading text-lg font-bold text-hull">Edit Biodata Siswa</h3>
               </div>
               <button
                 type="button"
@@ -1437,7 +1431,7 @@ export default function AdminStudentsPage() {
                   setIsEditModalOpen(false);
                   setEditingStudent(null);
                 }}
-                className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1451,7 +1445,7 @@ export default function AdminStudentsPage() {
                   required
                   value={editForm.full_name}
                   onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                 />
               </div>
 
@@ -1472,7 +1466,7 @@ export default function AdminStudentsPage() {
                     type="tel"
                     value={editForm.phone_number}
                     onChange={(e) => setEditForm({ ...editForm, phone_number: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
               </div>
@@ -1484,7 +1478,7 @@ export default function AdminStudentsPage() {
                     type="text"
                     value={editForm.job_title}
                     onChange={(e) => setEditForm({ ...editForm, job_title: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
 
@@ -1493,7 +1487,7 @@ export default function AdminStudentsPage() {
                   <select
                     value={editForm.level_code}
                     onChange={(e) => setEditForm({ ...editForm, level_code: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs font-bold focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none cursor-pointer"
                   >
                     <option value="A1">Level A1 (Beginner)</option>
                     <option value="A2">Level A2 (Elementary)</option>
@@ -1512,7 +1506,7 @@ export default function AdminStudentsPage() {
                     type="number"
                     value={editForm.total_points}
                     onChange={(e) => setEditForm({ ...editForm, total_points: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
 
@@ -1522,7 +1516,7 @@ export default function AdminStudentsPage() {
                     type="text"
                     value={editForm.nationality}
                     onChange={(e) => setEditForm({ ...editForm, nationality: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
               </div>
@@ -1534,7 +1528,7 @@ export default function AdminStudentsPage() {
                   placeholder="Catatan keahlian, minat departemen perhotelan kapal pesiar..."
                   value={editForm.about}
                   onChange={(e) => setEditForm({ ...editForm, about: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none resize-none font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none resize-none font-medium"
                 />
               </div>
 
@@ -1545,14 +1539,14 @@ export default function AdminStudentsPage() {
                     setIsEditModalOpen(false);
                     setEditingStudent(null);
                   }}
-                  className="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-sm text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="px-5 py-2.5 rounded-full font-bold text-xs text-white bg-[#2949B8] shadow-md shadow-sm hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-sm font-bold text-xs text-white bg-signal hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
@@ -1565,19 +1559,19 @@ export default function AdminStudentsPage() {
 
       {/* Add New Student Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-[#DDE2EC] space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-line space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <span className="text-[10px] font-semibold text-[#2949B8] uppercase tracking-wider block">
+                <span className="text-2xs font-semibold text-signal block">
                   Registrasi Siswa Baru LTE Cruise
                 </span>
-                <h3 className="font-heading text-lg font-bold text-slate-950">Tambah Data Siswa</h3>
+                <h3 className="font-heading text-lg font-bold text-hull">Tambah Data Siswa</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:text-slate-900 cursor-pointer"
+                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1592,7 +1586,7 @@ export default function AdminStudentsPage() {
                   placeholder="Contoh: Ahmad Syahputra"
                   value={newStudentForm.full_name}
                   onChange={(e) => setNewStudentForm({ ...newStudentForm, full_name: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                 />
               </div>
 
@@ -1605,7 +1599,7 @@ export default function AdminStudentsPage() {
                     placeholder="nama@student.lte.id"
                     value={newStudentForm.email}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
 
@@ -1616,7 +1610,7 @@ export default function AdminStudentsPage() {
                     placeholder="08123456789"
                     value={newStudentForm.phone_number}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, phone_number: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
               </div>
@@ -1629,7 +1623,7 @@ export default function AdminStudentsPage() {
                     placeholder="Contoh: F&B Service / Waiter"
                     value={newStudentForm.job_title}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, job_title: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
                   />
                 </div>
 
@@ -1638,7 +1632,7 @@ export default function AdminStudentsPage() {
                   <select
                     value={newStudentForm.level_code}
                     onChange={(e) => setNewStudentForm({ ...newStudentForm, level_code: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs font-bold focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none cursor-pointer"
+                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs font-bold focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none cursor-pointer"
                   >
                     <option value="A1">Level A1 (Beginner)</option>
                     <option value="A2">Level A2 (Elementary)</option>
@@ -1657,7 +1651,7 @@ export default function AdminStudentsPage() {
                   placeholder="Informasi pelatihan di LTE Cruise atau minat kerja perhotelan kapal pesiar..."
                   value={newStudentForm.about}
                   onChange={(e) => setNewStudentForm({ ...newStudentForm, about: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-slate-900 text-xs focus:bg-white focus:border-[#2949B8] focus:ring-2 focus:ring-[#E8EDFC] outline-none resize-none font-medium"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none resize-none font-medium"
                 />
               </div>
 
@@ -1665,16 +1659,16 @@ export default function AdminStudentsPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-sm text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={addingStudent}
-                  className="px-5 py-2.5 rounded-full font-bold text-xs text-white bg-[#2949B8] shadow-md shadow-sm hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
+                  className="px-5 py-2.5 rounded-sm font-bold text-xs text-white bg-signal hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5"
                 >
-                  <Plus className="w-4 h-4 text-cyan-200" />
+                  <Plus className="w-4 h-4 text-blue-200" />
                   <span>{addingStudent ? 'Menyimpan...' : 'Simpan Siswa'}</span>
                 </button>
               </div>

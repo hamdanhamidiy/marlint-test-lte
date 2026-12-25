@@ -1,418 +1,250 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
-import Link from 'next/link';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import {
-  ShieldCheck,
-  Search,
-  CheckCircle2,
-  XCircle,
-  Calendar,
-  ExternalLink,
-  Printer,
-  Building2,
-} from 'lucide-react';
 import PublicNavbar from '@/components/navbar/PublicNavbar';
-import { Reveal, RevealText } from '@/components/ui/MotionPrimitives';
+import SmoothScroll from '@/components/motion/SmoothScroll';
+import Hoist from '@/components/scene/Hoist';
+import CertificateSheet from '@/components/certificate/CertificateSheet';
+import { certificateDate, sectionLabel, toCertificateSheet } from '@/lib/certificate';
+import { getPackage } from '@/lib/packages';
 import { supabase } from '@/lib/supabase/client';
-import { formatDateIndo } from '@/lib/utils';
 
-function VerificationContent() {
+const UUID = /^[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}$/;
+
+/** Rapikan nomor yang diketik: huruf besar, tanpa spasi dan tanda baca lain. */
+const normalize = (value: string) => value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+
+async function lookup(queryCode: string): Promise<any | null> {
+  try {
+    const { data } = await supabase.rpc('verify_certificate', { p_verification_code: queryCode });
+    if (data && data.is_valid) return data;
+  } catch (e) {}
+
+  try {
+    // Kolom id bertipe uuid: hanya ikut dicari kalau bentuk kodenya memang uuid,
+    // karena kode lain membuat seluruh pencarian ditolak basis data.
+    const columns = ['verification_code', 'certificate_number', ...(UUID.test(queryCode) ? ['id'] : [])];
+    const { data } = await supabase
+      .from('certificates')
+      .select('*')
+      .or(columns.map((column) => `${column}.eq.${queryCode}`).join(','))
+      .eq('is_valid', true)
+      .maybeSingle();
+    if (data) return data;
+  } catch (e) {}
+
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (!key || !key.startsWith('marlins_cert_')) continue;
+    try {
+      const item = JSON.parse(localStorage.getItem(key) || '');
+      const codes = [item?.verification_code, item?.certificate_number, item?.id];
+      if (codes.some((value) => typeof value === 'string' && value.toUpperCase() === queryCode)) return item;
+    } catch (e) {}
+  }
+  return null;
+}
+
+type Answer = { state: 'idle' } | { state: 'loading' } | { state: 'found'; cert: any } | { state: 'missing'; code: string };
+
+function Verification() {
   const searchParams = useSearchParams();
   const [code, setCode] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<any | null>(null);
-  const [searched, setSearched] = useState(false);
+  const [answer, setAnswer] = useState<Answer>({ state: 'idle' });
 
-  const performVerification = async (searchStr: string) => {
-    if (!searchStr.trim()) return;
-
-    const queryCode = searchStr.trim().toUpperCase();
-
-    try {
-      setLoading(true);
-      setSearched(true);
-      setResult(null);
-
-      try {
-        const { data: rpcData } = await supabase.rpc('verify_certificate', {
-          p_verification_code: queryCode,
-        });
-
-        if (rpcData && rpcData.is_valid) {
-          setResult(rpcData);
-          return;
-        }
-      } catch (e) { }
-
-      try {
-        const { data: tableData } = await supabase
-          .from('certificates')
-          .select('*')
-          .or(`verification_code.eq.${queryCode},certificate_number.eq.${queryCode},id.eq.${queryCode}`)
-          .eq('is_valid', true)
-          .maybeSingle();
-
-        if (tableData) {
-          setResult(tableData);
-          return;
-        }
-      } catch (e) { }
-
-      if (typeof window !== 'undefined') {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && (key.startsWith('marlins_cert_') || key.startsWith('marlins_cert_id_'))) {
-            try {
-              const item = JSON.parse(localStorage.getItem(key) || '');
-              if (
-                item &&
-                (item.verification_code?.toUpperCase() === queryCode ||
-                  item.certificate_number?.toUpperCase() === queryCode ||
-                  item.id?.toUpperCase() === queryCode)
-              ) {
-                setResult(item);
-                return;
-              }
-            } catch (e) { }
-          }
-        }
-      }
-
-      setResult({ is_valid: false });
-    } catch (err) {
-      console.error('Verification error:', err);
-      setResult({ is_valid: false });
-    } finally {
-      setLoading(false);
-    }
+  const verify = async (value: string) => {
+    const queryCode = normalize(value);
+    if (!queryCode) return;
+    setAnswer({ state: 'loading' });
+    const cert = await lookup(queryCode);
+    setAnswer(cert && cert.is_valid !== false ? { state: 'found', cert } : { state: 'missing', code: queryCode });
   };
 
   useEffect(() => {
-    const qCode = searchParams.get('code') || searchParams.get('cert') || searchParams.get('id');
-    if (qCode) {
-      setCode(qCode);
-      performVerification(qCode);
-    }
+    const fromUrl = searchParams.get('code') || searchParams.get('cert') || searchParams.get('id');
+    if (!fromUrl) return;
+    setCode(fromUrl);
+    verify(fromUrl);
   }, [searchParams]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    performVerification(code);
-  };
-
-  const handleQuickSample = (sampleCode: string) => {
-    setCode(sampleCode);
-    performVerification(sampleCode);
-  };
+  const answered = answer.state === 'found' || answer.state === 'missing';
 
   return (
-    <main className="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 space-y-8 animate-page-enter">
-      {/* Header */}
-      <div className="space-y-3 pb-7 border-b border-slate-200">
-        <Reveal>
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#0284C7]">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Official Public Certificate Verification</span>
-          </div>
-        </Reveal>
+    <main id="isi" className="page-x mx-auto w-full max-w-page flex-1 pb-24 pt-32 lg:pb-32 lg:pt-44">
+      <div className="grid items-start gap-x-8 gap-y-14 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <h1 className="wide text-display font-bold">Cek sertifikat</h1>
+          <p className="mt-6 max-w-[27rem] text-lead text-ink-2">
+            Untuk agensi dan perusahaan pelayaran. Ketik nomor yang tertera di lembar sertifikat.
+          </p>
 
-        <h1 className="font-heading text-3xl sm:text-4xl font-bold text-[#081B32] tracking-[-0.025em]">
-          <RevealText>Verifikasi Keaslian Sertifikat Marlins</RevealText>
-        </h1>
-        <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
-          Pusat validasi keaslian dokumen sertifikasi Bahasa Inggris Maritim resmi standar IMO STCW bagi perusahaan pelayaran, agen pengawakan (manning agencies), dan otoritas pelabuhan global.
-        </p>
-      </div>
-
-      {/* Lookup Card */}
-      <Reveal delay={70}>
-        <div className="bg-white p-6 sm:p-8 rounded-lg border border-[#DDE2EC] space-y-5">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <label className="block text-xs font-semibold text-slate-700">
-              Nomor Sertifikat atau Kode Verifikasi
+          <form
+            className="mt-10 max-w-[30rem]"
+            onSubmit={(event) => {
+              event.preventDefault();
+              verify(code);
+            }}
+          >
+            <label htmlFor="nomor" className="block font-semibold">
+              Nomor sertifikat
             </label>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Contoh: MARLINS-1-892144 atau VER-88219044"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  required
-                  className="w-full pl-11 pr-4 py-3 rounded-lg bg-[#F8FAFC] border border-slate-200 font-mono text-xs sm:text-sm text-[#081B32] placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0284C7] focus:ring-2 focus:ring-[#0284C7]/15 uppercase tracking-wider transition-all"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading || !code.trim()}
-                data-cursor-label="VERIFY"
-                className="px-7 py-3 rounded-lg font-semibold text-xs sm:text-sm text-white bg-[#0284C7] hover:bg-[#0369A1] transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shrink-0"
-              >
-                {loading ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                    <span>Memverifikasi...</span>
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Verifikasi Keaslian</span>
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
-              <span>Kode verifikasi tercantum di pojok bawah lembar sertifikat resmi.</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-slate-400">Contoh kode:</span>
-                <button
-                  type="button"
-                  onClick={() => handleQuickSample('MARLINS-1-892144')}
-                  className="font-mono text-[#0284C7] hover:underline font-medium"
-                >
-                  MARLINS-1-892144
-                </button>
-              </div>
-            </div>
+            <input
+              id="nomor"
+              type="text"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              required
+              placeholder="LTE-MAR-01-2026-…"
+              className="field font-data mt-2 uppercase placeholder:normal-case"
+            />
+            <button type="submit" disabled={answer.state === 'loading'} className="btn btn-hull mt-4 w-full sm:w-auto">
+              {answer.state === 'loading' ? 'Mencari…' : 'Cek sertifikat'}
+            </button>
           </form>
         </div>
-      </Reveal>
 
-      {/* Result */}
-      {searched && !loading && (
-        <div className="animate-page-enter space-y-6">
-          {result && result.is_valid !== false ? (
-            <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-[0_16px_40px_-20px_rgba(10,26,54,0.18)]">
-              <div
-                data-cursor-theme="dark"
-                className="bg-[#081B32] p-6 sm:p-7 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-              >
-                <div className="flex items-start sm:items-center gap-4">
-                  <div className="w-11 h-11 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                      Valid &amp; Official STCW Certificate
-                    </span>
-                    <h2 className="font-heading text-xl sm:text-2xl font-bold text-white">
-                      Sertifikat Terverifikasi Asli &amp; Sah
-                    </h2>
-                    <p className="text-blue-100/75 text-xs">
-                      Tercatat resmi dalam basis data pengujian kompetensi Marlins Maritime English.
+        <div className="lg:col-span-7">
+          <div aria-live="polite">
+            {answered && (
+              <div className="settle-in mb-10 grid grid-cols-[7.5rem_1fr] items-center sm:grid-cols-[12rem_1fr]">
+                <Hoist
+                  text={answer.state === 'found' ? 'C' : 'N'}
+                  cols={1}
+                  labels={false}
+                  className="h-32 sm:h-44"
+                  label={answer.state === 'found' ? 'Bendera Charlie, artinya ya' : 'Bendera November, artinya tidak'}
+                />
+                {answer.state === 'found' ? (
+                  <div>
+                    <h2 className="wide text-title font-bold">Terdaftar.</h2>
+                    <p className="mt-3 max-w-[26rem] text-ink-2">
+                      Sertifikat ini diterbitkan LTE Cruise Training Center. Cocokkan nama dan nomornya dengan lembar
+                      yang Anda terima.
                     </p>
                   </div>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white text-xs font-medium border border-white/15 transition-colors"
-                  >
-                    <Printer className="w-3.5 h-3.5" />
-                    <span>Cetak Bukti</span>
-                  </button>
-
-                  {result.id && (
-                    <Link
-                      href={`/student/certificates/${result.id}`}
-                      target="_blank"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#081B32] hover:bg-blue-50 text-xs font-semibold transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-[#0284C7]" />
-                      <span>Lembar Asli</span>
-                    </Link>
-                  )}
-                </div>
-              </div>
-
-              <div className="p-6 sm:p-8 space-y-6">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-slate-200 border border-slate-200 rounded-lg overflow-hidden">
-                  <div className="p-4 bg-white space-y-1">
-                    <span className="text-[11px] font-medium text-slate-500 block">Nama Kandidat</span>
-                    <p className="font-heading font-semibold text-[#081B32] text-sm sm:text-base">
-                      {result.student_name || 'Peserta LTE Cruise'}
+                ) : (
+                  <div>
+                    <h2 className="wide text-title font-bold">Tidak terdaftar.</h2>
+                    <p className="mt-3 max-w-[26rem] text-ink-2">
+                      Nomor <strong className="font-data text-hull [overflow-wrap:anywhere]">{answer.code}</strong> tidak ada di data
+                      kami, atau sertifikatnya sudah dicabut.
                     </p>
-                    <p className="text-xs text-[#667085] truncate">
-                      {result.student_email || 'Peserta Asesmen'}
-                    </p>
-                  </div>
-
-                  <div className="p-4 bg-white space-y-1">
-                    <span className="text-[11px] font-medium text-slate-500 block">Paket Ujian</span>
-                    <p className="font-heading font-semibold text-[#081B32] text-sm">
-                      {result.test_name}
-                    </p>
-                    <p className="text-xs text-slate-500">Test #{result.test_number || 1}</p>
-                  </div>
-
-                  <div className="p-4 bg-white space-y-1">
-                    <span className="text-[11px] font-medium text-slate-500 block">Skor &amp; CEFR</span>
-                    <p className="font-bold text-emerald-700 text-xl tabular-nums">
-                      {result.score}%
-                    </p>
-                    <p className="text-xs font-medium text-slate-700">
-                      Level {result.level || 'B2'} · {result.grade || 'Merit'}
-                    </p>
-                  </div>
-
-                  <div className="p-4 bg-white space-y-1">
-                    <span className="text-[11px] font-medium text-slate-500 block">Nomor Sertifikat</span>
-                    <p
-                      className="font-mono font-semibold text-[#081B32] text-xs sm:text-sm truncate"
-                      title={result.certificate_number}
-                    >
-                      {result.certificate_number}
-                    </p>
-                    <p className="font-mono text-[11px] text-slate-500">
-                      Kode: {result.verification_code || 'VER-VALID'}
-                    </p>
-                  </div>
-                </div>
-
-                {result.category_scores && Object.keys(result.category_scores).length > 0 && (
-                  <div className="space-y-3.5 pt-2">
-                    <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                      <h4 className="font-heading font-semibold text-[#081B32] text-sm">
-                        Analisis Penguasaan 6 Kompetensi Maritim
-                      </h4>
-                      <span className="text-xs font-medium text-slate-500">IMO STCW A-II/1</span>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {Object.entries(result.category_scores).map(([cat, score]: [string, any]) => {
-                        const total = score.total || 10;
-                        const correct = score.correct || 0;
-                        const pct = Math.round((correct / total) * 100);
-                        const catLabel =
-                          cat === 'listening_comprehension'
-                            ? 'Listening'
-                            : cat === 'grammar'
-                              ? 'Grammar'
-                              : cat === 'vocabulary'
-                                ? 'Vocabulary'
-                                : cat === 'time_and_numbers'
-                                  ? 'Time & Numbers'
-                                  : cat === 'pronunciation'
-                                    ? 'Pronunciation'
-                                    : cat === 'reading_comprehension'
-                                      ? 'Reading'
-                                      : cat;
-
-                        return (
-                          <div
-                            key={cat}
-                            className="p-3.5 rounded-lg bg-[#F8FAFC] border border-slate-200/80 space-y-2"
-                          >
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="text-slate-700 font-medium">{catLabel}</span>
-                              <span className="font-semibold text-[#081B32] tabular-nums">{pct}%</span>
-                            </div>
-                            <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
-                              <div
-                                className={`h-full rounded-full ${pct >= 80
-                                  ? 'bg-emerald-600'
-                                  : pct >= 65
-                                    ? 'bg-[#0284C7]'
-                                    : 'bg-amber-500'
-                                  }`}
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
                   </div>
                 )}
+              </div>
+            )}
+          </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500 pt-4 border-t border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                    <span>
-                      Tanggal Penerbitan:{' '}
-                      <strong className="text-[#081B32]">
-                        {formatDateIndo(
-                          result.issued_at || result.completion_date || new Date().toISOString()
-                        )}
-                      </strong>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                    <span>
-                      Lembaga Penguji:{' '}
-                      <strong className="text-[#081B32]">
-                        Marlins Testing &amp; Assessment Board
-                      </strong>
-                    </span>
-                  </div>
-                </div>
+          {answer.state === 'found' && <FoundDetails cert={answer.cert} />}
+
+          {answer.state === 'missing' && (
+            <ul className="space-y-3 border-t border-hull/25 pt-7 text-ink-2">
+              <li>Periksa lagi huruf dan angkanya. Angka 0 dan huruf O sering tertukar.</li>
+              <li>Pindai kode QR di lembar sertifikat supaya nomornya terisi sendiri.</li>
+              <li>Kalau hasilnya tetap sama, tanyakan ke LTE Cruise Training Center.</li>
+            </ul>
+          )}
+
+          {(answer.state === 'idle' || answer.state === 'loading') && (
+            <figure>
+              <div className="relative">
+                <CertificateSheet
+                  sample
+                  name="Nama Peserta"
+                  assessment="Test 1: Cruise Hospitality & Maritime English"
+                  score={78}
+                  level="B2"
+                  issued="25 December 2026"
+                  number="LTE-MAR-01-2026-CONTOH"
+                  verifyUrl="https://marlint-test-lte-eight.vercel.app/verify"
+                  className="border border-line"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-[7.6%] left-[20.6%] h-[9%] w-[27%] border-2 border-signal"
+                />
               </div>
-            </div>
-          ) : (
-            <div className="bg-white p-8 sm:p-10 text-center border border-rose-200 rounded-xl max-w-lg mx-auto space-y-4">
-              <div className="w-12 h-12 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto">
-                <XCircle className="w-6 h-6" />
-              </div>
-              <div className="space-y-1.5">
-                <h3 className="font-heading text-lg font-bold text-[#081B32]">
-                  Sertifikat Tidak Ditemukan
-                </h3>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Kode verifikasi atau nomor sertifikat{' '}
-                  <strong className="font-mono text-[#081B32]">&quot;{code.toUpperCase()}&quot;</strong>{' '}
-                  tidak terdaftar dalam database kami atau telah dinyatakan tidak berlaku.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-[#F8FAFC] border border-slate-200 text-xs text-slate-600 text-left space-y-1.5">
-                <span className="font-semibold text-[#081B32] block">Saran Pemeriksaan:</span>
-                <ul className="list-disc pl-4 space-y-1">
-                  <li>Pastikan tidak ada salah ketik pada nomor registrasi atau kode QR.</li>
-                  <li>
-                    Periksa format standar:{' '}
-                    <code className="font-mono font-semibold text-[#081B32]">MARLINS-X-XXXXXX</code>{' '}
-                    atau <code className="font-mono font-semibold text-[#081B32]">VER-XXXXXXXX</code>.
-                  </li>
-                  <li>
-                    Jika Anda meyakini ini kekeliruan, hubungi lembaga maritim penerbit sertifikat.
-                  </li>
-                </ul>
-              </div>
-            </div>
+              <figcaption className="mt-4 text-ink-2">
+                Nomornya ada di dalam kotak biru, di sebelah tanggal terbit.
+              </figcaption>
+            </figure>
           )}
         </div>
-      )}
+      </div>
     </main>
+  );
+}
+
+function FoundDetails({ cert }: { cert: any }) {
+  const pkg = getPackage(Number(cert.test_number) || 1);
+  const rows: Array<[string, React.ReactNode]> = [
+    ['Nama', cert.student_name || 'Tanpa nama'],
+    ['Nomor', <span key="no" className="font-data [overflow-wrap:anywhere]">{cert.certificate_number}</span>],
+    ['Ujian', `Test ${pkg.number}, ${pkg.title}`],
+    ['Skor', <span key="skor" className="font-data">{Math.round(Number(cert.score) || 0)} dari 100</span>],
+    ['Level', `CEFR ${cert.level || '-'}`],
+    ['Terbit', <span key="terbit" lang="en">{certificateDate(cert)}</span>],
+  ];
+  const sections = Object.entries(cert.category_scores ?? {}) as Array<[string, { correct: number; total: number }]>;
+
+  return (
+    <>
+      <dl className="border-t border-hull/25">
+        {rows.map(([label, value]) => (
+          <div key={label} className="grid grid-cols-[6rem_1fr] gap-4 border-b border-hull/15 py-3.5 sm:grid-cols-[9rem_1fr]">
+            <dt className="text-ink-2">{label}</dt>
+            <dd className="font-semibold">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {sections.length > 0 && (
+        <dl className="mt-10 grid grid-cols-2 gap-x-6 gap-y-6 sm:grid-cols-5">
+          {sections.map(([key, value]) => {
+            const share = value.total > 0 ? value.correct / value.total : 0;
+            return (
+              <div key={key}>
+                <dt className="text-sm text-ink-2">{sectionLabel(key)}</dt>
+                <dd className="font-data mt-1 text-lg font-semibold">
+                  {value.correct}/{value.total}
+                </dd>
+                <span aria-hidden="true" className="mt-2 block h-1.5 bg-sky-200">
+                  <span className="block h-full bg-signal" style={{ width: `${share * 100}%` }} />
+                </span>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+
+      <div className="mt-12">
+        <CertificateSheet {...toCertificateSheet(cert)} className="certificate-print-area border border-line" />
+      </div>
+      <button type="button" onClick={() => window.print()} className="btn btn-white btn-sm no-print mt-5">
+        Cetak lembar ini
+      </button>
+    </>
   );
 }
 
 export default function CertificateVerificationPage() {
   return (
-    <div className="min-h-screen bg-[#F6F8FB] text-[#0F172A] flex flex-col font-sans">
-      <PublicNavbar />
-
-      <Suspense
-        fallback={
-          <div className="flex-1 flex items-center justify-center p-12">
-            <div className="w-6 h-6 border-2 border-[#0284C7] border-t-transparent rounded-full animate-spin" />
-          </div>
-        }
-      >
-        <VerificationContent />
-      </Suspense>
-
-      <footer className="border-t border-slate-200 bg-white py-6 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500">
-          Marlins Maritime English Verification System · Standar IMO STCW &amp; CEFR International
-        </div>
-      </footer>
-    </div>
+    <SmoothScroll>
+      <div className="flex min-h-[100svh] flex-col bg-fog">
+        <PublicNavbar />
+        <Suspense fallback={<div className="flex-1" />}>
+          <Verification />
+        </Suspense>
+        <footer className="border-t border-hull/15">
+          <p className="page-x mx-auto max-w-page py-7 text-sm text-ink-2">
+            © {new Date().getFullYear()} LTE Cruise Training Center
+          </p>
+        </footer>
+      </div>
+    </SmoothScroll>
   );
 }

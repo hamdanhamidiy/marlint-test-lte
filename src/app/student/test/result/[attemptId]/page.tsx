@@ -6,24 +6,14 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import confetti from 'canvas-confetti';
-import {
-  CheckCircle2,
-  XCircle,
-  ArrowRight,
-  RotateCcw,
-  ChevronRight,
-  FileCheck2,
-  Calendar,
-  Layers,
-  Headphones,
-  Volume2,
-  BookOpen,
-} from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { StudentResult, Certificate } from '@/lib/supabase/types';
-import { getCategoryInfo } from '@/lib/utils';
-import { MaritimeCertificateIcon } from '@/components/icons/maritime';
+import { sectionLabel } from '@/lib/certificate';
+import { EXAM_FORMAT, getPackage } from '@/lib/packages';
+import { EmptyState, LearningJourney } from '@/components/student';
+import Pennants from '@/components/signal/Pennants';
+import SignalFlag from '@/components/signal/SignalFlag';
 
 export default function TestResultPage() {
   const params = useParams();
@@ -173,240 +163,120 @@ export default function TestResultPage() {
 
   if (loading) {
     return (
-      <div className="p-14 text-center bg-white border border-[#DDE2EC] rounded-xl max-w-md mx-auto space-y-3 font-sans">
-        <div className="w-8 h-8 border-2 border-[#2949B8] border-t-transparent rounded-full animate-spin mx-auto" />
-        <h2 className="font-heading text-base font-bold text-[#101D42]">
-          Mengkalkulasi Hasil Asesmen...
-        </h2>
-        <p className="text-xs text-[#64748B]">
-          Menghitung skor akhir dan pemetaan level CEFR Anda.
-        </p>
+      <div className="flex flex-col items-center gap-5 py-24 text-center" role="status">
+        <SignalFlag code="K" className="flag-sway h-14 w-auto" />
+        <p className="font-medium">Menghitung skor…</p>
       </div>
     );
   }
 
   if (!result) {
     return (
-      <div className="p-10 text-center bg-white border border-[#DDE2EC] rounded-xl max-w-lg mx-auto space-y-4 font-sans">
-        <div className="w-11 h-11 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center mx-auto">
-          <XCircle className="w-5 h-5" />
-        </div>
-        <h2 className="font-heading text-base font-bold text-[#101D42]">
-          Hasil Ujian Tidak Ditemukan
-        </h2>
-        <p className="text-xs text-[#64748B]">Data hasil untuk sesi ini belum tersedia.</p>
-        <Link
-          href="/student/dashboard"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#101D42] text-white font-semibold text-xs hover:bg-[#2949B8] transition-colors"
-        >
-          <span>Kembali ke Dashboard</span>
-        </Link>
+      <div className="mx-auto max-w-[44rem]">
+        <EmptyState
+          title="Hasil ujian tidak ditemukan"
+          description="Data untuk sesi ini belum ada. Buka riwayat nilai untuk melihat ujian yang sudah selesai."
+          actionLabel="Buka riwayat nilai"
+          actionHref="/student/history"
+        />
       </div>
     );
   }
 
-  const categories = result.category_scores || {};
-  const cleanTestName = (result.test_name || `Marlins Test ${result.marlint_test_number}`).replace(
-    /Marlint/gi,
-    'Marlins'
-  );
-
-  const getCategoryIcon = (cat: string) => {
-    switch (cat.toLowerCase()) {
-      case 'listening':
-      case 'listening_comprehension':
-        return Headphones;
-      case 'grammar':
-        return Layers;
-      case 'pronunciation':
-        return Volume2;
-      case 'time_numbers':
-      case 'time_and_numbers':
-      case 'time & numbers':
-        return Calendar;
-      case 'reading':
-      case 'reading_comprehension':
-        return BookOpen;
-      default:
-        return FileCheck2;
-    }
-  };
+  const number = result.marlint_test_number || 1;
+  const missing = Math.max(0, EXAM_FORMAT.passing - result.score);
+  const categories = Object.entries(result.category_scores || {});
+  const weakest = [...categories]
+    .filter(([, value]) => value.total > 0)
+    .sort(([, x], [, y]) => x.correct / x.total - y.correct / y.total)[0];
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 font-sans pb-16">
-      {/* Main Result Card */}
-      <div className="bg-white rounded-xl border border-[#DDE2EC] overflow-hidden">
-        <div className="p-6 sm:p-8 text-center space-y-4 border-b border-[#DDE2EC]">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-semibold bg-[#F6F7F9] border border-[#DDE2EC] text-[#101D42]">
-            {result.is_passed ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#16835B]" />
-            ) : (
-              <XCircle className="w-3.5 h-3.5 text-[#A66D16]" />
-            )}
-            <span>{cleanTestName}</span>
-          </div>
-
-          <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#101D42] tracking-[-0.025em]">
-            {result.is_passed
-              ? 'Selamat, Anda Lulus Asesmen Marlins'
-              : 'Hasil Belum Memenuhi Passing Grade'}
-          </h1>
-          <p className="text-xs sm:text-sm text-[#475569] max-w-xl mx-auto leading-relaxed">
-            {result.is_passed
-              ? 'Skor Anda memenuhi standar kelulusan 70% untuk asesmen Bahasa Inggris perhotelan dan kapal pesiar LTE Cruise.'
-              : 'Tinjau pembahasan tiap soal untuk mengidentifikasi area peningkatan sebelum mengulang evaluasi.'}
-          </p>
-
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href={`/student/test/review/${attemptId}`}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-white bg-[#2949B8] hover:bg-[#1E3A9A] transition-colors"
-            >
-              <BookOpen className="w-4 h-4" />
-              <span>Review &amp; Pembahasan</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            {result.is_passed && certificate && (
-              <Link
-                href={`/student/certificates/${certificate.id}`}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg font-semibold text-xs sm:text-[13px] text-[#101D42] bg-[#E8EDFC] hover:bg-[#C7D4FA] border border-[#C7D4FA] transition-colors"
-              >
-                <MaritimeCertificateIcon size={16} className="text-[#2949B8]" />
-                <span>Lihat &amp; Cetak Sertifikat</span>
-              </Link>
-            )}
-          </div>
-        </div>
-
-        {/* 4 Unified Metrics */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 divide-x divide-[#DDE2EC] text-center">
-          <div className="p-5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
-              Skor Akhir
-            </span>
-            <span
-              className={`font-heading text-2xl sm:text-3xl font-bold mt-1 block tabular-nums ${
-                result.is_passed ? 'text-[#16835B]' : 'text-[#A66D16]'
-              }`}
-            >
-              {result.score}%
-            </span>
-          </div>
-          <div className="p-5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
-              Level CEFR
-            </span>
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#101D42] mt-1 block">
-              {result.level}
-            </span>
-          </div>
-          <div className="p-5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
-              Jawaban Benar
-            </span>
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#101D42] mt-1 block tabular-nums">
-              {result.correct_answers}/{result.total_questions}
-            </span>
-          </div>
-          <div className="p-5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block">
-              Poin Diperoleh
-            </span>
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-[#2949B8] mt-1 block tabular-nums">
-              +{result.points_earned} XP
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Category Mastery Breakdown */}
-      <div className="bg-white p-6 sm:p-8 rounded-xl border border-[#DDE2EC] space-y-5">
+    <div className="mx-auto min-w-0 max-w-[70rem] space-y-6 pb-16">
+      <header className={`grid items-center gap-x-8 gap-y-6 p-6 sm:p-9 md:grid-cols-[1fr_auto] ${result.is_passed ? 'bg-buoy' : 'bg-white'}`}>
         <div>
-          <h2 className="font-heading text-base sm:text-lg font-bold text-[#101D42]">
-            Analisis Penguasaan Kategori
-          </h2>
-          <p className="text-xs text-[#64748B] mt-0.5">
-            Rincian performa kompetensi pada setiap bagian pengujian.
+          <p className="flex items-center gap-2.5 font-semibold">
+            <Pennants number={number} className="h-6 w-auto" />
+            Test {number}, {getPackage(number).title.toLowerCase()}
+          </p>
+          <h1 className="wide mt-4 text-title font-bold">
+            {result.is_passed ? 'Lulus. Kapal Anda berangkat.' : `Belum lulus. Kurang ${missing} poin.`}
+          </h1>
+          <p className="mt-3 max-w-[34rem]">
+            {result.is_passed
+              ? 'Sertifikat Anda sudah terbit dan bisa dicek agensi lewat nomor atau kode QR.'
+              : `Baca pembahasannya dulu${weakest ? `, mulai dari bagian ${sectionLabel(weakest[0])}` : ''}, lalu coba lagi. Ujian boleh diulang.`}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {result.is_passed && certificate ? (
+              <>
+                <Link href={`/student/certificates/${certificate.id}`} className="btn btn-hull">
+                  Buka sertifikat
+                </Link>
+                <Link href={`/student/test/review/${attemptId}`} className="link py-2">
+                  Pembahasan soal
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href={`/student/test/review/${attemptId}`} className="btn btn-hull">
+                  Baca pembahasan
+                </Link>
+                <Link href={`/student/test/${number}`} className="link py-2">
+                  Ulangi Test {number}
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+        <p className="wide text-[clamp(5.5rem,13vw,10.5rem)] font-bold leading-[0.82] tracking-[-0.05em]">
+          {result.score}
+          <span className="sr-only"> dari 100</span>
+        </p>
+      </header>
+
+      <LearningJourney currentLevel={result.level} score={result.score} />
+
+      <section className="border border-line bg-white p-6 sm:p-9">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <h2 className="semiwide text-2xl font-bold tracking-[-0.02em]">Hasil tiap bagian</h2>
+          <p className="text-ink-2">
+            Benar {result.correct_answers} dari {result.total_questions} soal
+            {result.points_earned ? `, dapat ${result.points_earned} poin` : ''}
           </p>
         </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {Object.entries(categories).map(([catKey, scoreDetail]) => {
-            const info = getCategoryInfo(catKey);
-            const CatIcon = getCategoryIcon(catKey);
-            const percent =
-              scoreDetail.total > 0 ? Math.round((scoreDetail.correct / scoreDetail.total) * 100) : 0;
-
+        <dl className="mt-7 space-y-5">
+          {categories.map(([key, value]) => {
+            const share = value.total > 0 ? Math.round((value.correct / value.total) * 100) : 0;
             return (
-              <div
-                key={catKey}
-                className="p-4 rounded-lg border border-[#DDE2EC] bg-[#F6F7F9]/50 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-lg bg-white border border-[#DDE2EC] text-[#2949B8] flex items-center justify-center">
-                      <CatIcon className="w-4 h-4" />
-                    </div>
-                    <span className="text-xs sm:text-[13px] font-semibold text-[#101D42]">
-                      {info.name}
-                    </span>
-                  </div>
-                  <span className="font-mono text-sm font-bold text-[#101D42] tabular-nums">
-                    {percent}%
-                  </span>
-                </div>
-
-                <div className="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      percent >= 70 ? 'bg-[#16835B]' : 'bg-[#2949B8]'
-                    }`}
-                    style={{ width: `${percent}%` }}
+              <div key={key} className="grid grid-cols-[1fr_auto] items-center gap-x-5 gap-y-2 sm:grid-cols-[9rem_1fr_7rem]">
+                <dt className="font-semibold">{sectionLabel(key)}</dt>
+                <dd className="font-data text-right sm:order-3">
+                  <strong>
+                    {value.correct}/{value.total}
+                  </strong>{' '}
+                  <span className="text-ink-2">{share}%</span>
+                </dd>
+                <span aria-hidden="true" className="relative col-span-2 h-4 bg-sky-100 sm:order-2 sm:col-span-1">
+                  <span
+                    className={`block h-full ${share >= EXAM_FORMAT.passing ? 'bg-signal' : 'bg-flagred'}`}
+                    style={{ width: `${share}%` }}
                   />
-                </div>
-
-                <div className="flex items-center justify-between text-[11px] text-[#64748B]">
-                  <span className="tabular-nums">
-                    Benar <strong className="text-[#101D42]">{scoreDetail.correct}</strong> dari{' '}
-                    {scoreDetail.total}
-                  </span>
-                  <span className={`font-semibold ${percent >= 70 ? 'text-[#16835B]' : 'text-[#64748B]'}`}>
-                    {percent >= 70 ? 'Memenuhi standar' : 'Perlu peningkatan'}
-                  </span>
-                </div>
+                  <span className="absolute -bottom-1 -top-1 w-[2px] bg-hull" style={{ left: `${EXAM_FORMAT.passing}%` }} />
+                </span>
               </div>
             );
           })}
-        </div>
-      </div>
+        </dl>
+        <p className="mt-6 text-sm text-ink-2">Garis tegak menandai batas 70. Batang merah berarti bagian itu masih di bawahnya.</p>
+      </section>
 
-      {/* Bottom Navigation */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <Link
-          href="/student/tests"
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#475569] border border-[#DDE2EC] hover:text-[#101D42] transition-colors"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Kembali ke Paket Ujian</span>
+      <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+        <Link href="/student/history" className="link py-2">
+          Riwayat nilai
         </Link>
-
-        <div className="flex items-center gap-2.5 w-full sm:w-auto">
-          <Link
-            href="/student/history"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-xs font-semibold bg-white text-[#475569] border border-[#DDE2EC] hover:text-[#101D42] transition-colors"
-          >
-            Riwayat Nilai
-          </Link>
-
-          <Link
-            href="/student/dashboard"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-lg text-xs font-semibold text-white bg-[#101D42] hover:bg-[#2949B8] transition-colors"
-          >
-            <span>Dashboard</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
+        <Link href="/student/tests" className="link py-2">
+          Paket ujian lain
+        </Link>
       </div>
     </div>
   );

@@ -3,12 +3,10 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowRight, Clock, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { Article } from '@/lib/supabase/types';
 import { PageHeader, EmptyState, getArticleImage } from '@/components/student';
-import { MaritimeLearningBook } from '@/components/art/MaritimeArt';
-import { EditorialImageMask } from '@/components/motion/MaritimeMotion';
 
 const DEFAULT_ARTICLES: Article[] = [
   {
@@ -197,148 +195,101 @@ function ArticlesContent() {
   const categories = [
     { id: 'all', label: `Semua (${articles.length})` },
     { id: 'radio', label: 'Radio SMCP' },
-    { id: 'vocab', label: 'Vocabulary' },
-    { id: 'grammar', label: 'Navigasi & Arah' },
-    { id: 'safety', label: 'Keselamatan SOLAS' },
+    { id: 'vocab', label: 'Kosakata' },
+    { id: 'grammar', label: 'Navigasi dan arah' },
+    { id: 'safety', label: 'Keselamatan' },
   ] as const;
 
   return (
-    <div className="space-y-7 max-w-6xl mx-auto font-sans pb-16 min-w-0">
+    <div className="mx-auto min-w-0 max-w-[80rem] pb-16">
       <PageHeader
-        eyebrow="Perpustakaan Maritim"
         title="Materi SMCP"
-        description="Modul referensi Bahasa Inggris maritim, komunikasi radio VHF, kosakata teknis, serta komando keselamatan kapal lengkap dengan pelafalan audio."
-        actions={<MaritimeLearningBook className="hidden sm:block w-20 h-14 shrink-0" />}
+        description="Frasa standar IMO, kosakata kapal, dan perintah keselamatan untuk dibaca sebelum ujian."
       />
 
-      {/* Filter Tabs & Search */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3.5">
-        <div
-          className="flex items-center gap-1 overflow-x-auto pb-1 md:pb-0 scrollbar-none"
-          role="tablist"
-          aria-label="Filter kategori materi SMCP"
-        >
+      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 lg:mx-0 lg:px-0" role="group" aria-label="Saring materi">
           {categories.map((cat) => (
             <button
               key={cat.id}
               type="button"
-              role="tab"
-              aria-selected={selectedCategory === cat.id}
+              aria-pressed={selectedCategory === cat.id}
               onClick={() => setSelectedCategory(cat.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                selectedCategory === cat.id
-                  ? 'bg-[#101D42] text-white'
-                  : 'bg-white text-[#475569] border border-[#DDE2EC] hover:border-[#2949B8]/50 hover:text-[#101D42]'
+              className={`h-11 shrink-0 px-4 text-sm font-semibold transition-colors ${
+                selectedCategory === cat.id ? 'bg-hull text-white' : 'bg-white text-ink-2 hover:text-hull'
               }`}
             >
               {cat.label}
             </button>
           ))}
         </div>
-
-        <div className="relative w-full md:w-72 shrink-0">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative lg:w-72">
+          <label htmlFor="cari-materi" className="sr-only">
+            Cari materi
+          </label>
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input
-            type="text"
-            placeholder="Cari topik atau frasa SMCP..."
+            id="cari-materi"
+            type="search"
+            placeholder="Cari topik atau frasa"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 rounded-lg bg-white border border-[#DDE2EC] text-xs sm:text-[13px] text-[#171C29] placeholder-slate-400 focus:outline-none focus:border-[#2949B8] focus:ring-2 focus:ring-[#2949B8]/15 transition-all"
+            className="h-11 w-full border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
           />
         </div>
       </div>
 
-      {/* Editorial Article Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {[1, 2, 3, 4].map((i) => (
-            <div
-              key={i}
-              className="bg-white border border-[#DDE2EC] rounded-xl overflow-hidden animate-pulse"
-            >
-              <div className="aspect-[16/9] bg-slate-200/70" />
-              <div className="p-5 space-y-3">
-                <div className="h-3 w-24 bg-slate-200 rounded" />
-                <div className="h-5 w-3/4 bg-slate-200 rounded" />
-                <div className="h-3 w-full bg-slate-100 rounded" />
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : filteredArticles.length === 0 ? (
-        <EmptyState
-          illustration={<MaritimeLearningBook showGrid className="w-28 h-22" />}
-          title="Materi tidak ditemukan"
-          description={`Tidak ada modul yang cocok dengan pencarian "${searchQuery}".`}
-          actionLabel="Reset Filter"
-          onAction={() => {
-            setSearchQuery('');
-            setSelectedCategory('all');
-          }}
-        />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredArticles.map((art) => {
-            const img = getArticleImage(art.category, art.id);
-            return (
-              <article
-                key={art.id}
-                className="group bg-white border border-[#DDE2EC] hover:border-[#2949B8]/50 rounded-lg overflow-hidden flex flex-col justify-between transition-[border-color,box-shadow] duration-200 hover:shadow-[0_14px_32px_-18px_rgba(9,19,46,0.22)]"
-              >
-                <div>
-                  <EditorialImageMask direction="bottom">
-                    <Link
-                      href={`/student/articles/${art.id}`}
-                      data-cursor-area="editorial"
-                      data-cursor-theme="dark"
-                      data-cursor-label="BACA"
-                      className="relative block aspect-[16/9] overflow-hidden bg-[#101D42]"
-                    >
-                      <img
-                        src={img.src}
-                        alt={img.alt}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.045]"
-                      />
-                      <div
-                        aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#101D42]/50 via-transparent to-transparent"
-                      />
-                      <span className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded bg-[#101D42]/85 backdrop-blur-xs text-white font-mono text-[10px] font-semibold tracking-wider uppercase">
-                        {art.category || 'IMO SMCP'}
-                      </span>
-                    </Link>
-                  </EditorialImageMask>
-
-                  <div className="p-5 sm:p-6 space-y-2">
-                    <h2 className="font-heading text-base sm:text-lg font-semibold text-[#101D42] group-hover:text-[#2949B8] transition-colors leading-snug tracking-[-0.02em]">
-                      <Link href={`/student/articles/${art.id}`}>{art.title}</Link>
-                    </h2>
-                    <p className="text-xs sm:text-[13px] text-[#667085] leading-relaxed line-clamp-2">
-                      {art.summary || art.content}
-                    </p>
+      <div className="mt-6" aria-live="polite">
+        {loading ? (
+          <div className="grid gap-5 md:grid-cols-2">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-80 animate-pulse bg-sky-100" />
+            ))}
+          </div>
+        ) : filteredArticles.length === 0 ? (
+          <EmptyState
+            title="Materi tidak ditemukan"
+            description={
+              searchQuery ? `Tidak ada materi yang memuat “${searchQuery}”.` : 'Belum ada materi di kelompok ini.'
+            }
+            actionLabel="Tampilkan semua materi"
+            onAction={() => {
+              setSearchQuery('');
+              setSelectedCategory('all');
+            }}
+          />
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {filteredArticles.map((art) => {
+              const img = getArticleImage(art.category, art.id);
+              return (
+                <article
+                  key={art.id}
+                  className="group relative flex flex-col border border-line bg-white transition-colors hover:border-hull/40"
+                >
+                  <div className="aspect-[16/8] overflow-hidden bg-sky-200">
+                    <img
+                      src={img.src}
+                      alt={img.alt}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-700 ease-hoist group-hover:scale-[1.04]"
+                    />
                   </div>
-                </div>
-
-                <div className="px-5 sm:px-6 py-4 border-t border-slate-100 flex items-center justify-between text-xs">
-                  <span className="inline-flex items-center gap-1.5 text-[#64748B] tabular-nums">
-                    <Clock className="w-3.5 h-3.5 text-[#2949B8]" />
-                    <span>{art.read_time_minutes || 5} menit baca</span>
-                  </span>
-
-                  <Link
-                    href={`/student/articles/${art.id}`}
-                    className="inline-flex items-center gap-1 font-semibold text-[#101D42] group-hover:text-[#2949B8] transition-colors"
-                  >
-                    <span>Pelajari modul</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      )}
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
+                    <h2 className="semiwide text-xl font-bold leading-tight tracking-[-0.02em]">
+                      <Link href={`/student/articles/${art.id}`} className="after:absolute after:inset-0 after:content-['']">
+                        {art.title}
+                      </Link>
+                    </h2>
+                    <p className="mt-2 line-clamp-2 text-sm text-ink-2">{art.summary || art.content}</p>
+                    <p className="mt-auto pt-4 text-sm font-medium">{art.read_time_minutes || 5} menit baca</p>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -347,9 +298,7 @@ export default function StudentArticlesPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-6xl mx-auto p-12 text-center text-xs text-slate-500">
-          Memuat materi SMCP...
-        </div>
+        <div className="h-96 animate-pulse bg-sky-100" />
       }
     >
       <ArticlesContent />

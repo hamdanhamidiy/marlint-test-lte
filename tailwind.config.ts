@@ -1,113 +1,117 @@
-import type { Config } from "tailwindcss";
+import type { Config } from 'tailwindcss';
+import plugin from 'tailwindcss/plugin';
+
+/** Warna dari CSS variable di globals.css, supaya opasitas (`/20`) tetap jalan. */
+const token = (name: string) => `rgb(var(--${name}) / <alpha-value>)`;
 
 const config: Config = {
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    './src/components/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/app/**/*.{js,ts,jsx,tsx,mdx}',
+    './src/lib/**/*.{ts,tsx}',
   ],
-  darkMode: "class",
   theme: {
     extend: {
       colors: {
-        maritime: {
-          royal: "#2949B8",
-          cobalt: "#4866E8",
-          midnight: "#101D42",
-          deep: "#09132E",
-          ice: "#E8EDFC",
-          canvas: "#F6F7F9",
-          ink: "#171C29",
-          secondary: "#667085",
-          muted: "#8490A4",
-          border: "#DDE2EC",
-          gold: "#D8B66B",
+        // Palet inti: warna bendera isyarat, langit, dan lambung kapal.
+        hull: { DEFAULT: token('hull'), deep: token('hull-deep') },
+        signal: {
+          DEFAULT: token('signal'),
+          dark: token('signal-dark'),
+          soft: token('signal-soft'),
         },
-        lte: {
-          navy: "#101D42",
-          "navy-deep": "#09132E",
-          "navy-mid": "#1A2B5E",
-          blue: "#2949B8",
-          "blue-hover": "#1E3A9A",
-          ocean: "#2949B8",
-          cobalt: "#4866E8",
-          ice: "#F6F7F9",
-          canvas: "#F6F7F9",
-          mist: "#E8EDFC",
-          border: "#DDE2EC",
+        flagred: token('flag-red'),
+        buoy: { DEFAULT: token('buoy'), dark: token('buoy-dark'), wash: token('buoy-wash') },
+        sky: {
+          50: token('sky-50'),
+          100: token('sky-100'),
+          200: token('sky-200'),
+          300: token('sky-300'),
+          400: token('sky-400'),
         },
-        semantic: {
-          success: "#16835B",
-          warning: "#A66D16",
-          error: "#C43C46",
+        fog: token('fog'),
+        line: token('line'),
+        ink: { DEFAULT: token('hull'), 2: token('ink-2'), 3: token('ink-3') },
+        pass: { DEFAULT: token('pass'), wash: token('pass-wash') },
+        warn: { DEFAULT: token('warn'), wash: token('warn-wash') },
+        fail: { DEFAULT: token('fail'), wash: token('fail-wash') },
+
+        // Skala netral bernada laut, menggantikan slate bawaan Tailwind.
+        slate: {
+          50: '#F3F7FA',
+          100: '#E8EFF5',
+          200: '#D4DFE9',
+          300: '#B4C4D4',
+          400: '#67798F',
+          500: '#52657D',
+          600: '#415570',
+          700: '#2C3F5C',
+          800: '#1A2E4F',
+          900: '#0A2147',
+          950: '#061634',
         },
-        gold: {
-          400: "#E4C987",
-          500: "#D8B66B",
-          600: "#B89344",
+        blue: {
+          50: '#EEF6FD',
+          100: '#DCEDFA',
+          200: '#BFE1F8',
+          300: '#93CBF2',
+          400: '#5AA6E6',
+          500: '#2A72D4',
+          600: '#0B49BD',
+          700: '#093B9A',
+          800: '#0A2F78',
+          900: '#0A2147',
+          950: '#061634',
         },
       },
       fontFamily: {
-        sans: [
-          "var(--font-geist-sans)",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "sans-serif",
-        ],
-        heading: [
-          "'Manrope Variable'",
-          "var(--font-geist-sans)",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "sans-serif",
-        ],
-        display: [
-          "'Manrope Variable'",
-          "var(--font-geist-sans)",
-          "sans-serif",
-        ],
-        body: [
-          "var(--font-geist-sans)",
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "sans-serif",
-        ],
-        mono: [
-          "var(--font-geist-mono)",
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          "monospace",
-        ],
+        sans: ['var(--font-archivo)', 'Arial', 'sans-serif'],
+        heading: ['var(--font-archivo)', 'Arial', 'sans-serif'],
       },
       fontSize: {
-        "editorial-hero": ["clamp(3.25rem, 6.8vw, 6.5rem)", { lineHeight: "0.98", letterSpacing: "-0.035em" }],
-        "editorial-section": ["clamp(2.25rem, 4.4vw, 4.25rem)", { lineHeight: "1.06", letterSpacing: "-0.03em" }],
-        "editorial-sub": ["clamp(1.25rem, 2vw, 1.75rem)", { lineHeight: "1.22", letterSpacing: "-0.02em" }],
-        "dashboard-title": ["clamp(1.75rem, 2.6vw, 2.5rem)", { lineHeight: "1.14", letterSpacing: "-0.028em" }],
-        "page-title": ["clamp(1.625rem, 2.2vw, 2.125rem)", { lineHeight: "1.15", letterSpacing: "-0.025em" }],
+        '2xs': ['0.75rem', { lineHeight: '1.4' }],
+        xs: ['0.8125rem', { lineHeight: '1.5' }],
+        sm: ['0.9375rem', { lineHeight: '1.55' }],
+        base: ['1.0625rem', { lineHeight: '1.6' }],
+        // Skala tampilan. Lebar huruf diatur terpisah lewat util `wide`.
+        hero: ['clamp(3.1rem, 10.25vw, 12.4rem)', { lineHeight: '0.9', letterSpacing: '-0.042em' }],
+        display: ['clamp(2.35rem, 5.1vw, 5.75rem)', { lineHeight: '0.98', letterSpacing: '-0.032em' }],
+        title: ['clamp(1.75rem, 3vw, 3rem)', { lineHeight: '1.06', letterSpacing: '-0.024em' }],
+        lead: ['clamp(1.125rem, 1.45vw, 1.5rem)', { lineHeight: '1.42', letterSpacing: '-0.008em' }],
+        'dashboard-title': ['clamp(1.75rem, 2.5vw, 2.5rem)', { lineHeight: '1.1', letterSpacing: '-0.024em' }],
+        'page-title': ['clamp(1.625rem, 2.1vw, 2.125rem)', { lineHeight: '1.12', letterSpacing: '-0.022em' }],
       },
-      animation: {
-        "pulse-slow": "pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite",
-        "fade-up": "fade-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "marquee": "marquee-scroll 40s linear infinite",
+      borderRadius: {
+        // Bendera bersudut tajam, jadi sudut antarmuka dibuat kecil.
+        sm: '2px',
+        DEFAULT: '3px',
+        md: '4px',
+        lg: '5px',
+        xl: '6px',
+        '2xl': '8px',
+        '3xl': '10px',
       },
-      keyframes: {
-        "fade-up": {
-          "0%": { opacity: "0", transform: "translateY(14px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "marquee-scroll": {
-          "0%": { transform: "translate3d(0%, 0, 0)" },
-          "100%": { transform: "translate3d(-50%, 0, 0)" },
-        },
+      maxWidth: { page: '110rem' },
+      transitionTimingFunction: {
+        hoist: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        swap: 'cubic-bezier(0.65, 0, 0.35, 1)',
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addUtilities }) => {
+      addUtilities({
+        // Lebar huruf Archivo: `wide` untuk judul, seperti nama kapal di lambung.
+        '.wide': { 'font-stretch': '125%' },
+        '.semiwide': { 'font-stretch': '112%' },
+        '.narrow': { 'font-stretch': '88%' },
+        '.font-data': {
+          'font-variant-numeric': 'tabular-nums',
+          'font-feature-settings': '"tnum"',
+        },
+      });
+    }),
+  ],
 };
+
 export default config;

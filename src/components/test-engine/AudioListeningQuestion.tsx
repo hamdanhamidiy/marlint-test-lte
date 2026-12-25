@@ -161,7 +161,7 @@ export default function AudioListeningQuestion({
   const remainingPlays = Math.max(0, maxPlays - playCount);
 
   return (
-    <div className="bg-[#F6F8FB] border border-slate-200 rounded-xl p-4 max-w-xl mx-auto space-y-3 select-none font-sans">
+    <div className="bg-fog border border-slate-200 p-4 space-y-3 select-none font-sans">
       {audioUrl && (
         <audio
           ref={audioRef}
@@ -180,14 +180,14 @@ export default function AudioListeningQuestion({
             type="button"
             onClick={togglePlay}
             disabled={remainingPlays <= 0 && !isPlaying}
-            className={`w-11 h-11 rounded-lg flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
+            className={`w-12 h-12 flex items-center justify-center transition-colors cursor-pointer shrink-0 ${
               isPlaying
-                ? 'bg-[#2949B8] text-white ring-2 ring-[#2949B8]/25'
+                ? 'bg-signal text-white ring-2 ring-signal/25'
                 : remainingPlays > 0
-                ? 'bg-[#101D42] text-white hover:bg-[#102A43]'
+                ? 'bg-hull text-white hover:bg-hull'
                 : 'bg-slate-200 text-slate-400 cursor-not-allowed'
             }`}
-            title={isPlaying ? 'Jeda Audio' : 'Putar Rekaman Audio'}
+            title={isPlaying ? 'Jeda' : 'Putar audio'}
           >
             {isPlaying ? (
               <Pause className="w-5 h-5 fill-current" />
@@ -199,19 +199,19 @@ export default function AudioListeningQuestion({
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-2">
               <span className="text-xs font-bold text-slate-900 truncate flex items-center gap-1.5">
-                <Radio className="w-3.5 h-3.5 text-[#2949B8] shrink-0" />
-                <span>{isPlaying ? 'Memutar Audio Maritim...' : 'Audio Soal Listening & SMCP'}</span>
+                <Radio className="w-3.5 h-3.5 text-signal shrink-0" />
+                <span>{isPlaying ? 'Sedang diputar' : 'Audio soal'}</span>
               </span>
               {isPlaying && (
                 <div className="flex items-center gap-0.5 h-3">
-                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
-                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
-                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
-                  <span className="w-1 bg-[#2949B8] rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
+                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.6s_ease-in-out_infinite] h-2.5" />
+                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.8s_ease-in-out_infinite] h-4" />
+                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.5s_ease-in-out_infinite] h-2" />
+                  <span className="w-1 bg-signal rounded-full animate-[pulse_0.7s_ease-in-out_infinite] h-3.5" />
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-slate-500 truncate">
+            <p className="text-2xs text-slate-500 truncate">
               {remainingPlays > 0
                 ? isPlaying
                   ? 'Dengarkan percakapan dan instruksi maritim'
@@ -226,7 +226,7 @@ export default function AudioListeningQuestion({
           <span
             className={`text-xs font-bold px-3 py-1 rounded-xl border ${
               remainingPlays > 0
-                ? 'bg-[#E8EDFC] text-[#2949B8] border-[#C7D4FA]'
+                ? 'bg-sky-100 text-signal border-sky-200'
                 : 'bg-slate-100 text-slate-500 border-slate-200'
             }`}
           >
@@ -236,7 +236,7 @@ export default function AudioListeningQuestion({
       </div>
 
       {/* Audio Controls: Speed & Accent Switches */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-[11px] text-slate-600 flex-wrap">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-2xs text-slate-600 flex-wrap">
         <div className="flex items-center gap-1.5">
           <span className="text-slate-400 font-semibold">Kecepatan:</span>
           <button
@@ -259,7 +259,7 @@ export default function AudioListeningQuestion({
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
-            Standar STCW (0.95x)
+            Normal (0.95x)
           </button>
         </div>
 
@@ -270,8 +270,8 @@ export default function AudioListeningQuestion({
             onClick={() => setVoiceAccent('gb')}
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
               voiceAccent === 'gb'
-                ? 'bg-[#101D42] text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#101D42]'
+                ? 'bg-hull text-white'
+                : 'bg-white border border-slate-200 text-slate-600 hover:text-hull'
             }`}
           >
             EN-GB (IMO)
@@ -281,8 +281,8 @@ export default function AudioListeningQuestion({
             onClick={() => setVoiceAccent('us')}
             className={`px-2.5 py-1 rounded-md font-semibold transition-colors cursor-pointer ${
               voiceAccent === 'us'
-                ? 'bg-[#101D42] text-white'
-                : 'bg-white border border-slate-200 text-slate-600 hover:text-[#101D42]'
+                ? 'bg-hull text-white'
+                : 'bg-white border border-slate-200 text-slate-600 hover:text-hull'
             }`}
           >
             EN-US (Int&apos;l)

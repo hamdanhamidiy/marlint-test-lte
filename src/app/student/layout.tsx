@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import Sidebar from '@/components/dashboard/Sidebar';
 import TopHeader from '@/components/dashboard/TopHeader';
-import Logo from '@/components/brand/Logo';
+import SignalFlag from '@/components/signal/SignalFlag';
 
 export default function StudentLayout({
   children,
@@ -27,14 +27,9 @@ export default function StudentLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F7F9] text-[#171C29]">
-        <div className="p-6 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-3.5 shadow-sm">
-          <Logo size="md" showSubtitle={false} />
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="w-3.5 h-3.5 border-2 border-[#2949B8] border-t-transparent rounded-full animate-spin" />
-            <span>Memuat Portal Siswa...</span>
-          </div>
-        </div>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-fog text-hull" role="status">
+        <SignalFlag code="K" className="flag-sway h-14 w-auto" />
+        <p className="font-medium">Memuat portal…</p>
       </div>
     );
   }
@@ -45,18 +40,18 @@ export default function StudentLayout({
 
   if (isExamTakingMode) {
     return (
-      <div className="min-h-screen bg-[#F6F7F9] text-[#171C29] flex flex-col">
+      <div className="min-h-screen bg-fog text-hull flex flex-col">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F7F9] text-[#171C29] flex relative">
+    <div className="min-h-screen bg-fog text-hull flex relative">
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#101D42]/55 backdrop-blur-xs transition-opacity"
+            className="fixed inset-0 bg-hull/55 transition-opacity"
             onClick={() => setMobileMenuOpen(false)}
           />
           <div className="relative z-10 w-64 max-w-[85vw] h-full bg-white shadow-2xl">
@@ -69,8 +64,8 @@ export default function StudentLayout({
         <Sidebar />
       </div>
 
-      <div className="flex-1 flex flex-col min-w-0 bg-[#F6F7F9]">
-        <div className="px-4 sm:px-6 lg:px-8 py-2.5 border-b border-[#DDE2EC] bg-white/95 backdrop-blur-md sticky top-0 z-20">
+      <div className="flex-1 flex flex-col min-w-0 bg-fog">
+        <div className="no-print px-4 sm:px-6 lg:px-8 py-2.5 border-b border-line bg-white/95 backdrop-blur-md sticky top-0 z-20">
           <TopHeader onOpenMobileMenu={() => setMobileMenuOpen(true)} />
         </div>
 

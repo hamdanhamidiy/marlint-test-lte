@@ -28,7 +28,7 @@ export default function ParagraphTitleMatchQuestion({
     <div className="space-y-6 max-w-2xl mx-auto">
       {/* Passage Title */}
       <div className="text-center">
-        <h3 className="text-lg sm:text-xl font-bold tracking-widest text-slate-800 uppercase font-heading">
+        <h3 className="text-lg sm:text-xl font-bold text-slate-800 font-heading">
           {articleTitle.replace(/\.?$/, '.')}
         </h3>
       </div>
@@ -45,10 +45,10 @@ export default function ParagraphTitleMatchQuestion({
                 <select
                   value={currentTitle}
                   onChange={(e) => handleSelectTitle(p.id, e.target.value)}
-                  className={`w-full appearance-none px-4 py-2 pr-9 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer outline-none shadow-2xs ${
+                  className={`w-full appearance-none px-4 py-2 pr-9 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer outline-none ${
                     currentTitle
-                      ? 'bg-teal-50 border-teal-500 text-teal-900 font-bold shadow-xs'
-                      : 'bg-teal-50/50 border-teal-300 text-teal-800 hover:border-teal-500'
+                      ? 'bg-pass-wash border-pass text-pass font-bold'
+                      : 'bg-pass-wash border-pass/30 text-pass hover:border-pass'
                   }`}
                 >
                   <option value="" className="bg-white text-slate-400">
@@ -60,7 +60,7 @@ export default function ParagraphTitleMatchQuestion({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-teal-700 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-pass absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
 
               {/* Paragraph Content */}

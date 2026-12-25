@@ -41,16 +41,16 @@ export default function SentenceReorderQuestion({
   return (
     <div className="space-y-6">
       {/* Constructed Sentence Zone */}
-      <div className="bg-white p-6 rounded-xl border border-slate-100 shadow-sm min-h-[120px] flex flex-col justify-between space-y-4">
+      <div className="bg-white p-6 rounded-xl border border-slate-100 min-h-[120px] flex flex-col justify-between space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-          <span className="text-xs font-bold text-[#2949B8] uppercase tracking-wider">
+          <span className="text-xs font-bold text-signal">
             Susunan Kalimat Anda:
           </span>
           {selectedOrder.length > 0 && (
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-1 text-xs font-bold text-rose-600 hover:text-rose-700 transition-colors cursor-pointer"
+              className="flex items-center gap-1 text-xs font-bold text-fail hover:text-fail transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
@@ -69,10 +69,10 @@ export default function SentenceReorderQuestion({
                 key={idx}
                 type="button"
                 onClick={() => handleRemoveWord(idx)}
-                className="group flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#E8EDFC] text-[#2949B8] border border-[#C7D4FA] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300 transition-all shadow-2xs cursor-pointer"
+                className="group flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 text-signal border border-sky-200 hover:bg-fail-wash hover:text-fail hover:border-fail/30 transition-all cursor-pointer"
               >
                 <span>{word}</span>
-                <span className="text-[10px] text-[#4866E8] group-hover:text-[#C43C46] font-bold">✕</span>
+                <span className="text-2xs text-signal-soft group-hover:text-fail font-bold">✕</span>
               </button>
             ))
           )}
@@ -81,12 +81,12 @@ export default function SentenceReorderQuestion({
 
       {/* Word Pool */}
       <div className="space-y-3">
-        <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+        <h4 className="text-xs font-bold text-slate-400">
           Pilihan Kata Tersedia:
         </h4>
-        <div className="flex flex-wrap gap-2.5 p-5 rounded-xl bg-[#F8FAFC] border border-slate-100">
+        <div className="flex flex-wrap gap-2.5 p-5 rounded-xl bg-fog border border-slate-100">
           {remainingWords.length === 0 ? (
-            <p className="text-xs text-emerald-700 font-bold py-1">
+            <p className="text-xs text-pass font-bold py-1">
               ✓ Semua kata telah digunakan dalam susunan kalimat.
             </p>
           ) : (
@@ -95,7 +95,7 @@ export default function SentenceReorderQuestion({
                 key={idx}
                 type="button"
                 onClick={() => handleAddWord(word)}
-                className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-200/80 hover:bg-[#E8EDFC] hover:border-[#2949B8]/50 hover:text-[#2949B8] transition-all hover:scale-105 active:scale-95 shadow-2xs cursor-pointer"
+                className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-800 border border-slate-200/80 hover:bg-sky-100 hover:border-signal/50 hover:text-signal transition-all hover:scale-105 active:scale-95 cursor-pointer"
               >
                 {word}
               </button>

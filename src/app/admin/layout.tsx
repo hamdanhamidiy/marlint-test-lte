@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/context/AuthContext';
 import AdminSidebar from '@/components/navbar/AdminSidebar';
 import { Menu } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
+import SignalFlag from '@/components/signal/SignalFlag';
 
 export default function AdminLayout({
   children,
@@ -29,14 +30,9 @@ export default function AdminLayout({
 
   if (loading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#F6F7F9] text-[#171C29]">
-        <div className="p-6 rounded-xl bg-white border border-slate-200 flex flex-col items-center gap-3.5 shadow-sm">
-          <Logo size="md" showSubtitle={false} />
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="w-3.5 h-3.5 border-2 border-[#2949B8] border-t-transparent rounded-full animate-spin" />
-            <span>Memuat Portal Pengelolaan...</span>
-          </div>
-        </div>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-fog text-hull" role="status">
+        <SignalFlag code="K" className="flag-sway h-14 w-auto" />
+        <p className="font-medium">Memuat portal…</p>
       </div>
     );
   }
@@ -50,21 +46,21 @@ export default function AdminLayout({
   const badgeText = isSuperAdminRole ? 'Super Admin' : isInstructorRole ? 'Instruktur' : 'Admin';
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-[#F6F7F9] text-[#171C29] font-sans">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-fog text-hull font-sans">
       <header className="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-[#101D42] transition-colors"
-            aria-label="Open Navigation Menu"
+            className="flex h-11 w-11 items-center justify-center border border-line bg-white text-hull"
+            aria-label="Buka menu"
           >
             <Menu className="w-4 h-4" />
           </button>
           <Logo size="sm" showBadge={false} href="/admin/dashboard" />
         </div>
 
-        <span className="px-2.5 py-0.5 rounded-md bg-[#101D42] text-white text-[11px] font-semibold">
+        <span className="px-2.5 py-0.5 rounded-md bg-hull text-white text-2xs font-semibold">
           {badgeText}
         </span>
       </header>

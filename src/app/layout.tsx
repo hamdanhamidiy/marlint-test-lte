@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from 'next';
-import { Hanken_Grotesk } from 'next/font/google';
+import { Geist } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/lib/context/AuthContext';
 import { NotificationProvider } from '@/lib/context/NotificationContext';
 
-/** Satu keluarga huruf untuk judul, isi, dan angka: Hanken Grotesk variabel. */
-const sans = Hanken_Grotesk({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+/** Satu keluarga huruf untuk judul, isi, dan angka: Geist, sans formal yang netral. */
+const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://marlint-test-lte-eight.vercel.app';
 
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0A1E38',
+  themeColor: '#1554D1',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

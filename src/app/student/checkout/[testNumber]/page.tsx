@@ -326,7 +326,7 @@ export default function CheckoutPage() {
           )}%20No%20Invoice%3A%20${invoiceId}%20atas%20nama%20${encodeURIComponent(senderName)}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn btn-hull"
+          className="btn"
         >
           <MessageCircle className="h-[18px] w-[18px]" />
           Tanya admin di WhatsApp

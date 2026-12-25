@@ -44,7 +44,6 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      department="housekeeping"
       title={firstName ? `Selamat bergabung, ${firstName.slice(0, 14)}.` : 'Mulai perjalanan Anda.'}
     >
       {confirmEmail ? (

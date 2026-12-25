@@ -100,7 +100,7 @@ export default function StudentCertificatesPage() {
                   <p className="font-data mt-1 text-sm text-ink-2 [overflow-wrap:anywhere]">{cert.certificate_number}</p>
                   <p className="text-sm text-ink-2">Terbit {formatDateIndo(cert.issued_at || cert.completion_date)}</p>
                 </div>
-                <Link href={`/student/certificates/${cert.id}`} className="btn btn-sm btn-hull">
+                <Link href={`/student/certificates/${cert.id}`} className="btn btn-sm">
                   Buka dan cetak
                 </Link>
               </div>

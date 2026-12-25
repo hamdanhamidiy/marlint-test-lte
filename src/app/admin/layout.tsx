@@ -55,7 +55,7 @@ export default function AdminLayout({
           <Logo size="sm" showBadge={false} href="/admin/dashboard" />
         </div>
 
-        <span className="rounded-full bg-hull px-3 py-1 text-2xs font-semibold text-white">
+        <span className="rounded-lg bg-hull px-3 py-1 text-2xs font-semibold text-white">
           {badgeText}
         </span>
       </header>

@@ -42,10 +42,10 @@ export default function GapFillQuestion({
                     aria-label={`Isian ${gapIndex + 1}`}
                     value={currentVal}
                     onChange={(e) => handleGapChange(gapIndex, e.target.value)}
-                    className={`min-h-[48px] cursor-pointer appearance-none rounded-full border-[1.5px] py-2 pl-5 pr-10 text-[1.0625rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 ${
+                    className={`min-h-[48px] cursor-pointer appearance-none rounded-xl border-[1.5px] py-2 pl-5 pr-10 text-[1.0625rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 ${
                       currentVal
-                        ? 'border-hull bg-hull text-white'
-                        : 'border-dashed border-ink-3/70 bg-white text-ink-2 hover:border-hull'
+                        ? 'border-signal bg-signal text-white'
+                        : 'border-dashed border-ink-3/70 bg-white text-ink-2 hover:border-signal'
                     }`}
                   >
                     <option value="" disabled className="bg-white text-slate-400">

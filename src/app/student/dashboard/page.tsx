@@ -12,6 +12,7 @@ import { getUserUnlockedTests } from '@/lib/entitlements';
 import { AssessmentCard, LearningJourney, EmptyState, articlePhoto } from '@/components/student';
 import { DEFAULT_ARTICLES } from '@/lib/articles';
 import Arrow from '@/components/ui/Arrow';
+import StagePanel from '@/components/ui/StagePanel';
 import Skeleton from '@/components/ui/Skeleton';
 import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
@@ -178,36 +179,23 @@ export default function StudentDashboardPage() {
   return (
     <div className="mx-auto min-w-0 max-w-[84rem] space-y-12">
       <div className="grid gap-4 xl:grid-cols-[1.75fr_1fr]">
-        <section
-          className="group relative flex min-h-[25rem] flex-col justify-end overflow-hidden rounded-window bg-hull text-white lg:min-h-[28rem]"
-          data-tone="dark"
-        >
-          <DepartmentArt
-            key={nextNumber}
-            number={nextNumber}
-            priority
-            className="!absolute inset-0"
-            sizes="(min-width: 1280px) 55vw, 100vw"
-          />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/95 via-hull-deep/50 to-hull-deep/5" />
-          <div className="relative p-6 sm:p-9">
-            <h1 className="wide text-[clamp(2.1rem,4vw,3.75rem)] leading-none">
-              {greeting}, {firstName}.
-            </h1>
-            <p className="mt-4 max-w-[30rem] text-lg text-sky-100">
-              Berikutnya: Test {nextNumber}, {nextPackage.title.toLowerCase()}.
-            </p>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link href={recommendedTest ? `/student/test/${nextNumber}` : '/student/tests'} className="btn">
-                Buka Test {nextNumber}
-                <Arrow />
-              </Link>
-              <Link href="/student/tests" className="btn btn-glass">
-                Semua paket
-              </Link>
-            </div>
+        <StagePanel key={nextNumber} number={nextNumber} className="min-h-[21rem]">
+          <h1 className="wide text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.08]">
+            {greeting}, {firstName}.
+          </h1>
+          <p className="mt-3 max-w-[26rem] text-lg text-sky-100">
+            Berikutnya: Test {nextNumber}, {nextPackage.title.toLowerCase()}.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Link href={recommendedTest ? `/student/test/${nextNumber}` : '/student/tests'} className="btn">
+              Buka Test {nextNumber}
+              <Arrow />
+            </Link>
+            <Link href="/student/tests" className="btn btn-glass">
+              Semua paket
+            </Link>
           </div>
-        </section>
+        </StagePanel>
 
         <section aria-label="Ringkasan" className="flex flex-col rounded-window border border-line bg-white p-6 sm:p-7">
           <div className="flex items-start justify-between gap-4">

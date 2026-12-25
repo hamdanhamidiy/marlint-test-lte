@@ -45,7 +45,7 @@ export default function QrisPaymentDisplay({
           width: 248,
           margin: 2,
           color: {
-            dark: '#0A1E38',
+            dark: '#0B1F3F',
             light: '#FFFFFF',
           },
           errorCorrectionLevel: 'M',
@@ -86,7 +86,7 @@ export default function QrisPaymentDisplay({
       <div className="flex items-center justify-between gap-4">
         <p className="text-lg font-semibold tracking-[-0.02em] text-hull">Pindai QRIS</p>
         <p
-          className={`font-data inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
+          className={`font-data inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${
             timeLeft < 120 ? 'bg-warn-wash text-warn' : 'bg-sky-100 text-hull'
           }`}
           title="Batas waktu sesi QR"

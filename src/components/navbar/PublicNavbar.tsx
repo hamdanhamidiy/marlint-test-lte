@@ -8,7 +8,7 @@ import Logo from '@/components/brand/Logo';
 import { useSmoothScroll } from '@/components/motion/SmoothScroll';
 
 const NAV = [
-  { label: 'Departemen', href: '/#departemen' },
+  { label: 'Cara kerja', href: '/#cara' },
   { label: 'Coba soal', href: '/#coba' },
   { label: 'Paket', href: '/#paket' },
   { label: 'Tentang', href: '/#tentang' },
@@ -16,11 +16,11 @@ const NAV = [
 ];
 
 interface PublicNavbarProps {
-  /** Halaman dibuka dengan foto penuh: bilah tembus pandang sampai digulir. */
+  /** Halaman dibuka dengan panggung biru: bilah tembus pandang sampai digulir. */
   overlay?: boolean;
 }
 
-/** Bilah kapsul gelap. Di atas foto ia menyatu, lalu menciut menjadi kapsul saat digulir. */
+/** Bilah atas. Di panggung biru ia tembus pandang, lalu menjadi putih saat digulir. */
 export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
   const pathname = usePathname();
   const { user, isAdmin, isInstructor, isSuperAdmin } = useAuth();
@@ -103,24 +103,24 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
     <>
       <a
         href="#isi"
-        className="fixed left-4 top-3 z-[130] -translate-y-20 rounded-full bg-hull px-5 py-3 font-semibold text-white focus-visible:translate-y-0"
+        className="fixed left-4 top-3 z-[130] -translate-y-20 rounded-xl bg-hull px-5 py-3 font-semibold text-white focus-visible:translate-y-0"
       >
         Lewati ke isi halaman
       </a>
 
       <header
-        data-tone="dark"
-        className={`fixed inset-x-0 top-0 z-[120] px-3 pt-3 text-white transition-transform duration-500 ease-hoist sm:px-4 ${
-          hidden && !open ? '-translate-y-[120%]' : ''
+        data-tone={solid ? 'light' : 'dark'}
+        className={`fixed inset-x-0 top-0 z-[120] transition-[transform,color] duration-500 ease-hoist ${solid ? 'text-hull' : 'text-white'} ${
+          hidden && !open ? '-translate-y-full' : ''
         }`}
       >
-        <div className="relative mx-auto flex h-16 max-w-[76rem] items-center justify-between gap-6 rounded-full pl-3 pr-2.5">
-          {/* Latar kapsul memudar masuk; ukuran bilahnya tidak pernah berubah. */}
-          <span
-            aria-hidden="true"
-            className={`absolute inset-0 -z-10 rounded-full bg-hull/95 transition-opacity duration-300 ${solid ? 'opacity-100' : 'opacity-0'}`}
-          />
-          <Logo variant="light" size="sm" />
+        {/* Latar putih memudar masuk; ukuran bilahnya tidak pernah berubah. */}
+        <span
+          aria-hidden="true"
+          className={`absolute inset-0 -z-10 border-b border-line bg-white transition-opacity duration-300 ${solid ? 'opacity-100' : 'opacity-0'}`}
+        />
+        <div className="page-x mx-auto flex h-[4.5rem] max-w-page items-center justify-between gap-6">
+          <Logo variant={solid ? 'dark' : 'light'} size="sm" />
 
           <nav aria-label="Navigasi utama" className="hidden items-center gap-8 lg:flex">
             {NAV.map((item) => (
@@ -128,7 +128,7 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
                 key={item.href}
                 href={item.href}
                 aria-current={pathname === item.href ? 'page' : undefined}
-                className="link-quiet text-[0.98rem] font-medium text-white aria-[current=page]:bg-[size:100%_1.5px]"
+                className="link-quiet text-[0.98rem] font-medium aria-[current=page]:bg-[size:100%_1.5px]"
               >
                 {item.label}
               </Link>
@@ -137,20 +137,20 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
 
           <div className="flex items-center gap-1 sm:gap-3">
             {portal ? (
-              <Link href={portal.href} className="btn btn-white btn-sm hidden sm:inline-flex">
+              <Link href={portal.href} className="btn btn-sm hidden sm:inline-flex">
                 {portal.label}
               </Link>
             ) : (
               <>
                 <Link
                   href="/login"
-                  className="link-quiet hidden px-1 text-[0.98rem] font-semibold text-white sm:inline-block"
+                  className="link-quiet hidden px-1 text-[0.98rem] font-semibold sm:inline-block"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/register"
-                  className={`btn btn-white btn-sm ${open ? 'invisible' : ''} ml-2`}
+                  className={`btn btn-sm ${open ? 'invisible' : ''} ml-2`}
                 >
                   Daftar
                 </Link>
@@ -163,7 +163,7 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
               onClick={() => setOpen((value) => !value)}
               aria-expanded={open}
               aria-controls="menu-publik"
-              className={"inline-flex h-12 w-12 items-center justify-center text-white lg:hidden"}
+              className="inline-flex h-12 w-12 items-center justify-center lg:hidden"
             >
               <span className="sr-only">{open ? 'Tutup menu' : 'Buka menu'}</span>
               <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true">
@@ -191,7 +191,7 @@ export default function PublicNavbar({ overlay = false }: PublicNavbarProps) {
         ref={panelRef}
         data-tone="dark"
         aria-hidden={!open}
-        className={`fixed inset-0 z-[110] flex flex-col justify-between overflow-y-auto bg-hull pb-8 pt-28 text-white transition-[opacity,transform,visibility] duration-300 ease-hoist lg:hidden ${
+        className={`fixed inset-0 z-[110] flex flex-col justify-between overflow-y-auto bg-signal pb-8 pt-28 text-white transition-[opacity,transform,visibility] duration-300 ease-hoist lg:hidden ${
           open ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-4 opacity-0'
         }`}
       >

@@ -766,7 +766,7 @@ export default function AdminQuestionsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn btn-sm btn-hull"
+                  className="btn btn-sm"
                 >
                   {saving ? 'Menyimpan...' : 'Simpan Soal'}
                 </button>
@@ -835,7 +835,7 @@ export default function AdminQuestionsPage() {
                     <span className="font-semibold text-pass">
                       Kunci jawaban: <strong>{previewQuestion.correct_answer}</strong>
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-sky-100 text-signal-dark font-data text-xs font-semibold">
+                    <span className="px-2 py-0.5 rounded-lg bg-sky-100 text-signal-dark font-data text-xs font-semibold">
                       Pembahasan
                     </span>
                   </div>

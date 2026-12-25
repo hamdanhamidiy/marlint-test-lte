@@ -13,8 +13,8 @@ import { sectionLabel } from '@/lib/certificate';
 import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { EmptyState, LearningJourney } from '@/components/student';
 import { SeaWindow } from '@/components/dashboard/PortalLoading';
-import DepartmentArt from '@/components/illustrations/DepartmentArt';
 import CountUp from '@/components/motion/CountUp';
+import StagePanel from '@/components/ui/StagePanel';
 import Arrow from '@/components/ui/Arrow';
 
 export default function TestResultPage() {
@@ -44,7 +44,7 @@ export default function TestResultPage() {
               particleCount: 90,
               spread: 60,
               origin: { y: 0.6 },
-              colors: ['#FFC247', '#29B6F0', '#FFFFFF', '#0B5EA8'],
+              colors: ['#1554D1', '#409CFF', '#FFFFFF', '#8FC5FF'],
               disableForReducedMotion: true,
             });
 
@@ -102,55 +102,49 @@ export default function TestResultPage() {
 
   return (
     <div className="mx-auto min-w-0 max-w-[84rem] space-y-5">
-      <header className="relative overflow-hidden rounded-window bg-hull text-white" data-tone="dark">
-        <DepartmentArt number={number} priority className="!absolute inset-0" sizes="(min-width: 1024px) 80vw, 100vw" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-hull-deep/95 via-hull-deep/75 to-hull-deep/30" />
-        <div className="relative flex flex-col gap-8 p-6 sm:p-10 lg:min-h-[27rem] lg:flex-row lg:items-end lg:justify-between">
-          <div className="lg:order-2 lg:text-right">
-            <p className="font-data wide text-[clamp(6.5rem,17vw,14rem)] leading-[0.78] tracking-[-0.06em]">
-              <CountUp value={result.score} />
-              <span className="sr-only"> dari 100</span>
-            </p>
-            <p className="mt-4 inline-block rounded-full bg-white px-4 py-1.5 font-semibold text-hull">Level {result.level}</p>
-          </div>
-          <div className="max-w-[36rem]">
-            <p className="text-sky-100">
-              Test {number}, {getPackage(number).title.toLowerCase()}
-            </p>
-            <h1 className="wide mt-3 text-display">
-              {result.is_passed ? 'Lulus. Kapal Anda berangkat.' : `Belum lulus, kurang ${missing} poin.`}
-            </h1>
-            <p className="mt-4 text-lg text-sky-100">
-              {result.is_passed
-                ? 'Sertifikat Anda sudah terbit dan bisa dicek agensi lewat nomor atau kode QR.'
-                : `Baca pembahasannya dulu${weakest ? `, mulai dari bagian ${sectionLabel(weakest[0])}` : ''}, lalu coba lagi. Ujian boleh diulang.`}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              {result.is_passed && certificate ? (
-                <>
-                  <Link href={`/student/certificates/${certificate.id}`} className="btn">
-                    Buka sertifikat
-                    <Arrow />
-                  </Link>
-                  <Link href={`/student/test/review/${attemptId}`} className="btn btn-glass">
-                    Pembahasan soal
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link href={`/student/test/review/${attemptId}`} className="btn">
-                    Baca pembahasan
-                    <Arrow />
-                  </Link>
-                  <Link href={`/student/test/${number}`} className="btn btn-glass">
-                    Ulangi Test {number}
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
+      <StagePanel object={result.is_passed ? 'medal' : undefined} number={number} tone={result.is_passed ? 'blue' : 'navy'} className="lg:min-h-[25rem]">
+        <p className="text-sky-100">
+          Test {number}, {getPackage(number).title.toLowerCase()}
+        </p>
+        <div className="mt-4 flex flex-wrap items-end gap-x-6 gap-y-2">
+          <p className="font-data wide text-[clamp(5rem,10vw,8.5rem)] leading-[0.8] tracking-[-0.05em]">
+            <CountUp value={result.score} />
+            <span className="sr-only"> dari 100</span>
+          </p>
+          <p className="rounded-lg bg-white/15 px-3.5 py-1.5 text-lg font-semibold">Level {result.level}</p>
         </div>
-      </header>
+        <h1 className="wide mt-6 text-title">
+          {result.is_passed ? 'Lulus. Kapal Anda berangkat.' : `Belum lulus, kurang ${missing} poin.`}
+        </h1>
+        <p className="mt-2.5 max-w-[34rem] text-lg text-sky-100">
+          {result.is_passed
+            ? 'Sertifikat Anda sudah terbit dan bisa dicek agensi lewat nomor atau kode QR.'
+            : `Baca pembahasannya dulu${weakest ? `, mulai dari bagian ${sectionLabel(weakest[0])}` : ''}, lalu coba lagi. Ujian boleh diulang.`}
+        </p>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          {result.is_passed && certificate ? (
+            <>
+              <Link href={`/student/certificates/${certificate.id}`} className="btn">
+                Buka sertifikat
+                <Arrow />
+              </Link>
+              <Link href={`/student/test/review/${attemptId}`} className="btn btn-glass">
+                Pembahasan soal
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href={`/student/test/review/${attemptId}`} className="btn">
+                Baca pembahasan
+                <Arrow />
+              </Link>
+              <Link href={`/student/test/${number}`} className="btn btn-glass">
+                Ulangi Test {number}
+              </Link>
+            </>
+          )}
+        </div>
+      </StagePanel>
 
       <section className="rounded-window border border-line bg-white p-6 sm:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
@@ -192,7 +186,7 @@ export default function TestResultPage() {
       <LearningJourney currentLevel={result.level} score={result.score} />
 
       <div className="flex flex-wrap items-center gap-3 pt-3">
-        <Link href="/student/tests" className="btn btn-hull">
+        <Link href="/student/tests" className="btn">
           Paket ujian lain
         </Link>
         <Link href="/student/history" className="btn btn-ghost">

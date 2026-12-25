@@ -71,7 +71,7 @@ function ReviewAudioPlayer({ audioUrl, transcript }: { audioUrl?: string | null;
   return (
     <div className="no-print rounded-2xl bg-sky-100 p-4">
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={handlePlayAudio} className="btn btn-sm btn-hull">
+        <button type="button" onClick={handlePlayAudio} className="btn btn-sm">
           {isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
           {isPlaying ? 'Jeda' : 'Putar audio'}
         </button>
@@ -149,7 +149,7 @@ function renderFormattedUserAnswer(userAns: any, q: Question) {
     return (
       <div className="flex flex-wrap gap-2">
         {values.map((val, idx) => (
-          <span key={idx} className="rounded-full bg-sky-100 px-3.5 py-1 font-medium text-hull">
+          <span key={idx} className="rounded-lg bg-sky-100 px-3.5 py-1 font-medium text-hull">
             {idx + 1}. {String(val)}
           </span>
         ))}
@@ -227,7 +227,7 @@ function renderFormattedCorrectAnswer(q: Question) {
     return (
       <div className="flex flex-wrap gap-2">
         {correctParts.map((val, idx) => (
-          <span key={idx} className="rounded-full bg-white px-3.5 py-1 font-semibold text-pass">
+          <span key={idx} className="rounded-lg bg-white px-3.5 py-1 font-semibold text-pass">
             {idx + 1}. {val}
           </span>
         ))}
@@ -534,7 +534,7 @@ export default function TestReviewPage() {
                   id="saring-bagian"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="h-12 cursor-pointer appearance-none rounded-full border border-line bg-white pl-5 pr-11 text-[0.98rem] font-medium text-hull focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
+                  className="h-12 cursor-pointer appearance-none rounded-xl border border-line bg-white pl-5 pr-11 text-[0.98rem] font-medium text-hull focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
                 >
                   <option value="all">Semua bagian</option>
                   {EXAM_FORMAT.sections.map((section) => (

@@ -114,7 +114,7 @@ export default function StudentHistoryPage() {
       {isStaffRole && (
         <div className="flex flex-col justify-between gap-3 rounded-3xl bg-sky-100 px-5 py-4 text-[0.98rem] sm:flex-row sm:items-center">
           <p>Anda masuk sebagai staf. Halaman ini hanya menampilkan ujian Anda sendiri.</p>
-          <Link href="/admin/students" className="btn btn-sm btn-hull shrink-0">
+          <Link href="/admin/students" className="btn btn-sm shrink-0">
             Nilai semua siswa
           </Link>
         </div>
@@ -195,7 +195,7 @@ export default function StudentHistoryPage() {
                   <Link href={`/student/test/review/${item.attempt_id}`} className="btn btn-sm btn-ghost">
                     Pembahasan
                   </Link>
-                  <Link href={`/student/test/result/${item.attempt_id}`} className="btn btn-sm btn-hull">
+                  <Link href={`/student/test/result/${item.attempt_id}`} className="btn btn-sm">
                     Lihat hasil
                   </Link>
                 </div>

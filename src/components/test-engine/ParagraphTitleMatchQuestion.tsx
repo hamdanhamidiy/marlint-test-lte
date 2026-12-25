@@ -34,10 +34,10 @@ export default function ParagraphTitleMatchQuestion({
                 aria-label={`Judul paragraf ${idx + 1}`}
                 value={currentTitle}
                 onChange={(e) => onAnswer({ ...selectedAnswers, [p.id]: e.target.value })}
-                className={`min-h-[48px] w-full cursor-pointer appearance-none rounded-full border-[1.5px] py-2 pl-5 pr-11 text-[1.0625rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 ${
+                className={`min-h-[48px] w-full cursor-pointer appearance-none rounded-xl border-[1.5px] py-2 pl-5 pr-11 text-[1.0625rem] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal/40 ${
                   currentTitle
-                    ? 'border-hull bg-hull text-white'
-                    : 'border-dashed border-ink-3/70 bg-white text-ink-2 hover:border-hull'
+                    ? 'border-signal bg-signal text-white'
+                    : 'border-dashed border-ink-3/70 bg-white text-ink-2 hover:border-signal'
                 }`}
               >
                 <option value="" className="bg-white text-ink-2">

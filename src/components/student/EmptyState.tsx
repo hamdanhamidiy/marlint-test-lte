@@ -34,12 +34,12 @@ export default function EmptyState({
         {(actionLabel || secondaryLabel) && (
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
             {actionLabel && actionHref && (
-              <Link href={actionHref} className="btn btn-sm btn-hull">
+              <Link href={actionHref} className="btn btn-sm">
                 {actionLabel}
               </Link>
             )}
             {actionLabel && !actionHref && onAction && (
-              <button type="button" onClick={onAction} className="btn btn-sm btn-hull">
+              <button type="button" onClick={onAction} className="btn btn-sm">
                 {actionLabel}
               </button>
             )}

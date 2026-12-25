@@ -340,7 +340,7 @@ function DeckPanel({ active, onSelect }: DeckProps) {
                 onSelect(next);
                 (event.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus({ preventScroll: true });
               }}
-              className={`relative min-h-[52px] shrink-0 whitespace-nowrap px-3 text-[1.0625rem] font-semibold transition-colors duration-200 lg:px-1 ${
+              className={`relative min-h-[52px] shrink-0 whitespace-nowrap rounded-lg px-3 focus-visible:!-outline-offset-[3px] text-[1.0625rem] font-semibold transition-colors duration-200 lg:px-1 ${
                 on ? 'text-signal' : 'text-ink-2 hover:text-hull'
               }`}
             >

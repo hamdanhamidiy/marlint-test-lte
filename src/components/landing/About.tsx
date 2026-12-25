@@ -8,7 +8,7 @@ import { PHOTOS, type PhotoKey } from '@/lib/photos';
 import Bubble from './Bubble';
 
 const FAN: Array<{ photo: PhotoKey; className: string; from: number }> = [
-  { photo: 'notes', className: 'left-0 top-[9%] -rotate-[7deg] group-hover:-translate-x-[7%] group-hover:-rotate-[10deg]', from: 34 },
+  { photo: 'final', className: 'left-0 top-[9%] -rotate-[7deg] group-hover:-translate-x-[7%] group-hover:-rotate-[10deg]', from: 34 },
   { photo: 'promenade', className: 'right-0 top-[9%] rotate-[7deg] group-hover:translate-x-[7%] group-hover:rotate-[10deg]', from: -34 },
   { photo: 'service', className: 'left-1/2 top-0 z-10 -translate-x-1/2 group-hover:-translate-y-[2.5%]', from: 0 },
 ];

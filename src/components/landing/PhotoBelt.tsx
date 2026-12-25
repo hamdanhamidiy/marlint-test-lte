@@ -10,10 +10,10 @@ const PHOTOS: PhotoKey[] = [
   'galley',
   'promenade',
   'front-office',
-  'room-service',
+  'test-4',
   'safety',
-  'linen',
-  'kitchen',
+  'test-2',
+  'test-3',
   'hospitality',
 ];
 const RING = [...PHOTOS, ...PHOTOS];

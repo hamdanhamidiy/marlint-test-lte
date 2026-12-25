@@ -115,133 +115,138 @@ export default function CertificateSheet({
             </p>
           </div>
 
-          <div className="relative grid place-items-center self-center" style={{ width: '22cqw', height: '22cqw' }}>
-            <svg aria-hidden="true" viewBox="0 0 400 400" className="absolute inset-0 h-full w-full">
-              <g fill="none" stroke="#CFE4FF" strokeWidth="0.8" opacity="0.72">
-                {ROSETTE.map((d) => (
-                  <path key={d.slice(0, 24)} d={d} />
-                ))}
-              </g>
-            </svg>
-            <span className="relative font-semibold" style={{ fontSize: level.length > 2 ? '6cqw' : '7.4cqw', lineHeight: 0.9, letterSpacing: '-0.05em' }}>
-              {level}
-            </span>
+          <div className="relative self-center text-center">
+            <div className="relative grid place-items-center" style={{ width: '19cqw', height: '19cqw' }}>
+              <svg aria-hidden="true" viewBox="0 0 400 400" className="absolute inset-0 h-full w-full">
+                <g fill="none" stroke="#CFE4FF" strokeWidth="0.8" opacity="0.72">
+                  {ROSETTE.map((d) => (
+                    <path key={d.slice(0, 24)} d={d} />
+                  ))}
+                </g>
+              </svg>
+              <span className="relative font-semibold" style={{ fontSize: level.length > 2 ? '5cqw' : '6.2cqw', lineHeight: 0.9, letterSpacing: '-0.05em' }}>
+                {level}
+              </span>
+            </div>
+            <p style={{ fontSize: '1.4cqw', lineHeight: 1.4, marginTop: '1cqw' }}>
+              CEFR level
+              <strong className="block font-semibold" style={{ fontSize: '1.75cqw' }}>
+                {levelName ?? level}
+              </strong>
+            </p>
           </div>
 
-          <p className="relative" style={{ fontSize: '1.5cqw', lineHeight: 1.35 }}>
-            CEFR level
-            <strong className="block font-semibold" style={{ fontSize: '2.1cqw' }}>
-              {levelName ?? level}
-            </strong>
-          </p>
+          <div className="relative flex items-center" style={{ gap: '1.5cqw' }}>
+            <div
+              className="shrink-0 bg-white [&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
+              style={{ width: '10.4cqw', height: '10.4cqw', padding: '0.9cqw', borderRadius: '1cqw' }}
+              role="img"
+              aria-label="QR code to verify this certificate"
+              dangerouslySetInnerHTML={{ __html: qr }}
+            />
+            <p style={{ fontSize: '1.3cqw', lineHeight: 1.35 }}>
+              <strong className="block font-semibold">Scan to verify</strong>
+              this certificate online
+            </p>
+          </div>
         </div>
 
         {/* Isi */}
-        <div className="flex min-w-0 flex-1 flex-col" style={{ padding: '4.8cqw 4.8cqw 4cqw 5cqw' }}>
+        <div className="flex min-w-0 flex-1 flex-col justify-between" style={{ padding: '5.2cqw 5.2cqw 4.6cqw' }}>
           <div className="flex items-start justify-between" style={{ gap: '2cqw' }}>
-            <p className="font-semibold text-signal" style={{ fontSize: '2.5cqw', lineHeight: 1.1, letterSpacing: '-0.025em' }}>
+            <p className="font-semibold text-signal" style={{ fontSize: '3.7cqw', lineHeight: 1.05, letterSpacing: '-0.04em' }}>
               Certificate of Achievement
             </p>
             {sample && (
               <span
                 lang="id"
                 className="shrink-0 rounded-full bg-sky-100 font-semibold text-signal"
-                style={{ fontSize: '1.4cqw', lineHeight: 1, padding: '0.75cqw 1.5cqw' }}
+                style={{ fontSize: '1.4cqw', lineHeight: 1, padding: '0.85cqw 1.6cqw' }}
               >
                 Contoh
               </span>
             )}
           </div>
 
-          <div style={{ marginTop: '5.6cqw' }}>
-            <p className="text-ink-2" style={{ fontSize: '1.62cqw' }}>
+          <div>
+            <p className="text-ink-2" style={{ fontSize: '1.65cqw' }}>
               This certifies that
             </p>
             <p
-              className="font-semibold [overflow-wrap:anywhere]"
+              className="border-b border-line font-semibold [overflow-wrap:anywhere]"
               style={{
-                fontSize: name.length > 34 ? '3.4cqw' : name.length > 22 ? '4.5cqw' : '6cqw',
-                lineHeight: 1.04,
+                fontSize: name.length > 34 ? '3.5cqw' : name.length > 22 ? '4.5cqw' : '5.8cqw',
+                lineHeight: 1.08,
                 letterSpacing: '-0.045em',
                 marginTop: '0.9cqw',
+                paddingBottom: '1.9cqw',
               }}
             >
               {name}
             </p>
-            <span aria-hidden="true" className="block bg-signal" style={{ width: '6cqw', height: '0.42cqw', marginTop: '2.1cqw' }} />
-            <p className="text-ink-2" style={{ fontSize: '1.62cqw', lineHeight: 1.5, marginTop: '2.1cqw', maxWidth: '50cqw' }}>
-              completed the Marlins Test simulation held by LTE Cruise Training Center with a score of{' '}
-              <strong className="font-semibold text-hull">{score} out of 100</strong>, reaching CEFR level{' '}
-              <strong className="font-semibold text-hull">{level}</strong>.
+            <p className="text-ink-2" style={{ fontSize: '1.65cqw', lineHeight: 1.5, marginTop: '1.9cqw' }}>
+              completed <strong className="font-semibold text-hull">{assessment}</strong>, a Marlins Test simulation held by
+              LTE Cruise Training Center, reaching CEFR level <strong className="font-semibold text-hull">{level}</strong>.
             </p>
           </div>
 
-          <div className="mt-auto flex items-end" style={{ gap: '4cqw', paddingTop: '2.4cqw' }}>
-            <div className="min-w-0 flex-1">
-              {sections.length > 0 ? (
-                <dl className="grid" style={{ gridTemplateColumns: `repeat(${sections.length}, minmax(0, 1fr))`, gap: '1.5cqw' }}>
-                  {sections.map((section) => (
-                    <div key={section.label}>
-                      <dt className="whitespace-nowrap text-ink-2" style={{ fontSize: '1.12cqw' }}>
-                        {section.label}
-                      </dt>
-                      <dd className="font-data font-semibold" style={{ fontSize: '1.6cqw', marginTop: '0.25cqw' }}>
-                        {section.correct}/{section.total}
-                      </dd>
-                      <span aria-hidden="true" className="block overflow-hidden rounded-full bg-sky-200" style={{ height: '0.42cqw', marginTop: '0.55cqw' }}>
-                        <span className="block h-full rounded-full bg-signal" style={{ width: `${(section.correct / section.total) * 100}%` }} />
-                      </span>
-                    </div>
-                  ))}
-                </dl>
-              ) : (
-                <div>
-                  <p className="text-ink-2" style={{ fontSize: '1.12cqw' }}>
-                    Score, pass mark {EXAM_FORMAT.passing}
-                  </p>
-                  <span aria-hidden="true" className="relative block rounded-full bg-sky-200" style={{ height: '0.6cqw', marginTop: '0.9cqw' }}>
-                    <span className="block h-full rounded-full bg-signal" style={{ width: `${score}%` }} />
-                    <span className="absolute bg-hull" style={{ left: `${EXAM_FORMAT.passing}%`, top: '-0.45cqw', bottom: '-0.45cqw', width: '0.16cqw' }} />
-                  </span>
-                </div>
-              )}
-
-              <dl
-                className="grid border-t border-line"
-                style={{ gridTemplateColumns: 'auto 1fr', columnGap: '3.4cqw', rowGap: '1.1cqw', marginTop: '2.2cqw', paddingTop: '1.7cqw' }}
-              >
-                <Field label="Issued" value={issued} />
-                <Field label="Certificate number" value={number} />
-                <Field label="Assessment" value={assessment} span />
-              </dl>
-            </div>
-
-            <div className="shrink-0" style={{ width: '11.4cqw' }}>
-              <div
-                className="[&>svg]:block [&>svg]:h-auto [&>svg]:w-full"
-                style={{ minHeight: '11.4cqw' }}
-                role="img"
-                aria-label="QR code to verify this certificate"
-                dangerouslySetInnerHTML={{ __html: qr }}
-              />
-              <p className="text-ink-2" style={{ fontSize: '1.12cqw', marginTop: '0.8cqw', lineHeight: 1.3 }}>
-                Scan to verify this certificate
+          <div className="flex items-stretch bg-sky-50" style={{ borderRadius: '1.5cqw', padding: '2.1cqw 2.4cqw', gap: '2.4cqw' }}>
+            <div className={`shrink-0 ${sections.length > 0 ? 'border-r border-line' : ''}`} style={{ paddingRight: sections.length > 0 ? '2.4cqw' : 0 }}>
+              <p className="text-ink-2" style={{ fontSize: '1.25cqw' }}>
+                Total score
+              </p>
+              <p className="font-semibold" style={{ fontSize: '4.6cqw', lineHeight: 1, letterSpacing: '-0.05em', marginTop: '0.7cqw' }}>
+                {score}
+                <span className="text-ink-2" style={{ fontSize: '1.6cqw', letterSpacing: 0, fontWeight: 500 }}>
+                  {' '}
+                  / 100
+                </span>
               </p>
             </div>
+            {sections.length > 0 ? (
+              <dl className="flex flex-1 flex-col justify-between" style={{ gap: '0.5cqw' }}>
+                {sections.map((section) => (
+                  <div key={section.label} className="grid items-center" style={{ gridTemplateColumns: '11.5cqw 1fr 4.4cqw', gap: '1.2cqw', fontSize: '1.25cqw', lineHeight: 1.15 }}>
+                    <dt className="whitespace-nowrap text-ink-2">{section.label}</dt>
+                    <span aria-hidden="true" className="overflow-hidden rounded-full bg-sky-200" style={{ height: '0.5cqw' }}>
+                      <span className="block h-full rounded-full bg-signal" style={{ width: `${(section.correct / section.total) * 100}%` }} />
+                    </span>
+                    <dd className="font-data text-right font-semibold">
+                      {section.correct}/{section.total}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <div className="flex flex-1 flex-col justify-end" style={{ paddingBottom: '0.6cqw' }}>
+                <p className="text-right text-ink-2" style={{ fontSize: '1.25cqw' }}>
+                  Pass mark {EXAM_FORMAT.passing}
+                </p>
+                <span aria-hidden="true" className="relative block rounded-full bg-sky-200" style={{ height: '0.7cqw', marginTop: '1cqw' }}>
+                  <span className="block h-full rounded-full bg-signal" style={{ width: `${score}%` }} />
+                  <span className="absolute bg-hull" style={{ left: `${EXAM_FORMAT.passing}%`, top: '-0.45cqw', bottom: '-0.45cqw', width: '0.2cqw' }} />
+                </span>
+              </div>
+            )}
           </div>
+
+          <dl className="flex" style={{ gap: '6cqw' }}>
+            <Field label="Issued" value={issued} />
+            <Field label="Certificate number" value={number} />
+          </dl>
         </div>
       </div>
     </div>
   );
 }
 
-function Field({ label, value, span }: { label: string; value: string; span?: boolean }) {
+function Field({ label, value }: { label: string; value: string }) {
   return (
-    <div style={span ? { gridColumn: 'span 2' } : undefined}>
-      <dt className="text-ink-2" style={{ fontSize: '1.12cqw' }}>
+    <div>
+      <dt className="text-ink-2" style={{ fontSize: '1.25cqw' }}>
         {label}
       </dt>
-      <dd className="font-data font-semibold" style={{ fontSize: '1.5cqw', lineHeight: 1.3 }}>
+      <dd className="font-data whitespace-nowrap font-semibold" style={{ fontSize: '1.6cqw', lineHeight: 1.35, marginTop: '0.3cqw' }}>
         {value}
       </dd>
     </div>

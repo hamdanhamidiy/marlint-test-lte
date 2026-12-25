@@ -25,12 +25,10 @@ interface NavPillsProps {
   pathname: string;
   label: string;
   className?: string;
-  /** Baris yang bisa digeser, untuk layar kecil. */
-  scroll?: boolean;
 }
 
 /** Menu mendatar. Satu kapsul meluncur ke menu yang disentuh, lalu kembali ke halaman yang aktif. */
-export default function NavPills({ items, pathname, label, className = '', scroll }: NavPillsProps) {
+export default function NavPills({ items, pathname, label, className = '' }: NavPillsProps) {
   const active = activeIndex(items, pathname);
   const listRef = useRef<HTMLUListElement>(null);
   const [hover, setHover] = useState(-1);
@@ -49,14 +47,6 @@ export default function NavPills({ items, pathname, label, className = '', scrol
     document.fonts?.ready.then(measure).catch(() => {});
     return () => window.removeEventListener('resize', measure);
   }, [measure]);
-
-  // Di ponsel, menu yang aktif selalu digeser ke tempat yang terlihat.
-  useEffect(() => {
-    if (!scroll) return;
-    const item = listRef.current?.children[active] as HTMLElement | undefined;
-    const box = listRef.current?.closest('nav')?.parentElement;
-    if (item && box) box.scrollLeft = item.offsetLeft - (box.clientWidth - item.offsetWidth) / 2;
-  }, [active, scroll]);
 
   const on = hover >= 0 ? 'bg-sky-100' : 'bg-signal';
 

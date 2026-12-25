@@ -392,7 +392,11 @@ END $$;
 -- -----------------------------------------------------------------------------
 -- 7. NAMA PAKET: departemen hotel kapal pesiar (bukan dek/mesin)
 -- -----------------------------------------------------------------------------
-UPDATE public.marlint_tests AS t SET test_name = v.name, description = v.description, total_questions = 60, passing_grade = 70, updated_at = now()
+UPDATE public.marlint_tests AS t SET test_name = v.name, description = v.description, passing_grade = 70, updated_at = now(),
+  -- Komposisi dan jumlah soal diubah bersamaan: tabel ini punya constraint yang
+  -- mewajibkan jumlah komposisi sama dengan total_questions.
+  total_questions = 60,
+  question_composition = '{"grammar": 15, "vocabulary": 15, "time_and_numbers": 10, "reading_comprehension": 10, "listening_comprehension": 10}'::jsonb
 FROM (VALUES
   (1, 'Cruise Hospitality & Maritime English', 'Sapaan tamu, kabin, restoran, dan keselamatan penumpang.'),
   (2, 'Housekeeping & Cabin Stewarding', 'Membersihkan kabin, turndown service, linen, dan permintaan tamu.'),

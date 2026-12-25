@@ -23,7 +23,7 @@ export default function SearchField({ id, label, placeholder, value, onChange, c
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-4 text-[0.98rem] text-hull transition-[border-color,box-shadow] placeholder:text-ink-3 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
+        className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-4 text-[0.98rem] text-hull transition-[border-color,box-shadow] placeholder:text-ink-3 focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
       />
     </div>
   );

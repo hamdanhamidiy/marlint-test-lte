@@ -534,7 +534,7 @@ export default function TestReviewPage() {
                   id="saring-bagian"
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="h-12 cursor-pointer appearance-none rounded-xl border border-line bg-white pl-5 pr-11 text-[0.98rem] font-medium text-hull focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
+                  className="h-12 cursor-pointer appearance-none rounded-full border border-line bg-white pl-5 pr-11 text-[0.98rem] font-medium text-hull focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
                 >
                   <option value="all">Semua bagian</option>
                   {EXAM_FORMAT.sections.map((section) => (

@@ -4,10 +4,10 @@
 
 @layer base {
   :root {
-    /* Satu keluarga biru, sama dengan bahan di aset 3D. RGB supaya opasitas bisa diatur. */
+    /* Satu keluarga biru. RGB supaya opasitas bisa diatur. */
     --hull: 11 31 63; /* laut dalam #0B1F3F, tinta utama */
     --hull-deep: 7 20 44;
-    --signal: 21 84 209; /* biru LTE #1554D1, tombol, tautan, dan panggung 3D */
+    --signal: 21 84 209; /* biru LTE #1554D1, tombol dan tautan */
     --signal-dark: 15 62 160;
     --signal-soft: 64 156 255;
     --flag-red: 217 83 79;
@@ -39,7 +39,8 @@
     --ease-hoist: cubic-bezier(0.16, 1, 0.3, 1);
     --ease-swap: cubic-bezier(0.65, 0, 0.35, 1);
     /* Sudut panel besar. */
-    --window: clamp(1rem, 1.6vw, 1.5rem);
+    --window: clamp(1.125rem, 1.7vw, 1.625rem);
+    --nav-h: 4.5rem;
   }
 
   html {
@@ -49,6 +50,8 @@
     -webkit-text-size-adjust: 100%;
     background-color: rgb(var(--fog));
     color: rgb(var(--hull));
+    /* Navbar selalu di atas: sasaran jangkar jangan tertutup. */
+    scroll-padding-top: calc(var(--nav-h) + 1rem);
   }
 
   body {
@@ -99,42 +102,62 @@
   }
 
   /* ------------------------------------------------------------------
-     Tombol utama biru di latar terang dan putih di panggung biru; warnanya
-     mengikuti `data-tone` terdekat. Ikon panah bergeser saat disentuh.
+     Tombol kapsul. Warna hover mengalir dari titik kursor masuk (--x, --y
+     diisi PointerFx); hanya transform, jadi ringan di mana pun dipakai.
+     Biru di latar terang, putih di latar gelap, mengikuti `data-tone`.
   ------------------------------------------------------------------- */
   .btn {
     --btn-bg: var(--cta, rgb(var(--signal)));
-    --btn-bg-hover: var(--cta-hover, rgb(var(--signal-dark)));
+    --btn-bg-hover: var(--cta-hover, rgb(var(--hull)));
     --btn-fg: var(--cta-fg, #fff);
-    --btn-fg-hover: var(--btn-fg);
+    --btn-fg-hover: var(--cta-fg-hover, #fff);
     --btn-ring: transparent;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    min-height: 3.25rem;
-    padding: 0.8rem 1.6rem;
-    border-radius: 12px;
+    min-height: 3.375rem;
+    padding: 0.8rem 1.75rem;
+    border-radius: 999px;
     background-color: var(--btn-bg);
     color: var(--btn-fg);
     box-shadow: inset 0 0 0 1.5px var(--btn-ring);
     font-weight: 600;
     font-size: 1rem;
     line-height: 1.2;
-    letter-spacing: -0.008em;
+    letter-spacing: -0.01em;
     text-align: center;
     cursor: pointer;
     transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      box-shadow 0.25s ease,
-      transform 0.2s var(--ease-hoist);
+      color 0.3s ease,
+      transform 0.35s var(--ease-hoist);
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: 225%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--btn-bg-hover);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.6s var(--ease-hoist);
+    pointer-events: none;
   }
 
   @media (hover: hover) {
-    .btn:hover {
-      background-color: var(--btn-bg-hover);
+    .btn:hover:not(:disabled) {
       color: var(--btn-fg-hover);
+    }
+
+    .btn:hover:not(:disabled)::before {
+      transform: translate(-50%, -50%) scale(1);
     }
   }
 
@@ -152,6 +175,7 @@
     --btn-bg: #fff;
     --btn-bg-hover: rgb(var(--sky-200));
     --btn-fg: rgb(var(--hull));
+    --btn-fg-hover: rgb(var(--hull));
   }
 
   .btn-ghost {
@@ -164,14 +188,16 @@
 
   [data-tone='dark'] {
     --cta: #fff;
-    --cta-hover: rgb(var(--sky-200));
+    --cta-hover: rgb(var(--signal-soft));
     --cta-fg: rgb(var(--signal-dark));
+    --cta-fg-hover: rgb(var(--hull-deep));
   }
 
   [data-tone='light'] {
     --cta: rgb(var(--signal));
-    --cta-hover: rgb(var(--signal-dark));
+    --cta-hover: rgb(var(--hull));
     --cta-fg: #fff;
+    --cta-fg-hover: #fff;
   }
 
   [data-tone='dark'] .btn-ghost,
@@ -192,9 +218,8 @@
   }
 
   .btn-sm {
-    border-radius: 10px;
     min-height: 2.75rem;
-    padding: 0.55rem 1.2rem;
+    padding: 0.55rem 1.25rem;
     font-size: 0.9375rem;
   }
 
@@ -270,8 +295,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.26rem 0.65rem;
-    border-radius: 8px;
+    padding: 0.26rem 0.75rem;
+    border-radius: 999px;
     font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
@@ -286,7 +311,7 @@
     padding: 0.75rem 1rem;
     background: #fff;
     border: 1.5px solid rgb(var(--ink-3) / 0.5);
-    border-radius: 12px;
+    border-radius: 14px;
     color: rgb(var(--hull));
     font-size: 1.0625rem;
     transition:
@@ -535,55 +560,142 @@
   pointer-events: none !important;
 }
 
-/* Objek 3D di panel portal: naik dan membesar sedikit saat halaman dibuka. */
-@keyframes object-in {
+/* Foto di panel portal: membesar pelan saat halaman dibuka. */
+@keyframes photo-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 6%, 0) scale(0.94);
+    transform: scale(1.06);
   }
 }
 
-.object-in {
-  animation: object-in 0.7s 0.08s var(--ease-hoist) backwards;
+.photo-in {
+  animation: photo-in 1s var(--ease-hoist) backwards;
 }
 
-/* Kapal datang sekali dari kiri saat beranda dibuka. */
-@keyframes ship-in {
+/* --------------------------------------------------------------------
+   Kanvas beranda: kertas berkotak, benda melayang, kursor berlabel
+-------------------------------------------------------------------- */
+.kisi {
+  --kisi: clamp(56px, 5.3vw, 88px);
+  background-image:
+    linear-gradient(to right, rgb(var(--line)) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--line)) 1px, transparent 1px);
+  background-size: var(--kisi) var(--kisi);
+  background-position: 50% 0;
+}
+
+@keyframes apung {
   from {
-    opacity: 0;
-    transform: translate3d(-7%, 0, 0);
+    transform: translate3d(0, calc(var(--ayun, 7px) * -1), 0) rotate(calc(var(--miring, 0deg) - 0.5deg));
+  }
+  to {
+    transform: translate3d(0, var(--ayun, 7px), 0) rotate(calc(var(--miring, 0deg) + 0.5deg));
   }
 }
 
-.ship-in {
-  animation: ship-in 1.3s var(--ease-hoist) backwards;
+.apung {
+  will-change: transform;
+  transform: rotate(var(--miring, 0deg));
+  animation: apung var(--lama, 6s) ease-in-out infinite alternate;
 }
 
-@keyframes ship-bob {
+@keyframes muncul {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--dari-x, 0), var(--dari-y, 24px), 0) scale(0.8);
+  }
+}
+
+.muncul {
+  animation: muncul 0.95s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes jelajah {
   0%,
   100% {
-    transform: translate3d(0, 0, 0) rotate(-0.35deg);
+    transform: translate3d(0, 0, 0);
   }
-  50% {
-    transform: translate3d(0, 4px, 0) rotate(0.35deg);
+  22% {
+    transform: translate3d(calc(var(--jx, 60px) * 0.9), calc(var(--jy, -40px) * 0.5), 0);
+  }
+  48% {
+    transform: translate3d(var(--jx, 60px), var(--jy, -40px), 0);
+  }
+  74% {
+    transform: translate3d(calc(var(--jx, 60px) * -0.3), calc(var(--jy, -40px) * 0.8), 0);
   }
 }
 
-.ship-bob {
-  transform-origin: 50% 88%;
+.jelajah {
   will-change: transform;
-  animation: ship-bob 6.5s ease-in-out infinite;
+  animation: jelajah var(--lama, 13s) ease-in-out infinite;
 }
 
-@keyframes sea-drift {
+/* Sorotan jawaban di judul: bidang biru muda ditarik dari kiri ke kanan. */
+@keyframes sorot {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sorot-ujung {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+}
+
+/* Kapal masuk dari kiri saat beranda dibuka, lalu terus terayun pelan. */
+@keyframes kapal-masuk {
+  from {
+    transform: translate3d(-105vw, 0, 0);
+  }
+}
+
+.kapal-masuk {
+  animation: kapal-masuk 2.1s 0.15s cubic-bezier(0.16, 0.84, 0.3, 1) backwards;
+}
+
+.sorot-bidang {
+  transform-origin: 0 50%;
+  animation: sorot 0.9s 0.85s var(--ease-swap) backwards;
+}
+
+.sorot-ujung {
+  animation: sorot-ujung 0.9s 0.85s var(--ease-swap) backwards;
+}
+
+/* Sabuk foto: satu putaran penuh di atas silinder, sepenuhnya transform. */
+@keyframes sabuk {
   to {
-    transform: translate3d(-50%, 0, 0);
+    transform: rotateY(-360deg);
   }
 }
 
-.sea-drift {
+.sabuk {
+  transform-style: preserve-3d;
   will-change: transform;
-  animation: sea-drift var(--drift, 16s) linear infinite;
+  animation: sabuk 95s linear infinite;
+}
+
+@media (hover: hover) {
+  .sabuk-panggung:hover .sabuk {
+    animation-play-state: paused;
+  }
+}
+
+/* Garis muat: satu ruas yang melintas terus. */
+@keyframes muat-garis {
+  from {
+    transform: translate3d(-110%, 0, 0);
+  }
+  to {
+    transform: translate3d(320%, 0, 0);
+  }
+}
+
+.muat-garis {
+  animation: muat-garis 1.25s var(--ease-swap) infinite;
 }
 
 /* Gelombang suara di soal listening */
@@ -733,7 +845,7 @@
   width: 2.75rem;
   height: 2.75rem;
   flex: none;
-  border-radius: 10px;
+  border-radius: 999px;
   color: rgb(var(--ink-2));
   cursor: pointer;
   transition:

@@ -100,7 +100,8 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
   let tick = 0;
 
   return (
-    <section id="coba" className="bg-sky-100">
+    <section id="coba" className="bg-white px-2 pt-2 sm:px-3 sm:pt-3">
+      <div className="overflow-hidden rounded-[clamp(1.75rem,3.4vw,3.25rem)] bg-sky-100">
       <div className="page-x mx-auto max-w-page py-20 lg:py-28">
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
           <HoistText className="wide text-display text-hull lg:col-span-7">
@@ -202,7 +203,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
                       onClick={() => select(i)}
                       aria-disabled={answered}
                       aria-pressed={chosen === i}
-                      className={`flex min-h-[3.5rem] w-full items-center gap-4 rounded-2xl border-[1.5px] px-5 py-3.5 text-left text-lg transition-[background-color,border-color,transform] duration-200 active:scale-[0.99] ${
+                      className={`flex min-h-[3.5rem] w-full items-center gap-4 rounded-full border-[1.5px] px-6 py-3 text-left text-lg transition-[background-color,border-color,transform] duration-200 active:scale-[0.99] ${
                         isAnswer
                           ? 'border-pass bg-pass-wash font-semibold'
                           : isWrong
@@ -253,6 +254,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );

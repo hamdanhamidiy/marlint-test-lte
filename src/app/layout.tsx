@@ -3,6 +3,8 @@ import { Geist } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '@/lib/context/AuthContext';
 import { NotificationProvider } from '@/lib/context/NotificationContext';
+import PointerFx from '@/components/motion/PointerFx';
+import RouteCurtain from '@/components/motion/RouteCurtain';
 
 /** Satu keluarga huruf untuk judul, isi, dan angka: Geist, sans formal yang netral. */
 const sans = Geist({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -40,6 +42,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AuthProvider>
           <NotificationProvider>
             {children}
+            <PointerFx />
+            <RouteCurtain />
           </NotificationProvider>
         </AuthProvider>
       </body>

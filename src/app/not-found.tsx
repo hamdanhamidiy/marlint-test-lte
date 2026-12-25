@@ -1,20 +1,18 @@
 import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
-import Logo from '@/components/brand/Logo';
-import ObjectArt from '@/components/illustrations/ObjectArt';
+import PublicNavbar from '@/components/navbar/PublicNavbar';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 export const metadata: Metadata = { title: 'Halaman tidak ditemukan' };
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-[100svh] flex-col bg-fog">
-      <div className="page-x mx-auto w-full max-w-page pt-6">
-        <Logo />
-      </div>
+    <main id="isi" className="flex min-h-[100svh] flex-col bg-white pt-[var(--nav-h)]">
+      <PublicNavbar />
       <div className="page-x mx-auto grid w-full max-w-page flex-1 content-center gap-10 py-16 md:grid-cols-2 md:items-center md:gap-16">
         <div>
-          <h1 className="wide text-display text-hull">Kabin ini tidak ada di denah.</h1>
+          <h1 className="wide text-display text-hull">Rute ini tidak ada di peta.</h1>
           <p className="mt-6 max-w-[30rem] text-lead text-ink-2">
             Halaman yang Anda cari sudah pindah atau alamatnya salah ketik.
           </p>
@@ -27,7 +25,7 @@ export default function NotFound() {
             </Link>
           </div>
         </div>
-<ObjectArt object="lifering" priority inset="inset-0" className="object-in mx-auto aspect-square w-full max-w-[26rem]" sizes="420px" />
+        <DepartmentArt department="sea" label="Kapal pesiar di tengah laut, dilihat dari udara" priority className="photo-in aspect-[5/4] rounded-[2rem]" sizes="(min-width: 768px) 45vw, 100vw" />
       </div>
     </main>
   );

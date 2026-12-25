@@ -77,9 +77,9 @@ const config: Config = {
         sm: ['0.9375rem', { lineHeight: '1.55' }],
         base: ['1.0625rem', { lineHeight: '1.6' }],
         // Skala tampilan. Lebar huruf diatur terpisah lewat util `wide`.
-        hero: ['clamp(2.6rem, 5.4vw, 5.25rem)', { lineHeight: '1.02', letterSpacing: '-0.035em' }],
-        display: ['clamp(2rem, 3.7vw, 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.03em' }],
-        title: ['clamp(1.7rem, 2.6vw, 2.4rem)', { lineHeight: '1.12', letterSpacing: '-0.026em' }],
+        hero: ['clamp(2.2rem, max(min(10.8vw, 3.4rem), 6.9vw), 7rem)', { lineHeight: '0.98', letterSpacing: '-0.048em' }],
+        display: ['clamp(2.15rem, 4.7vw, 4.6rem)', { lineHeight: '1.02', letterSpacing: '-0.042em' }],
+        title: ['clamp(1.75rem, 2.9vw, 2.75rem)', { lineHeight: '1.08', letterSpacing: '-0.034em' }],
         lead: ['clamp(1.125rem, 1.45vw, 1.5rem)', { lineHeight: '1.42', letterSpacing: '-0.008em' }],
         'dashboard-title': ['clamp(1.75rem, 2.5vw, 2.5rem)', { lineHeight: '1.1', letterSpacing: '-0.024em' }],
         'page-title': ['clamp(1.7rem, 2.3vw, 2.2rem)', { lineHeight: '1.12', letterSpacing: '-0.026em' }],
@@ -88,13 +88,13 @@ const config: Config = {
         sm: '6px',
         DEFAULT: '8px',
         md: '10px',
-        lg: '10px',
-        xl: '12px',
-        '2xl': '16px',
-        '3xl': '20px',
+        lg: '12px',
+        xl: '14px',
+        '2xl': '18px',
+        '3xl': '24px',
         window: 'var(--window)',
       },
-      maxWidth: { page: '110rem' },
+      maxWidth: { page: '96rem' },
       transitionTimingFunction: {
         hoist: 'cubic-bezier(0.16, 1, 0.3, 1)',
         swap: 'cubic-bezier(0.65, 0, 0.35, 1)',
@@ -105,7 +105,7 @@ const config: Config = {
     plugin(({ addUtilities }) => {
       addUtilities({
         // `wide` = judul; `semiwide` = judul kecil.
-        '.wide': { 'font-weight': '600', 'letter-spacing': '-0.03em' },
+        '.wide': { 'font-weight': '640', 'letter-spacing': '-0.036em' },
         '.semiwide': { 'font-weight': '600', 'letter-spacing': '-0.022em' },
         '.narrow': { 'letter-spacing': '0' },
         '.font-data': {

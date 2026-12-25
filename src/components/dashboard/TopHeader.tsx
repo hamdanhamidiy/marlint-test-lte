@@ -2,7 +2,10 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import Logo from '@/components/brand/Logo';
+import MenuSheet, { MenuToggle } from '@/components/navbar/MenuSheet';
+import NavPills, { type NavItem } from '@/components/navbar/NavPills';
 import {
   Search,
   BookOpen,
@@ -70,17 +73,23 @@ const POPULAR_SEARCH_TAGS = [
   'Sertifikat',
 ];
 
-interface TopHeaderProps {
-  onOpenMobileMenu?: () => void;
-  searchValue?: string;
-  onSearchChange?: (val: string) => void;
-}
+const STUDENT_NAV: NavItem[] = [
+  { label: 'Beranda', href: '/student/dashboard' },
+  { label: 'Paket ujian', href: '/student/tests', also: ['/student/test/', '/student/checkout/'] },
+  { label: 'Materi', href: '/student/articles' },
+  { label: 'Riwayat', href: '/student/history' },
+  { label: 'Sertifikat', href: '/student/certificates' },
+  { label: 'Jenjang', href: '/student/level' },
+];
 
-export default function TopHeader({
-  onOpenMobileMenu,
-  searchValue = '',
-  onSearchChange,
-}: TopHeaderProps) {
+const STUDENT_MENU: NavItem[] = [...STUDENT_NAV, { label: 'Profil', href: '/student/profile' }];
+
+/** Navbar portal siswa: selalu di atas, dengan pencarian, notifikasi, dan akun. */
+export default function TopHeader() {
+  const pathname = usePathname() ?? '';
+  const [menuOpen, setMenuOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => setMenuOpen(false), [pathname]);
   const router = useRouter();
   const { profile, signOut } = useAuth();
   const {
@@ -93,7 +102,7 @@ export default function TopHeader({
     refreshRealtimeNotifications,
   } = useNotifications();
 
-  const [localQuery, setLocalQuery] = useState(searchValue || '');
+  const [localQuery, setLocalQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [availableTests, setAvailableTests] = useState(DEFAULT_TESTS_DATA);
   const [availableArticles, setAvailableArticles] = useState(DEFAULT_ARTICLES_DATA);
@@ -106,12 +115,6 @@ export default function TopHeader({
   const searchRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (searchValue !== undefined && searchValue !== localQuery) {
-      setLocalQuery(searchValue);
-    }
-  }, [searchValue]);
 
   useEffect(() => {
     async function fetchSearchDatasets() {
@@ -248,7 +251,6 @@ export default function TopHeader({
 
   const handleInputChange = (val: string) => {
     setLocalQuery(val);
-    if (onSearchChange) onSearchChange(val);
     setIsSearchOpen(true);
   };
 
@@ -266,12 +268,10 @@ export default function TopHeader({
 
   const handleClearSearch = () => {
     setLocalQuery('');
-    if (onSearchChange) onSearchChange('');
   };
 
   const handleSelectTag = (tag: string) => {
     setLocalQuery(tag);
-    if (onSearchChange) onSearchChange(tag);
     setIsSearchOpen(true);
   };
 
@@ -328,31 +328,35 @@ export default function TopHeader({
 
   return (
     <>
-      <header className="flex items-center justify-between gap-3 py-0.5 select-none font-sans">
-        {/* Left: Mobile Toggle + Search */}
-        <div className="flex items-center gap-2.5 flex-1 max-w-xl min-w-0" ref={searchRef}>
-          {onOpenMobileMenu && (
+      <header className="no-print sticky top-0 z-40 border-b border-line bg-white">
+      <div className="page-x mx-auto flex h-[var(--nav-h)] max-w-page items-center justify-between gap-3">
+        <Logo size="sm" href="/student/dashboard" />
+        <NavPills items={STUDENT_NAV} pathname={pathname} label="Menu utama" className="hidden lg:block" />
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="sm:relative" ref={searchRef}>
             <button
               type="button"
-              onClick={onOpenMobileMenu}
-              className="lg:hidden w-11 h-11 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-hull flex items-center justify-center shrink-0 transition-colors"
-              aria-label="Toggle menu"
+              onClick={() => setIsSearchOpen((value) => !value)}
+              aria-label="Cari paket atau materi"
+              aria-expanded={isSearchOpen}
+              className={`grid h-11 w-11 place-items-center rounded-full transition-colors ${isSearchOpen ? 'bg-hull text-white' : 'text-hull hover:bg-sky-100'}`}
             >
-              <Menu className="w-4 h-4" />
+              <Search className="h-5 w-5" strokeWidth={1.8} />
             </button>
-          )}
-
-          <div className="relative w-full min-w-0">
+            {isSearchOpen && (
+              <div className="animate-dropdown-enter absolute inset-x-3 top-[calc(var(--nav-h)+0.25rem)] overflow-hidden rounded-3xl sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[480px] border border-line bg-white shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)] z-50">
+                <div className="px-4 pt-4">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <Search className="w-4 h-4 text-ink-3 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
+                autoFocus
                 placeholder="Cari paket atau materi"
                 aria-label="Cari di portal"
                 value={localQuery}
                 onChange={(e) => handleInputChange(e.target.value)}
-                onFocus={() => setIsSearchOpen(true)}
-                className="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-10 text-sm text-hull placeholder-ink-3 transition-[border-color,box-shadow] focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
+                className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-10 text-sm text-hull placeholder-ink-3 transition-[border-color,box-shadow] focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
               />
               {localQuery.length > 0 && (
                 <button
@@ -365,9 +369,7 @@ export default function TopHeader({
                 </button>
               )}
             </form>
-
-            {isSearchOpen && (
-              <div className="animate-dropdown-enter absolute top-full left-0 mt-2 w-full min-w-[290px] sm:min-w-[460px] max-w-[540px] overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)] z-50">
+                </div>
                 <div className="px-5 pt-4 pb-1 text-hull flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">
@@ -590,24 +592,9 @@ export default function TopHeader({
               </div>
             )}
           </div>
-        </div>
 
-        {/* Right: Actions, Notifications & Profile */}
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            href="/student/redeem"
-            className="btn btn-ghost hidden !min-h-[3rem] !py-2 md:inline-flex"
-          >
-            <span>Pakai token</span>
-          </Link>
-
-          <Link
-            href="/student/articles"
-            className="hidden h-12 w-12 items-center justify-center rounded-xl border border-line bg-white text-ink-2 transition-colors hover:border-hull hover:text-hull"
-            title="Materi belajar"
-            aria-label="Buka materi belajar"
-          >
-            <SMCPBookIcon size={17} />
+          <Link href="/student/redeem" className="btn btn-sm btn-ghost !hidden xl:!inline-flex">
+            Pakai token
           </Link>
 
           {/* Notifications */}
@@ -615,10 +602,8 @@ export default function TopHeader({
             <button
               type="button"
               onClick={() => setNotifOpen(!notifOpen)}
-              className={`relative flex h-12 w-12 items-center justify-center rounded-xl border transition-colors ${
-                notifOpen
-                  ? 'border-hull bg-hull text-white'
-                  : 'border-line bg-white text-ink-2 hover:border-hull hover:text-hull'
+              className={`relative grid h-11 w-11 place-items-center rounded-full transition-colors ${
+                notifOpen ? 'bg-hull text-white' : 'text-hull hover:bg-sky-100'
               }`}
               title="Pusat Notifikasi"
               aria-label="Buka notifikasi"
@@ -626,14 +611,14 @@ export default function TopHeader({
             >
               <Bell className="h-5 w-5" strokeWidth={1.65} />
               {unreadCount > 0 && (
-                <span className="absolute -right-0.5 -top-0.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-buoy px-1 text-[0.75rem] font-bold text-hull ring-2 ring-fog tabular-nums">
+                <span className="absolute -right-0.5 -top-0.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-signal px-1 text-[0.75rem] font-bold text-white ring-2 ring-white tabular-nums">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
             </button>
 
             {notifOpen && (
-              <div className="animate-dropdown-enter fixed inset-x-3 top-16 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)] z-50">
+              <div className="animate-dropdown-enter fixed inset-x-3 top-[calc(var(--nav-h)+0.25rem)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-[400px] max-w-[calc(100vw-24px)] overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_70px_-30px_rgba(10,30,56,0.45)] z-50">
                 <div className="px-5 pb-3 pt-5 text-hull flex items-center justify-between">
                   <div>
                     <h3 className="text-lg font-semibold leading-none">
@@ -795,9 +780,9 @@ export default function TopHeader({
               onClick={() => setDropdownOpen(!dropdownOpen)}
               aria-expanded={dropdownOpen}
               aria-label={`Akun ${displayName}`}
-              className="flex h-12 items-center gap-2.5 rounded-xl border border-line bg-white p-1 text-hull transition-colors hover:border-hull sm:pr-4"
+              className="flex h-11 items-center gap-2 rounded-full bg-sky-100 p-1 text-hull transition-colors hover:bg-sky-200 xl:pr-3.5"
             >
-              <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-hull text-sm font-semibold text-white">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-hull text-sm font-semibold text-white">
                 {profile?.photo_url ? (
                   <img src={profile.photo_url} alt={displayName} className="w-full h-full object-cover" />
                 ) : (
@@ -805,7 +790,7 @@ export default function TopHeader({
                 )}
               </div>
 
-              <div className="text-left hidden sm:block">
+              <div className="hidden text-left xl:block">
                 <p className="max-w-[130px] truncate text-sm font-semibold leading-tight text-hull">
                   {displayName}
                 </p>
@@ -813,7 +798,7 @@ export default function TopHeader({
                   Level {levelCode}
                 </p>
               </div>
-              <ChevronDown className="w-3.5 h-3.5 text-ink-3 hidden sm:block" />
+              <ChevronDown className="hidden h-3.5 w-3.5 text-ink-3 xl:block" />
             </button>
 
             {dropdownOpen && (
@@ -896,8 +881,23 @@ export default function TopHeader({
               </div>
             )}
           </div>
+          <MenuToggle open={menuOpen} controls="menu-siswa" buttonRef={toggleRef} onClick={() => setMenuOpen((value) => !value)} />
         </div>
+      </div>
       </header>
+
+      <div className="no-print no-scrollbar page-x overflow-x-auto border-b border-line bg-white py-1.5 lg:hidden">
+        <NavPills items={STUDENT_NAV} pathname={pathname} label="Pintasan menu" scroll />
+      </div>
+
+      <MenuSheet id="menu-siswa" open={menuOpen} onClose={() => setMenuOpen(false)} items={STUDENT_MENU} toggleRef={toggleRef}>
+        <Link href="/student/redeem" className="btn" onClick={() => setMenuOpen(false)}>
+          Pakai token
+        </Link>
+        <button type="button" onClick={() => signOut()} className="btn btn-glass">
+          Keluar
+        </button>
+      </MenuSheet>
     </>
   );
 }

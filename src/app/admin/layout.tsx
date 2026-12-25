@@ -1,11 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
-import AdminSidebar from '@/components/navbar/AdminSidebar';
-import { Menu } from 'lucide-react';
-import Logo from '@/components/brand/Logo';
+import AdminNavbar from '@/components/navbar/AdminNavbar';
 import PortalLoading from '@/components/dashboard/PortalLoading';
 
 export default function AdminLayout({
@@ -13,10 +11,9 @@ export default function AdminLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, loading, isAdmin, profile, isSuperAdmin, isInstructor } = useAuth();
+  const { user, loading, isAdmin, profile } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!loading) {
@@ -36,36 +33,10 @@ export default function AdminLayout({
     return null;
   }
 
-  const isInstructorRole = profile?.role === 'instructor' || isInstructor;
-  const isSuperAdminRole = profile?.role === 'super_admin' || isSuperAdmin;
-  const badgeText = isSuperAdminRole ? 'Super Admin' : isInstructorRole ? 'Instruktur' : 'Admin';
-
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-fog text-hull font-sans">
-      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line bg-white px-4 py-2.5 lg:hidden">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-100 text-hull"
-            aria-label="Buka menu"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-          <Logo size="sm" showBadge={false} href="/admin/dashboard" />
-        </div>
-
-        <span className="rounded-lg bg-hull px-3 py-1 text-2xs font-semibold text-white">
-          {badgeText}
-        </span>
-      </header>
-
-      <AdminSidebar
-        isOpenMobile={mobileMenuOpen}
-        onCloseMobile={() => setMobileMenuOpen(false)}
-      />
-
-      <main key={pathname} id="isi" className="page-rise mx-auto w-full min-w-0 max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">
+    <div className="flex min-h-screen flex-col bg-fog text-hull">
+      <AdminNavbar />
+      <main key={pathname} id="isi" className="page-rise page-x mx-auto w-full max-w-page flex-1 pb-20 pt-6 lg:pt-9">
         {children}
       </main>
     </div>

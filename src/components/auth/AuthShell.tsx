@@ -1,49 +1,58 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import Logo from '@/components/brand/Logo';
 import Image from 'next/image';
-import { SeaStrip } from '@/components/dashboard/PortalLoading';
-import depan from '../../../public/images/3d/kapal-depan.webp';
+import PublicNavbar from '@/components/navbar/PublicNavbar';
+import DotSea from '@/components/motion/DotSea';
+import Bubble from '@/components/landing/Bubble';
+import { CREW, type CrewKey } from '@/lib/photos';
 
 interface AuthShellProps {
   title: React.ReactNode;
+  /** Kru yang menyambut di panel biru, dengan percakapannya. */
+  crew: CrewKey;
+  guest: string;
+  reply: string;
   children: React.ReactNode;
 }
 
-/** Kerangka halaman masuk dan daftar: kapal 3D di panggung biru, lalu formulir. */
-export default function AuthShell({ title, children }: AuthShellProps) {
+/** Kerangka halaman masuk dan daftar: navbar di atas, formulir di kiri, kru di panel biru. */
+export default function AuthShell({ title, crew, guest, reply, children }: AuthShellProps) {
   return (
-    <div className="grid min-h-[100svh] bg-white lg:grid-cols-[1.12fr_1fr]">
-      <aside className="p-3 pb-0 lg:sticky lg:top-0 lg:h-screen lg:pb-3 lg:pr-0" data-tone="dark">
-        <div className="relative flex h-[15rem] flex-col overflow-hidden rounded-window bg-signal p-4 text-white sm:h-72 lg:h-full lg:p-9">
-          <div className="relative z-10 flex items-center justify-between gap-4">
-            <Logo variant="light" size="sm" subtitleText="LTE Cruise Kampung Inggris" />
-            <Link href="/" className="link-quiet py-2 font-medium lg:hidden">
-              Beranda
-            </Link>
+    <div className="flex min-h-[100svh] flex-col bg-white pt-[var(--nav-h)]">
+      <PublicNavbar />
+      <div className="grid flex-1 gap-3 p-3 pt-0 lg:grid-cols-[1fr_1.08fr]">
+        <main id="isi" className="order-2 flex items-center px-[clamp(0.6rem,2.4vw,2.25rem)] py-8 lg:order-1 lg:py-10">
+          <div className="settle-in mx-auto w-full max-w-[27rem]" style={{ '--delay': '100ms' } as React.CSSProperties}>
+            {children}
           </div>
-          <p className="wide relative z-10 max-w-[30rem] break-words text-[clamp(1.6rem,3.6vw,3.25rem)] leading-[1.08] mt-5 lg:mt-[12vh]">
-            {title}
-          </p>
-          <div className="ship-in absolute bottom-0 left-[6%] -mb-[1%] aspect-[1/0.42] w-[118%] max-lg:left-[30%] max-lg:w-[88%] lg:-mb-[4%]">
-            <Image src={depan} alt="Kapal pesiar LTE Cruise dalam bentuk 3D" fill priority sizes="(min-width: 1024px) 60vw, 90vw" className="object-contain" />
-          </div>
-          <SeaStrip className="bottom-0 h-8 text-signal-dark lg:h-14" drift="18s" />
-        </div>
-      </aside>
+        </main>
 
-      <main id="isi" className="flex flex-col px-[clamp(1.25rem,3.4vw,3.25rem)] py-8 lg:py-7">
-        <div className="hidden justify-end lg:flex">
-          <Link href="/" className="link-quiet py-2 font-medium">
-            Kembali ke beranda
-          </Link>
-        </div>
-        <div className="settle-in mx-auto w-full max-w-[27rem] lg:my-auto lg:py-10" style={{ '--delay': '120ms' } as React.CSSProperties}>
-          {children}
-        </div>
-      </main>
+        <aside
+          data-tone="dark"
+          className="relative order-1 h-64 overflow-hidden rounded-[clamp(1.5rem,2.6vw,2.5rem)] bg-signal text-white sm:h-80 lg:sticky lg:top-[var(--nav-h)] lg:order-2 lg:h-[calc(100svh-var(--nav-h)-0.75rem)] lg:min-h-[34rem]"
+        >
+          <div className="absolute inset-x-0 bottom-0 h-1/2 text-white/30">
+            <DotSea />
+          </div>
+          <p className="wide relative z-10 max-w-[56%] p-5 text-[clamp(1.6rem,4.2vw,4.25rem)] leading-[1.02] tracking-[-0.045em] sm:p-8 lg:max-w-none lg:p-11">{title}</p>
+          <div className="absolute bottom-0 right-[2%] h-[88%] w-[48%] lg:left-1/2 lg:right-auto lg:h-[66%] lg:w-[78%] lg:-translate-x-1/2">
+            <div className="muncul absolute inset-0" style={{ '--dari-y': '60px' } as React.CSSProperties}>
+              <Image src={CREW[crew].src} alt={CREW[crew].alt} fill priority sizes="(min-width: 1024px) 45vw, 50vw" className="object-contain object-bottom" />
+            </div>
+          </div>
+          <div className="muncul absolute left-[4%] top-[34%] z-10 max-lg:hidden" style={{ '--delay': '550ms' } as React.CSSProperties}>
+            <Bubble who="guest" className="!max-w-[12rem]">
+              {guest}
+            </Bubble>
+          </div>
+          <div className="muncul absolute bottom-5 left-4 z-10 sm:left-8 lg:bottom-[7%] lg:left-auto lg:right-[4%]" style={{ '--delay': '1150ms' } as React.CSSProperties}>
+            <Bubble who="crew" className="max-lg:!max-w-[11rem] max-lg:!px-3.5 max-lg:!py-2 !bg-white !text-signal [&_figcaption]:!text-ink-3">
+              {reply}
+            </Bubble>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

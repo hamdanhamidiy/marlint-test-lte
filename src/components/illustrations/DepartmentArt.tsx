@@ -1,48 +1,37 @@
 import React from 'react';
 import Image from 'next/image';
 import { getPackage } from '@/lib/packages';
-import { DEPARTMENT_OBJECT } from '@/lib/objects';
 import { PHOTOS, type PhotoKey } from '@/lib/photos';
-import ObjectArt from './ObjectArt';
 
 interface DepartmentArtProps {
-  /** Nomor paket: menampilkan objek 3D paket itu. */
+  /** Nomor paket: menampilkan foto departemen paket itu. */
   number?: number;
-  /** Foto kru untuk satu departemen. */
+  /** Foto tertentu, mengalahkan `number`. */
   department?: PhotoKey;
-  /** Teks alternatif. Tanpa label gambar dianggap hiasan. */
   label?: string;
   className?: string;
-  style?: React.CSSProperties;
   sizes?: string;
   priority?: boolean;
-  /** Foto membesar pelan saat induk `.group` disentuh kursor. */
+  /** Foto membesar halus saat induk `.group` disentuh kursor. */
   zoom?: boolean;
+  style?: React.CSSProperties;
   children?: React.ReactNode;
 }
 
-/** Gambar satu paket ujian (objek 3D) atau satu departemen (foto kru). */
+/** Foto kru atau kapal untuk satu paket ujian atau departemen. */
 export default function DepartmentArt({
   number = 1,
   department,
   label,
   className = '',
-  style,
-  sizes = '(min-width: 1024px) 33vw, 100vw',
+  sizes = '(min-width: 1024px) 40vw, 100vw',
   priority,
   zoom,
+  style,
   children,
 }: DepartmentArtProps) {
-  if (!department) {
-    const art = DEPARTMENT_OBJECT[getPackage(number).department];
-    return (
-      <ObjectArt object={art.object} tone={art.tone} label={label} className={className} sizes={sizes} priority={priority} zoom={zoom}>
-        {children}
-      </ObjectArt>
-    );
-  }
+  const photo = PHOTOS[department ?? getPackage(number).department];
 
-  const photo = PHOTOS[department];
   return (
     <div className={`relative overflow-hidden bg-sky-200 ${className}`} style={style}>
       <Image
@@ -52,7 +41,8 @@ export default function DepartmentArt({
         fill
         sizes={sizes}
         priority={priority}
-        className={`object-cover ${zoom ? 'transition-transform duration-[1.1s] ease-hoist group-hover:scale-[1.045]' : ''}`}
+        placeholder="blur"
+        className={`object-cover ${zoom ? 'transition-transform duration-[900ms] ease-hoist will-change-transform group-hover:scale-[1.07]' : ''}`}
         style={{ objectPosition: photo.focus }}
       />
       {children}

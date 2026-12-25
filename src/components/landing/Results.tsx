@@ -26,7 +26,8 @@ export default function Results() {
   const passed = score >= EXAM_FORMAT.passing;
 
   return (
-    <section id="hasil" aria-labelledby="judul-hasil" className="bg-hull text-white" data-tone="dark">
+    <section id="hasil" aria-labelledby="judul-hasil" className="bg-white px-2 sm:px-3">
+      <div data-tone="dark" className="overflow-hidden rounded-[clamp(1.75rem,3.4vw,3.25rem)] bg-hull text-white">
       <div className="page-x mx-auto max-w-page py-20 lg:py-28">
         <div className="grid items-center gap-x-16 gap-y-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
@@ -98,7 +99,7 @@ export default function Results() {
               </div>
               <p
                 role="status"
-                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-xl bg-signal px-6 py-3 font-semibold text-white transition-[opacity,transform] duration-500 ease-hoist ${
+                className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-signal px-6 py-3 font-semibold text-white transition-[opacity,transform] duration-500 ease-hoist ${
                   passed ? 'scale-90 opacity-0' : 'opacity-100'
                 }`}
               >
@@ -133,6 +134,7 @@ export default function Results() {
             </form>
           </Reveal>
         </div>
+      </div>
       </div>
     </section>
   );

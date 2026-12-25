@@ -45,7 +45,7 @@ export default function CertificateSheet({
       type: 'svg',
       margin: 0,
       errorCorrectionLevel: 'M',
-      color: { dark: '#0A1E38', light: '#0000' },
+      color: { dark: '#0B1F3F', light: '#0000' },
     })
       .then((svg) => alive && setQr(svg))
       .catch(() => alive && setQr(''));
@@ -147,13 +147,13 @@ export default function CertificateSheet({
           className="absolute inset-x-0 bottom-0 w-full"
           style={{ height: '3.4cqw' }}
         >
-          <path fill="#29B6F0" d="M0 12c50-10 100-10 150 0s100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0V44H0z" />
-          <path fill="#0A1E38" d="M0 26c75 10 125 10 200 0s125-10 200 0 125 10 200 0 125-10 200 0 125 10 200 0 125-10 200 0V44H0z" />
+          <path fill="#409CFF" d="M0 12c50-10 100-10 150 0s100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0 100-10 150 0 100 10 150 0V44H0z" />
+          <path fill="#0B1F3F" d="M0 26c75 10 125 10 200 0s125-10 200 0 125 10 200 0 125-10 200 0 125 10 200 0 125-10 200 0V44H0z" />
         </svg>
 
         {sample && (
           <span
-            className="absolute bg-buoy font-bold"
+            className="absolute bg-signal font-semibold text-white"
             lang="id"
             style={{
               right: '5cqw',

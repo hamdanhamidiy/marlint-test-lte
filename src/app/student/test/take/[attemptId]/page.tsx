@@ -383,7 +383,7 @@ export default function TestTakingPage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <p className="font-data flex h-11 items-center gap-2 rounded-full bg-sky-100 px-4 text-[0.98rem] font-semibold" title="Waktu berjalan">
+            <p className="font-data flex h-11 items-center gap-2 rounded-xl bg-sky-100 px-4 text-[0.98rem] font-semibold" title="Waktu berjalan">
               <Clock className="h-4 w-4 text-ink-3" />
               {formatStopwatch(elapsedSeconds)}
             </p>
@@ -391,7 +391,7 @@ export default function TestTakingPage() {
               type="button"
               onClick={() => setNavigatorModalOpen(true)}
               aria-label={`Buka daftar soal, ${answeredCount} dari ${totalQuestionsCount} terjawab`}
-              className="btn btn-sm btn-hull !px-4"
+              className="btn btn-sm btn-ghost !px-4"
             >
               <Grid className="h-4 w-4" />
               <span className="hidden sm:inline">Daftar soal</span>
@@ -404,7 +404,7 @@ export default function TestTakingPage() {
               onClick={() => setExitModalOpen(true)}
               aria-label="Keluar dari ujian"
               title="Keluar dari ujian"
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-line text-ink-2 transition-colors hover:border-fail hover:text-fail"
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line text-ink-2 transition-colors hover:border-fail hover:text-fail"
             >
               <LogOut className="h-[18px] w-[18px]" />
             </button>
@@ -430,9 +430,9 @@ export default function TestTakingPage() {
                 onClick={() => handleToggleFlag(currentIndex)}
                 aria-pressed={flaggedQuestions.has(currentIndex)}
                 aria-label={flaggedQuestions.has(currentIndex) ? 'Hapus tanda ragu' : 'Tandai ragu'}
-                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
+                className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors ${
                   flaggedQuestions.has(currentIndex)
-                    ? 'border-buoy bg-buoy text-hull'
+                    ? 'border-flag bg-flag text-hull'
                     : 'border-line text-ink-2 hover:border-hull hover:text-hull'
                 }`}
               >
@@ -526,7 +526,7 @@ export default function TestTakingPage() {
                 key={q.id || i}
                 className={`h-full flex-1 origin-bottom rounded-full transition-[transform,background-color] duration-300 ease-hoist ${
                   i === currentIndex ? 'scale-y-100' : 'scale-y-[0.45]'
-                } ${flaggedQuestions.has(i) ? 'bg-buoy' : isFilled(q) ? 'bg-signal' : i === currentIndex ? 'bg-hull' : 'bg-sky-200'}`}
+                } ${flaggedQuestions.has(i) ? 'bg-flag' : isFilled(q) ? 'bg-signal' : i === currentIndex ? 'bg-hull' : 'bg-sky-200'}`}
               />
             ))}
           </div>
@@ -585,7 +585,7 @@ export default function TestTakingPage() {
                   }}
                   className={`font-data grid h-12 place-items-center rounded-xl text-[0.98rem] font-semibold transition-colors ${
                     flagged
-                      ? 'bg-buoy text-hull'
+                      ? 'bg-flag text-hull'
                       : filled
                         ? 'bg-signal text-white hover:bg-signal-dark'
                         : 'bg-sky-100 text-hull hover:bg-sky-200'
@@ -599,11 +599,11 @@ export default function TestTakingPage() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-2" aria-hidden="true">
               <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-signal" />Terjawab</li>
-              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-buoy" />Ragu</li>
+              <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-flag" />Ragu</li>
               <li className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-sky-200" />Belum</li>
             </ul>
             {unansweredCount > 0 ? (
-              <button type="button" onClick={handleJumpToFirstUnanswered} className="btn btn-sm btn-hull">
+              <button type="button" onClick={handleJumpToFirstUnanswered} className="btn btn-sm">
                 Ke soal yang masih kosong
               </button>
             ) : (

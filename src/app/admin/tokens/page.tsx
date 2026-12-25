@@ -323,7 +323,7 @@ export default function AdminTokensPage() {
                   <button
                     type="button"
                     onClick={() => handleCopy(generatedCode, 'new')}
-                    className="btn btn-sm btn-hull"
+                    className="btn btn-sm"
                   >
                     {copiedId === 'new' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedId === 'new' ? 'Tersalin' : 'Salin Token'}</span>
@@ -440,7 +440,7 @@ export default function AdminTokensPage() {
                 <button
                   type="submit"
                   disabled={issuing}
-                  className="btn btn-sm btn-hull w-full"
+                  className="btn btn-sm w-full"
                 >
                   {issuing ? 'Menerbitkan...' : 'Terbitkan token'}
                 </button>

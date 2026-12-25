@@ -65,7 +65,7 @@ export default function StudentLevelPage() {
         title="Jenjang CEFR"
         description="Skor ujian Anda langsung diterjemahkan ke level CEFR memakai ambang di bawah ini."
         actions={
-          <Link href="/student/tests" className="btn btn-hull">
+          <Link href="/student/tests" className="btn">
             Pilih paket ujian
           </Link>
         }

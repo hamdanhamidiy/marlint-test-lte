@@ -50,7 +50,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthShell department="front-office" title="Selamat datang kembali.">
+    <AuthShell title="Selamat datang kembali.">
       <h1 className="wide text-title text-hull">Masuk</h1>
       <p className="mt-3 text-ink-2">
         Belum punya akun?{' '}

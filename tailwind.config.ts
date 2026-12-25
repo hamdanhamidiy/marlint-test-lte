@@ -13,7 +13,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Palet dari foto kapal: laut dalam, biru laguna logo, emas pelampung.
+        // Satu keluarga biru; `flag` satu-satunya warna hangat, untuk soal ragu.
         hull: { DEFAULT: token('hull'), deep: token('hull-deep') },
         brass: { DEFAULT: token('brass'), wash: token('brass-wash') },
         signal: {
@@ -22,6 +22,7 @@ const config: Config = {
           soft: token('signal-soft'),
         },
         flagred: token('flag-red'),
+        flag: token('flag'),
         buoy: { DEFAULT: token('buoy'), dark: token('buoy-dark'), wash: token('buoy-wash') },
         sky: {
           50: token('sky-50'),
@@ -39,30 +40,30 @@ const config: Config = {
 
         // Netral bernada laut, menggantikan slate bawaan Tailwind.
         slate: {
-          50: '#F5F8FB',
-          100: '#EBF0F5',
-          200: '#DAE2EA',
-          300: '#B7C4D2',
-          400: '#66788F',
-          500: '#54667D',
-          600: '#42526A',
-          700: '#2D3E57',
-          800: '#1A2C46',
-          900: '#0A1E38',
-          950: '#061224',
+          50: '#F6F9FE',
+          100: '#EBF1FA',
+          200: '#DCE5F1',
+          300: '#B8C7DC',
+          400: '#647A9C',
+          500: '#526788',
+          600: '#415471',
+          700: '#2C3F5E',
+          800: '#1A2D4E',
+          900: '#0B1F3F',
+          950: '#07142C',
         },
         blue: {
-          50: '#EFF6FC',
-          100: '#DDEBF8',
-          200: '#BBD7F0',
-          300: '#87B9E3',
-          400: '#4893CF',
-          500: '#1C75BF',
-          600: '#0B5EA8',
-          700: '#084882',
-          800: '#0B3861',
-          900: '#0A1E38',
-          950: '#061224',
+          50: '#EFF5FE',
+          100: '#DDEAFD',
+          200: '#BAD3FA',
+          300: '#86B1F5',
+          400: '#4B87EA',
+          500: '#2468DF',
+          600: '#1554D1',
+          700: '#0F3EA0',
+          800: '#0E3179',
+          900: '#0B1F3F',
+          950: '#07142C',
         },
       },
       fontFamily: {
@@ -76,21 +77,21 @@ const config: Config = {
         sm: ['0.9375rem', { lineHeight: '1.55' }],
         base: ['1.0625rem', { lineHeight: '1.6' }],
         // Skala tampilan. Lebar huruf diatur terpisah lewat util `wide`.
-        hero: ['clamp(2.9rem, 7.4vw, 7.5rem)', { lineHeight: '0.95', letterSpacing: '-0.045em' }],
-        display: ['clamp(2.3rem, 5vw, 4.75rem)', { lineHeight: '1', letterSpacing: '-0.04em' }],
-        title: ['clamp(1.85rem, 3.2vw, 3rem)', { lineHeight: '1.05', letterSpacing: '-0.034em' }],
+        hero: ['clamp(2.6rem, 5.4vw, 5.25rem)', { lineHeight: '1.02', letterSpacing: '-0.035em' }],
+        display: ['clamp(2rem, 3.7vw, 3.5rem)', { lineHeight: '1.08', letterSpacing: '-0.03em' }],
+        title: ['clamp(1.7rem, 2.6vw, 2.4rem)', { lineHeight: '1.12', letterSpacing: '-0.026em' }],
         lead: ['clamp(1.125rem, 1.45vw, 1.5rem)', { lineHeight: '1.42', letterSpacing: '-0.008em' }],
         'dashboard-title': ['clamp(1.75rem, 2.5vw, 2.5rem)', { lineHeight: '1.1', letterSpacing: '-0.024em' }],
-        'page-title': ['clamp(1.85rem, 2.6vw, 2.6rem)', { lineHeight: '1.06', letterSpacing: '-0.034em' }],
+        'page-title': ['clamp(1.7rem, 2.3vw, 2.2rem)', { lineHeight: '1.12', letterSpacing: '-0.026em' }],
       },
       borderRadius: {
         sm: '6px',
         DEFAULT: '8px',
         md: '10px',
-        lg: '12px',
-        xl: '16px',
-        '2xl': '20px',
-        '3xl': '28px',
+        lg: '10px',
+        xl: '12px',
+        '2xl': '16px',
+        '3xl': '20px',
         window: 'var(--window)',
       },
       maxWidth: { page: '110rem' },
@@ -103,8 +104,8 @@ const config: Config = {
   plugins: [
     plugin(({ addUtilities }) => {
       addUtilities({
-        // `wide` = judul besar, rapat dan tenang; `semiwide` = judul kecil.
-        '.wide': { 'font-weight': '500', 'letter-spacing': '-0.038em' },
+        // `wide` = judul; `semiwide` = judul kecil.
+        '.wide': { 'font-weight': '600', 'letter-spacing': '-0.03em' },
         '.semiwide': { 'font-weight': '600', 'letter-spacing': '-0.022em' },
         '.narrow': { 'letter-spacing': '0' },
         '.font-data': {

@@ -62,7 +62,7 @@ export default function DragDropLabelQuestion({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedLabel(isSelected ? null : label)}
-                className={`min-h-[48px] rounded-full border-[1.5px] px-5 py-2 text-[1.0625rem] font-medium transition-[background-color,border-color,transform] duration-200 active:scale-95 ${
+                className={`min-h-[48px] rounded-xl border-[1.5px] px-5 py-2 text-[1.0625rem] font-medium transition-[background-color,border-color,transform] duration-200 active:scale-95 ${
                   isSelected
                     ? 'border-buoy bg-buoy text-hull'
                     : isUsed
@@ -95,12 +95,12 @@ export default function DragDropLabelQuestion({
                   {target}
                 </span>
                 {currentLabel ? (
-                  <span lang="en" className="settle-in rounded-full bg-hull px-5 py-2 font-medium text-white">
+                  <span lang="en" className="settle-in rounded-xl bg-signal px-5 py-2 font-medium text-white">
                     {currentLabel}
                   </span>
                 ) : (
                   <span
-                    className={`rounded-full border-[1.5px] border-dashed px-5 py-2 text-sm transition-colors ${
+                    className={`rounded-xl border-[1.5px] border-dashed px-5 py-2 text-sm transition-colors ${
                       selectedLabel ? 'border-hull text-hull' : 'border-ink-3/50 text-ink-3'
                     }`}
                   >
@@ -113,7 +113,7 @@ export default function DragDropLabelQuestion({
                   type="button"
                   onClick={() => clearZone(zone.id)}
                   aria-label={`Lepas ${currentLabel}`}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink-3 transition-colors hover:bg-white hover:text-fail"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-white hover:text-fail"
                 >
                   <X className="h-[18px] w-[18px]" />
                 </button>

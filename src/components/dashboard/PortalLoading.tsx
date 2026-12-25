@@ -1,6 +1,8 @@
 import React from 'react';
+import Image from 'next/image';
+import sisi from '../../../public/images/3d/kapal-sisi.webp';
 
-/** Layar tunggu portal: kapal kecil di jendela kabin, laut bergerak di bawahnya. */
+/** Layar tunggu portal: kapal kecil dengan laut yang bergerak di bawahnya. */
 export default function PortalLoading({ label = 'Memuat portal…' }: { label?: string }) {
   return (
     <div className="flex min-h-[100svh] flex-col items-center justify-center gap-6 bg-fog text-hull" role="status">
@@ -10,18 +12,13 @@ export default function PortalLoading({ label = 'Memuat portal…' }: { label?: 
   );
 }
 
-export function SeaWindow({ className = 'h-28 w-40' }: { className?: string }) {
+export function SeaWindow({ className = 'h-28 w-44' }: { className?: string }) {
   return (
-    <span aria-hidden="true" className={`relative block overflow-hidden rounded-[2.25rem] bg-hull ${className}`}>
-      <svg viewBox="0 0 80 44" className="ship-bob absolute left-1/2 top-[27%] w-[46%] -translate-x-1/2" fill="none">
-        <path d="M34 6h10l2 9H32z" fill="#fff" />
-        <path d="M33.4 9.5h11.4" stroke="rgb(var(--buoy))" strokeWidth="2.6" />
-        <path d="M20 16h38l5 8H15z" fill="#fff" />
-        <path d="M5 26h70l-9 14q-1 2-4 2H15q-4 0-5-3z" fill="#fff" />
-        <path d="M20 32h36" stroke="rgb(var(--hull))" strokeWidth="2.4" strokeDasharray="3 5" strokeLinecap="round" />
-      </svg>
-      <SeaStrip className="bottom-0 h-[38%] text-signal" drift="7s" />
-      <SeaStrip className="bottom-0 h-[28%] text-signal-soft opacity-80" drift="4.5s" />
+    <span aria-hidden="true" className={`relative block overflow-hidden rounded-2xl bg-signal ${className}`}>
+      <span className="ship-bob absolute inset-x-[4%] bottom-[9%] block aspect-[1/0.42]">
+        <Image src={sisi} alt="" fill sizes="180px" loading="eager" className="object-contain" />
+      </span>
+      <SeaStrip className="bottom-0 h-[24%] text-signal-dark" drift="6s" />
     </span>
   );
 }

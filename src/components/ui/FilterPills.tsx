@@ -30,11 +30,11 @@ export default function FilterPills<K extends string>({ items, value, onChange, 
 
   return (
     <div className={`no-scrollbar -mx-1 overflow-x-auto px-1 py-1 ${className}`}>
-      <div ref={trackRef} role="group" aria-label={label} className="relative inline-flex gap-1 rounded-full bg-sky-100 p-1">
+      <div ref={trackRef} role="group" aria-label={label} className="relative inline-flex gap-1 rounded-xl bg-sky-100 p-1">
         {mark && (
           <span
             aria-hidden="true"
-            className="absolute bottom-1 left-0 top-1 rounded-full bg-hull transition-[transform,width] duration-[450ms] ease-hoist"
+            className="absolute bottom-1 left-0 top-1 rounded-lg bg-white shadow-[0_1px_3px_rgb(11_31_63/0.16)] transition-[transform,width] duration-[450ms] ease-hoist"
             style={{ width: mark.width, transform: `translateX(${mark.left}px)` }}
           />
         )}
@@ -49,8 +49,8 @@ export default function FilterPills<K extends string>({ items, value, onChange, 
                 onChange(item.key);
                 event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
               }}
-              className={`relative z-10 min-h-[44px] shrink-0 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-colors duration-300 ${
-                on ? 'text-white' : 'text-ink-2 hover:text-hull'
+              className={`relative z-10 min-h-[44px] shrink-0 whitespace-nowrap rounded-lg px-4 text-sm font-semibold transition-colors duration-300 ${
+                on ? 'text-signal' : 'text-ink-2 hover:text-hull'
               }`}
             >
               {item.label}

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications } from '@/lib/context/NotificationContext';
-import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import ObjectArt from '@/components/illustrations/ObjectArt';
 import Skeleton from '@/components/ui/Skeleton';
 import { StatusMark } from '@/components/brand/Badges';
 
@@ -83,13 +83,7 @@ function RedeemContent() {
   return (
     <div className="mx-auto max-w-[84rem]">
       <div className="grid overflow-hidden rounded-window border border-line bg-white lg:grid-cols-2">
-        <DepartmentArt
-          department="front-office"
-          label="Staf guest services melayani tamu di meja resepsionis kapal"
-          priority
-          className="h-56 sm:h-72 lg:h-full lg:min-h-[36rem]"
-          sizes="(min-width: 1024px) 40vw, 100vw"
-        />
+        <ObjectArt object="bell" tone="blue" priority inset="inset-[12%]" className="h-56 sm:h-72 lg:h-full lg:min-h-[34rem]" sizes="(min-width: 1024px) 40vw, 80vw" />
         <div className="flex flex-col justify-center p-6 sm:p-10 lg:p-14">
           <h1 className="wide text-title text-hull">Punya kode token?</h1>
           <p className="mt-4 max-w-[30rem] text-lg text-ink-2">

@@ -62,7 +62,7 @@ export default function SentenceReorderQuestion({
                 type="button"
                 onClick={() => handleRemoveWord(idx)}
                 aria-label={`Keluarkan ${word}`}
-                className="settle-in inline-flex min-h-[48px] items-center gap-2 rounded-full bg-hull py-2 pl-5 pr-4 text-[1.0625rem] font-medium text-white transition-colors hover:bg-fail"
+                className="settle-in inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-signal py-2 pl-5 pr-4 text-[1.0625rem] font-medium text-white transition-colors hover:bg-fail"
               >
                 {word}
                 <X className="h-4 w-4 opacity-70" />
@@ -83,7 +83,7 @@ export default function SentenceReorderQuestion({
               key={`${word}-${idx}`}
               type="button"
               onClick={() => handleAddWord(word)}
-              className="min-h-[48px] rounded-full border-[1.5px] border-line bg-white px-5 py-2 text-[1.0625rem] font-medium text-hull transition-[border-color,transform] duration-200 hover:border-hull active:scale-95"
+              className="min-h-[48px] rounded-xl border-[1.5px] border-line bg-white px-5 py-2 text-[1.0625rem] font-medium text-hull transition-[border-color,transform] duration-200 hover:border-hull active:scale-95"
             >
               {word}
             </button>

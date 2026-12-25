@@ -4,9 +4,8 @@ import React from 'react';
 import PublicNavbar from '@/components/navbar/PublicNavbar';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 import { useAuth } from '@/lib/context/AuthContext';
-import Hero from './Hero';
-import Statement from './Statement';
-import Departments from './Departments';
+import Stage from './Stage';
+import Steps from './Steps';
 import TryQuestions from './TryQuestions';
 import Packages from './Packages';
 import Results from './Results';
@@ -24,9 +23,8 @@ export default function LandingPage() {
     <SmoothScroll>
       <PublicNavbar overlay />
       <main id="isi">
-        <Hero ctaHref={ctaHref} ctaLabel={ctaLabel} />
-        <Statement />
-        <Departments />
+        <Stage ctaHref={ctaHref} ctaLabel={ctaLabel} />
+        <Steps />
         <TryQuestions ctaHref={ctaHref} ctaLabel={ctaLabel} />
         <Packages signedIn={signedIn} />
         <Results />

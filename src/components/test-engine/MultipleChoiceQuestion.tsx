@@ -34,13 +34,13 @@ export default function MultipleChoiceQuestion({
             aria-pressed={isSelected}
             onClick={() => onAnswer(option)}
             className={`group flex min-h-[4rem] w-full items-center gap-4 rounded-2xl border-[1.5px] px-4 py-3 text-left transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.99] ${
-              isSelected ? 'border-hull bg-hull text-white' : 'border-line bg-white text-hull hover:border-hull'
+              isSelected ? 'border-signal bg-signal text-white' : 'border-line bg-white text-hull hover:border-signal'
             }`}
           >
             <span
               aria-hidden="true"
               className={`font-data grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold transition-colors duration-200 ${
-                isSelected ? 'bg-buoy text-hull' : 'bg-sky-100 text-hull'
+                isSelected ? 'bg-white text-signal' : 'bg-sky-100 text-hull'
               }`}
             >
               {isSelected ? <Check className="h-[18px] w-[18px]" strokeWidth={2.6} /> : optionLabel}

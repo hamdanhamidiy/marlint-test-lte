@@ -481,7 +481,7 @@ export default function SingleArticlePage() {
       <div className="mt-10 grid items-start gap-x-16 gap-y-8 lg:grid-cols-[1fr_17rem]">
         <aside className="no-print space-y-3 lg:sticky lg:top-24 lg:order-2">
           <div className="flex gap-2">
-            <button type="button" onClick={handleToggleAudio} className={`btn flex-1 ${listening ? '' : 'btn-hull'}`}>
+            <button type="button" onClick={handleToggleAudio} className={`btn flex-1 ${listening ? 'btn-ghost' : ''}`}>
               {listening ? <Pause className="h-[18px] w-[18px]" /> : <Volume2 className="h-[18px] w-[18px]" />}
               {listening ? 'Jeda' : isPausedAudio ? 'Lanjutkan' : 'Dengarkan'}
             </button>
@@ -499,7 +499,7 @@ export default function SingleArticlePage() {
               {playbackSpeed}x
             </button>
           </div>
-          <div role="group" aria-label="Ukuran teks" className="flex rounded-full bg-sky-100 p-1">
+          <div role="group" aria-label="Ukuran teks" className="flex rounded-xl bg-sky-100 p-1">
             {TEXT_SIZES.map((size) => (
               <button
                 key={size.key}
@@ -507,7 +507,7 @@ export default function SingleArticlePage() {
                 aria-pressed={fontSize === size.key}
                 aria-label={size.label}
                 onClick={() => setFontSize(size.key)}
-                className={`h-11 flex-1 rounded-full font-semibold leading-none transition-colors duration-300 ${size.className} ${
+                className={`h-11 flex-1 rounded-lg font-semibold leading-none transition-colors duration-300 ${size.className} ${
                   fontSize === size.key ? 'bg-white text-hull' : 'text-ink-2 hover:text-hull'
                 }`}
               >
@@ -603,7 +603,7 @@ export default function SingleArticlePage() {
                   type="button"
                   onClick={() => setShowQuizResults(true)}
                   disabled={Object.keys(userAnswers).length === 0}
-                  className="btn btn-hull mt-8"
+                  className="btn mt-8"
                 >
                   Periksa jawaban
                 </button>

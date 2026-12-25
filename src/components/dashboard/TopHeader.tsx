@@ -347,12 +347,12 @@ export default function TopHeader({
               <Search className="w-4 h-4 text-ink-3 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Cari paket, materi, atau halaman"
+                placeholder="Cari paket atau materi"
                 aria-label="Cari di portal"
                 value={localQuery}
                 onChange={(e) => handleInputChange(e.target.value)}
                 onFocus={() => setIsSearchOpen(true)}
-                className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-10 text-sm text-hull placeholder-ink-3 transition-[border-color,box-shadow] focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
+                className="h-12 w-full rounded-xl border border-line bg-white pl-11 pr-10 text-sm text-hull placeholder-ink-3 transition-[border-color,box-shadow] focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/20"
               />
               {localQuery.length > 0 && (
                 <button
@@ -375,7 +375,7 @@ export default function TopHeader({
                     </span>
                   </div>
                   {queryTrimmed && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-ink-2 tabular-nums">
+                    <span className="text-xs px-2 py-0.5 rounded-lg bg-sky-100 text-ink-2 tabular-nums">
                       {totalResultsCount} hasil
                     </span>
                   )}
@@ -596,14 +596,14 @@ export default function TopHeader({
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/student/redeem"
-            className="btn btn-hull hidden !min-h-[3rem] !py-2 md:inline-flex"
+            className="btn btn-ghost hidden !min-h-[3rem] !py-2 md:inline-flex"
           >
             <span>Pakai token</span>
           </Link>
 
           <Link
             href="/student/articles"
-            className="hidden h-12 w-12 items-center justify-center rounded-full border border-line bg-white text-ink-2 transition-colors hover:border-hull hover:text-hull"
+            className="hidden h-12 w-12 items-center justify-center rounded-xl border border-line bg-white text-ink-2 transition-colors hover:border-hull hover:text-hull"
             title="Materi belajar"
             aria-label="Buka materi belajar"
           >
@@ -615,7 +615,7 @@ export default function TopHeader({
             <button
               type="button"
               onClick={() => setNotifOpen(!notifOpen)}
-              className={`relative flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
+              className={`relative flex h-12 w-12 items-center justify-center rounded-xl border transition-colors ${
                 notifOpen
                   ? 'border-hull bg-hull text-white'
                   : 'border-line bg-white text-ink-2 hover:border-hull hover:text-hull'
@@ -647,7 +647,7 @@ export default function TopHeader({
                     <button
                       type="button"
                       onClick={markAllAsRead}
-                      className="min-h-[36px] text-xs font-semibold bg-sky-100 hover:bg-sky-200 px-3 py-1 rounded-full text-hull inline-flex items-center gap-1 transition-colors"
+                      className="min-h-[36px] text-xs font-semibold bg-sky-100 hover:bg-sky-200 px-3 py-1 rounded-lg text-hull inline-flex items-center gap-1 transition-colors"
                     >
                       <CheckCheck className="w-3.5 h-3.5" />
                       <span>Tandai dibaca</span>
@@ -669,7 +669,7 @@ export default function TopHeader({
                       key={t.id}
                       type="button"
                       onClick={() => setNotifFilter(t.id)}
-                      className={`min-h-[34px] px-3 py-1 rounded-full whitespace-nowrap transition-colors ${
+                      className={`min-h-[34px] px-3 py-1 rounded-lg whitespace-nowrap transition-colors ${
                         notifFilter === t.id
                           ? 'bg-hull text-white font-semibold'
                           : 'bg-sky-100 hover:text-hull'
@@ -795,7 +795,7 @@ export default function TopHeader({
               onClick={() => setDropdownOpen(!dropdownOpen)}
               aria-expanded={dropdownOpen}
               aria-label={`Akun ${displayName}`}
-              className="flex h-12 items-center gap-2.5 rounded-full border border-line bg-white p-1 text-hull transition-colors hover:border-hull sm:pr-4"
+              className="flex h-12 items-center gap-2.5 rounded-xl border border-line bg-white p-1 text-hull transition-colors hover:border-hull sm:pr-4"
             >
               <div className="flex h-[38px] w-[38px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-hull text-sm font-semibold text-white">
                 {profile?.photo_url ? (

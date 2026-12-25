@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
-import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import ObjectArt from '@/components/illustrations/ObjectArt';
 
 export const metadata: Metadata = { title: 'Halaman tidak ditemukan' };
 
@@ -27,7 +27,7 @@ export default function NotFound() {
             </Link>
           </div>
         </div>
-        <DepartmentArt department="linen" label="Petugas linen melipat handuk di ruang laundry kapal" className="window-open aspect-[5/4] rounded-window" style={{ '--frame': 'rgb(var(--fog))' } as React.CSSProperties} />
+<ObjectArt object="lifering" priority inset="inset-0" className="object-in mx-auto aspect-square w-full max-w-[26rem]" sizes="420px" />
       </div>
     </main>
   );

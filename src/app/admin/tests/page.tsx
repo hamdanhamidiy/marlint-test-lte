@@ -31,7 +31,7 @@ const DEFAULT_TESTS_SEED: MarlintTest[] = PACKAGES.map((item) => ({
   currency: 'IDR',
   question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
   icon_url: null,
-  color: '#0B5EA8',
+  color: '#1554D1',
   is_active: true,
   display_order: item.number,
   created_at: new Date().toISOString(),
@@ -226,7 +226,7 @@ export default function AdminTestsPage() {
           price: formData.is_free ? 0 : Number(formData.price),
           currency: 'IDR',
           question_composition: { grammar: 15, vocabulary: 15, time_and_numbers: 10, reading: 10, listening: 10 },
-          color: '#0B5EA8',
+          color: '#1554D1',
           is_active: formData.is_active,
           display_order: Number(formData.test_number),
           created_at: new Date().toISOString(),
@@ -381,7 +381,7 @@ export default function AdminTestsPage() {
     <div className="min-w-0 space-y-6">
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-full bg-hull text-white text-sm font-semibold shadow-2xl slide-in-from-top-3 border border-slate-800">
+        <div className="fixed top-6 right-6 z-50 flex items-center gap-2 px-5 py-3 rounded-xl bg-hull text-white text-sm font-semibold shadow-2xl slide-in-from-top-3 border border-slate-800">
           <CheckCircle2 className="w-4 h-4 text-pass shrink-0" />
           <span>{toastMsg}</span>
         </div>
@@ -480,7 +480,7 @@ export default function AdminTestsPage() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-1 xl:pr-2">
-                <button type="button" onClick={() => handleOpenEdit(test)} className="btn btn-sm btn-hull">
+                <button type="button" onClick={() => handleOpenEdit(test)} className="btn btn-sm btn-ghost">
                   Atur paket
                 </button>
                 <button
@@ -684,7 +684,7 @@ export default function AdminTestsPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="btn btn-sm btn-hull flex-1"
+                  className="btn btn-sm flex-1"
                 >
                   {saving ? 'Menyimpan...' : modalMode === 'create' ? 'Buat Paket Ujian' : 'Simpan Konfigurasi'}
                 </button>

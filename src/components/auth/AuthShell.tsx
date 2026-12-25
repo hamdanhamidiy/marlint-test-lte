@@ -3,36 +3,34 @@
 import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
-import DepartmentArt from '@/components/illustrations/DepartmentArt';
-import type { PhotoKey } from '@/lib/photos';
+import Image from 'next/image';
+import { SeaStrip } from '@/components/dashboard/PortalLoading';
+import depan from '../../../public/images/3d/kapal-depan.webp';
 
 interface AuthShellProps {
-  /** Foto departemen di sisi kiri. */
-  department?: PhotoKey;
   title: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** Kerangka halaman masuk dan daftar: foto kru di jendela besar, lalu formulir. */
-export default function AuthShell({ department = 'hospitality', title, children }: AuthShellProps) {
+/** Kerangka halaman masuk dan daftar: kapal 3D di panggung biru, lalu formulir. */
+export default function AuthShell({ title, children }: AuthShellProps) {
   return (
     <div className="grid min-h-[100svh] bg-white lg:grid-cols-[1.12fr_1fr]">
       <aside className="p-3 pb-0 lg:sticky lg:top-0 lg:h-screen lg:pb-3 lg:pr-0" data-tone="dark">
-        <div className="relative flex h-[13.5rem] flex-col justify-between overflow-hidden rounded-window bg-hull p-4 text-white sm:h-64 lg:h-full lg:p-9">
-          <DepartmentArt
-            department={department}
-            className="window-open !absolute inset-0"
-            sizes="(min-width: 1024px) 55vw, 100vw"
-            priority
-          />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/90 via-hull-deep/15 to-hull-deep/55" />
-          <div className="relative flex items-center justify-between gap-4">
+        <div className="relative flex h-[15rem] flex-col overflow-hidden rounded-window bg-signal p-4 text-white sm:h-72 lg:h-full lg:p-9">
+          <div className="relative z-10 flex items-center justify-between gap-4">
             <Logo variant="light" size="sm" subtitleText="LTE Cruise Kampung Inggris" />
             <Link href="/" className="link-quiet py-2 font-medium lg:hidden">
               Beranda
             </Link>
           </div>
-          <p className="wide relative max-w-[34rem] break-words text-[clamp(1.75rem,4.6vw,4.5rem)] leading-[0.98]">{title}</p>
+          <p className="wide relative z-10 max-w-[30rem] break-words text-[clamp(1.6rem,3.6vw,3.25rem)] leading-[1.08] mt-5 lg:mt-[12vh]">
+            {title}
+          </p>
+          <div className="ship-in absolute bottom-0 left-[6%] -mb-[1%] aspect-[1/0.42] w-[118%] max-lg:left-[30%] max-lg:w-[88%] lg:-mb-[4%]">
+            <Image src={depan} alt="Kapal pesiar LTE Cruise dalam bentuk 3D" fill priority sizes="(min-width: 1024px) 60vw, 90vw" className="object-contain" />
+          </div>
+          <SeaStrip className="bottom-0 h-8 text-signal-dark lg:h-14" drift="18s" />
         </div>
       </aside>
 

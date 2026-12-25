@@ -488,7 +488,7 @@ export default function AdminPaymentsPage() {
                       type="button"
                       disabled={actionLoadingId === item.id}
                       onClick={() => handleApprovePayment(item)}
-                      className="btn btn-sm btn-hull"
+                      className="btn btn-sm shrink-0 whitespace-nowrap"
                     >
                       Buka akses
                     </button>
@@ -628,7 +628,7 @@ export default function AdminPaymentsPage() {
                   <button
                     type="submit"
                     disabled={granting}
-                    className="btn btn-sm btn-hull flex-1"
+                    className="btn btn-sm flex-1"
                   >
                     {granting ? 'Memproses...' : 'Aktifkan Akses Sekarang'}
                   </button>

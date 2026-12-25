@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { SeaStrip } from '@/components/dashboard/PortalLoading';
 import { gsap, MOTION_OK } from '@/components/motion/gsap';
 import { CEFR_SCALE, EXAM_FORMAT } from '@/lib/packages';
+import sisi from '../../../public/images/3d/kapal-sisi.webp';
 
 interface LearningJourneyProps {
   currentLevel: string;
@@ -28,8 +30,10 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
     mm.add(MOTION_OK, () => {
       gsap.fromTo(
         root.querySelector('[data-ship]'),
-        { xPercent: 0 },
+        // `x: 0` perlu: GSAP membaca translateX awal sebagai piksel, lalu menambahkannya lagi.
+        { x: 0, xPercent: 0 },
         {
+          x: 0,
           xPercent: position,
           duration: 0.9 + position * 0.012,
           ease: 'power2.inOut',
@@ -85,17 +89,11 @@ export default function LearningJourney({ currentLevel, score, className = '' }:
           })}
           <span
             data-ship
-            className="absolute inset-x-0 bottom-[3.6rem] block will-change-transform"
+            className="absolute inset-x-0 bottom-[2.9rem] block will-change-transform"
             style={{ transform: `translate(${position}%, 0)` }}
           >
-            <span className="ship-bob -ml-8 block w-16 sm:-ml-12 sm:w-24">
-              <svg viewBox="0 0 80 44" className="block w-full" fill="none">
-                <path d="M34 6h10l2 9H32z" fill="#fff" />
-                <path d="M33.4 9.5h11.4" stroke="rgb(var(--buoy))" strokeWidth="2.6" />
-                <path d="M20 16h38l5 8H15z" fill="#fff" />
-                <path d="M5 26h70l-9 14q-1 2-4 2H15q-4 0-5-3z" fill="#fff" />
-                <path d="M20 32h36" stroke="rgb(var(--hull))" strokeWidth="2.4" strokeDasharray="3 5" strokeLinecap="round" />
-              </svg>
+            <span className="ship-bob relative -ml-12 block aspect-[1/0.42] w-24 sm:-ml-[5.5rem] sm:w-44">
+              <Image src={sisi} alt="" fill sizes="180px" className="object-contain" />
             </span>
           </span>
         </div>

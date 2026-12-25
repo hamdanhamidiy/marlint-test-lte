@@ -29,7 +29,7 @@ export default function ImageChoiceQuestion({ question, selectedAnswer, onAnswer
             aria-pressed={isSelected}
             onClick={() => onAnswer(customLabel || opt)}
             className={`group flex flex-col rounded-3xl border-[1.5px] p-2.5 text-left transition-[background-color,border-color,transform] duration-200 active:scale-[0.98] ${
-              isSelected ? 'border-hull bg-hull text-white' : 'border-line bg-white text-hull hover:border-hull'
+              isSelected ? 'border-signal bg-signal text-white' : 'border-line bg-white text-hull hover:border-signal'
             }`}
           >
             <span className="grid aspect-square w-full place-items-center overflow-hidden rounded-2xl bg-sky-100">
@@ -49,7 +49,7 @@ export default function ImageChoiceQuestion({ question, selectedAnswer, onAnswer
               <span
                 aria-hidden="true"
                 className={`font-data grid h-8 w-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${
-                  isSelected ? 'bg-buoy text-hull' : 'bg-sky-100'
+                  isSelected ? 'bg-white text-signal' : 'bg-sky-100'
                 }`}
               >
                 {isSelected ? <Check className="h-4 w-4" strokeWidth={2.6} /> : optionLabel}

@@ -843,7 +843,7 @@ export default function AdminStudentsPage() {
                 <span className="font-data mt-1 block text-sm text-ink-3">{st.total_points || 0} poin</span>
               </p>
               <div className="col-span-2 flex flex-wrap items-center gap-2 xl:col-span-1">
-                <button type="button" onClick={() => handleOpenStudentDetail(st, 'access')} className="btn btn-sm btn-hull">
+                <button type="button" onClick={() => handleOpenStudentDetail(st, 'access')} className="btn btn-sm btn-ghost">
                   Buka paket
                 </button>
                 <button type="button" onClick={() => handleOpenStudentDetail(st, 'scores')} className="btn btn-sm btn-ghost">
@@ -929,7 +929,7 @@ export default function AdminStudentsPage() {
               <button
                 type="button"
                 onClick={() => setModalTab('access')}
-                className={`flex-1 py-2 rounded-full transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 py-2 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                   modalTab === 'access'
                     ? 'bg-hull text-white'
                     : 'hover:text-signal'
@@ -941,7 +941,7 @@ export default function AdminStudentsPage() {
               <button
                 type="button"
                 onClick={() => setModalTab('scores')}
-                className={`flex-1 py-2 rounded-full transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`flex-1 py-2 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
                   modalTab === 'scores'
                     ? 'bg-hull text-white'
                     : 'hover:text-signal'
@@ -971,7 +971,7 @@ export default function AdminStudentsPage() {
                       type="button"
                       onClick={handleGrantAllAccess}
                       disabled={updatingAccess}
-                      className="px-3.5 py-1.5 rounded-full bg-pass-wash hover:bg-pass-wash text-pass text-sm font-semibold border border-transparent transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                      className="px-3.5 py-1.5 rounded-lg bg-pass-wash hover:bg-pass-wash text-pass text-sm font-semibold border border-transparent transition-colors flex items-center gap-1 cursor-pointer disabled:opacity-50"
                     >
                       <Check className="w-3.5 h-3.5" />
                       <span>Buka Semua (1–10)</span>
@@ -1008,7 +1008,7 @@ export default function AdminStudentsPage() {
                               {t.name}
                             </span>
                             {t.isFree ? (
-                              <span className="px-1.5 py-0.5 rounded-full bg-pass-wash text-pass text-xs font-semibold">
+                              <span className="px-1.5 py-0.5 rounded-lg bg-pass-wash text-pass text-xs font-semibold">
                                 Gratis
                               </span>
                             ) : null}
@@ -1017,7 +1017,7 @@ export default function AdminStudentsPage() {
                         </div>
 
                         {t.isFree ? (
-                          <span className="px-3 py-1 rounded-full bg-pass-wash text-pass font-semibold text-xs shrink-0">
+                          <span className="px-3 py-1 rounded-lg bg-pass-wash text-pass font-semibold text-xs shrink-0">
                             Terbuka
                           </span>
                         ) : (
@@ -1025,7 +1025,7 @@ export default function AdminStudentsPage() {
                             type="button"
                             onClick={() => handleToggleTestAccess(t.number)}
                             disabled={updatingAccess}
-                            className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all shrink-0 cursor-pointer flex items-center gap-1 ${
                               isUnlocked
                                 ? 'bg-pass text-white hover:bg-pass'
                                 : 'bg-hull text-white hover:bg-signal-dark'
@@ -1090,12 +1090,12 @@ export default function AdminStudentsPage() {
                               <span className="font-semibold text-sm text-hull truncate">
                                 {res.test_name || `Marlins Test #${res.marlint_test_number || 1}`}
                               </span>
-                              <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                              <span className={`px-2 py-0.5 rounded-lg text-xs font-semibold ${
                                 res.is_passed ? 'bg-pass-wash text-pass' : 'bg-fail-wash text-fail'
                               }`}>
                                 {res.is_passed ? 'Lulus' : 'Belum lulus'}
                               </span>
-                              <span className="px-2 py-0.5 rounded-full bg-sky-100 text-signal text-xs font-semibold border border-transparent">
+                              <span className="px-2 py-0.5 rounded-lg bg-sky-100 text-signal text-xs font-semibold border border-transparent">
                                 Level {res.level || 'A1'}
                               </span>
                             </div>
@@ -1182,7 +1182,7 @@ export default function AdminStudentsPage() {
                     type="email"
                     disabled
                     value={editForm.email}
-                    className="w-full px-3.5 py-2.5 rounded-full bg-sky-100 border border-line text-ink-2 text-sm cursor-not-allowed font-medium"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-sky-100 border border-line text-ink-2 text-sm cursor-not-allowed font-medium"
                   />
                 </div>
 
@@ -1265,14 +1265,14 @@ export default function AdminStudentsPage() {
                     setIsEditModalOpen(false);
                     setEditingStudent(null);
                   }}
-                  className="px-4 py-2.5 rounded-full text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="btn btn-sm btn-hull"
+                  className="btn btn-sm"
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{savingEdit ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
@@ -1386,14 +1386,14 @@ export default function AdminStudentsPage() {
                 <button
                   type="button"
                   onClick={() => setIsAddModalOpen(false)}
-                  className="px-4 py-2.5 rounded-full text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={addingStudent}
-                  className="btn btn-sm btn-hull"
+                  className="btn btn-sm"
                 >
                   <Plus className="w-4 h-4 text-blue-200" />
                   <span>{addingStudent ? 'Menyimpan...' : 'Simpan Siswa'}</span>

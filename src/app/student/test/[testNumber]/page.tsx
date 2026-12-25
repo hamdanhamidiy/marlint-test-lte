@@ -17,8 +17,8 @@ import { sectionLabel } from '@/lib/certificate';
 import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { BackLink, EmptyState } from '@/components/student';
 import Arrow from '@/components/ui/Arrow';
+import StagePanel from '@/components/ui/StagePanel';
 import Skeleton from '@/components/ui/Skeleton';
-import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 export default function TestOverviewPage() {
   const params = useParams();
@@ -124,30 +124,18 @@ export default function TestOverviewPage() {
     <div className="mx-auto min-w-0 max-w-[84rem]">
       <BackLink href="/student/tests">Semua paket</BackLink>
 
-      <div className="relative">
-        <DepartmentArt
-          number={testNumber}
-          label={pkg.exam}
-          priority
-          className="h-[19rem] rounded-window sm:h-[24rem] lg:h-[30rem]"
-          sizes="(min-width: 1024px) 80vw, 100vw"
-        >
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-hull-deep/90 via-hull-deep/20 to-transparent" />
-        </DepartmentArt>
-        <div className="settle-in absolute inset-x-6 bottom-6 text-white sm:inset-x-9 sm:bottom-9" style={{ '--delay': '140ms' } as React.CSSProperties}>
-          <p className="text-sky-100">
-            Test {testNumber}, level {pkg.level}
-          </p>
-          <h1 className="wide mt-2 max-w-[46rem] text-display">{pkg.title}</h1>
-        </div>
-      </div>
+      <StagePanel number={testNumber} className="min-h-[20rem] lg:min-h-[23rem]">
+        <p className="text-sky-100">
+          Test {testNumber}, level {pkg.level}
+        </p>
+        <h1 className="wide mt-2 text-display">{pkg.title}</h1>
+        <p className="mt-4 max-w-[30rem] text-lg text-sky-100">{pkg.summary}</p>
+      </StagePanel>
 
       <div className="mt-10 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[1fr_24rem]">
         <div>
-          <p className="max-w-[40rem] text-lead text-hull">{pkg.summary}</p>
-          <p className="mt-3 text-ink-2">Cocok untuk: {pkg.roles}</p>
-
-          <h2 className="wide mt-12 text-2xl text-hull">Isi 60 soalnya</h2>
+          <h2 className="wide text-2xl text-hull">Isi 60 soalnya</h2>
+          <p className="mt-2 text-ink-2">Cocok untuk: {pkg.roles}.</p>
           <dl className="mt-5 border-t border-line">
             {sections.map(([label, count], i) => (
               <div key={label} className="grid grid-cols-[8rem_1fr_2rem] items-center gap-4 border-b border-line py-3.5">

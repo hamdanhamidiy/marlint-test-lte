@@ -518,13 +518,13 @@ export default function AdminInstructorsPage() {
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-full text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="btn btn-sm btn-hull"
+                  className="btn btn-sm"
                 >
                   {modalMode === 'add' ? 'Simpan Pengajar' : 'Simpan Perubahan'}
                 </button>

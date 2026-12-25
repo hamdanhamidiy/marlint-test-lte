@@ -1,30 +1,14 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  Users,
-  Plus,
-  Search,
-  CheckCircle2,
-  XCircle,
-  ShieldCheck,
-  Award,
-  Mail,
-  Phone,
-  Edit3,
-  Trash2,
-  X,
-  Check,
-  Filter,
-  UserCheck,
-  Briefcase,
-  BookOpen,
-  Utensils,
-  Bed,
-  ChefHat,
-  SlidersHorizontal,
-} from 'lucide-react';
+import { Plus, Edit3, Trash2, X, Check } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
+import { EmptyState, PageHeader } from '@/components/student';
+import Skeleton from '@/components/ui/Skeleton';
+import StatRow from '@/components/admin/StatRow';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
+import Toggle from '@/components/admin/Toggle';
 import { supabase, authHeaders } from '@/lib/supabase/client';
 import { UserProfile } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
@@ -309,318 +293,140 @@ export default function AdminInstructorsPage() {
   const activeCount = instructors.filter((i) => i.status === 'active').length;
 
   return (
-    <div className="space-y-6 sm:space-y-7 max-w-7xl mx-auto font-sans pb-16 min-w-0">
-      {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-line">
-        <div className="space-y-2">
-
-          <h1 className="wide text-page-title font-bold">
-            Instruktur
-          </h1>
-          <p className="text-base text-ink-2 font-medium leading-relaxed max-w-2xl">
-            Kelola data staf pengajar perhotelan & kapal pesiar di LTE Cruise Training Center, nomor sertifikasi penguji IMO 6.09, dan hak akses pengelolaan soal.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleOpenAddModal}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-signal text-white text-xs sm:text-xs font-bold transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer w-full sm:w-auto"
-        >
-          <Plus className="w-4 h-4 text-blue-200" />
-          <span>Tambah Instruktur Baru</span>
-        </button>
-      </div>
-
-      {/* Top Metric Cards - Oceanic Blue Modern Palette */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 lg:gap-5">
-        {/* Card 1: Total Instruktur */}
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line hover:border-signal/50 transition-all flex flex-col justify-between min-h-[135px] group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs sm:text-xs font-bold text-slate-400">
-              Total Pengajar
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-sky-100 text-signal flex items-center justify-center border border-sky-200/80 group-hover:scale-110 transition-transform">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <p className="font-heading text-2xl sm:text-3xl font-bold text-hull leading-tight">{totalCount}</p>
-            <span className="text-xs text-slate-500 font-medium mt-1 block">Staf Pengajar Terdaftar</span>
-          </div>
-        </div>
-
-        {/* Card 2: Instruktur Aktif */}
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line hover:border-signal/50 transition-all flex flex-col justify-between min-h-[135px] group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs sm:text-xs font-bold text-slate-400">
-              Status Aktif
-            </span>
-            <span className="w-2.5 h-2.5 rounded-full bg-pass ring-4 ring-pass" />
-          </div>
-          <div>
-            <p className="font-heading text-2xl sm:text-3xl font-bold text-hull leading-tight">{activeCount}</p>
-            <span className="text-xs text-pass font-bold mt-1 block">Memiliki Hak Kelola Soal</span>
-          </div>
-        </div>
-
-        {/* Card 3: F&B & Hospitality */}
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line hover:border-signal/50 transition-all flex flex-col justify-between min-h-[135px] group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs sm:text-xs font-bold text-slate-400">
-              F&B & Service
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-blue-50 text-signal-dark flex items-center justify-center border border-blue-100/80 group-hover:scale-110 transition-transform">
-              <Utensils className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <p className="font-heading text-2xl sm:text-3xl font-bold text-hull leading-tight">
-              {instructors.filter((i) => i.specialization === 'fb' || i.specialization === 'frontoffice' || i.specialization === 'general').length}
-            </p>
-            <span className="text-xs text-slate-500 font-medium mt-1 block">Penguji Cruise Line</span>
-          </div>
-        </div>
-
-        {/* Card 4: Culinary & Rooms */}
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line hover:border-signal/50 transition-all flex flex-col justify-between min-h-[135px] group">
-          <div className="flex items-center justify-between">
-            <span className="text-2xs sm:text-xs font-bold text-slate-400">
-              Culinary & Rooms
-            </span>
-            <div className="w-9 h-9 rounded-lg bg-blue-50 text-signal flex items-center justify-center border border-blue-100/80 group-hover:scale-110 transition-transform">
-              <Briefcase className="w-4 h-4" />
-            </div>
-          </div>
-          <div>
-            <p className="font-heading text-2xl sm:text-3xl font-bold text-hull leading-tight">
-              {instructors.filter((i) => i.specialization === 'culinary' || i.specialization === 'housekeeping').length}
-            </p>
-            <span className="text-xs text-slate-500 font-medium mt-1 block">Divisi Operasional Hotel</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter & Search Bar - Oceanic Clean Design */}
-      <div className="bg-white p-3.5 sm:p-4 rounded-sm border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Cari nama pengajar, email, no. sertifikasi..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-sm bg-slate-50/80 border border-line text-xs sm:text-sm text-hull placeholder-slate-400 focus:outline-none focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 font-medium transition-all"
-          />
-        </div>
-
-        <div className="flex items-center gap-1 bg-slate-100/80 p-1 rounded-sm text-xs font-bold text-slate-600 shrink-0 self-start sm:self-auto overflow-x-auto w-full sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`px-4 py-2 rounded-full transition-all cursor-pointer text-center flex-1 sm:flex-initial ${
-              statusFilter === 'all'
-                ? 'bg-signal text-white'
-                : 'hover:text-signal'
-            }`}
-          >
-            Semua ({totalCount})
+    <div className="min-w-0 space-y-6">
+      <PageHeader
+        title="Instruktur"
+        description="Pengajar LTE Cruise yang boleh mengelola soal, paket, dan token."
+        actions={
+          <button type="button" onClick={handleOpenAddModal} className="btn">
+            <Plus className="h-[18px] w-[18px]" />
+            Tambah instruktur
           </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('active')}
-            className={`px-4 py-2 rounded-full transition-all cursor-pointer text-center flex-1 sm:flex-initial ${
-              statusFilter === 'active'
-                ? 'bg-signal text-white'
-                : 'hover:text-signal'
-            }`}
-          >
-            Aktif ({activeCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('inactive')}
-            className={`px-4 py-2 rounded-full transition-all cursor-pointer text-center flex-1 sm:flex-initial ${
-              statusFilter === 'inactive'
-                ? 'bg-signal text-white'
-                : 'hover:text-signal'
-            }`}
-          >
-            Nonaktif ({totalCount - activeCount})
-          </button>
-        </div>
+        }
+      />
+
+      <StatRow
+        items={[
+          { label: 'Pengajar', value: totalCount },
+          { label: 'Aktif', value: activeCount, note: 'bisa mengelola soal' },
+          {
+            label: 'Restoran, bar, front office',
+            value: instructors.filter((i) => i.specialization === 'fb' || i.specialization === 'frontoffice' || i.specialization === 'general').length,
+          },
+          {
+            label: 'Galley dan housekeeping',
+            value: instructors.filter((i) => i.specialization === 'culinary' || i.specialization === 'housekeeping').length,
+          },
+        ]}
+      />
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <FilterPills
+          label="Saring instruktur"
+          items={[
+            { key: 'all', label: `Semua (${totalCount})` },
+            { key: 'active', label: `Aktif (${activeCount})` },
+            { key: 'inactive', label: `Nonaktif (${totalCount - activeCount})` },
+          ]}
+          value={statusFilter}
+          onChange={setStatusFilter}
+        />
+        <SearchField id="cari-instruktur" label="Cari instruktur" placeholder="Cari nama atau email" value={search} onChange={setSearch} />
       </div>
 
       {/* Instructors List Grid */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-400 text-xs space-y-2.5">
-          <div className="w-10 h-10 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto border border-sky-200 animate-pulse">
-            <Users className="w-5 h-5" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat direktori staf pengajar...</p>
-        </div>
+        <Skeleton className="h-96" label="Memuat instruktur" />
       ) : filteredInstructors.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-500 text-sm space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto border border-sky-200">
-            <Users className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-heading font-bold text-hull text-base">Tidak Ada Instruktur Ditemukan</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Coba sesuaikan kata kunci pencarian atau filter status pengajar.
-            </p>
-          </div>
-        </div>
+        <EmptyState title="Tidak ada instruktur yang cocok" description="Ubah status atau kata pencarian Anda." />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {filteredInstructors.map((inst) => (
-            <div
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          {filteredInstructors.map((inst, i) => (
+            <li
               key={inst.id || inst.email}
-              className={`bg-white p-5 sm:p-6 rounded-sm border transition-all duration-200 flex flex-col justify-between space-y-4 hover:border-signal/50 group ${
-                inst.status === 'inactive'
-                  ? 'border-slate-200 bg-slate-50/70 opacity-75'
-                  : 'border-line'
-              }`}
+              className="settle-in grid grid-cols-[3.25rem_1fr] items-center gap-x-4 gap-y-3 border-b border-line p-4 last:border-b-0 sm:px-6 lg:grid-cols-[3.25rem_1fr_auto]"
+              style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
             >
-              {/* Card Header: Role Badge & Active Toggle */}
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-3 py-1 rounded-sm text-2xs font-semibold bg-sky-100 text-signal border border-sky-200">
-                  Penguji Marlins
-                </span>
-
+              <span
+                aria-hidden="true"
+                className={`grid h-[3.25rem] w-[3.25rem] place-items-center rounded-full text-lg font-semibold ${
+                  inst.status === 'active' ? 'bg-hull text-white' : 'bg-sky-100 text-ink-2'
+                }`}
+              >
+                {inst.full_name.charAt(0)}
+              </span>
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-semibold leading-snug tracking-[-0.018em] text-hull">{inst.full_name}</h3>
+                <p className="truncate text-[0.95rem] text-ink-2">
+                  {[inst.job_title, inst.email, inst.phone_number].filter(Boolean).join(', ')}
+                </p>
+                {inst.certificate_number && <p className="font-data text-sm text-ink-3">Sertifikat {inst.certificate_number}</p>}
+              </div>
+              <div className="col-span-2 flex items-center gap-1 lg:col-span-1">
+                <Toggle on={inst.status === 'active'} onChange={() => handleToggleStatus(inst.id)} label={`Status ${inst.full_name}`} />
+                <button type="button" onClick={() => handleOpenEditModal(inst)} className="icon-btn" aria-label={`Ubah ${inst.full_name}`} title="Ubah data">
+                  <Edit3 className="h-[18px] w-[18px]" />
+                </button>
                 <button
                   type="button"
-                  onClick={() => handleToggleStatus(inst.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                    inst.status === 'active'
-                      ? 'bg-pass-wash text-pass border border-pass/30 hover:bg-pass-wash'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
-                  }`}
-                  title="Klik untuk ubah status"
+                  onClick={() => handleDeleteInstructor(inst)}
+                  className="icon-btn icon-btn-danger"
+                  aria-label={`Keluarkan ${inst.full_name}`}
+                  title="Hapus instruktur"
                 >
-                  <span className={`w-1.5 h-1.5 rounded-full ${inst.status === 'active' ? 'bg-pass' : 'bg-slate-400'}`} />
-                  <span>{inst.status === 'active' ? 'Aktif' : 'Nonaktif'}</span>
+                  <Trash2 className="h-[18px] w-[18px]" />
                 </button>
               </div>
-
-              {/* Identity & Details */}
-              <div className="space-y-3">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-sm bg-hull text-white font-heading font-bold text-sm flex items-center justify-center shrink-0">
-                    {inst.full_name.charAt(0)}
-                  </div>
-                  <div className="space-y-0.5 min-w-0">
-                    <h3 className="font-heading text-base font-semibold text-hull leading-snug break-words">
-                      {inst.full_name}
-                    </h3>
-                    <p className="text-xs text-signal font-semibold leading-relaxed truncate">
-                      {inst.job_title || 'Instruktur Perhotelan & Kapal Pesiar'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="pt-3 space-y-1.5 text-xs text-slate-600 font-medium border-t border-slate-100">
-                  <div className="flex items-center gap-2 truncate">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                    <span className="truncate">{inst.email}</span>
-                  </div>
-                  {inst.phone_number && (
-                    <div className="flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                      <span className="font-data text-xs text-slate-800">{inst.phone_number}</span>
-                    </div>
-                  )}
-                  {inst.certificate_number && (
-                    <div className="flex items-center gap-2 text-hull font-semibold text-xs pt-0.5">
-                      <Award className="w-3.5 h-3.5 text-signal shrink-0" />
-                      <span className="font-data text-2xs bg-sky-100 text-signal-dark px-2 py-0.5 rounded-lg border border-sky-200">
-                        {inst.certificate_number}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {inst.about && (
-                  <p className="text-xs text-slate-500 bg-slate-50/80 p-3 rounded-lg border border-slate-100 leading-relaxed italic line-clamp-2">
-                    "{inst.about}"
-                  </p>
-                )}
-              </div>
-
-              {/* Bottom Actions */}
-              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-2xs text-slate-400 font-medium">
-                  {formatDateIndo(inst.created_at)}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleOpenEditModal(inst)}
-                    className="p-2 rounded-sm bg-slate-100 hover:bg-sky-100 hover:text-signal text-slate-700 transition-colors cursor-pointer"
-                    title="Edit Pengajar"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteInstructor(inst)}
-                    className="p-2 rounded-sm bg-fail-wash hover:bg-fail-wash text-fail transition-colors cursor-pointer"
-                    title="Hapus Pengajar"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {/* Add / Edit Instructor Modal - Oceanic Clean Style */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-lg border border-slate-200 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between pb-3 border-b border-line">
               <div>
-                <span className="text-2xs font-semibold text-signal block">
+                <span className="text-xs font-semibold text-signal block">
                   {modalMode === 'add' ? 'Registrasi Pengajar Baru' : 'Perbarui Data Pengajar'}
                 </span>
-                <h3 className="font-heading text-lg font-bold text-hull">
-                  {modalMode === 'add' ? 'Tambah Instruktur Penguji' : 'Edit Data Instruktur'}
+                <h3 className="wide text-2xl text-hull">
+                  {modalMode === 'add' ? 'Tambah instruktur' : 'Edit Data Instruktur'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {formError && (
-              <div className="p-3 rounded-lg bg-fail-wash border border-fail/30 text-fail text-xs font-bold">
+              <div className="p-3 rounded-xl bg-fail-wash border border-transparent text-fail text-sm font-semibold">
                 {formError}
               </div>
             )}
 
-            <form onSubmit={handleSaveInstructor} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveInstructor} className="space-y-4 text-sm">
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Nama Lengkap & Gelar *</label>
+                <label className="font-semibold text-hull">Nama Lengkap & Gelar *</label>
                 <input
                   type="text"
                   required
-                  placeholder="Contoh: Capt. Hendra Wijaya, M.Mar"
+                  placeholder="Contoh: Hendra Wijaya, S.Pd."
                   value={formName}
                   onChange={(e) => setFormName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                  className="field field-sm"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Email Login *</label>
+                  <label className="font-semibold text-hull">Email Login *</label>
                   <input
                     type="email"
                     required
@@ -628,13 +434,13 @@ export default function AdminInstructorsPage() {
                     placeholder="pengajar@marlins.com"
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium disabled:bg-slate-100 disabled:text-slate-400"
+                    className="field field-sm"
                   />
                 </div>
 
                 {modalMode === 'add' && (
                   <div className="space-y-1">
-                    <label htmlFor="instructor-password" className="font-bold text-slate-800">Kata sandi awal</label>
+                    <label htmlFor="instructor-password" className="font-semibold text-hull">Kata sandi awal</label>
                     <input
                       id="instructor-password"
                       type="password"
@@ -644,53 +450,53 @@ export default function AdminInstructorsPage() {
                       placeholder="Minimal 10 karakter"
                       value={formPassword}
                       onChange={(e) => setFormPassword(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                      className="field field-sm"
                     />
                   </div>
                 )}
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Nomor Telepon / WA</label>
+                  <label className="font-semibold text-hull">Nomor Telepon / WA</label>
                   <input
                     type="tel"
                     placeholder="08123456789"
                     value={formPhone}
                     onChange={(e) => setFormPhone(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">Jabatan Penguji</label>
+                  <label className="font-semibold text-hull">Jabatan Penguji</label>
                   <input
                     type="text"
                     placeholder="Lead Instructor & Assessor"
                     value={formJobTitle}
                     onChange={(e) => setFormJobTitle(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="font-bold text-slate-800">No. Sertifikat Penguji</label>
+                  <label className="font-semibold text-hull">No. Sertifikat Penguji</label>
                   <input
                     type="text"
                     placeholder="IMO-6.09-ID-2026-001"
                     value={formCertNumber}
                     onChange={(e) => setFormCertNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    className="field field-sm"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Status Keaktifan</label>
+                <label className="font-semibold text-hull">Status Keaktifan</label>
                 <select
                   value={formStatus}
                   onChange={(e) => setFormStatus(e.target.value as any)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs font-bold focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none cursor-pointer"
+                  className="field field-sm"
                 >
                   <option value="active">Aktif (Memiliki Hak Kelola Soal)</option>
                   <option value="inactive">Nonaktif (Akses Ditangguhkan)</option>
@@ -698,27 +504,27 @@ export default function AdminInstructorsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-bold text-slate-800">Profil Singkat / Pengalaman Mengajar</label>
+                <label className="font-semibold text-hull">Profil Singkat / Pengalaman Mengajar</label>
                 <textarea
                   rows={2}
                   placeholder="Pengalaman mengajar bahasa Inggris perhotelan kapal pesiar..."
                   value={formAbout}
                   onChange={(e) => setFormAbout(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none resize-none font-medium"
+                  className="field field-sm"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-line">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2.5 rounded-sm text-xs font-bold text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="px-4 py-2.5 rounded-full text-sm font-semibold text-ink-2 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-sm font-bold text-xs text-white bg-signal hover:opacity-95 transition-all cursor-pointer"
+                  className="btn btn-sm btn-hull"
                 >
                   {modalMode === 'add' ? 'Simpan Pengajar' : 'Simpan Perubahan'}
                 </button>

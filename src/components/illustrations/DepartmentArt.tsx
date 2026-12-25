@@ -3,11 +3,6 @@ import Image from 'next/image';
 import { getPackage } from '@/lib/packages';
 import { PHOTOS, type PhotoKey } from '@/lib/photos';
 
-export function departmentImage(department: PhotoKey) {
-  const photo = PHOTOS[department];
-  return { src: photo.src.src, alt: photo.alt };
-}
-
 interface DepartmentArtProps {
   /** Nomor paket; foto mengikuti departemennya. */
   number?: number;

@@ -537,6 +537,7 @@
     height: 209.6mm !important;
     margin: 0 !important;
     border: 0 !important;
+    border-radius: 0 !important;
     overflow: hidden !important;
   }
 }
@@ -791,4 +792,56 @@
     opacity: 0;
     transform: translateY(28px) scale(0.98);
   }
+}
+
+/* Unsur kecil panel admin. */
+.field.field-sm {
+  min-height: 3rem;
+  padding: 0.6rem 1rem;
+  font-size: 1rem;
+}
+
+.field.field-sm[class*='pl-9'],
+.field.field-sm[class*='pl-10'],
+.field.field-sm[class*='pl-11'] {
+  padding-left: 2.75rem;
+}
+
+.btn.btn-danger {
+  --btn-bg: rgb(var(--fail));
+  --btn-bg-hover: rgb(var(--hull));
+  --btn-fg: #fff;
+}
+
+.btn.btn-ghost-danger {
+  --btn-fg: rgb(var(--fail));
+  --btn-bg-hover: rgb(var(--fail));
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  border-radius: 999px;
+  color: rgb(var(--ink-2));
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: rgb(var(--sky-100));
+  color: rgb(var(--hull));
+}
+
+.icon-btn-danger:hover {
+  background: rgb(var(--fail-wash));
+  color: rgb(var(--fail));
+}
+
+.modal-panel {
+  animation: modal-in 0.45s var(--ease-hoist) both;
 }

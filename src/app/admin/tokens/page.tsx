@@ -1,24 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  KeyRound,
-  Plus,
-  Copy,
-  Check,
-  X,
-  Sparkles,
-  Search,
-  Trash2,
-  AlertTriangle,
-  Building,
-  CheckCircle2,
-  Users,
-  Shield,
-  Layers,
-  ArrowRight,
-  TrendingUp,
-} from 'lucide-react';
+import { KeyRound, Plus, Copy, Check, X, Sparkles, Search, Trash2, AlertTriangle } from 'lucide-react';
+import { EmptyState, PageHeader } from '@/components/student';
+import Skeleton from '@/components/ui/Skeleton';
+import StatRow from '@/components/admin/StatRow';
+import FilterPills from '@/components/ui/FilterPills';
+import SearchField from '@/components/ui/SearchField';
 import { supabase } from '@/lib/supabase/client';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -164,238 +152,116 @@ export default function AdminTokensPage() {
   const totalUsedSessions = tokens.reduce((acc, curr) => acc + (curr.used_count || 0), 0);
 
   return (
-    <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-12 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
-        <div className="space-y-1.5">
-
-          <h1 className="wide text-page-title font-bold">
-            Token akses
-          </h1>
-
-          <p className="text-base text-ink-2 font-normal max-w-2xl leading-relaxed">
-            Terbitkan kode voucher ujian Marlins untuk instansi maritim, akademi pelayaran, dan siswa khusus secara realtime.
-          </p>
-        </div>
-
-        <button
-          onClick={() => {
-            setGeneratedCode(null);
-            setModalOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm font-bold text-xs sm:text-xs text-white bg-signal hover:bg-signal-dark transition-all hover:scale-[1.02] active:scale-[0.98] shrink-0 cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Terbitkan Token Baru</span>
-        </button>
-      </div>
-
-      {/* KPI Overview Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-slate-400 text-xs font-bold">Total Voucher Diterbitkan</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-hull font-data">{totalIssued}</span>
-            <div className="w-9 h-9 rounded-lg bg-warn-wash text-warn flex items-center justify-center">
-              <KeyRound className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-pass text-xs font-bold">Token Aktif</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-pass font-data">{totalActiveTokens}</span>
-            <div className="w-9 h-9 rounded-lg bg-pass-wash text-pass flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 sm:p-6 rounded-sm border border-line space-y-1 hover:border-slate-300 transition-all">
-          <span className="text-signal-dark text-xs font-bold">Total Sesi Ujian Terpakai</span>
-          <div className="flex items-center justify-between">
-            <span className="text-2xl sm:text-3xl font-semibold text-signal font-data">{totalUsedSessions}</span>
-            <div className="w-9 h-9 rounded-lg bg-sky-100 text-signal flex items-center justify-center">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Filter & Search Bar */}
-      <div className="bg-white p-4 sm:p-5 rounded-sm border border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            placeholder="Cari prefix token, nama instansi, atau keterangan..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-sm bg-fog border border-line text-xs sm:text-xs text-hull placeholder-slate-400 focus:outline-none focus:bg-white focus:border-signal font-medium transition-all"
-          />
-        </div>
-
-        {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1 bg-fog p-1 rounded-sm border border-slate-200/70 shrink-0 overflow-x-auto">
+    <div className="min-w-0 space-y-6">
+      <PageHeader
+        title="Token akses"
+        description="Kode voucher untuk kelas, sekolah, atau siswa tertentu. Satu kode bisa dipakai beberapa orang."
+        actions={
           <button
             type="button"
-            onClick={() => setStatusFilter('all')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-              statusFilter === 'all'
-                ? 'bg-hull text-white'
-                : 'text-slate-600 hover:text-black hover:bg-white/70'
-            }`}
+            onClick={() => {
+              setGeneratedCode(null);
+              setModalOpen(true);
+            }}
+            className="btn"
           >
-            Semua ({tokens.length})
+            <Plus className="h-[18px] w-[18px]" />
+            Terbitkan token
           </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('active')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-              statusFilter === 'active'
-                ? 'bg-hull text-white'
-                : 'text-slate-600 hover:text-black hover:bg-white/70'
-            }`}
-          >
-            Aktif ({totalActiveTokens})
-          </button>
-          <button
-            type="button"
-            onClick={() => setStatusFilter('exhausted')}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-              statusFilter === 'exhausted'
-                ? 'bg-hull text-white'
-                : 'text-slate-600 hover:text-black hover:bg-white/70'
-            }`}
-          >
-            Habis ({tokens.length - totalActiveTokens})
-          </button>
-        </div>
+        }
+      />
+
+      <StatRow
+        items={[
+          { label: 'Voucher diterbitkan', value: totalIssued },
+          { label: 'Masih aktif', value: totalActiveTokens },
+          { label: 'Sudah dipakai', value: totalUsedSessions, note: 'kali, dari semua voucher' },
+        ]}
+      />
+
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <FilterPills
+          label="Saring token"
+          items={[
+            { key: 'all', label: `Semua (${tokens.length})` },
+            { key: 'active', label: `Aktif (${totalActiveTokens})` },
+            { key: 'exhausted', label: `Habis (${tokens.length - totalActiveTokens})` },
+          ]}
+          value={statusFilter}
+          onChange={setStatusFilter}
+        />
+        <SearchField id="cari-token" label="Cari token" placeholder="Cari instansi atau keterangan" value={search} onChange={setSearch} />
       </div>
 
       {/* Tokens List Cards */}
       {loading ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-400 text-xs space-y-2">
-          <div className="w-8 h-8 rounded-sm bg-warn-wash text-warn flex items-center justify-center mx-auto animate-pulse">
-            <KeyRound className="w-4 h-4" />
-          </div>
-          <p className="font-bold text-slate-700">Memuat daftar token akses...</p>
-        </div>
+        <Skeleton className="h-96" label="Memuat token" />
       ) : filteredTokens.length === 0 ? (
-        <div className="p-12 text-center bg-white border border-line rounded-sm text-slate-500 text-sm space-y-3 max-w-md mx-auto">
-          <div className="w-12 h-12 rounded-lg bg-warn-wash text-warn flex items-center justify-center mx-auto border border-warn/30">
-            <KeyRound className="w-6 h-6" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="font-heading font-bold text-hull text-base">Belum Ada Token Akses</h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Klik tombol di atas untuk menerbitkan kode token voucher ujian baru.
-            </p>
-          </div>
-        </div>
+        <EmptyState title="Belum ada token" description="Terbitkan token pertama untuk kelas atau siswa Anda." />
       ) : (
-        <div className="space-y-3.5">
-          {filteredTokens.map((tok) => {
+        <ul className="overflow-hidden rounded-3xl border border-line bg-white">
+          {filteredTokens.map((tok, i) => {
             const isExhausted = tok.used_count >= tok.max_usage;
             const usagePercent = Math.min(100, Math.round(((tok.used_count || 0) / (tok.max_usage || 1)) * 100));
-
             return (
-              <div
+              <li
                 key={tok.id}
-                className={`bg-white p-5 sm:p-6 rounded-sm border transition-all duration-200 space-y-3.5 ${
-                  isExhausted
-                    ? 'border-slate-200 bg-slate-50/50 opacity-75'
-                    : 'border-line hover:border-slate-300'
-                }`}
+                className="settle-in grid items-center gap-x-8 gap-y-4 border-b border-line p-5 last:border-b-0 sm:p-6 lg:grid-cols-[1.2fr_1fr_auto]"
+                style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
               >
-                {/* Top Row: Prefix, Status & Actions */}
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <span className="font-data font-bold text-sm text-warn bg-warn-wash px-3 py-1 rounded-sm border border-warn/30">
-                      Prefix: {tok.token_prefix || 'MLT-****'}
+                <div className="min-w-0">
+                  <h3 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-lg font-semibold tracking-[-0.018em] text-hull">
+                    {tok.organization || tok.description || 'Token mandiri'}
+                    <span className={`tag tracking-normal ${isExhausted ? 'bg-sky-100 text-ink-2' : 'bg-pass-wash text-pass'}`}>
+                      {isExhausted ? 'Habis' : 'Aktif'}
                     </span>
-
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        isExhausted
-                          ? 'bg-slate-200 text-slate-600'
-                          : 'bg-pass-wash text-pass border border-pass/30'
-                      }`}
-                    >
-                      {isExhausted ? 'KUOTA HABIS' : 'AKTIF'}
-                    </span>
-
-                    <span className="px-3 py-1 rounded-sm bg-slate-100 text-xs font-bold text-slate-700">
-                      {tok.plan_type?.replace('_', ' ')}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setDeleteConfirmId(tok.id)}
-                      className="p-2 rounded-sm text-xs font-bold text-fail bg-fail-wash hover:bg-fail-wash border border-fail/30 transition-colors cursor-pointer"
-                      title="Hapus / Cabut Token Ini"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Middle Row: Description & Organization */}
-                <div className="space-y-1">
-                  <p className="text-sm sm:text-base font-semibold text-hull">
-                    {tok.organization ? `Instansi: ${tok.organization}` : tok.description || 'Token Mandiri Siswa'}
+                  </h3>
+                  <p className="mt-1 text-[0.95rem] text-ink-2">
+                    <span className="font-data">{tok.token_prefix || 'MLT-****'}</span>, membuka Test 1 sampai {tok.max_test_number}
                   </p>
-                  {tok.description && tok.organization && (
-                    <p className="text-xs sm:text-xs text-slate-500 font-medium">{tok.description}</p>
-                  )}
+                  <p className="text-sm text-ink-3">Diterbitkan {formatDateIndo(tok.created_at)}</p>
                 </div>
-
-                {/* Bottom Row: Usage Progress Bar & Meta */}
-                <div className="pt-3 border-t border-slate-100 space-y-2">
-                  <div className="flex items-center justify-between text-xs sm:text-xs text-slate-500 font-medium">
+                <div>
+                  <p className="font-data flex items-baseline justify-between gap-4 text-[0.95rem] text-ink-2">
                     <span>
-                      Akses Paket: <strong className="text-slate-800 font-bold">s/d Paket #{tok.max_test_number}</strong>
+                      Dipakai <strong className="font-semibold text-hull">{tok.used_count}</strong> dari {tok.max_usage}
                     </span>
-                    <span>
-                      Penggunaan: <strong className="text-hull font-bold">{tok.used_count}/{tok.max_usage} Kuota</strong> ({usagePercent}%)
-                    </span>
-                  </div>
-
-                  <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        isExhausted ? 'bg-slate-400' : 'bg-signal'
-                      }`}
+                    <span>{usagePercent}%</span>
+                  </p>
+                  <span aria-hidden="true" className="mt-2 block h-2.5 overflow-hidden rounded-full bg-sky-100">
+                    <span
+                      className={`fill-bar block h-full rounded-full ${isExhausted ? 'bg-sky-400' : 'bg-signal'}`}
                       style={{ width: `${usagePercent}%` }}
                     />
-                  </div>
-
-                  <div className="flex items-center justify-between text-2xs text-slate-400 pt-0.5">
-                    <span>Diterbitkan: {formatDateIndo(tok.created_at)}</span>
-                    <span className="font-data text-slate-400">ID: {tok.id.substring(0, 8)}...</span>
-                  </div>
+                  </span>
                 </div>
-              </div>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmId(tok.id)}
+                  className="icon-btn icon-btn-danger"
+                  aria-label="Hapus token ini"
+                  title="Hapus token"
+                >
+                  <Trash2 className="h-[18px] w-[18px]" />
+                </button>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 animate-in fade-in">
-          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-sm border border-line space-y-4 shadow-2xl text-center">
-            <div className="w-14 h-14 rounded-lg bg-fail-wash text-fail flex items-center justify-center mx-auto border border-fail/30">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-4 bg-hull-deep/60 animate-page-enter">
+          <div className="bg-white max-w-sm w-full p-6 sm:p-7 rounded-window modal-panel border border-line space-y-4 text-center">
+            <div className="w-14 h-14 rounded-xl bg-fail-wash text-fail flex items-center justify-center mx-auto border border-transparent">
               <AlertTriangle className="w-7 h-7" />
             </div>
             <div className="space-y-1">
-              <h3 className="font-heading text-base font-bold text-hull">
+              <h3 className="wide text-2xl text-hull">
                 Hapus / Cabut Token Ini?
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-sm text-ink-2 leading-relaxed">
                 Token ini akan dinonaktifkan permanen dan tidak dapat lagi digunakan oleh siswa untuk membuka paket ujian.
               </p>
             </div>
@@ -403,7 +269,7 @@ export default function AdminTokensPage() {
               <button
                 type="button"
                 onClick={() => setDeleteConfirmId(null)}
-                className="flex-1 py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                className="btn btn-sm btn-ghost flex-1"
               >
                 Batal
               </button>
@@ -411,7 +277,7 @@ export default function AdminTokensPage() {
                 type="button"
                 disabled={deleting}
                 onClick={() => handleDeleteToken(deleteConfirmId)}
-                className="flex-1 py-2.5 rounded-sm bg-fail hover:bg-fail text-white font-bold text-xs cursor-pointer"
+                className="btn btn-sm btn-danger flex-1"
               >
                 {deleting ? 'Menghapus...' : 'Ya, Hapus'}
               </button>
@@ -422,16 +288,17 @@ export default function AdminTokensPage() {
 
       {/* Modal Issue Token */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 animate-in fade-in duration-150">
-          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-sm border border-line space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
-              <div className="flex items-center gap-2 text-warn font-bold text-base">
+        <div className="fixed inset-0 !mt-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-hull-deep/60 animate-page-enter duration-150">
+          <div className="bg-white max-w-lg w-full p-6 sm:p-8 rounded-window modal-panel border border-line space-y-5">
+            <div className="flex items-center justify-between pb-3.5 border-b border-line">
+              <div className="flex items-center gap-2 text-warn font-semibold text-base">
                 <KeyRound className="w-5 h-5 text-warn" />
-                <span className="font-heading text-hull font-bold">Terbitkan Token Akses Baru</span>
+                <span className="wide text-2xl text-hull">Terbitkan Token Akses Baru</span>
               </div>
               <button
                 onClick={() => setModalOpen(false)}
-                className="p-1.5 rounded-sm bg-slate-100 text-slate-500 hover:text-hull cursor-pointer"
+                className="icon-btn"
+                aria-label="Tutup"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -439,24 +306,24 @@ export default function AdminTokensPage() {
 
             {generatedCode ? (
               <div className="space-y-4 text-center py-2">
-                <div className="w-14 h-14 rounded-lg bg-pass-wash text-pass flex items-center justify-center mx-auto border border-pass/30">
+                <div className="w-14 h-14 rounded-xl bg-pass-wash text-pass flex items-center justify-center mx-auto border border-transparent">
                   <Sparkles className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="font-heading text-lg font-bold text-hull">Token Berhasil Dibuat!</h3>
-                  <p className="text-xs text-slate-500 leading-relaxed">
+                  <h3 className="wide text-2xl text-hull">Token Berhasil Dibuat!</h3>
+                  <p className="text-sm text-ink-2 leading-relaxed">
                     Salin dan simpan kode token ini sekarang. Demi keamanan, kode lengkap hanya ditampilkan satu kali.
                   </p>
                 </div>
 
-                <div className="p-4 rounded-lg bg-warn-wash border border-warn/30 flex items-center justify-between gap-3">
-                  <span className="font-data text-base sm:text-lg font-bold text-warn">
+                <div className="p-4 rounded-xl bg-warn-wash border border-transparent flex items-center justify-between gap-3">
+                  <span className="font-data text-base sm:text-lg font-semibold text-warn">
                     {generatedCode}
                   </span>
                   <button
                     type="button"
                     onClick={() => handleCopy(generatedCode, 'new')}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-sm bg-signal hover:bg-signal-dark text-white font-bold text-xs cursor-pointer transition-all"
+                    className="btn btn-sm btn-hull"
                   >
                     {copiedId === 'new' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     <span>{copiedId === 'new' ? 'Tersalin' : 'Salin Token'}</span>
@@ -466,7 +333,7 @@ export default function AdminTokensPage() {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="w-full py-2.5 rounded-sm bg-slate-100 text-slate-700 font-bold text-xs hover:bg-slate-200 cursor-pointer"
+                  className="btn btn-sm btn-ghost w-full"
                 >
                   Tutup Jendela
                 </button>
@@ -475,26 +342,26 @@ export default function AdminTokensPage() {
               <form onSubmit={handleIssueToken} className="space-y-4">
                 {/* Presets Row */}
                 <div className="space-y-1.5">
-                  <label className="block text-xs font-bold text-slate-700">Pilih Preset Cepat:</label>
+                  <label className="block text-sm font-semibold text-hull">Pilih Preset Cepat:</label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('single')}
-                      className="py-1.5 px-2 rounded-sm bg-slate-50 hover:bg-sky-100 border border-slate-200 text-slate-700 hover:text-signal text-2xs font-bold transition-colors cursor-pointer"
+                      className="btn btn-sm btn-ghost"
                     >
                       1 Siswa (1x)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('class')}
-                      className="py-1.5 px-2 rounded-sm bg-slate-50 hover:bg-sky-100 border border-slate-200 text-slate-700 hover:text-signal text-2xs font-bold transition-colors cursor-pointer"
+                      className="btn btn-sm btn-ghost"
                     >
                       Kelas (30x)
                     </button>
                     <button
                       type="button"
                       onClick={() => handleApplyPreset('institution')}
-                      className="py-1.5 px-2 rounded-sm bg-slate-50 hover:bg-sky-100 border border-slate-200 text-slate-700 hover:text-signal text-2xs font-bold transition-colors cursor-pointer"
+                      className="btn btn-sm btn-ghost"
                     >
                       Institusi (100x)
                     </button>
@@ -502,11 +369,11 @@ export default function AdminTokensPage() {
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Tipe Paket:</label>
+                  <label className="block text-sm font-semibold text-hull">Tipe Paket:</label>
                   <select
                     value={planType}
                     onChange={(e) => setPlanType(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-bold outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   >
                     <option value="full_access">Full Access (Semua Paket Tes)</option>
                     <option value="basic">Basic Plan (Tes 1-3)</option>
@@ -516,7 +383,7 @@ export default function AdminTokensPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">Maksimum Nomor Tes:</label>
+                    <label className="block text-sm font-semibold text-hull">Maksimum Nomor Tes:</label>
                     <input
                       type="number"
                       min={1}
@@ -524,12 +391,12 @@ export default function AdminTokensPage() {
                       value={maxTestNumber}
                       onChange={(e) => setMaxTestNumber(Number(e.target.value))}
                       required
-                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
+                      className="field field-sm font-data"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="block text-xs font-bold text-slate-700">Batas Kuota Pemakaian:</label>
+                    <label className="block text-sm font-semibold text-hull">Batas Kuota Pemakaian:</label>
                     <input
                       type="number"
                       min={1}
@@ -537,35 +404,35 @@ export default function AdminTokensPage() {
                       value={maxUsage}
                       onChange={(e) => setMaxUsage(Number(e.target.value))}
                       required
-                      className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull font-data font-bold outline-none focus:bg-white focus:border-signal"
+                      className="field field-sm font-data"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Nama Instansi / Akademi (Opsional):</label>
+                  <label className="block text-sm font-semibold text-hull">Nama Instansi / Akademi (Opsional):</label>
                   <input
                     type="text"
-                    placeholder="Contoh: Politeknik Pelayaran, PT Samudera..."
+                    placeholder="Contoh: SMK Perhotelan Kediri"
                     value={organization}
                     onChange={(e) => setOrganization(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-700">Catatan / Deskripsi:</label>
+                  <label className="block text-sm font-semibold text-hull">Catatan / Deskripsi:</label>
                   <textarea
                     rows={2}
                     placeholder="Catatan batch penerbitan token..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className="w-full p-2.5 rounded-lg bg-slate-50 border border-slate-200 text-xs text-hull placeholder-slate-400 font-medium outline-none focus:bg-white focus:border-signal"
+                    className="field field-sm"
                   />
                 </div>
 
                 {errorMsg && (
-                  <p className="text-xs text-fail bg-fail-wash p-2.5 rounded-lg border border-fail/30 font-medium">
+                  <p className="text-sm text-fail bg-fail-wash p-2.5 rounded-xl border border-transparent font-medium">
                     {errorMsg}
                   </p>
                 )}
@@ -573,9 +440,9 @@ export default function AdminTokensPage() {
                 <button
                   type="submit"
                   disabled={issuing}
-                  className="w-full py-3 rounded-sm font-bold text-xs text-white bg-signal hover:bg-signal-dark shadow-orange-500/20 transition-all cursor-pointer"
+                  className="btn btn-sm btn-hull w-full"
                 >
-                  {issuing ? 'Menerbitkan...' : 'Generate Token Akses'}
+                  {issuing ? 'Menerbitkan...' : 'Terbitkan token'}
                 </button>
               </form>
             )}

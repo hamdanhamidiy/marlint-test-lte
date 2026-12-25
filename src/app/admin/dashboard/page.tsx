@@ -2,21 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import {
-  Users,
-  HelpCircle,
-  FileCheck2,
-  KeyRound,
-  ArrowRight,
-  Shield,
-  Plus,
-  Award,
-  Wallet,
-} from 'lucide-react';
+import { EmptyState, PageHeader } from '@/components/student';
+import StatRow from '@/components/admin/StatRow';
+import Arrow from '@/components/ui/Arrow';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 import { supabase } from '@/lib/supabase/client';
 import { formatDateIndo, formatPriceIDR } from '@/lib/utils';
 import { useAuth } from '@/lib/context/AuthContext';
-import { EXAM_FORMAT, PACKAGES } from '@/lib/packages';
+import { EXAM_FORMAT, getPackage, PACKAGES } from '@/lib/packages';
 
 const TOTAL_STANDARD_QUESTIONS_COUNT = EXAM_FORMAT.questions * PACKAGES.length;
 
@@ -149,270 +142,96 @@ export default function AdminDashboardPage() {
   }, []);
 
   return (
-    <div className="space-y-6 sm:space-y-7 min-w-0 font-sans pb-16 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-slate-200">
-        <div className="space-y-1.5">
-
-          <h1 className="wide text-page-title font-bold">
-            Ringkasan
-          </h1>
-
-          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-            {isInstructor
-              ? 'Pusat pengelolaan bank soal maritim terstandar, komposisi paket ujian 1–10, dan penerbitan token akses siswa.'
-              : 'Pusat kendali evaluasi maritim, bank soal terstandar, direktori siswa, dan sertifikasi digital.'}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 w-full lg:w-auto shrink-0 flex-wrap">
-          <Link
-            href="/admin/payments"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-signal hover:text-signal text-slate-700 border border-slate-200 transition-colors"
-          >
-            <Wallet className="w-3.5 h-3.5 text-signal" />
-            <span>Keuangan &amp; QRIS</span>
-          </Link>
-          <Link
-            href="/admin/tokens"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-white hover:border-signal hover:text-signal text-slate-700 border border-slate-200 transition-colors"
-          >
-            <KeyRound className="w-3.5 h-3.5 text-signal" />
-            <span>Terbitkan Token</span>
-          </Link>
-          <Link
-            href="/admin/questions"
-            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-signal hover:bg-signal-dark text-white transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Tambah Soal</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* Instructor Banner */}
-      {isInstructor && (
-        <div className="p-4 sm:p-5 rounded-sm bg-sky-100 border border-sky-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start sm:items-center gap-3.5">
-            <div className="w-9 h-9 rounded-lg bg-signal text-white flex items-center justify-center shrink-0">
-              <Shield className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="font-semibold text-sm text-hull">Mode Instruktur Aktif</p>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Anda memiliki akses penuh untuk mengelola <strong>Bank Soal</strong>,{' '}
-                <strong>Paket Ujian (1–10)</strong>, dan <strong>Token Akses Siswa</strong>.
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/admin/questions"
-            className="self-start sm:self-auto shrink-0 px-4 py-2 rounded-lg bg-signal hover:bg-signal-dark text-white font-semibold text-xs transition-colors"
-          >
-            Kelola Soal &rarr;
-          </Link>
-        </div>
-      )}
-
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-5 rounded-sm border border-slate-200 flex flex-col justify-between min-h-[132px]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Total Siswa</span>
-            <Users className="w-4 h-4 text-signal" />
-          </div>
-          <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-hull tabular-nums block">
-              {loading ? '—' : stats.totalUsers}
-            </span>
-            {canManageStudents ? (
-              <Link
-                href="/admin/students"
-                className="text-xs text-signal hover:underline font-medium inline-flex items-center gap-1"
-              >
-                <span>Direktori Siswa</span>
-                <ArrowRight className="w-3 h-3" />
-              </Link>
-            ) : (
-              <p className="text-xs text-slate-400">Super Admin</p>
-            )}
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-sm border border-slate-200 flex flex-col justify-between min-h-[132px]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Bank Soal</span>
-            <HelpCircle className="w-4 h-4 text-signal" />
-          </div>
-          <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-signal tabular-nums block">
-              {stats.totalQuestions}
-            </span>
-            <Link
-              href="/admin/questions"
-              className="text-xs text-signal hover:underline font-medium inline-flex items-center gap-1"
-            >
-              <span>Kelola Soal</span>
-              <ArrowRight className="w-3 h-3" />
+    <div className="min-w-0 space-y-8">
+      <PageHeader
+        title="Ringkasan"
+        description={
+          isInstructor
+            ? 'Anda bisa mengelola bank soal, paket ujian, dan token siswa.'
+            : 'Siswa, ujian, dan sertifikat LTE Cruise hari ini.'
+        }
+        actions={
+          <>
+            <Link href="/admin/payments" className="btn btn-ghost">
+              Pembayaran
             </Link>
-          </div>
-        </div>
-
-        <div className="bg-white p-5 rounded-sm border border-slate-200 flex flex-col justify-between min-h-[132px]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Paket Ujian</span>
-            <FileCheck2 className="w-4 h-4 text-signal" />
-          </div>
-          <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-hull tabular-nums block">
-              {stats.totalTests}
-            </span>
-            <Link
-              href="/admin/tests"
-              className="text-xs text-signal hover:underline font-medium inline-flex items-center gap-1"
-            >
-              <span>Konfigurasi Ujian</span>
-              <ArrowRight className="w-3 h-3" />
+            <Link href="/admin/tokens" className="btn">
+              Terbitkan token
+              <Arrow />
             </Link>
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        <div className="bg-white p-5 rounded-sm border border-slate-200 flex flex-col justify-between min-h-[132px]">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500">Sertifikat Terbit</span>
-            <Award className="w-4 h-4 text-pass" />
-          </div>
-          <div className="space-y-1">
-            <span className="font-heading text-2xl sm:text-3xl font-bold text-pass tabular-nums block">
-              {loading ? '—' : stats.totalCertificates}
-            </span>
-            <p className="text-xs text-slate-500">Dari {stats.totalAttempts} sesi ujian</p>
-          </div>
-        </div>
-      </div>
+      <StatRow
+        items={[
+          {
+            label: 'Siswa',
+            value: loading ? '-' : stats.totalUsers,
+            ...(canManageStudents ? { note: 'Lihat siswa', href: '/admin/students' } : {}),
+          },
+          { label: 'Soal', value: stats.totalQuestions, note: 'Buka bank soal', href: '/admin/questions' },
+          { label: 'Paket ujian', value: stats.totalTests, note: 'Kelola ujian', href: '/admin/tests' },
+          { label: 'Sertifikat terbit', value: loading ? '-' : stats.totalCertificates, note: `dari ${stats.totalAttempts} ujian selesai` },
+        ]}
+      />
 
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        <div className="lg:col-span-2 space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-bold text-hull">
-              Aktivitas Sesi Ujian Terbaru
-            </h2>
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-pass">
-              <span className="w-1.5 h-1.5 rounded-full bg-pass" />
-              Realtime Sync
-            </span>
-          </div>
-
-          <div className="bg-white p-5 rounded-sm border border-slate-200">
-            {recentAttempts.length === 0 ? (
-              <div className="text-center py-12 text-slate-500 space-y-2">
-                <div className="w-10 h-10 rounded-lg bg-sky-100 text-signal flex items-center justify-center mx-auto">
-                  <FileCheck2 className="w-5 h-5" />
-                </div>
-                <p className="text-sm font-semibold text-hull">
-                  Belum ada aktivitas sesi ujian tercatat.
-                </p>
-                <p className="text-xs text-slate-500 max-w-sm mx-auto">
-                  Siswa yang menyelesaikan ujian akan otomatis muncul di sini secara realtime.
-                </p>
-              </div>
-            ) : (
-              <div className="divide-y divide-slate-100">
-                {recentAttempts.map((attempt) => {
-                  const testTitle = attempt.marlint_tests?.test_name
-                    ? attempt.marlint_tests.test_name.replace(/Marlint/gi, 'Marlins')
-                    : `Marlins Test ${attempt.test_number || 1}`;
-
-                  return (
-                    <div
-                      key={attempt.id}
-                      className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-lg bg-sky-100 text-signal flex items-center justify-center shrink-0">
-                          <FileCheck2 className="w-4 h-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs sm:text-xs font-semibold text-hull truncate">
-                            {testTitle}
-                          </p>
-                          <p className="text-2xs text-slate-400 mt-0.5">
-                            {formatDateIndo(attempt.created_at)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0 space-y-0.5">
-                        <span className="font-bold text-sm text-hull tabular-nums block">
-                          {attempt.score !== null ? `${attempt.score}%` : 'Aktif'}
-                        </span>
-                        {attempt.is_passed !== null && (
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded text-2xs font-semibold ${
-                              attempt.is_passed
-                                ? 'bg-pass-wash text-pass border border-pass/30'
-                                : 'bg-fail-wash text-fail border border-fail/30'
-                            }`}
-                          >
-                            {attempt.is_passed ? 'Lulus' : 'Remedial'}
-                          </span>
-                        )}
-                      </div>
+      <div className="grid items-start gap-8 xl:grid-cols-[1.5fr_1fr] [&>*]:min-w-0">
+        <section>
+          <h2 className="wide text-2xl text-hull">Ujian terbaru</h2>
+          {recentAttempts.length === 0 ? (
+            <div className="mt-4">
+              <EmptyState compact title="Belum ada ujian" description="Hasil ujian siswa muncul di sini begitu mereka mengirim jawaban." />
+            </div>
+          ) : (
+            <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white">
+              {recentAttempts.map((attempt, i) => {
+                const number = Number(attempt.marlint_test_number ?? attempt.test_number) || 1;
+                return (
+                  <li
+                    key={attempt.id}
+                    className="settle-in grid grid-cols-[4.5rem_1fr_auto] items-center gap-4 border-b border-line p-3 pr-5 last:border-b-0 sm:grid-cols-[6rem_1fr_auto_auto]"
+                    style={{ '--delay': `${Math.min(i, 8) * 45}ms` } as React.CSSProperties}
+                  >
+                    <DepartmentArt number={number} className="aspect-[4/3] rounded-2xl" sizes="100px" />
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-hull">{getPackage(number).title}</p>
+                      <p className="text-sm text-ink-2">
+                        Test {number}, {formatDateIndo(attempt.created_at)}
+                      </p>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+                    {attempt.is_passed !== null && (
+                      <span className={`tag max-sm:hidden ${attempt.is_passed ? 'bg-pass-wash text-pass' : 'bg-warn-wash text-warn'}`}>
+                        {attempt.is_passed ? 'Lulus' : 'Belum lulus'}
+                      </span>
+                    )}
+                    <p className="font-data wide w-12 text-right text-[1.9rem] leading-none text-hull">{attempt.score ?? '-'}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
 
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="font-heading text-base font-bold text-hull">
-              Paket Ujian Marlins
-            </h2>
-            <Link
-              href="/admin/tests"
-              className="link text-xs font-semibold text-signal inline-flex items-center gap-1"
-            >
-              <span>Kelola</span>
-              <ArrowRight className="w-3 h-3" />
+        <section>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 className="wide text-2xl text-hull">Paket</h2>
+            <Link href="/admin/tests" className="link py-1 text-sm">
+              Kelola
             </Link>
           </div>
-
-          <div className="bg-white p-4 rounded-sm border border-slate-200 divide-y divide-slate-100">
-            {testsSummary.map((test) => {
-              const formattedName = test.test_name
-                ? test.test_name.replace(/Marlint/gi, 'Marlins')
-                : `Marlins Test ${test.test_number}`;
-
-              return (
-                <div
-                  key={test.id}
-                  className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-hull truncate">
-                      <span className="text-signal mr-1.5">#{test.test_number}</span>
-                      {formattedName}
-                    </p>
-                    <p className="text-2xs text-slate-400 mt-0.5 tabular-nums">
-                      60 Menit · {test.total_questions || 60} Soal
-                    </p>
-                  </div>
-
-                  <div className="text-right shrink-0">
-                    <span className="text-xs font-semibold text-hull tabular-nums block">
-                      {test.is_free ? 'Gratis' : formatPriceIDR(test.price)}
-                    </span>
-                    <span className="text-2xs font-medium text-pass">Aktif</span>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+          <ul className="mt-4 overflow-hidden rounded-3xl border border-line bg-white px-5">
+            {testsSummary.map((test) => (
+              <li key={test.id} className="flex items-center gap-4 border-b border-line py-3.5 last:border-b-0">
+                <span className="font-data w-6 shrink-0 text-ink-3">{test.test_number}</span>
+                <span className="min-w-0 flex-1 truncate font-medium text-hull">{getPackage(test.test_number).title}</span>
+                <span className={`font-data shrink-0 text-[0.98rem] font-semibold ${test.is_free ? 'text-pass' : 'text-hull'}`}>
+                  {test.is_active === false ? 'Nonaktif' : test.is_free ? 'Gratis' : formatPriceIDR(test.price)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   );

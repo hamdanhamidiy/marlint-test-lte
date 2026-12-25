@@ -18,21 +18,6 @@ export function NumberBadge({ number, className = 'h-6' }: { number: number; cla
   );
 }
 
-/** Lencana level CEFR (A2, B1, B2, ...). */
-export function LevelBadge({ level, className = 'h-10' }: { level: string; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`${className} inline-grid aspect-[1.35] shrink-0 place-items-center rounded-full bg-hull text-white`}
-      style={{ containerType: 'size' }}
-    >
-      <span className="font-semibold tracking-[-0.03em] leading-none" style={{ fontSize: '50cqh' }}>
-        {level}
-      </span>
-    </span>
-  );
-}
-
 type MarkTone = 'yes' | 'no' | 'wait' | 'info';
 const TONE: Record<string, MarkTone> = { C: 'yes', N: 'no', K: 'wait' };
 

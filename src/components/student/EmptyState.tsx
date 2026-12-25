@@ -44,7 +44,7 @@ export default function EmptyState({
   compact = false,
 }: EmptyStateProps) {
   return (
-    <div className={`flex items-center gap-7 border border-line bg-white ${compact ? 'p-6' : 'p-7 sm:p-10'}`}>
+    <div className={`flex items-center gap-7 rounded-2xl border border-line bg-white ${compact ? 'p-6' : 'p-7 sm:p-10'}`}>
       <BareHalyard className={`hidden shrink-0 sm:block ${compact ? 'h-24' : 'h-32'}`} />
       <div>
         <h2 className="semiwide text-xl font-bold">{title}</h2>

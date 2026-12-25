@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 250" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9F7FD"/><stop offset="1" stop-color="#FDF6E7"/></linearGradient></defs>
+<rect width="400" height="250" fill="url(#sky)"/>
+<circle cx="300" cy="70" r="26" fill="#C89B3C" opacity="0.85"/>
+<path d="M0 150 L90 86 L130 112 L190 64 L270 128 L330 104 L400 140 V250 H0z" fill="#B9C2E6"/>
+<path d="M150 96 L190 64 L214 84" fill="#FFFFFF" opacity="0.6"/>
+<path d="M0 170 C80 150 160 176 240 160 S360 150 400 162 V250 H0z" fill="#8CC46A"/>
+<path d="M0 196 C80 180 160 204 240 188 S360 180 400 190 V250 H0z" fill="#6DAE52"/>
+<path d="M20 210 l20 -18 M60 214 l20 -18 M100 210 l20 -18 M300 208 l20 -18 M340 212 l20 -18" stroke="#4E8F3A" stroke-width="3"/>
+<g stroke="#13183F" stroke-width="4">
+<circle cx="160" cy="200" r="24" fill="#FFFFFF" fill-opacity="0.5"/><circle cx="240" cy="200" r="24" fill="#FFFFFF" fill-opacity="0.5"/>
+<path d="M160 200 l26 -36 h40 l14 36 M186 164 l20 36 h-46 M226 164 l-4 -12 h-12 M186 164 l-6 -12 h-12" />
+<path d="M168 152 h18" stroke="#3B3B98" stroke-width="6"/>
+<rect x="222" y="138" width="30" height="16" rx="3" fill="#22B4E8"/>
+</g>
+</svg>

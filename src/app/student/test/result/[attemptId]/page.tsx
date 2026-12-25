@@ -12,8 +12,7 @@ import { StudentResult, Certificate } from '@/lib/supabase/types';
 import { sectionLabel } from '@/lib/certificate';
 import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { EmptyState, LearningJourney } from '@/components/student';
-import Pennants from '@/components/signal/Pennants';
-import SignalFlag from '@/components/signal/SignalFlag';
+import { NumberBadge, StatusMark } from '@/components/brand/Badges';
 
 export default function TestResultPage() {
   const params = useParams();
@@ -30,11 +29,8 @@ export default function TestResultPage() {
       try {
         setLoading(true);
 
-        const { data: resData } = await supabase
-          .from('student_results')
-          .select('*')
-          .or(`attempt_id.eq.${attemptId},id.eq.${attemptId}`)
-          .maybeSingle();
+        if (!/^[0-9a-f-]{36}$/i.test(attemptId)) return;
+        const { data: resData } = await supabase.from('student_results').select('*').eq('id', attemptId).maybeSingle();
 
         if (resData) {
           const res = resData as StudentResult;
@@ -57,97 +53,6 @@ export default function TestResultPage() {
               setCertificate(certData as Certificate);
             }
           }
-        } else {
-          // Check localStorage fallback for offline / demo session
-          const localStr =
-            typeof window !== 'undefined'
-              ? localStorage.getItem(`marlins_result_${attemptId}`) ||
-                localStorage.getItem(`test_result_${attemptId}`)
-              : null;
-
-          if (localStr) {
-            try {
-              const localRes = JSON.parse(localStr);
-              const normalized: StudentResult = {
-                id: localRes.id || `res-${attemptId}`,
-                student_id: localRes.student_id || '00000000-0000-0000-0000-000000000001',
-                attempt_id: attemptId,
-                score: localRes.overall_score !== undefined ? localRes.overall_score : localRes.score || 0,
-                correct_answers:
-                  localRes.total_score !== undefined
-                    ? localRes.total_score
-                    : localRes.correct_answers || 0,
-                total_questions: localRes.total_questions || 60,
-                level:
-                  localRes.level ||
-                  (localRes.score >= 80 ? 'C1' : localRes.score >= 70 ? 'B2' : 'B1'),
-                category_scores: Array.isArray(localRes.category_scores)
-                  ? Object.fromEntries(
-                      localRes.category_scores.map((cs: any) => [
-                        cs.category,
-                        { correct: cs.correct, total: cs.total },
-                      ])
-                    )
-                  : localRes.category_scores || {},
-                start_time: localRes.start_time || new Date().toISOString(),
-                end_time: localRes.completed_at || localRes.end_time || new Date().toISOString(),
-                is_passed: localRes.is_passed,
-                test_name: localRes.test_name || `Marlins Test #${localRes.test_number || 1}`,
-                marlint_test_number: localRes.test_number || 1,
-                test_mode: 'standard',
-                points_earned: localRes.points_earned || Math.round((localRes.overall_score || 70) * 1.5),
-                time_spent_seconds: localRes.time_spent_seconds || 3600,
-                created_at: localRes.completed_at || new Date().toISOString(),
-              };
-
-              setResult(normalized);
-
-              if (normalized.is_passed) {
-                confetti({
-                  particleCount: 90,
-                  spread: 60,
-                  origin: { y: 0.6 },
-                });
-
-                const certStr = localStorage.getItem(`marlins_cert_${attemptId}`);
-                if (certStr) {
-                  setCertificate(JSON.parse(certStr) as Certificate);
-                } else {
-                  const demoCert: Certificate = {
-                    id: `cert-${attemptId}`,
-                    certificate_number: `MARLINS-${normalized.marlint_test_number}-${Date.now()
-                      .toString()
-                      .slice(-6)}`,
-                    user_id: user?.id || '00000000-0000-0000-0000-000000000001',
-                    marlint_test_id: `test-${normalized.marlint_test_number}`,
-                    result_id: normalized.id,
-                    student_name: user?.user_metadata?.full_name || 'Peserta LTE Cruise',
-                    student_email: user?.email || 'student@lte.id',
-                    test_name: normalized.test_name,
-                    test_number: normalized.marlint_test_number,
-                    score: normalized.score,
-                    grade: normalized.score >= 85 ? 'Distinction' : 'Merit',
-                    level: normalized.level,
-                    is_passed: true,
-                    category_scores: normalized.category_scores,
-                    total_questions: normalized.total_questions,
-                    correct_answers: normalized.correct_answers,
-                    duration_minutes: 60,
-                    passing_grade: 70,
-                    completion_date: new Date().toISOString(),
-                    is_valid: true,
-                    verification_code: `VER-${Date.now().toString().slice(-8)}`,
-                    issued_at: new Date().toISOString(),
-                  };
-                  localStorage.setItem(`marlins_cert_${attemptId}`, JSON.stringify(demoCert));
-                  localStorage.setItem(`marlins_cert_id_${demoCert.id}`, JSON.stringify(demoCert));
-                  setCertificate(demoCert);
-                }
-              }
-            } catch (parseErr) {
-              console.warn('Could not parse local result:', parseErr);
-            }
-          }
         }
       } catch (err) {
         console.error('Error loading result:', err);
@@ -164,7 +69,7 @@ export default function TestResultPage() {
   if (loading) {
     return (
       <div className="flex flex-col items-center gap-5 py-24 text-center" role="status">
-        <SignalFlag code="K" className="flag-sway h-14 w-auto" />
+        <StatusMark code="K" className="h-14 w-auto" />
         <p className="font-medium">Menghitung skor…</p>
       </div>
     );
@@ -195,7 +100,7 @@ export default function TestResultPage() {
       <header className={`grid items-center gap-x-8 gap-y-6 p-6 sm:p-9 md:grid-cols-[1fr_auto] ${result.is_passed ? 'bg-buoy' : 'bg-white'}`}>
         <div>
           <p className="flex items-center gap-2.5 font-semibold">
-            <Pennants number={number} className="h-6 w-auto" />
+            <NumberBadge number={number} className="h-6 w-auto" />
             Test {number}, {getPackage(number).title.toLowerCase()}
           </p>
           <h1 className="wide mt-4 text-title font-bold">
@@ -236,7 +141,7 @@ export default function TestResultPage() {
 
       <LearningJourney currentLevel={result.level} score={result.score} />
 
-      <section className="border border-line bg-white p-6 sm:p-9">
+      <section className="rounded-2xl border border-line bg-white p-6 sm:p-9">
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
           <h2 className="semiwide text-2xl font-bold tracking-[-0.02em]">Hasil tiap bagian</h2>
           <p className="text-ink-2">

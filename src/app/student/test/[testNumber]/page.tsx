@@ -11,11 +11,12 @@ import { supabase } from '@/lib/supabase/client';
 import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
 import { getUserUnlockedTests } from '@/lib/entitlements';
+import { startExam } from '@/lib/exam/client';
 import { sectionLabel } from '@/lib/certificate';
 import { EXAM_FORMAT, getPackage } from '@/lib/packages';
 import { EmptyState } from '@/components/student';
-import ShipScene from '@/components/fleet/ShipScene';
-import Pennants from '@/components/signal/Pennants';
+import { NumberBadge } from '@/components/brand/Badges';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 export default function TestOverviewPage() {
   const params = useParams();
@@ -78,34 +79,19 @@ export default function TestOverviewPage() {
       return;
     }
 
-    try {
-      setStarting(true);
-      setErrorMsg(null);
-
-      const { data, error } = await supabase.rpc('start_test_attempt', {
-        p_test_number: test.test_number,
-      });
-
-      if (error) {
-        if (error.message.includes('TEST_ACCESS_REQUIRED') && !test.is_free && !hasEntitlement) {
-          router.push(`/student/checkout/${test.test_number}`);
-          return;
-        } else {
-          router.push(`/student/test/take/session-test-${test.test_number}-${Date.now()}`);
-          return;
-        }
-      }
-
-      if (data && data.attempt_id) {
-        router.push(`/student/test/take/${data.attempt_id}`);
-      } else {
-        router.push(`/student/test/take/session-test-${test.test_number}-${Date.now()}`);
-      }
-    } catch (err: any) {
-      router.push(`/student/test/take/session-test-${test?.test_number || 1}-${Date.now()}`);
-    } finally {
-      setStarting(false);
+    setStarting(true);
+    setErrorMsg(null);
+    const started = await startExam(test.test_number);
+    if (started.attemptId) {
+      router.push(`/student/test/take/${started.attemptId}`);
+      return;
     }
+    setStarting(false);
+    if (started.locked) {
+      router.push(`/student/checkout/${test.test_number}`);
+      return;
+    }
+    setErrorMsg(started.error || 'Ujian tidak dapat dimulai.');
   };
 
   if (loading) {
@@ -142,18 +128,13 @@ export default function TestOverviewPage() {
         Semua paket
       </Link>
 
-      <div className="border border-line bg-white">
-        <ShipScene
-          number={test.test_number}
-          label={pkg.ship}
-          className="group h-52 sm:h-72 lg:h-80"
-          shipClassName="left-1/2 w-[92%] max-w-[41rem] -ml-[46%] sm:-ml-[20.5rem] sm:w-[41rem]"
-        />
+      <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <DepartmentArt number={test.test_number} label={pkg.exam} className="h-52 sm:h-72 lg:h-80" />
 
         <div className="grid gap-x-12 gap-y-10 p-6 sm:p-9 lg:grid-cols-[1fr_20rem]">
           <div>
             <p className="flex items-center gap-3 font-semibold">
-              <Pennants number={test.test_number} className="h-7 w-auto" />
+              <NumberBadge number={test.test_number} className="h-7 w-auto" />
               Test {test.test_number}
             </p>
             <h1 className="wide mt-4 text-page-title font-bold">{pkg.title}</h1>

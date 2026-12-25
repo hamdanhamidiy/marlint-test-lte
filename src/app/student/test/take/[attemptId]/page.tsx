@@ -22,9 +22,8 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
-import { supabase } from '@/lib/supabase/client';
 import { Question } from '@/lib/supabase/types';
-import { getCategoryInfo, formatStopwatch, randomizeTestQuestions, sanitizeExamQuestions } from '@/lib/utils';
+import { getCategoryInfo, formatStopwatch } from '@/lib/utils';
 import Logo from '@/components/brand/Logo';
 import MultipleChoiceQuestion from '@/components/test-engine/MultipleChoiceQuestion';
 import GapFillQuestion from '@/components/test-engine/GapFillQuestion';
@@ -33,18 +32,8 @@ import DragDropLabelQuestion from '@/components/test-engine/DragDropLabelQuestio
 import ImageChoiceQuestion from '@/components/test-engine/ImageChoiceQuestion';
 import ParagraphTitleMatchQuestion from '@/components/test-engine/ParagraphTitleMatchQuestion';
 import AudioListeningQuestion from '@/components/test-engine/AudioListeningQuestion';
-import {
-  MARLINS_60_STANDARD_QUESTIONS,
-  MARLINS_TEST_2_STANDARD_QUESTIONS,
-  MARLINS_TEST_3_STANDARD_QUESTIONS,
-  MARLINS_TEST_4_STANDARD_QUESTIONS,
-  MARLINS_TEST_5_STANDARD_QUESTIONS,
-  MARLINS_TEST_6_STANDARD_QUESTIONS,
-  MARLINS_TEST_7_STANDARD_QUESTIONS,
-  MARLINS_TEST_8_STANDARD_QUESTIONS,
-  MARLINS_TEST_9_STANDARD_QUESTIONS,
-  MARLINS_TEST_10_STANDARD_QUESTIONS,
-} from '@/lib/marlinsQuestionBank';
+import { authHeaders } from '@/lib/supabase/client';
+import { examTokenKey } from '@/lib/exam/client';
 
 interface AttemptData {
   attempt_id: string;
@@ -59,76 +48,10 @@ interface AttemptData {
   questions: Question[];
 }
 
-function getTestInfo(testNum: number) {
-  switch (testNum) {
-    case 10:
-      return {
-        test_number: 10,
-        test_name: 'Marlins Test 10 – Master & Chief Engineer Executive Capstone',
-        questions: MARLINS_TEST_10_STANDARD_QUESTIONS,
-      };
-    case 9:
-      return {
-        test_number: 9,
-        test_name: 'Marlins Test 9 – Autonomous Ships (MASS), GMDSS & BRM Forensics',
-        questions: MARLINS_TEST_9_STANDARD_QUESTIONS,
-      };
-    case 8:
-      return {
-        test_number: 8,
-        test_name: 'Marlins Test 8 – Heavy Lift, Dry Docking & Ocean Towage',
-        questions: MARLINS_TEST_8_STANDARD_QUESTIONS,
-      };
-    case 7:
-      return {
-        test_number: 7,
-        test_name: 'Marlins Test 7 – Ro-Ro Passenger Safety & Green Shipping',
-        questions: MARLINS_TEST_7_STANDARD_QUESTIONS,
-      };
-    case 6:
-      return {
-        test_number: 6,
-        test_name: 'Marlins Test 6 – Container & Bulk Carrier Operations',
-        questions: MARLINS_TEST_6_STANDARD_QUESTIONS,
-      };
-    case 5:
-      return {
-        test_number: 5,
-        test_name: 'Marlins Test 5 – Offshore Operations & Dynamic Positioning',
-        questions: MARLINS_TEST_5_STANDARD_QUESTIONS,
-      };
-    case 4:
-      return {
-        test_number: 4,
-        test_name: 'Marlins Test 4 – Tanker Operations & IMDG Cargo Handling',
-        questions: MARLINS_TEST_4_STANDARD_QUESTIONS,
-      };
-    case 3:
-      return {
-        test_number: 3,
-        test_name: 'Marlins Test 3 – Bridge Watchkeeping & COLREGs',
-        questions: MARLINS_TEST_3_STANDARD_QUESTIONS,
-      };
-    case 2:
-      return {
-        test_number: 2,
-        test_name: 'Marlins Test 2 – Deck & Engine Operations',
-        questions: MARLINS_TEST_2_STANDARD_QUESTIONS,
-      };
-    case 1:
-    default:
-      return {
-        test_number: 1,
-        test_name: 'Marlins Test 1 – Cruise Hospitality & Maritime English',
-        questions: MARLINS_60_STANDARD_QUESTIONS,
-      };
-  }
-}
-
 export default function TestTakingPage() {
   const params = useParams();
   const router = useRouter();
-  const { user, profile, isSuperAdmin, isInstructor } = useAuth();
+  const { user } = useAuth();
   const attemptId = params.attemptId as string;
 
   const [attempt, setAttempt] = useState<AttemptData | null>(null);
@@ -213,213 +136,59 @@ export default function TestTakingPage() {
     };
   }, []);
 
-  // Load Attempt Data
+  // Muat sesi ujian dari server dengan token yang dibuat saat ujian dimulai.
   useEffect(() => {
+    if (!attemptId || !user) return;
+    let cancelled = false;
+
     async function loadAttempt() {
+      setLoading(true);
       try {
-        setLoading(true);
-
-        try {
-          const savedAnswers = localStorage.getItem(`marlins_attempt_answers_${attemptId}`);
-          if (savedAnswers) {
-            const parsed = JSON.parse(savedAnswers);
-            if (parsed && typeof parsed === 'object') {
-              setAnswers(parsed);
-            }
-          }
-        } catch (err) {}
-
-        let parsedTestNum = 1;
-        if (attemptId.includes('test-10') || attemptId.includes('test10')) parsedTestNum = 10;
-        else if (attemptId.includes('test-9') || attemptId.includes('test9')) parsedTestNum = 9;
-        else if (attemptId.includes('test-8') || attemptId.includes('test8')) parsedTestNum = 8;
-        else if (attemptId.includes('test-7') || attemptId.includes('test7')) parsedTestNum = 7;
-        else if (attemptId.includes('test-6') || attemptId.includes('test6')) parsedTestNum = 6;
-        else if (attemptId.includes('test-5') || attemptId.includes('test5')) parsedTestNum = 5;
-        else if (attemptId.includes('test-4') || attemptId.includes('test4')) parsedTestNum = 4;
-        else if (attemptId.includes('test-3') || attemptId.includes('test3')) parsedTestNum = 3;
-        else if (attemptId.includes('test-2') || attemptId.includes('test2')) parsedTestNum = 2;
-
-        // Security check: verify entitlement for paid tests 2 to 10
-        if (parsedTestNum > 1 && (user || profile)) {
-          const isStaff = isSuperAdmin || isInstructor || profile?.role === 'admin' || profile?.role === 'super_admin' || profile?.role === 'instructor';
-          let hasAccess = isStaff;
-
-          const userIds = [user?.id, profile?.id].filter(Boolean);
-          const userEmails = [user?.email, profile?.email].filter(Boolean);
-
-          if (!hasAccess && profile?.department_track && profile.department_track.startsWith('[')) {
-            try {
-              const arr = JSON.parse(profile.department_track);
-              if (Array.isArray(arr) && arr.map(Number).includes(Number(parsedTestNum))) {
-                hasAccess = true;
-              }
-            } catch (e) {}
-          }
-
-          if (!hasAccess && userIds.length > 0) {
-            try {
-              const { data: entData } = await supabase
-                .from('test_entitlements')
-                .select('id')
-                .or(`user_id.in.(${userIds.map((id) => `"${id}"`).join(',')}),user_id.in.(${userEmails.map((em) => `"${em}"`).join(',')})`)
-                .eq('test_number', parsedTestNum)
-                .eq('is_active', true)
-                .maybeSingle();
-
-              if (entData) hasAccess = true;
-            } catch (e) {}
-          }
-
-          if (!hasAccess && typeof window !== 'undefined') {
-            const checkKeys = [
-              ...userIds.map((id) => `marlins_entitlements_${id}`),
-              ...userEmails.map((em) => `marlins_entitlements_${em?.toLowerCase()}`),
-              'marlins_entitlements_all',
-            ];
-
-            checkKeys.forEach((k) => {
-              const localEnt = localStorage.getItem(k);
-              if (localEnt) {
-                try {
-                  const arr = JSON.parse(localEnt);
-                  if (Array.isArray(arr) && arr.map(Number).includes(Number(parsedTestNum))) {
-                    hasAccess = true;
-                  }
-                } catch (e) {}
-              }
-            });
-          }
-
-          if (!hasAccess) {
-            router.push(`/student/checkout/${parsedTestNum}`);
-            return;
-          }
+        const savedAnswers = localStorage.getItem(`marlins_attempt_answers_${attemptId}`);
+        if (savedAnswers) {
+          const parsed = JSON.parse(savedAnswers);
+          if (parsed && typeof parsed === 'object') setAnswers(parsed);
         }
+      } catch {
+        /* jawaban tersimpan rusak: mulai kosong */
+      }
 
-        const info = getTestInfo(parsedTestNum);
-
-        const { data, error } = await supabase.rpc('get_test_attempt', {
-          p_attempt_id: attemptId,
-        });
-
-        if (error || !data) {
-          const startTimeIso = new Date(getOrSetStartTime(attemptId)).toISOString();
-          let randomizedList: Question[] = [];
-          try {
-            const cached = localStorage.getItem(`marlins_attempt_questions_${attemptId}`);
-            if (cached) {
-              const parsed = JSON.parse(cached);
-              if (Array.isArray(parsed) && parsed.length >= 60) {
-                randomizedList = parsed;
-              }
-            }
-          } catch (e) {}
-
-          if (randomizedList.length === 0) {
-            randomizedList = sanitizeExamQuestions(randomizeTestQuestions(info.questions, attemptId));
-            try {
-              localStorage.setItem(`marlins_attempt_questions_${attemptId}`, JSON.stringify(randomizedList));
-            } catch (e) {}
-          }
-
-          setAttempt({
-            attempt_id: attemptId,
-            test_number: info.test_number,
-            test_name: info.test_name,
-            started_at: startTimeIso,
-            expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-            duration_minutes: 60,
-            total_questions: randomizedList.length,
-            passing_grade: 70,
-            status: 'active',
-            questions: randomizedList,
-          });
-          return;
-        }
-
-        if (data.status === 'completed') {
-          router.replace(`/student/test/result/${attemptId}`);
-          return;
-        }
-
-        const effectiveTestNumber = data.test_number || parsedTestNum;
-        const resolvedInfo = getTestInfo(effectiveTestNumber);
-        const rawQuestionsList = data.questions && data.questions.length >= 60 ? data.questions : resolvedInfo.questions;
-
-        let randomizedList: Question[] = [];
-        try {
-          const cached = localStorage.getItem(`marlins_attempt_questions_${attemptId}`);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length >= 60) {
-              randomizedList = parsed;
-            }
-          }
-        } catch (e) {}
-
-        if (randomizedList.length === 0) {
-          randomizedList = sanitizeExamQuestions(randomizeTestQuestions(rawQuestionsList, attemptId));
-          try {
-            localStorage.setItem(`marlins_attempt_questions_${attemptId}`, JSON.stringify(randomizedList));
-          } catch (e) {}
-        }
-
-        if (data.started_at) {
-          getOrSetStartTime(attemptId, data.started_at);
-        }
-
-        setAttempt({
-          ...data,
-          test_number: resolvedInfo.test_number,
-          test_name: resolvedInfo.test_name,
-          total_questions: randomizedList.length,
-          questions: randomizedList,
-        } as AttemptData);
-      } catch (err: any) {
-        let parsedTestNum = 1;
-        const info = getTestInfo(parsedTestNum);
-        const startTimeIso = new Date(getOrSetStartTime(attemptId)).toISOString();
-
-        let randomizedList: Question[] = [];
-        try {
-          const cached = localStorage.getItem(`marlins_attempt_questions_${attemptId}`);
-          if (cached) {
-            const parsed = JSON.parse(cached);
-            if (Array.isArray(parsed) && parsed.length >= 60) {
-              randomizedList = parsed;
-            }
-          }
-        } catch (e) {}
-
-        if (randomizedList.length === 0) {
-          randomizedList = sanitizeExamQuestions(randomizeTestQuestions(info.questions, attemptId));
-          try {
-            localStorage.setItem(`marlins_attempt_questions_${attemptId}`, JSON.stringify(randomizedList));
-          } catch (e) {}
-        }
-
-        setAttempt({
-          attempt_id: attemptId,
-          test_number: info.test_number,
-          test_name: info.test_name,
-          started_at: startTimeIso,
-          expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
-          duration_minutes: 60,
-          total_questions: randomizedList.length,
-          passing_grade: 70,
-          status: 'active',
-          questions: randomizedList,
-        });
-      } finally {
+      const token = localStorage.getItem(examTokenKey(attemptId));
+      if (!token) {
+        setErrorMsg('Sesi ujian ini tidak ditemukan di perangkat ini. Mulai ujian dari halaman paket.');
         setLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/test/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+          body: JSON.stringify({ token }),
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (cancelled) return;
+        if (response.status === 409 && payload.result_id) {
+          router.replace(`/student/test/result/${payload.result_id}`);
+          return;
+        }
+        if (!response.ok || !payload.attempt) {
+          setErrorMsg(payload.error || 'Sesi ujian tidak dapat dimuat.');
+          return;
+        }
+        setAttempt(payload.attempt as AttemptData);
+      } catch {
+        if (!cancelled) setErrorMsg('Tidak dapat terhubung ke server. Periksa koneksi lalu muat ulang halaman.');
+      } finally {
+        if (!cancelled) setLoading(false);
       }
     }
 
-    if (attemptId) {
-      loadAttempt();
-    }
-  }, [attemptId, router, getOrSetStartTime]);
+    loadAttempt();
+    return () => {
+      cancelled = true;
+    };
+  }, [attemptId, user, router]);
 
   const handleAnswer = (questionId: string, answerValue: any) => {
     setAnswers((prev) => {
@@ -504,7 +273,7 @@ export default function TestTakingPage() {
       localStorage.removeItem(`marlins_attempt_questions_${attemptId}`);
       localStorage.removeItem(`marlins_attempt_start_${attemptId}`);
       localStorage.removeItem(`marlins_attempt_elapsed_${attemptId}`);
-      localStorage.removeItem(`marlins_review_${attemptId}`);
+      localStorage.removeItem(examTokenKey(attemptId));
     } catch (err) {}
 
     setAnswers({});
@@ -514,377 +283,36 @@ export default function TestTakingPage() {
 
   const handleFinalSubmit = async () => {
     if (!attempt || submitting) return;
+    setSubmitting(true);
+    setErrorMsg(null);
 
     try {
-      setSubmitting(true);
-      setErrorMsg(null);
-
-      const formattedAnswers = Object.entries(answersRef.current).map(
-        ([questionId, answerValue]) => ({
-          question_id: questionId,
-          answer_value: answerValue,
-        })
-      );
-
-      const timeSpentSec = Math.max(30, Math.floor((Date.now() - getOrSetStartTime(attemptId)) / 1000));
-      const studentUserId = user?.id || profile?.id || '65a606b2-3074-43b1-ade6-fbbd7e00b7d6';
-      const studentUserName = profile?.full_name || user?.user_metadata?.full_name || 'Siswa Marlins Test';
-      const studentEmail = (user?.email || profile?.email || 'student@marlinstest.com').toLowerCase();
-
-      // 1. Submit to secure server-side API endpoint
       const response = await fetch('/api/test/submit', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          attempt_id: attemptId,
-          test_number: attempt.test_number,
-          student_id: studentUserId,
-          student_name: studentUserName,
-          student_email: studentEmail,
-          answers: formattedAnswers,
-          time_spent_seconds: timeSpentSec,
-        }),
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+        body: JSON.stringify({ token: localStorage.getItem(examTokenKey(attemptId)), answers: answersRef.current }),
       });
+      const payload = await response.json().catch(() => ({}));
 
-      const serverRes = await response.json();
-
-      if (!response.ok || !serverRes.success) {
-        console.warn('Server submit fallback triggering:', serverRes?.error);
-        evaluateAndSaveClientSide(formattedAnswers);
+      if (response.ok && payload.success) {
+        ['answers', 'start', 'elapsed'].forEach((key) => localStorage.removeItem(`marlins_attempt_${key}_${attemptId}`));
+        localStorage.removeItem(examTokenKey(attemptId));
+        router.replace(`/student/test/result/${payload.result_id}`);
         return;
       }
-
-      // 2. Cache review & navigation state
-      try {
-        localStorage.setItem(
-          `marlins_review_${attemptId}`,
-          JSON.stringify({
-            attempt_id: attemptId,
-            test_number: attempt.test_number,
-            test_name: attempt.test_name,
-            questions: attempt.questions,
-            answers: answersRef.current,
-            flagged: Array.from(flaggedQuestions),
-            completed_at: new Date().toISOString(),
-          })
-        );
-      } catch (e) {}
-
-      router.replace(`/student/test/result/${attemptId}`);
-    } catch (err: any) {
-      console.warn('Exception during submit, fallback to client save:', err);
-      evaluateAndSaveClientSide(
-        Object.entries(answersRef.current).map(([qId, val]) => ({
-          question_id: qId,
-          answer_value: val,
-        }))
-      );
+      if (response.status === 409 && payload.result_id) {
+        router.replace(`/student/test/result/${payload.result_id}`);
+        return;
+      }
+      // Jawaban tetap tersimpan di perangkat; peserta bisa mencoba mengirim lagi.
+      setErrorMsg(payload.error || 'Jawaban belum terkirim. Periksa koneksi lalu coba kirim lagi.');
+      setSubmitModalOpen(true);
+    } catch {
+      setErrorMsg('Jawaban belum terkirim karena koneksi terputus. Jawaban Anda aman di perangkat ini; coba kirim lagi.');
+      setSubmitModalOpen(true);
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const evaluateAndSaveClientSide = async (userAnswers: { question_id: string; answer_value: any }[]) => {
-    if (!attempt) return;
-
-    const answerMap = new Map(userAnswers.map((a) => [a.question_id, a.answer_value]));
-    let totalScore = 0;
-    const categoryStats: Record<string, { total: number; correct: number }> = {};
-    const questionEvaluations: Record<string, boolean> = {};
-
-    attempt.questions.forEach((q) => {
-      const cat = q.category || 'general';
-      if (!categoryStats[cat]) {
-        categoryStats[cat] = { total: 0, correct: 0 };
-      }
-      categoryStats[cat].total += 1;
-
-      const userAns = answerMap.get(q.id);
-      let isCorrect = false;
-
-      if (userAns !== undefined && userAns !== null) {
-        if (q.question_type === 'paragraph_title_match') {
-          if (typeof userAns === 'object') {
-            const correctMatches = q.question_data?.correct_matches || {};
-            const keys = Object.keys(correctMatches);
-            const matchesCount = keys.filter((k) => userAns[k] === correctMatches[k]).length;
-            if (keys.length > 0 && matchesCount === keys.length) isCorrect = true;
-          }
-        } else if (q.question_type === 'sentence_reorder') {
-          const correctSent = String(q.correct_answer || q.question_data?.correct_sentence || '').trim().toLowerCase();
-          let userSent = '';
-          if (Array.isArray(userAns)) {
-            userSent = userAns.join(' ').trim().toLowerCase();
-          } else {
-            userSent = String(userAns || '').trim().toLowerCase();
-          }
-          const cleanCorrect = correctSent.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '').replace(/\s+/g, ' ');
-          const cleanUser = userSent.replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '').replace(/\s+/g, ' ');
-          if (cleanCorrect === cleanUser && cleanCorrect !== '') {
-            isCorrect = true;
-          }
-        } else if (q.question_type === 'gap_fill') {
-          if (typeof userAns === 'object') {
-            const correctAnsStr = q.correct_answer || '';
-            const correctParts = correctAnsStr.split(',').map((s) => s.trim().toLowerCase());
-            const userParts = Object.values(userAns).map((s: any) => String(s).trim().toLowerCase());
-            if (correctParts.length === userParts.length && correctParts.every((cp, i) => cp === userParts[i])) {
-              isCorrect = true;
-            }
-          } else if (String(userAns).trim().toLowerCase() === String(q.correct_answer).trim().toLowerCase()) {
-            isCorrect = true;
-          }
-        } else if (q.question_type === 'drag_drop_label') {
-          if (typeof userAns === 'object') {
-            const dropZones = q.question_data?.drop_zones || [];
-            const allMatched = dropZones.every(
-              (dz: any) => String(userAns[dz.id] || '').trim().toLowerCase() === String(dz.correct_label || '').trim().toLowerCase()
-            );
-            if (dropZones.length > 0 && allMatched) isCorrect = true;
-          }
-        } else if (q.question_type === 'image_choice') {
-          const optLabels = q.question_data?.option_labels || [];
-          const userStr = String(userAns).trim().toLowerCase();
-          const correctStr = String(q.correct_answer).trim().toLowerCase();
-
-          if (userStr === correctStr) {
-            isCorrect = true;
-          } else if (!isNaN(Number(userAns)) && optLabels[Number(userAns)]) {
-            if (optLabels[Number(userAns)].toLowerCase() === correctStr) isCorrect = true;
-          } else if (q.options) {
-            const matchingOptIdx = q.options.findIndex((opt) => opt.trim() === String(userAns).trim());
-            if (matchingOptIdx !== -1 && optLabels[matchingOptIdx]?.toLowerCase() === correctStr) {
-              isCorrect = true;
-            }
-          }
-        } else if (String(userAns).trim().toLowerCase() === String(q.correct_answer).trim().toLowerCase()) {
-          isCorrect = true;
-        }
-      }
-
-      questionEvaluations[q.id] = isCorrect;
-
-      if (isCorrect) {
-        totalScore += 1;
-        categoryStats[cat].correct += 1;
-      }
-    });
-
-    const finalPercentage = Math.round((totalScore / Math.max(1, attempt.questions.length)) * 100);
-    const isPassed = finalPercentage >= (attempt.passing_grade || 70);
-    const levelCode =
-      finalPercentage >= 90
-        ? 'C2'
-        : finalPercentage >= 80
-        ? 'C1'
-        : finalPercentage >= 70
-        ? 'B2'
-        : finalPercentage >= 55
-        ? 'B1+'
-        : finalPercentage >= 40
-        ? 'B1'
-        : 'A2';
-
-    const categoryScoresObj: Record<string, { correct: number; total: number }> = {};
-    Object.entries(categoryStats).forEach(([cat, stat]) => {
-      categoryScoresObj[cat] = { correct: stat.correct, total: stat.total };
-    });
-
-    const isValidUuid = (str: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(str);
-    const resultUuid = isValidUuid(attemptId)
-      ? attemptId
-      : typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `8899e649-9911-44eb-845f-${Date.now().toString(16).padStart(12, '0')}`;
-    const certUuid =
-      typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `99887766-5544-3322-1100-${Date.now().toString(16).padStart(12, '0')}`;
-
-    const studentUserId = user?.id || profile?.id || '65a606b2-3074-43b1-ade6-fbbd7e00b7d6';
-    const studentEmail = (user?.email || profile?.email || 'bita@gmail.com').toLowerCase();
-    const pointsEarned = Math.max(50, Math.round(finalPercentage * 1.5));
-    const timeSpent = Math.max(60, Math.floor((Date.now() - getOrSetStartTime(attemptId)) / 1000));
-    const nowIso = new Date().toISOString();
-
-    const clientResult = {
-      id: resultUuid,
-      student_id: studentUserId,
-      student_email: studentEmail,
-      attempt_id: attemptId,
-      test_number: attempt.test_number,
-      marlint_test_number: attempt.test_number,
-      test_name: attempt.test_name,
-      score: finalPercentage,
-      overall_score: finalPercentage,
-      total_score: totalScore,
-      correct_answers: totalScore,
-      total_questions: attempt.questions.length,
-      passing_grade: attempt.passing_grade || 70,
-      is_passed: isPassed,
-      level: levelCode,
-      category_scores: categoryScoresObj,
-      points_earned: pointsEarned,
-      time_spent_seconds: timeSpent,
-      start_time: new Date(getOrSetStartTime(attemptId)).toISOString(),
-      end_time: nowIso,
-      completed_at: nowIso,
-      created_at: nowIso,
-      user_answers: userAnswers,
-    };
-
-    let generatedCertificate: any = null;
-    if (isPassed) {
-      const studentName = profile?.full_name || user?.user_metadata?.full_name || 'Budi Santoso';
-      const certNumber = `MARLINS-${attempt.test_number}-${Date.now().toString().slice(-6)}`;
-      const verCode = `VER-${Date.now().toString().slice(-8)}`;
-
-      generatedCertificate = {
-        id: certUuid,
-        certificate_number: certNumber,
-        user_id: studentUserId,
-        marlint_test_id: `test-${attempt.test_number}`,
-        result_id: clientResult.id,
-        student_name: studentName,
-        student_email: studentEmail,
-        test_name: attempt.test_name,
-        test_number: attempt.test_number,
-        score: finalPercentage,
-        grade: finalPercentage >= 85 ? 'Distinction' : 'Merit',
-        level: levelCode,
-        is_passed: true,
-        category_scores: categoryScoresObj,
-        total_questions: attempt.questions.length,
-        correct_answers: totalScore,
-        duration_minutes: attempt.duration_minutes || 60,
-        passing_grade: attempt.passing_grade || 70,
-        completion_date: nowIso,
-        is_valid: true,
-        verification_code: verCode,
-        issued_at: nowIso,
-      };
-    }
-
-    try {
-      localStorage.setItem(`test_result_${attemptId}`, JSON.stringify(clientResult));
-      localStorage.setItem(`marlins_result_${attemptId}`, JSON.stringify(clientResult));
-      localStorage.setItem(`marlins_result_${resultUuid}`, JSON.stringify(clientResult));
-
-      if (generatedCertificate) {
-        localStorage.setItem(`marlins_cert_${attemptId}`, JSON.stringify(generatedCertificate));
-        localStorage.setItem(`marlins_cert_id_${generatedCertificate.id}`, JSON.stringify(generatedCertificate));
-      }
-
-      const reviewPayload = {
-        attempt_id: attemptId,
-        test_number: attempt.test_number,
-        test_name: attempt.test_name,
-        questions: attempt.questions,
-        answers: answersRef.current,
-        evaluations: questionEvaluations,
-        result: clientResult,
-        flagged: Array.from(flaggedQuestions),
-        completed_at: clientResult.completed_at,
-      };
-      localStorage.setItem(`marlins_review_${attemptId}`, JSON.stringify(reviewPayload));
-
-      const userHistKeys = [
-        `marlins_history_results_${studentUserId}`,
-        `marlins_history_results_${studentEmail}`,
-        'marlins_history_results',
-      ];
-      userHistKeys.forEach((key) => {
-        let historyArr: any[] = [];
-        try {
-          const existingStr = localStorage.getItem(key);
-          if (existingStr) historyArr = JSON.parse(existingStr);
-          if (!Array.isArray(historyArr)) historyArr = [];
-        } catch (e) {
-          historyArr = [];
-        }
-        historyArr = historyArr.filter((item) => item.attempt_id !== attemptId && item.id !== resultUuid);
-        historyArr.unshift(clientResult);
-        localStorage.setItem(key, JSON.stringify(historyArr));
-      });
-    } catch (e) {
-      console.warn('Failed to save result to localStorage:', e);
-    }
-
-    try {
-      await supabase.from('student_results').upsert({
-        id: resultUuid,
-        student_id: studentUserId,
-        attempt_id: isValidUuid(attemptId) ? attemptId : null,
-        score: finalPercentage,
-        correct_answers: totalScore,
-        total_questions: attempt.questions.length,
-        level: levelCode,
-        category_scores: categoryScoresObj,
-        start_time: clientResult.start_time,
-        end_time: clientResult.end_time,
-        is_passed: isPassed,
-        test_name: attempt.test_name,
-        marlint_test_number: attempt.test_number,
-        test_mode: 'standard',
-        points_earned: pointsEarned,
-        time_spent_seconds: timeSpent,
-        created_at: nowIso,
-      });
-
-      await supabase
-        .from('users')
-        .update({
-          total_points: (profile?.total_points || 0) + pointsEarned,
-          level_code: levelCode,
-          level: levelCode,
-          updated_at: nowIso,
-        })
-        .or(`id.eq.${studentUserId},email.eq.${studentEmail}`);
-
-      if (isValidUuid(attemptId)) {
-        await supabase
-          .from('test_attempts')
-          .update({
-            status: 'completed',
-            submitted_at: nowIso,
-            result_id: resultUuid,
-          })
-          .eq('id', attemptId);
-      }
-
-      if (generatedCertificate) {
-        await supabase.from('certificates').upsert({
-          id: generatedCertificate.id,
-          certificate_number: generatedCertificate.certificate_number,
-          user_id: studentUserId,
-          marlint_test_id: `test-${attempt.test_number}`,
-          result_id: clientResult.id,
-          student_name: generatedCertificate.student_name,
-          student_email: generatedCertificate.student_email,
-          test_name: attempt.test_name,
-          test_number: attempt.test_number,
-          score: finalPercentage,
-          grade: generatedCertificate.grade,
-          level: levelCode,
-          is_passed: true,
-          category_scores: categoryScoresObj,
-          total_questions: attempt.questions.length,
-          correct_answers: totalScore,
-          duration_minutes: attempt.duration_minutes || 60,
-          passing_grade: attempt.passing_grade || 70,
-          completion_date: nowIso,
-          is_valid: true,
-          verification_code: generatedCertificate.verification_code,
-          issued_at: nowIso,
-        });
-      }
-    } catch (dbErr) {
-      console.warn('Supabase DB sync note:', dbErr);
-    }
-
-    router.replace(`/student/test/result/${attemptId}`);
   };
 
   if (loading) {
@@ -1304,6 +732,11 @@ export default function TestTakingPage() {
                   </span>
                 )}
               </p>
+              {errorMsg && (
+                <p role="alert" className="text-sm text-fail font-medium p-2.5 rounded-lg bg-fail-wash border border-fail/30 text-left">
+                  {errorMsg}
+                </p>
+              )}
             </div>
 
             <div className="flex items-center justify-center gap-2.5 pt-1">

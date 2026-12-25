@@ -58,26 +58,8 @@ export async function getUserUnlockedTests(
       });
     }
 
-    // 4. Update localStorage cache agar sinkron
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(
-        `marlins_entitlements_${userId}`,
-        JSON.stringify(Array.from(unlockedTests))
-      );
-    }
   } catch (err) {
-    console.warn('Error querying Supabase test_entitlements, checking local cache fallback:', err);
-    if (typeof window !== 'undefined') {
-      try {
-        const raw = localStorage.getItem(`marlins_entitlements_${userId}`);
-        if (raw) {
-          const arr = JSON.parse(raw);
-          if (Array.isArray(arr)) {
-            arr.forEach((num) => unlockedTests.add(Number(num)));
-          }
-        }
-      } catch {}
-    }
+    console.warn('Gagal membaca test_entitlements:', err);
   }
 
   return unlockedTests;
@@ -241,25 +223,6 @@ export async function grantTestEntitlement(
 
     if (error) {
       console.warn('Supabase entitlement insert error:', error.message);
-    }
-
-    if (typeof window !== 'undefined') {
-      const entKey = `marlins_entitlements_${userId}`;
-      let currentEnts: number[] = [1];
-      try {
-        const raw = localStorage.getItem(entKey);
-        if (raw) currentEnts = JSON.parse(raw);
-      } catch {}
-      if (!currentEnts.includes(testNumber)) {
-        currentEnts.push(testNumber);
-        localStorage.setItem(entKey, JSON.stringify(currentEnts));
-      }
-
-      try {
-        const channel = new BroadcastChannel('marlins_entitlements_sync');
-        channel.postMessage({ type: 'ENTITLEMENT_GRANTED', userId, testNumber });
-        channel.close();
-      } catch {}
     }
 
     return { success: true };

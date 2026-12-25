@@ -24,24 +24,15 @@ import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
 import { submitQrisPaymentRequest } from '@/lib/entitlements';
 import QrisPaymentDisplay from '@/components/payment/QrisPaymentDisplay';
-import ShipScene from '@/components/fleet/ShipScene';
-import Pennants from '@/components/signal/Pennants';
-import SignalFlag from '@/components/signal/SignalFlag';
-import { getPackage } from '@/lib/packages';
+import { getPackage, PACKAGES } from '@/lib/packages';
+import { NumberBadge, StatusMark } from '@/components/brand/Badges';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
-// Standard fallback tests metadata (preserved verbatim)
-const DEFAULT_TEST_PRICES: Record<number, { name: string; price: number; desc: string }> = {
-  1: { name: 'Marlins Test 1', price: 0, desc: 'Placement & Diagnostic Maritime English Standard Assessment' },
-  2: { name: 'Marlins Test 2', price: 49000, desc: 'Elementary Maritime Communication & Safety SMCP' },
-  3: { name: 'Marlins Test 3', price: 49000, desc: 'Intermediate Bridge & Engine Room VHF Radio Protocol' },
-  4: { name: 'Marlins Test 4', price: 59000, desc: 'Advanced Navigation & Engineering Technical English' },
-  5: { name: 'Marlins Test 5', price: 59000, desc: 'Offshore Operations & Dynamic Positioning Systems' },
-  6: { name: 'Marlins Test 6', price: 69000, desc: 'Container & Bulk Carrier Operations (IMSBC & Cyber Risk)' },
-  7: { name: 'Marlins Test 7', price: 69000, desc: 'Ro-Ro Passenger Safety, Polar Code & Green Shipping (CII)' },
-  8: { name: 'Marlins Test 8', price: 79000, desc: 'Heavy Lift, Dry Docking, Ocean Towage & Bio-Fouling' },
-  9: { name: 'Marlins Test 9', price: 79000, desc: 'Autonomous Ships (MASS), Modern GMDSS & BRM Forensics' },
-  10: { name: 'Marlins Test 10', price: 99000, desc: 'Master & Chief Engineer Executive Capstone' },
-};
+// Data cadangan kalau tabel marlint_tests tidak bisa dibaca. Nama dan deskripsi ikut PACKAGES.
+const FALLBACK_PRICES: Record<number, number> = { 1: 0, 2: 49000, 3: 49000, 4: 59000, 5: 59000, 6: 69000, 7: 69000, 8: 79000, 9: 79000, 10: 99000 };
+const DEFAULT_TEST_PRICES: Record<number, { name: string; price: number; desc: string }> = Object.fromEntries(
+  PACKAGES.map((item) => [item.number, { name: `Marlins Test ${item.number}`, price: FALLBACK_PRICES[item.number] ?? 49000, desc: item.exam }])
+);
 
 export default function CheckoutPage() {
   const params = useParams();
@@ -285,7 +276,7 @@ export default function CheckoutPage() {
   if (loading) {
     return (
       <div className="max-w-5xl mx-auto py-14 text-center space-y-3 font-sans">
-        <SignalFlag code="K" className="flag-sway mx-auto h-12 w-auto" />
+        <StatusMark code="K" className="mx-auto h-12 w-auto" />
         <p className="font-medium">Menyiapkan pembayaran…</p>
       </div>
     );
@@ -299,7 +290,7 @@ export default function CheckoutPage() {
           <div className="h-1 bg-pass" />
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex items-start gap-3.5">
-              <SignalFlag code="C" className="flag-sway mt-1 h-14 w-auto shrink-0" />
+              <StatusMark code="C" className="mt-1 h-14 w-auto shrink-0" />
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-pass">Pembayaran terverifikasi</p>
                 <h1 className="font-heading text-xl sm:text-2xl font-semibold text-hull">
@@ -361,7 +352,7 @@ export default function CheckoutPage() {
           <div className="h-1 bg-warn" />
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex items-start gap-3.5">
-              <SignalFlag code="K" className="flag-sway mt-1 h-14 w-auto shrink-0" />
+              <StatusMark code="K" className="mt-1 h-14 w-auto shrink-0" />
               <div className="space-y-1">
                 <p className="text-xs font-semibold text-warn">Menunggu verifikasi admin</p>
                 <h1 className="font-heading text-xl sm:text-2xl font-semibold text-hull">
@@ -472,10 +463,10 @@ export default function CheckoutPage() {
         {/* Right Column: Clean Order Summary & Payment Steps (5 cols) */}
         <div className="lg:col-span-5 lg:sticky lg:top-20">
           <div className="bg-white rounded-lg border border-line overflow-hidden">
-            <ShipScene number={testNumber} label={pkg.ship} className="h-44" />
+            <DepartmentArt number={testNumber} label={pkg.exam} className="h-44" />
             <div className="border-b border-line p-5 sm:px-6">
               <p className="flex items-center gap-2.5 text-sm font-semibold">
-                <Pennants number={testNumber} className="h-5 w-auto" />
+                <NumberBadge number={testNumber} className="h-5 w-auto" />
                 Test {testNumber}
               </p>
               <h2 className="semiwide mt-2 text-xl font-bold leading-tight">{pkg.title}</h2>

@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import SignalFlag from '@/components/signal/SignalFlag';
 
 export interface CertificateSheetProps {
   name: string;
@@ -46,7 +45,7 @@ export default function CertificateSheet({
       type: 'svg',
       margin: 0,
       errorCorrectionLevel: 'M',
-      color: { dark: '#0A2147', light: '#0000' },
+      color: { dark: '#13183F', light: '#0000' },
     })
       .then((svg) => alive && setQr(svg))
       .catch(() => alive && setQr(''));
@@ -55,8 +54,6 @@ export default function CertificateSheet({
     };
   }, [verifyUrl]);
 
-  const letter = level.charAt(0).toUpperCase();
-  const digit = level.match(/\d/)?.[0];
 
   return (
     <div className={`@container ${className}`} style={{ containerType: 'inline-size' }}>
@@ -73,10 +70,14 @@ export default function CertificateSheet({
               Hotel &amp; Marine Training Center
             </p>
           </div>
-          {/* Level dieja dengan bendera isyarat: huruf, lalu panji angka. */}
-          <div className="flex items-start" style={{ gap: '0.8cqw' }}>
-            <SignalFlag code={letter} style={{ height: '7.4cqw', width: 'auto' }} />
-            {digit && <SignalFlag code={digit} style={{ height: '7.4cqw', width: 'auto' }} />}
+          {/* Level CEFR dalam lingkaran berbingkai kuningan. */}
+          <div
+            className="grid place-items-center rounded-full border-brass text-hull"
+            style={{ width: '10cqw', height: '10cqw', borderWidth: '0.35cqw' }}
+          >
+            <span className="font-display font-bold leading-none" style={{ fontSize: '3.6cqw' }}>
+              {level}
+            </span>
           </div>
         </div>
 
@@ -87,7 +88,7 @@ export default function CertificateSheet({
             style={{
               fontSize: name.length > 26 ? '4.3cqw' : '5.6cqw',
               lineHeight: 1.02,
-              letterSpacing: '-0.035em',
+              letterSpacing: '-0.01em',
               marginTop: '0.7cqw',
             }}
           >

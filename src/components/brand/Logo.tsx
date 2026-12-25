@@ -15,13 +15,13 @@ interface LogoProps {
 }
 
 const SIZES = {
-  sm: { flag: 'h-9 w-[2.9rem]', name: 'text-[0.95rem]', sub: 'text-2xs' },
-  md: { flag: 'h-11 w-[3.5rem]', name: 'text-[1.06rem]', sub: 'text-xs' },
-  lg: { flag: 'h-14 w-[4.4rem]', name: 'text-xl', sub: 'text-sm' },
-  xl: { flag: 'h-16 w-20', name: 'text-2xl', sub: 'text-sm' },
+  sm: { flag: 'h-9 w-9', name: 'text-[1.15rem]', sub: 'text-2xs' },
+  md: { flag: 'h-11 w-11', name: 'text-[1.3rem]', sub: 'text-xs' },
+  lg: { flag: 'h-14 w-14', name: 'text-2xl', sub: 'text-sm' },
+  xl: { flag: 'h-16 w-16', name: 'text-3xl', sub: 'text-sm' },
 } as const;
 
-/** Lambang LTE Cruise di atas bendera perusahaan (house flag), diikuti nama produk. */
+/** Lambang resmi LTE Cruise dalam lingkaran putih, diikuti nama produk. */
 export default function Logo({
   size = 'md',
   showBadge = false,
@@ -38,22 +38,19 @@ export default function Logo({
 
   const content = (
     <span className={`inline-flex select-none items-center gap-2.5 ${className}`}>
-      <span
-        className={`relative flex shrink-0 items-center bg-white pl-[0.3rem] ${s.flag}`}
-        style={{ clipPath: 'polygon(0 0, 100% 0, 84% 50%, 100% 100%, 0 100%)' }}
-      >
+      <span className={`relative grid shrink-0 place-items-center rounded-full bg-white ring-1 ring-hull/10 ${s.flag}`}>
         <img
           src="/images/lte-cruise-logo.png"
           alt="LTE Cruise"
           width={328}
           height={319}
-          className="h-[86%] w-auto object-contain"
+          className="h-[78%] w-auto object-contain"
         />
       </span>
 
       <span className={`min-w-0 flex-col leading-none ${hideTextOnMobile ? 'hidden sm:flex' : 'flex'}`}>
         <span className="flex items-center gap-2 whitespace-nowrap">
-          <span className={`wide font-bold tracking-[-0.03em] ${s.name} ${light ? 'text-white' : 'text-hull'}`}>
+          <span className={`wide font-bold ${s.name} ${light ? 'text-white' : 'text-hull'}`}>
             Marlins Test
           </span>
           {showBadge && badgeText && (

@@ -5,12 +5,12 @@ import PublicNavbar from '@/components/navbar/PublicNavbar';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 import { useAuth } from '@/lib/context/AuthContext';
 import Hero from './Hero';
-import Onboard from './Onboard';
+import Departments from './Departments';
 import TryQuestions from './TryQuestions';
-import Fleet from './Fleet';
-import Tide from './Tide';
+import Packages from './Packages';
+import About from './About';
 import Faq from './Faq';
-import Departure from './Departure';
+import Footer from './Footer';
 
 export default function LandingPage() {
   const { user, isAdmin } = useAuth();
@@ -23,13 +23,13 @@ export default function LandingPage() {
       <PublicNavbar />
       <main id="isi">
         <Hero ctaHref={ctaHref} ctaLabel={ctaLabel} />
-        <Onboard />
+        <Departments />
         <TryQuestions ctaHref={ctaHref} ctaLabel={ctaLabel} />
-        <Fleet signedIn={signedIn} />
-        <Tide />
+        <Packages signedIn={signedIn} />
+        <About />
         <Faq />
       </main>
-      <Departure ctaHref={ctaHref} ctaLabel={ctaLabel} signedIn={signedIn} />
+      <Footer ctaHref={ctaHref} ctaLabel={ctaLabel} signedIn={signedIn} />
     </SmoothScroll>
   );
 }

@@ -168,10 +168,10 @@ function TestsCatalogContent() {
           <input
             id="cari-paket"
             type="search"
-            placeholder="Cari topik, misalnya tanker"
+            placeholder="Cari topik, misalnya housekeeping"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-11 w-full border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
+            className="h-11 w-full rounded-2xl border border-line bg-white pl-10 pr-3 text-sm focus:border-signal focus:outline-none focus:ring-2 focus:ring-signal/25"
           />
         </div>
       </div>
@@ -188,7 +188,7 @@ function TestsCatalogContent() {
             title="Tidak ada paket yang cocok"
             description={
               query
-                ? `Kata “${searchQuery}” tidak ada di topik paket mana pun. Coba “anjungan”, “tanker”, atau “kabin”.`
+                ? `Kata “${searchQuery}” tidak ada di topik paket mana pun. Coba “housekeeping”, “bar”, atau “kabin”.`
                 : 'Belum ada paket di kelompok ini.'
             }
             actionLabel="Tampilkan semua paket"

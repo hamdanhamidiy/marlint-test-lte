@@ -31,22 +31,12 @@ import {
   Search,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
-import { supabase } from '@/lib/supabase/client';
 import { Question } from '@/lib/supabase/types';
 import { getCategoryInfo, formatDateIndo } from '@/lib/utils';
-import {
-  MARLINS_60_STANDARD_QUESTIONS,
-  MARLINS_TEST_2_STANDARD_QUESTIONS,
-  MARLINS_TEST_3_STANDARD_QUESTIONS,
-  MARLINS_TEST_4_STANDARD_QUESTIONS,
-  MARLINS_TEST_5_STANDARD_QUESTIONS,
-  MARLINS_TEST_6_STANDARD_QUESTIONS,
-  MARLINS_TEST_7_STANDARD_QUESTIONS,
-  MARLINS_TEST_8_STANDARD_QUESTIONS,
-  MARLINS_TEST_9_STANDARD_QUESTIONS,
-  MARLINS_TEST_10_STANDARD_QUESTIONS,
-} from '@/lib/marlinsQuestionBank';
-import { getRichQuestionExplanation } from '@/lib/questionExplanations';
+import { authHeaders } from '@/lib/supabase/client';
+import type { DetailedExplanation } from '@/lib/questionExplanations';
+
+type ReviewQuestion = Question & { user_answer?: any; is_correct?: boolean; rich_explanation?: DetailedExplanation };
 
 function isImageUrl(url: string): boolean {
   if (!url || typeof url !== 'string') return false;
@@ -57,62 +47,6 @@ function isImageUrl(url: string): boolean {
     trimmed.startsWith('/images/') ||
     /\.(jpg|jpeg|png|webp|gif|svg)(\?.*)?$/i.test(trimmed)
   );
-}
-
-function getTestQuestionsByNumber(testNum: number): { test_name: string; questions: Question[] } {
-  switch (testNum) {
-    case 10:
-      return {
-        test_name: 'Marlins Test 10 - Master & Chief Engineer Executive Capstone',
-        questions: MARLINS_TEST_10_STANDARD_QUESTIONS,
-      };
-    case 9:
-      return {
-        test_name: 'Marlins Test 9 - Autonomous Ships (MASS), Modern GMDSS & BRM Forensics',
-        questions: MARLINS_TEST_9_STANDARD_QUESTIONS,
-      };
-    case 8:
-      return {
-        test_name: 'Marlins Test 8 - Heavy Lift, Dry Docking, Ocean Towage & Bio-Fouling',
-        questions: MARLINS_TEST_8_STANDARD_QUESTIONS,
-      };
-    case 7:
-      return {
-        test_name: 'Marlins Test 7 - Ro-Ro Passenger Safety, Polar Code & Green Shipping (CII)',
-        questions: MARLINS_TEST_7_STANDARD_QUESTIONS,
-      };
-    case 6:
-      return {
-        test_name: 'Marlins Test 6 - Container & Bulk Carrier Operations (IMSBC & Cyber Risk)',
-        questions: MARLINS_TEST_6_STANDARD_QUESTIONS,
-      };
-    case 5:
-      return {
-        test_name: 'Marlins Test 5 - Offshore Operations & Dynamic Positioning Systems',
-        questions: MARLINS_TEST_5_STANDARD_QUESTIONS,
-      };
-    case 4:
-      return {
-        test_name: 'Marlins Test 4 - Tanker Operations & IMDG Cargo Handling',
-        questions: MARLINS_TEST_4_STANDARD_QUESTIONS,
-      };
-    case 3:
-      return {
-        test_name: 'Marlins Test 3 - Bridge Watchkeeping & COLREGs',
-        questions: MARLINS_TEST_3_STANDARD_QUESTIONS,
-      };
-    case 2:
-      return {
-        test_name: 'Marlins Test 2 - Deck & Engine Operations',
-        questions: MARLINS_TEST_2_STANDARD_QUESTIONS,
-      };
-    case 1:
-    default:
-      return {
-        test_name: 'Marlins Test 1 - Cruise Hospitality & Maritime English',
-        questions: MARLINS_60_STANDARD_QUESTIONS,
-      };
-  }
 }
 
 // Clean Audio Player Component
@@ -353,7 +287,7 @@ function renderFormattedCorrectAnswer(q: Question) {
   // Default string
   return (
     <span className="font-semibold text-pass text-xs sm:text-sm">
-      {q.correct_answer || q.question_data?.correct_sentence || 'Kunci standar IMO SMCP'}
+      {q.correct_answer || q.question_data?.correct_sentence || 'Kunci jawaban'}
     </span>
   );
 }
@@ -371,9 +305,9 @@ export default function TestReviewPage() {
   const [passingGrade, setPassingGrade] = useState(70);
   const [isPassed, setIsPassed] = useState(false);
   const [level, setLevel] = useState('B1');
-  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questions, setQuestions] = useState<ReviewQuestion[]>([]);
   const [answers, setAnswers] = useState<Record<string, any>>({});
-  const [flagged, setFlagged] = useState<number[]>([]);
+  const [flagged] = useState<number[]>([]);
   const [completedAt, setCompletedAt] = useState<string>(new Date().toISOString());
 
   // Expand / Collapse explanation state
@@ -385,116 +319,50 @@ export default function TestReviewPage() {
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [hasAnswers, setHasAnswers] = useState(true);
+
+  // Pembahasan dinilai ulang di server dari jawaban yang tersimpan bersama hasil ujian.
   useEffect(() => {
-    async function loadReviewData() {
+    if (!attemptId || !user) return;
+    let cancelled = false;
+
+    (async () => {
+      setLoading(true);
       try {
-        setLoading(true);
-
-        // 1. Try reading rich review payload from localStorage
-        const reviewRaw =
-          typeof window !== 'undefined'
-            ? localStorage.getItem(`marlins_review_${attemptId}`)
-            : null;
-
-        if (reviewRaw) {
-          try {
-            const parsed = JSON.parse(reviewRaw);
-            setTestName(parsed.test_name || 'Marlins Test');
-            setTestNumber(parsed.test_number || 1);
-            setQuestions(parsed.questions || []);
-            setAnswers(parsed.answers || {});
-            setFlagged(parsed.flagged || []);
-            setCompletedAt(parsed.completed_at || new Date().toISOString());
-
-            if (parsed.result) {
-              setScore(parsed.result.score !== undefined ? parsed.result.score : parsed.result.overall_score || 0);
-              setPassingGrade(parsed.result.passing_grade || 70);
-              setIsPassed(parsed.result.is_passed || false);
-              setLevel(parsed.result.level || 'B1');
-            }
-            setLoading(false);
-            return;
-          } catch (e) {
-            console.warn('Error parsing review payload:', e);
-          }
+        const response = await fetch(`/api/test/review?attempt=${encodeURIComponent(attemptId)}`, {
+          headers: await authHeaders(),
+          cache: 'no-store',
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!response.ok || !payload.success) {
+          setLoadError(payload.error || 'Pembahasan tidak dapat dimuat.');
+          return;
         }
-
-        // 2. Fallback: load result from Supabase or localStorage and match with question bank
-        const localResultRaw =
-          typeof window !== 'undefined'
-            ? localStorage.getItem(`marlins_result_${attemptId}`) ||
-              localStorage.getItem(`test_result_${attemptId}`)
-            : null;
-
-        let parsedResult: any = null;
-        if (localResultRaw) {
-          try {
-            parsedResult = JSON.parse(localResultRaw);
-          } catch (e) {}
-        }
-
-        // Try load from Supabase if not in localStorage
-        if (!parsedResult) {
-          const { data: dbRes } = await supabase
-            .from('student_results')
-            .select('*')
-            .or(`attempt_id.eq.${attemptId},id.eq.${attemptId}`)
-            .maybeSingle();
-
-          if (dbRes) {
-            parsedResult = dbRes;
-          }
-        }
-
-        let parsedTestNum = 1;
-        if (attemptId.includes('test-10') || attemptId.includes('test10')) parsedTestNum = 10;
-        else if (attemptId.includes('test-9') || attemptId.includes('test9')) parsedTestNum = 9;
-        else if (attemptId.includes('test-8') || attemptId.includes('test8')) parsedTestNum = 8;
-        else if (attemptId.includes('test-7') || attemptId.includes('test7')) parsedTestNum = 7;
-        else if (attemptId.includes('test-6') || attemptId.includes('test6')) parsedTestNum = 6;
-        else if (attemptId.includes('test-5') || attemptId.includes('test5')) parsedTestNum = 5;
-        else if (attemptId.includes('test-4') || attemptId.includes('test4')) parsedTestNum = 4;
-        else if (attemptId.includes('test-3') || attemptId.includes('test3')) parsedTestNum = 3;
-        else if (attemptId.includes('test-2') || attemptId.includes('test2')) parsedTestNum = 2;
-        else if (parsedResult?.marlint_test_number) parsedTestNum = parsedResult.marlint_test_number;
-        else if (parsedResult?.test_number) parsedTestNum = parsedResult.test_number;
-
-        const standardData = getTestQuestionsByNumber(parsedTestNum);
-        setTestName(parsedResult?.test_name || standardData.test_name);
-        setTestNumber(parsedTestNum);
-        setQuestions(standardData.questions);
-
-        // Load answers if saved
-        let userAnswers: Record<string, any> = {};
-        const savedAnswersRaw =
-          typeof window !== 'undefined'
-            ? localStorage.getItem(`marlins_attempt_answers_${attemptId}`)
-            : null;
-        if (savedAnswersRaw) {
-          try {
-            userAnswers = JSON.parse(savedAnswersRaw);
-          } catch (e) {}
-        }
-        setAnswers(userAnswers);
-
-        if (parsedResult) {
-          setScore(parsedResult.score !== undefined ? parsedResult.score : parsedResult.overall_score || 0);
-          setPassingGrade(parsedResult.passing_grade || 70);
-          setIsPassed(parsedResult.is_passed || false);
-          setLevel(parsedResult.level || 'B1');
-          setCompletedAt(parsedResult.completed_at || parsedResult.created_at || new Date().toISOString());
-        }
-      } catch (err) {
-        console.error('Error loading review:', err);
+        const result = payload.result || {};
+        const list: ReviewQuestion[] = payload.questions || [];
+        setQuestions(list);
+        setAnswers(Object.fromEntries(list.map((q) => [q.id, q.user_answer])));
+        setHasAnswers(Boolean(payload.has_answers));
+        setTestName(result.test_name || 'Marlins Test');
+        setTestNumber(Number(result.test_number || result.marlint_test_number || 1));
+        setScore(result.score ?? result.overall_score ?? 0);
+        setPassingGrade(result.passing_grade || 70);
+        setIsPassed(Boolean(result.is_passed));
+        setLevel(result.level || result.level_code || 'A2');
+        setCompletedAt(result.end_time || result.created_at || new Date().toISOString());
+      } catch {
+        if (!cancelled) setLoadError('Tidak dapat terhubung ke server.');
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
-    }
+    })();
 
-    if (attemptId) {
-      loadReviewData();
-    }
-  }, [attemptId]);
+    return () => {
+      cancelled = true;
+    };
+  }, [attemptId, user]);
 
   // Helper to evaluate a question
   const evaluateQuestion = (q: Question, userAns: any): { isCorrect: boolean; isAnswered: boolean } => {
@@ -567,9 +435,11 @@ export default function TestReviewPage() {
   const evaluatedQuestions = useMemo(() => {
     return questions.map((q, idx) => {
       const userAns = answers[q.id];
-      const { isCorrect, isAnswered } = evaluateQuestion(q, userAns);
+      const { isAnswered } = evaluateQuestion(q, userAns);
+      // Status benar/salah berasal dari penilai server.
+      const isCorrect = Boolean(q.is_correct);
       const isFlagged = flagged.includes(idx);
-      const explanation = getRichQuestionExplanation(q);
+      const explanation: DetailedExplanation = q.rich_explanation || { summary: '', whyCorrect: '', distractors: [] };
 
       return {
         question: q,
@@ -650,7 +520,19 @@ export default function TestReviewPage() {
             <BookOpen className="w-6 h-6 animate-pulse text-signal" />
           </div>
           <h2 className="font-heading text-base font-bold text-hull">Memuat Pembahasan...</h2>
-          <p className="text-xs text-slate-500">Menyiapkan ulasan soal dan referensi IMO SMCP.</p>
+          <p className="text-xs text-slate-500">Menyiapkan ulasan soal dan jawaban Anda.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-6">
+        <div className="p-8 text-center bg-white border border-line rounded-sm max-w-md w-full mx-auto space-y-3">
+          <h2 className="font-heading text-base font-bold text-hull">Pembahasan belum tersedia</h2>
+          <p className="text-sm text-ink-2">{loadError}</p>
+          <Link href="/student/history" className="btn btn-primary inline-flex">Kembali ke riwayat</Link>
         </div>
       </div>
     );

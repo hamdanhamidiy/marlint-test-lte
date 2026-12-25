@@ -7,12 +7,10 @@ import { supabase } from '@/lib/supabase/client';
 import { MarlintTest, StudentResult, Article } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { getPackage } from '@/lib/packages';
-import ShipArt from '@/components/fleet/ShipArt';
-import SeaLayer from '@/components/fleet/Sea';
-import LevelFlags from '@/components/signal/LevelFlags';
-import Pennants from '@/components/signal/Pennants';
 import { getUserUnlockedTests } from '@/lib/entitlements';
 import { AssessmentCard, LearningJourney, EmptyState, getArticleImage } from '@/components/student';
+import { LevelBadge, NumberBadge } from '@/components/brand/Badges';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 const LEVEL_NAMES: Record<string, string> = {
   A1: 'Beginner',
@@ -24,15 +22,12 @@ const LEVEL_NAMES: Record<string, string> = {
   C2: 'Proficient',
 };
 
-/** Langit di dashboard mengikuti jam di perangkat peserta. */
-function skyForHour(hour: number) {
-  if (hour >= 4 && hour < 10)
-    return { greeting: 'Selamat pagi', sky: 'linear-gradient(#93CBF2, #DCEDFA)', sea: '#1F6FC4', sun: ['76%', '16%', '#FFFDF2'], night: false };
-  if (hour >= 10 && hour < 15)
-    return { greeting: 'Selamat siang', sky: 'linear-gradient(#5AA6E6, #BFE1F8)', sea: '#0B49BD', sun: ['62%', '9%', '#FFFFFF'], night: false };
-  if (hour >= 15 && hour < 18)
-    return { greeting: 'Selamat sore', sky: 'linear-gradient(#FFC27A, #FFF1C9)', sea: '#3F66A6', sun: ['50%', '30%', '#FFE07A'], night: false };
-  return { greeting: 'Selamat malam', sky: 'linear-gradient(#0A2147, #234A9A)', sea: '#0F2A66', sun: ['64%', '14%', '#EEF6FD'], night: true };
+/** Salam mengikuti jam di perangkat peserta. */
+function greetingForHour(hour: number) {
+  if (hour >= 4 && hour < 10) return 'Selamat pagi';
+  if (hour >= 10 && hour < 15) return 'Selamat siang';
+  if (hour >= 15 && hour < 18) return 'Selamat sore';
+  return 'Selamat malam';
 }
 
 export default function StudentDashboardPage() {
@@ -169,50 +164,36 @@ export default function StudentDashboardPage() {
 
   const nextNumber = recommendedTest?.test_number ?? 1;
   const nextPackage = getPackage(nextNumber);
-  const time = skyForHour(hour);
-  const tone = time.night ? 'text-white' : 'text-hull';
+  const greeting = greetingForHour(hour);
 
   return (
     <div className="mx-auto min-w-0 max-w-[80rem] space-y-10 pb-16">
-      <section
-        className={`relative flex min-h-[21rem] flex-col justify-between overflow-hidden p-6 pb-[10.5rem] sm:p-8 sm:pb-24 lg:min-h-[23rem] lg:p-10 lg:pb-24 ${tone}`}
-        style={{ backgroundImage: time.sky }}
-      >
-        <span
-          aria-hidden="true"
-          className="absolute h-16 w-16 rounded-full lg:h-20 lg:w-20"
-          style={{ left: time.sun[0], top: time.sun[1], backgroundColor: time.sun[2] }}
-        />
-        <div className="relative z-10 max-w-[31rem]">
-          <h1 className="wide text-page-title font-bold">
-            {time.greeting}, {firstName}.
+      <section className="relative grid overflow-hidden rounded-3xl bg-hull text-white lg:grid-cols-[1.1fr_1fr]" data-tone="dark">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-signal-soft/20 blur-3xl" />
+        <div className="relative z-10 flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+          <h1 className="wide text-page-title">
+            {greeting}, {firstName}.
           </h1>
-          <p className="mt-3 max-w-[24rem] text-base">
+          <p className="mt-3 max-w-[26rem] text-base text-sky-200">
             Ujian berikutnya: Test {nextNumber}, {nextPackage.title.toLowerCase()}.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <Link
-              href={recommendedTest ? `/student/test/${nextNumber}` : '/student/tests'}
-              className={`btn ${time.night ? 'btn-white' : 'btn-hull'}`}
-            >
+            <Link href={recommendedTest ? `/student/test/${nextNumber}` : '/student/tests'} className="btn btn-white">
               Buka Test {nextNumber}
             </Link>
-            <Link href="/student/tests" className="link-quiet font-medium">
+            <Link href="/student/tests" className="link-quiet font-medium text-sky-100">
               Semua paket
             </Link>
           </div>
         </div>
-        <div className="absolute bottom-7 left-[16%] w-[92%] sm:bottom-8 sm:left-auto sm:right-[2%] sm:w-[58%] lg:right-[4%] lg:w-[52%]">
-          <div className="ship-bob">
-            <ShipArt number={nextNumber} night={time.night} className="block w-full" />
-          </div>
+        <div className="relative p-4 pt-0 sm:p-6 sm:pt-0 lg:p-6 lg:pl-0">
+          <DepartmentArt number={nextNumber} label={nextPackage.exam} className="aspect-[8/5] h-full w-full rounded-2xl" />
         </div>
-        <SeaLayer className="bottom-0 h-12 lg:h-14" fill={time.sea} length={160} swell={6} period={9} />
       </section>
 
-      <section aria-label="Ringkasan" className="grid border border-line bg-white sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
+      <section aria-label="Ringkasan" className="grid rounded-2xl border border-line bg-white sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
         <div className="flex items-center gap-5 border-b border-line p-5 sm:col-span-2 lg:col-span-1 lg:border-b-0 lg:border-r">
-          <LevelFlags level={levelCode} className="h-12 w-auto" />
+          <LevelBadge level={levelCode} className="h-12 w-auto" />
           <div className="min-w-0">
             <p className="semiwide text-xl font-bold leading-tight">
               {levelCode} {levelTitle}
@@ -267,7 +248,7 @@ export default function StudentDashboardPage() {
               actionHref="/student/test/1"
             />
           ) : (
-            <ul className="border border-line bg-white">
+            <ul className="rounded-2xl border border-line bg-white">
               {recentResults.map((res) => {
                 const passed = res.is_passed || res.score >= 70;
                 const number = res.marlint_test_number || 1;
@@ -277,7 +258,7 @@ export default function StudentDashboardPage() {
                       href={`/student/test/result/${res.attempt_id}`}
                       className="grid grid-cols-[auto_1fr_auto] items-center gap-4 px-5 py-4 transition-colors hover:bg-sky-50"
                     >
-                      <Pennants number={number} className="h-6 w-auto" />
+                      <NumberBadge number={number} className="h-6 w-auto" />
                       <span className="min-w-0">
                         <span className="block truncate font-semibold">
                           Test {number}, {getPackage(number).title.toLowerCase()}
@@ -301,7 +282,7 @@ export default function StudentDashboardPage() {
         </section>
 
         <section className="lg:col-span-5">
-          <Heading title="Materi SMCP" href="/student/articles" more="Semua materi" />
+          <Heading title="Materi belajar" href="/student/articles" more="Semua materi" />
           {articles.length === 0 ? (
             <EmptyState
               compact
@@ -309,7 +290,7 @@ export default function StudentDashboardPage() {
               description="Materi baru akan muncul di sini setelah diterbitkan LTE Cruise."
             />
           ) : (
-            <ul className="border border-line bg-white">
+            <ul className="rounded-2xl border border-line bg-white">
               {articles.slice(0, 4).map((art) => {
                 const img = getArticleImage(art.category, art.id);
                 return (

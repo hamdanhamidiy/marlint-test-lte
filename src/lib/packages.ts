@@ -1,11 +1,22 @@
 /**
- * Isi sepuluh paket ujian.
+ * Sepuluh paket ujian untuk kru departemen hotel kapal pesiar
+ * (housekeeping, galley, restoran, bar, front office), bukan dek atau mesin.
  *
- * Topiknya mengikuti bank soal di `marlinsQuestionBank.ts` dan judul yang
- * tampil di ruang ujian (`getTestInfo`), supaya yang dijanjikan di katalog
- * sama dengan yang dikerjakan peserta. Harga dan status gratis tetap dibaca
- * dari tabel `marlint_tests` di Supabase.
+ * Bank soalnya ada di `src/lib/exam/banks/` dan hanya dibaca oleh server.
+ * Harga dan status gratis tetap dibaca dari tabel `marlint_tests` di Supabase.
  */
+export type Department =
+  | 'hospitality'
+  | 'housekeeping'
+  | 'galley'
+  | 'restaurant'
+  | 'bar'
+  | 'front-office'
+  | 'safety'
+  | 'service'
+  | 'hygiene'
+  | 'final';
+
 export interface PackageInfo {
   number: number;
   /** Judul singkat dalam bahasa Indonesia. */
@@ -14,100 +25,125 @@ export interface PackageInfo {
   exam: string;
   summary: string;
   /** Kelompok untuk penyaring di daftar paket. */
-  group: 'penumpang' | 'niaga' | 'khusus' | 'perwira';
-  /** Teks pengganti ilustrasi kapal. */
-  ship: string;
+  group: 'dasar' | 'kabin' | 'kuliner' | 'layanan' | 'keselamatan';
+  /** Ilustrasi departemen. */
+  department: Department;
+  /** Jabatan yang paling cocok mengambil paket ini. */
+  roles: string;
+  /** Perkiraan level CEFR soal. */
+  level: 'A2' | 'B1' | 'B2';
 }
 
 export const PACKAGES: readonly PackageInfo[] = [
   {
     number: 1,
-    title: 'Perhotelan kapal pesiar',
+    title: 'Dasar perhotelan kapal pesiar',
     exam: 'Cruise Hospitality & Maritime English',
-    summary: 'Melayani tamu, kabin, restoran, dan keselamatan penumpang.',
-    group: 'penumpang',
-    ship: 'Kapal pesiar',
+    summary: 'Sapaan tamu, kabin, restoran, dan keselamatan penumpang dalam satu paket pengenalan.',
+    group: 'dasar',
+    department: 'hospitality',
+    roles: 'Semua posisi hotel',
+    level: 'A2',
   },
   {
     number: 2,
-    title: 'Dek dan kamar mesin',
-    exam: 'Deck & Engine Operations',
-    summary: 'Instruksi kerja dek, pengisian bahan bakar, dan laporan kamar mesin.',
-    group: 'niaga',
-    ship: 'Kapal kargo dengan kamar mesin terlihat dari samping',
+    title: 'Housekeeping dan kabin',
+    exam: 'Housekeeping & Cabin Stewarding',
+    summary: 'Membersihkan kabin, turndown service, linen, dan permintaan tamu lewat telepon.',
+    group: 'kabin',
+    department: 'housekeeping',
+    roles: 'Cabin Steward, Housekeeping Attendant, Laundry',
+    level: 'A2',
   },
   {
     number: 3,
-    title: 'Dinas jaga anjungan',
-    exam: 'Bridge Watchkeeping & COLREGs',
-    summary: 'Radar, jarak pandang, lego jangkar, dan aturan pencegahan tubrukan.',
-    group: 'niaga',
-    ship: 'Kapal latih dengan sektor lampu navigasi',
+    title: 'Galley dan dapur',
+    exam: 'Galley & Culinary',
+    summary: 'Instruksi chef, takaran resep, suhu penyimpanan, dan alergen makanan.',
+    group: 'kuliner',
+    department: 'galley',
+    roles: 'Commis Chef, Cook, Galley Utility, Pastry',
+    level: 'A2',
   },
   {
     number: 4,
-    title: 'Tanker dan muatan berbahaya',
-    exam: 'Tanker Operations & IMDG Cargo Handling',
-    summary: 'Gas inert, manifold, pencucian tangki, dan muatan IMDG.',
-    group: 'niaga',
-    ship: 'Kapal tanker',
+    title: 'Restoran dan buffet',
+    exam: 'Restaurant & Buffet Service',
+    summary: 'Menyambut tamu, mencatat pesanan, menu, tagihan, dan layanan buffet.',
+    group: 'kuliner',
+    department: 'restaurant',
+    roles: 'Waiter, Assistant Waiter, Buffet Attendant',
+    level: 'A2',
   },
   {
     number: 5,
-    title: 'Lepas pantai',
-    exam: 'Offshore Operations & Dynamic Positioning',
-    summary: 'Anchor handling, operasi selam, dan dynamic positioning di dekat rig.',
-    group: 'khusus',
-    ship: 'Kapal anchor handling di dekat rig',
+    title: 'Bar dan minuman',
+    exam: 'Bar & Beverage Service',
+    summary: 'Koktail dan mocktail, paket minuman, batas usia, dan layanan yang bertanggung jawab.',
+    group: 'kuliner',
+    department: 'bar',
+    roles: 'Bartender, Bar Waiter, Barista',
+    level: 'B1',
   },
   {
     number: 6,
-    title: 'Peti kemas dan curah',
-    exam: 'Container & Bulk Carrier Operations',
-    summary: 'Lashing, batas tumpukan, muatan curah, dan keamanan siber kapal.',
-    group: 'niaga',
-    ship: 'Kapal peti kemas',
+    title: 'Front office dan guest services',
+    exam: 'Front Office & Guest Services',
+    summary: 'Embarkasi, kartu kabin, tur darat, tagihan akun tamu, dan pengumuman.',
+    group: 'layanan',
+    department: 'front-office',
+    roles: 'Guest Services Associate, Receptionist, Shore Excursion Staff',
+    level: 'B1',
   },
   {
     number: 7,
-    title: 'Feri ro-ro dan emisi',
-    exam: 'Ro-Ro Passenger Safety & Green Shipping',
-    summary: 'Evakuasi penumpang, kebakaran kendaraan listrik, dan aturan emisi.',
-    group: 'penumpang',
-    ship: 'Feri ro-ro dengan rotor sail',
+    title: 'Keselamatan untuk kru hotel',
+    exam: 'Safety & Emergency English for Hotel Crew',
+    summary: 'Muster drill, memandu tamu saat darurat, kebakaran kecil, dan pertolongan pertama.',
+    group: 'keselamatan',
+    department: 'safety',
+    roles: 'Semua kru hotel',
+    level: 'B1',
   },
   {
     number: 8,
-    title: 'Muatan berat dan dok kering',
-    exam: 'Heavy Lift, Dry Docking & Ocean Towage',
-    summary: 'Angkat tandem, naik turun dok, dan penundaan di laut lepas.',
-    group: 'khusus',
-    ship: 'Kapal muat berat yang menggendong kapal lain',
+    title: 'Keluhan tamu',
+    exam: 'Guest Complaints & Service Recovery',
+    summary: 'Mendengar, meminta maaf, memberi solusi, dan menindaklanjuti keluhan tamu.',
+    group: 'layanan',
+    department: 'service',
+    roles: 'Semua posisi yang bertemu tamu',
+    level: 'B1',
   },
   {
     number: 9,
-    title: 'Kapal otonom dan GMDSS',
-    exam: 'Autonomous Ships (MASS), GMDSS & BRM',
-    summary: 'Pusat kendali jarak jauh, sistem marabahaya, dan kerja tim anjungan.',
-    group: 'khusus',
-    ship: 'Kapal otonom yang terhubung ke satelit',
+    title: 'Higiene dan kerja tim',
+    exam: 'Hygiene, Health & Teamwork on Board',
+    summary: 'Sanitasi, kesehatan kru, briefing, jadwal kerja, dan komunikasi dengan atasan.',
+    group: 'keselamatan',
+    department: 'hygiene',
+    roles: 'Semua kru hotel',
+    level: 'B1',
   },
   {
     number: 10,
-    title: 'Nakhoda dan KKM',
-    exam: 'Master & Chief Engineer Capstone',
-    summary: 'Charter party, general average, klaim, dan keputusan komando.',
-    group: 'perwira',
-    ship: 'Kapal pengangkut LNG',
+    title: 'Simulasi ujian akhir',
+    exam: 'Final Mock Exam – Hotel Department',
+    summary: 'Campuran semua departemen di level B2, ditambah soal wawancara kerja.',
+    group: 'layanan',
+    department: 'final',
+    roles: 'Persiapan sebelum tes resmi',
+    level: 'B2',
   },
 ];
 
 export const PACKAGE_GROUPS: ReadonlyArray<{ key: PackageInfo['group'] | 'semua'; label: string }> = [
   { key: 'semua', label: 'Semua' },
-  { key: 'penumpang', label: 'Kapal penumpang' },
-  { key: 'niaga', label: 'Kapal niaga' },
-  { key: 'khusus', label: 'Operasi khusus' },
-  { key: 'perwira', label: 'Perwira senior' },
+  { key: 'dasar', label: 'Pengenalan' },
+  { key: 'kabin', label: 'Kabin' },
+  { key: 'kuliner', label: 'Dapur, restoran & bar' },
+  { key: 'layanan', label: 'Layanan tamu' },
+  { key: 'keselamatan', label: 'Keselamatan & higiene' },
 ];
 
 export function getPackage(testNumber: number): PackageInfo {
@@ -117,6 +153,7 @@ export function getPackage(testNumber: number): PackageInfo {
 /** Susunan soal yang sama di semua paket. */
 export const EXAM_FORMAT = {
   questions: 60,
+  minutes: 60,
   passing: 70,
   sections: [
     { key: 'grammar', label: 'Grammar', count: 15 },
@@ -128,7 +165,7 @@ export const EXAM_FORMAT = {
 } as const;
 
 /**
- * Ambang skor tiap level, sama dengan penilaian di `api/test/submit`.
+ * Ambang skor tiap level, dipakai oleh penilaian di server (`lib/exam/grading.ts`).
  * A1 tidak ada di sini karena hanya dipakai sebagai level awal akun baru.
  */
 export const CEFR_SCALE = [

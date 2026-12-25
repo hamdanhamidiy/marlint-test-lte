@@ -3,9 +3,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import HoistText from '@/components/motion/HoistText';
-import SignalFlag from '@/components/signal/SignalFlag';
+import { StatusMark } from '@/components/brand/Badges';
 import { EXAM_FORMAT } from '@/lib/packages';
-import { SIGNAL_MEANINGS } from '@/lib/signals';
 
 interface Sample {
   section: (typeof EXAM_FORMAT.sections)[number]['key'];
@@ -26,17 +25,17 @@ interface Sample {
 const SAMPLES: Sample[] = [
   {
     section: 'grammar',
-    question: 'All crew members _____ attend the safety briefing before departure.',
-    options: ['must to', 'must', 'musts', 'are must'],
+    question: 'The guest in cabin 8042 _____ extra pillows this morning.',
+    options: ['ask for', 'asked for', 'asking for', 'have asked for'],
     answer: 1,
-    why: 'Setelah “must” langsung kata kerja dasar: tanpa “to” dan tanpa akhiran -s.',
+    why: '“This morning” sudah lewat saat Anda melapor, jadi pakai past simple: “asked for”.',
   },
   {
     section: 'vocabulary',
-    question: 'You are facing the bow. What is the left side of the ship called?',
-    options: ['Stern', 'Starboard', 'Port', 'Bridge'],
-    answer: 2,
-    why: 'Port selalu sisi kiri dan starboard sisi kanan, dilihat sambil menghadap haluan (bow).',
+    question: 'A guest says, “My bed is not made.” Which department should you call?',
+    options: ['Galley', 'Housekeeping', 'Engine room', 'Shore excursions'],
+    answer: 1,
+    why: 'Merapikan tempat tidur dan kabin adalah tugas housekeeping (cabin steward).',
   },
   {
     section: 'time_and_numbers',
@@ -48,20 +47,20 @@ const SAMPLES: Sample[] = [
   {
     section: 'reading_comprehension',
     passage:
-      'NOTICE. The pool on Deck 11 is closed for cleaning until 10:00. Guests may use the indoor pool on Deck 5.',
-    question: 'Where can guests swim at 09:00?',
-    options: ['On Deck 11', 'On both decks', 'Nowhere', 'On Deck 5'],
+      'NOTICE. The Lido Buffet on Deck 11 is closed for cleaning until 10:00. Breakfast is served in the Main Dining Room on Deck 5.',
+    question: 'Where can guests have breakfast at 09:00?',
+    options: ['At the Lido Buffet', 'In their cabins only', 'Nowhere', 'In the Main Dining Room'],
     answer: 3,
-    why: 'Pukul 09:00 kolam Deck 11 masih ditutup, jadi tamu memakai kolam dalam ruangan di Deck 5.',
+    why: 'Pukul 09:00 Lido Buffet masih ditutup, jadi sarapan disajikan di Main Dining Room, Deck 5.',
   },
   {
     section: 'listening_comprehension',
     speech:
-      'Good evening. This is the bridge. We will arrive in Singapore at zero seven hundred hours tomorrow. Shore passes will be available on Deck three.',
-    question: 'What time will the ship arrive?',
-    options: ['At 03:00', 'At 07:00', 'At 17:00', 'At 19:00'],
-    answer: 1,
-    why: '“Zero seven hundred hours” dibaca dalam format 24 jam: 07:00.',
+      'Good afternoon, team. Tonight is the gala dinner. All waiters must be in the restaurant at five fifteen for the briefing. Please wear your white jacket.',
+    question: 'What time is the briefing?',
+    options: ['At 5:15', 'At 5:50', 'At 6:15', 'At 7:15'],
+    answer: 0,
+    why: '“Five fifteen” berarti 5:15. Lima puluh (fifty) akan diucapkan “five fifty”.',
   },
 ];
 
@@ -104,7 +103,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
     <section id="coba" className="bg-fog">
       <div className="page-x mx-auto max-w-page py-24 lg:py-40">
         <div className="grid gap-x-8 gap-y-6 lg:grid-cols-12 lg:items-end">
-          <HoistText className="wide text-display font-bold lg:col-span-8">
+          <HoistText className="wide text-display text-hull lg:col-span-8">
             Coba satu soal dari tiap bagian.
           </HoistText>
           <p className="max-w-[34rem] text-lead text-ink-2 lg:col-span-4">
@@ -171,11 +170,11 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
           id="panel-soal"
           role="tabpanel"
           aria-labelledby={`tab-${sample.section}`}
-          className="mt-8 grid bg-white lg:mt-10 lg:grid-cols-12"
+          className="mt-8 grid overflow-hidden rounded-3xl border border-line bg-white lg:mt-10 lg:grid-cols-12"
         >
           <div className="p-6 sm:p-10 lg:col-span-6 lg:p-14">
             {sample.passage && (
-              <p lang="en" className="mb-8 border-l-4 border-buoy bg-buoy-wash py-4 pl-5 pr-4 text-base leading-relaxed">
+              <p lang="en" className="mb-8 rounded-r-xl border-l-4 border-signal-soft bg-buoy-wash py-4 pl-5 pr-4 text-base leading-relaxed">
                 {sample.passage}
               </p>
             )}
@@ -184,7 +183,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
               ref={headingRef}
               tabIndex={-1}
               lang="en"
-              className="semiwide text-[clamp(1.45rem,2.3vw,2.35rem)] font-semibold leading-[1.18] tracking-[-0.024em] outline-none"
+              className="text-[clamp(1.35rem,2.1vw,2rem)] font-semibold leading-[1.25] tracking-[-0.015em] text-hull outline-none"
             >
               {sample.question}
             </p>
@@ -202,7 +201,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
                       onClick={() => select(i)}
                       aria-disabled={answered}
                       aria-pressed={chosen === i}
-                      className={`flex min-h-[3.5rem] w-full items-center gap-4 border-[1.5px] px-4 py-3 text-left text-lg transition-colors duration-200 ${
+                      className={`flex min-h-[3.5rem] w-full items-center gap-4 rounded-xl border-[1.5px] px-4 py-3 text-left text-lg transition-colors duration-200 ${
                         isAnswer
                           ? 'border-pass bg-pass-wash font-semibold'
                           : isWrong
@@ -227,18 +226,9 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
             <div aria-live="polite" className="lg:min-h-[9.5rem]">
               {answered && (
                 <div key={index} className="settle-in mt-7 flex gap-5">
-                  <SignalFlag
-                    code={right ? 'C' : 'N'}
-                    className="flag-sway h-14 w-auto shrink-0 overflow-visible"
-                  />
+                  <StatusMark code={right ? 'C' : 'N'} className="h-12 w-12" />
                   <div>
-                    <p className="font-semibold">
-                      {right ? 'Charlie' : 'November'}
-                      <span className="font-normal text-ink-2">
-                        {' '}
-                        (“{SIGNAL_MEANINGS[right ? 'C' : 'N'].en}”)
-                      </span>
-                    </p>
+                    <p className="font-semibold">{right ? 'Tepat sekali.' : 'Belum tepat.'}</p>
                     <p className="mt-1 text-base leading-snug text-ink-2">{sample.why}</p>
                     <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
                       {done ? (
@@ -267,7 +257,7 @@ export default function TryQuestions({ ctaHref, ctaLabel }: TryQuestionsProps) {
   );
 }
 
-/** Pengumuman dari anjungan, dibacakan suara bahasa Inggris milik peramban. */
+/** Pengumuman untuk kru, dibacakan suara bahasa Inggris milik peramban. */
 function Radio({ text, revealed }: { text: string; revealed: boolean }) {
   const [playing, setPlaying] = useState(false);
   const [supported, setSupported] = useState(true);
@@ -306,7 +296,7 @@ function Radio({ text, revealed }: { text: string; revealed: boolean }) {
   const showText = transcript || revealed || !supported;
 
   return (
-    <div className="mb-9 bg-hull p-5 text-white" data-tone="dark">
+    <div className="mb-9 rounded-2xl bg-hull p-5 text-white" data-tone="dark">
       <div className="flex items-center gap-5">
         {supported && (
           <button

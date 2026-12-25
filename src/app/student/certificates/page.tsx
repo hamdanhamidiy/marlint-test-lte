@@ -31,21 +31,6 @@ export default function StudentCertificatesPage() {
           certsList = [...(data as Certificate[])];
         }
 
-        // Merge with locally stored certificates from recent offline/demo exam completions
-        if (typeof window !== 'undefined') {
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && key.startsWith('marlins_cert_id_')) {
-              try {
-                const parsed = JSON.parse(localStorage.getItem(key) || '{}') as Certificate;
-                if (parsed.id && !certsList.some((c) => c.id === parsed.id)) {
-                  certsList.push(parsed);
-                }
-              } catch {}
-            }
-          }
-        }
-
         certsList.sort(
           (a, b) =>
             new Date(b.issued_at || b.completion_date || '').getTime() -
@@ -93,7 +78,7 @@ export default function StudentCertificatesPage() {
       ) : (
         <ul className="grid gap-6 md:grid-cols-2">
           {certificates.map((cert) => (
-            <li key={cert.id} className="flex flex-col border border-line bg-white">
+            <li key={cert.id} className="flex flex-col rounded-2xl border border-line bg-white">
               <Link
                 href={`/student/certificates/${cert.id}`}
                 className="group block overflow-hidden bg-sky-200 p-5 sm:p-7"

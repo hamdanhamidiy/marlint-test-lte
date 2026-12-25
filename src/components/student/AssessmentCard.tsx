@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { MarlintTest } from '@/lib/supabase/types';
 import { formatPriceIDR } from '@/lib/utils';
 import { getPackage } from '@/lib/packages';
-import ShipScene from '@/components/fleet/ShipScene';
-import Pennants from '@/components/signal/Pennants';
+import { NumberBadge } from '@/components/brand/Badges';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
 
 interface AssessmentCardProps {
   test: MarlintTest;
@@ -20,12 +20,12 @@ export default function AssessmentCard({ test, isUnlocked, className = '' }: Ass
   const href = isUnlocked ? `/student/test/${test.test_number}` : `/student/checkout/${test.test_number}`;
 
   return (
-    <article className={`group relative flex flex-col border border-line bg-white transition-colors hover:border-hull/40 ${className}`}>
-      <ShipScene number={test.test_number} still className="aspect-[8/5] w-full" />
+    <article className={`group relative flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-hull/40 ${className}`}>
+      <DepartmentArt number={test.test_number} still className="aspect-[8/5] w-full" />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-center justify-between gap-3">
           <p className="flex items-center gap-2.5 text-sm font-semibold">
-            <Pennants number={test.test_number} className="h-5 w-auto" />
+            <NumberBadge number={test.test_number} className="h-5 w-auto" />
             Test {test.test_number}
           </p>
           <p className={`font-data text-sm font-semibold ${isUnlocked ? 'text-pass' : 'text-hull'}`}>

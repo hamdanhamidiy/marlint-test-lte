@@ -33,36 +33,26 @@ import DragDropLabelQuestion from '@/components/test-engine/DragDropLabelQuestio
 import ImageChoiceQuestion from '@/components/test-engine/ImageChoiceQuestion';
 import ParagraphTitleMatchQuestion from '@/components/test-engine/ParagraphTitleMatchQuestion';
 import AudioListeningQuestion from '@/components/test-engine/AudioListeningQuestion';
-import {
-  MARLINS_60_STANDARD_QUESTIONS,
-  MARLINS_TEST_2_STANDARD_QUESTIONS,
-  MARLINS_TEST_3_STANDARD_QUESTIONS,
-  MARLINS_TEST_4_STANDARD_QUESTIONS,
-  MARLINS_TEST_5_STANDARD_QUESTIONS,
-  MARLINS_TEST_6_STANDARD_QUESTIONS,
-  MARLINS_TEST_7_STANDARD_QUESTIONS,
-  MARLINS_TEST_8_STANDARD_QUESTIONS,
-  MARLINS_TEST_9_STANDARD_QUESTIONS,
-  MARLINS_TEST_10_STANDARD_QUESTIONS,
-} from '@/lib/marlinsQuestionBank';
+import { authHeaders } from '@/lib/supabase/client';
+import type { DetailedExplanation } from '@/lib/questionExplanations';
 
-import { getRichQuestionExplanation } from '@/lib/questionExplanations';
+type BankQuestion = Question & { rich_explanation?: DetailedExplanation };
 
-const STANDARD_QUESTIONS_BANK: Question[] = [
-  ...MARLINS_60_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 1 })),
-  ...MARLINS_TEST_2_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 2 })),
-  ...MARLINS_TEST_3_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 3 })),
-  ...MARLINS_TEST_4_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 4 })),
-  ...MARLINS_TEST_5_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 5 })),
-  ...MARLINS_TEST_6_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 6 })),
-  ...MARLINS_TEST_7_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 7 })),
-  ...MARLINS_TEST_8_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 8 })),
-  ...MARLINS_TEST_9_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 9 })),
-  ...MARLINS_TEST_10_STANDARD_QUESTIONS.map((q) => ({ ...q, marlint_test_number: 10 })),
-];
+/** Pembahasan dikirim server bersama soal; soal buatan admin memakai isi formulirnya. */
+function getRichQuestionExplanation(q: BankQuestion): DetailedExplanation {
+  if (q.rich_explanation) return q.rich_explanation;
+  const data: any = q.question_data || {};
+  return {
+    summary: data.explanation || '',
+    whyCorrect: data.why_correct || data.explanation || '',
+    distractors: [],
+    maritimeContext: data.maritime_context,
+    ruleOrFormula: data.rule_or_formula,
+  } as DetailedExplanation;
+}
 
 export default function AdminQuestionsPage() {
-  const [allQuestions, setAllQuestions] = useState<Question[]>(STANDARD_QUESTIONS_BANK);
+  const [allQuestions, setAllQuestions] = useState<BankQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -126,7 +116,15 @@ export default function AdminQuestionsPage() {
         }
       }
 
-      const combined = [...customAdditions, ...STANDARD_QUESTIONS_BANK].filter(
+      let bank: BankQuestion[] = [];
+      const response = await fetch('/api/admin/questions', { headers: await authHeaders(), cache: 'no-store' });
+      if (response.ok) {
+        bank = (await response.json()).questions || [];
+      } else {
+        console.error('Gagal memuat bank soal:', response.status);
+      }
+
+      const combined = [...customAdditions, ...bank].filter(
         (q) =>
           q.question_text &&
           !q.question_text.toLowerCase().includes('(salinan)') &&
@@ -134,7 +132,8 @@ export default function AdminQuestionsPage() {
       );
       setAllQuestions(combined);
     } catch (err) {
-      setAllQuestions(STANDARD_QUESTIONS_BANK);
+      console.error('Gagal memuat bank soal:', err);
+      setAllQuestions([]);
     } finally {
       setLoading(false);
     }
@@ -982,7 +981,7 @@ export default function AdminQuestionsPage() {
                       Kunci jawaban: <strong>{previewQuestion.correct_answer}</strong>
                     </span>
                     <span className="px-2 py-0.5 rounded-sm bg-sky-100 text-signal-dark font-data text-2xs font-bold">
-                      IMO SMCP
+                      Pembahasan
                     </span>
                   </div>
 

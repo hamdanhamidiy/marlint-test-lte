@@ -8,8 +8,8 @@ import { supabase } from '@/lib/supabase/client';
 import { StudentResult } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 import { PageHeader, EmptyState } from '@/components/student';
-import Pennants from '@/components/signal/Pennants';
 import { getPackage } from '@/lib/packages';
+import { NumberBadge } from '@/components/brand/Badges';
 
 function formatDuration(seconds: number): string {
   if (!seconds || seconds <= 0) return '-';
@@ -48,49 +48,6 @@ export default function StudentHistoryPage() {
         mergedResults = [...(dbResults as StudentResult[])];
       }
 
-      // Merge any locally stored offline/demo attempt results
-      if (typeof window !== 'undefined') {
-        for (let i = 0; i < localStorage.length; i++) {
-          const key = localStorage.key(i);
-          if (key && key.startsWith('marlins_result_')) {
-            try {
-              const raw = JSON.parse(localStorage.getItem(key) || '{}');
-              const attemptId = raw.attempt_id || key.replace('marlins_result_', '');
-              if (
-                attemptId &&
-                !mergedResults.some((r) => r.attempt_id === attemptId || r.id === raw.id)
-              ) {
-                mergedResults.push({
-                  id: raw.id || `local-${attemptId}`,
-                  student_id: activeId,
-                  attempt_id: attemptId,
-                  score: raw.overall_score !== undefined ? raw.overall_score : raw.score || 0,
-                  correct_answers:
-                    raw.total_score !== undefined ? raw.total_score : raw.correct_answers || 0,
-                  total_questions: raw.total_questions || 60,
-                  level:
-                    raw.level ||
-                    ((raw.overall_score || raw.score || 0) >= 85
-                      ? 'C1'
-                      : (raw.overall_score || raw.score || 0) >= 70
-                      ? 'B2'
-                      : 'B1'),
-                  category_scores: raw.category_scores || {},
-                  start_time: raw.start_time || raw.completed_at || new Date().toISOString(),
-                  end_time: raw.completed_at || raw.end_time || new Date().toISOString(),
-                  is_passed: raw.is_passed ?? (raw.overall_score || raw.score || 0) >= 70,
-                  test_name: raw.test_name || `Marlins Test ${raw.test_number || 1}`,
-                  marlint_test_number: raw.test_number || 1,
-                  test_mode: 'standard',
-                  points_earned: raw.points_earned || 0,
-                  time_spent_seconds: raw.time_spent_seconds || 0,
-                  created_at: raw.completed_at || new Date().toISOString(),
-                });
-              }
-            } catch {}
-          }
-        }
-      }
 
       mergedResults.sort(
         (a, b) =>
@@ -179,7 +136,7 @@ export default function StudentHistoryPage() {
 
       <PageHeader title="Riwayat nilai" description="Semua ujian yang sudah Anda selesaikan, lengkap dengan pembahasannya." />
 
-      <dl className="grid grid-cols-2 border border-line bg-white lg:grid-cols-4">
+      <dl className="grid grid-cols-2 rounded-2xl border border-line bg-white lg:grid-cols-4">
         {[
           ['Ujian selesai', String(totalSessions)],
           ['Rata-rata skor', avgScore !== null ? String(avgScore) : '-'],
@@ -234,7 +191,7 @@ export default function StudentHistoryPage() {
           actionHref="/student/tests"
         />
       ) : (
-        <ul className="border border-line bg-white">
+        <ul className="rounded-2xl border border-line bg-white">
           {filteredResults.map((item) => {
             const passed = item.is_passed || item.score >= 70;
             const number = item.marlint_test_number || 1;
@@ -251,7 +208,7 @@ export default function StudentHistoryPage() {
                 </div>
                 <div className="min-w-0">
                   <h2 className="flex items-center gap-2.5 font-semibold">
-                    <Pennants number={number} className="h-5 w-auto" />
+                    <NumberBadge number={number} className="h-5 w-auto" />
                     <span className="min-w-0">
                       Test {number}, {getPackage(number).title.toLowerCase()}
                     </span>

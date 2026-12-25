@@ -28,7 +28,6 @@ import {
 import { useAuth } from '@/lib/context/AuthContext';
 import { useNotifications, ExtendedNotificationItem } from '@/lib/context/NotificationContext';
 import { supabase } from '@/lib/supabase/client';
-import Pennants from '@/components/signal/Pennants';
 import { getPackage, PACKAGES } from '@/lib/packages';
 import { formatPriceIDR } from '@/lib/utils';
 import {
@@ -37,6 +36,8 @@ import {
   MaritimeCertificateIcon,
   SeafarerProfileIcon,
 } from '@/components/icons/maritime';
+import { NumberBadge } from '@/components/brand/Badges';
+import { DEFAULT_ARTICLES } from '@/lib/articles';
 
 const DEFAULT_TESTS_DATA = PACKAGES.map((item) => ({
   id: String(item.number),
@@ -49,12 +50,7 @@ const DEFAULT_TESTS_DATA = PACKAGES.map((item) => ({
   description: item.summary,
 }));
 
-const DEFAULT_ARTICLES_DATA = [
-  { id: 'art-1', title: 'Standard Marine Communication Phrases (SMCP) Essentials', category: 'Radio Communication', summary: 'Panduan lengkap frasa komunikasi standar IMO untuk percakapan radio VHF.' },
-  { id: 'art-2', title: 'Essential Maritime Vocabulary: Deck & Engine Terminology', category: 'Vocabulary', summary: 'Daftar istilah kunci kosakata maritim seputar peralatan geladak dan kamar mesin.' },
-  { id: 'art-3', title: 'Mastering Prepositions and Directions at Sea', category: 'Grammar & Navigation', summary: 'Memahami preposisi arah navigasi kapal: Ahead, Astern, Port, Starboard.' },
-  { id: 'art-4', title: 'Emergency Drill Commands and Life-Saving Appliances (LSA)', category: 'Safety & Emergency', summary: 'Perintah baku saat latihan darurat kapal: Fire Drill, Abandon Ship, MOB.' },
-];
+const DEFAULT_ARTICLES_DATA = DEFAULT_ARTICLES.map(({ id, title, category, summary }) => ({ id, title, category, summary }));
 
 const QUICK_SHORTCUTS = [
   { title: 'Aktivasi token', subtitle: 'Buka paket dengan kode dari LTE Cruise', href: '/student/redeem', icon: KeyRound, badge: 'Aktivasi' },
@@ -62,15 +58,15 @@ const QUICK_SHORTCUTS = [
   { title: 'Sertifikat saya', subtitle: 'Buka dan cetak sertifikat', href: '/student/certificates', icon: Award, badge: 'Sertifikat' },
   { title: 'Riwayat nilai', subtitle: 'Skor dan pembahasan tiap ujian', href: '/student/history', icon: Clock, badge: 'Riwayat' },
   { title: 'Jenjang CEFR', subtitle: 'Arti skor dan level Anda', href: '/student/level', icon: TrendingUp, badge: 'Level' },
-  { title: 'Materi SMCP', subtitle: 'Frasa, kosakata, dan perintah keselamatan', href: '/student/articles', icon: BookOpen, badge: 'Materi' },
+  { title: 'Materi belajar', subtitle: 'Frasa layanan tamu, kosakata, dan keselamatan', href: '/student/articles', icon: BookOpen, badge: 'Materi' },
 ];
 
 const POPULAR_SEARCH_TAGS = [
   'Marlins Test 1',
-  'SMCP Radio',
-  'Tanker',
-  'Anjungan',
-  'Emergency Drill',
+  'Housekeeping',
+  'Galley',
+  'Restoran',
+  'Muster drill',
   'Sertifikat',
 ];
 
@@ -463,7 +459,7 @@ export default function TopHeader({
                                 className="flex items-center justify-between gap-2 p-2.5 rounded-lg hover:bg-fog transition-colors group"
                               >
                                 <div className="flex items-center gap-2.5 min-w-0">
-                                  <Pennants number={t.test_number} className="h-5 w-auto" />
+                                  <NumberBadge number={t.test_number} className="h-5 w-auto" />
                                   <div className="min-w-0">
                                     <p className="text-xs font-semibold text-hull truncate">{testTitle}</p>
                                     <p className="text-2xs text-slate-500 truncate">{getPackage(t.test_number).summary}</p>
@@ -485,7 +481,7 @@ export default function TopHeader({
                         <div className="space-y-1 pt-2 border-t border-slate-100">
                           <div className="flex items-center justify-between px-2 py-1">
                             <span className="text-2xs font-semibold text-slate-400">
-                              Materi SMCP ({matchingArticles.length})
+                              Materi ({matchingArticles.length})
                             </span>
                             <Link
                               href={`/student/articles?search=${encodeURIComponent(queryTrimmed)}`}
@@ -555,7 +551,7 @@ export default function TopHeader({
                         Tidak ada hasil untuk &quot;{localQuery}&quot;
                       </p>
                       <p className="text-2xs text-slate-500">
-                        Coba kata kunci seperti &quot;Test 1&quot;, &quot;SMCP&quot;, &quot;tanker&quot;, atau &quot;token&quot;.
+                        Coba kata kunci seperti &quot;Test 1&quot;, &quot;housekeeping&quot;, &quot;bar&quot;, atau &quot;token&quot;.
                       </p>
                       <div className="flex items-center justify-center gap-2 pt-1">
                         <button
@@ -609,8 +605,8 @@ export default function TopHeader({
           <Link
             href="/student/articles"
             className="hidden sm:flex w-11 h-11 rounded-lg bg-white border border-line items-center justify-center text-slate-600 hover:text-signal hover:border-sky-200 transition-colors"
-            title="Materi SMCP"
-            aria-label="Buka Materi SMCP"
+            title="Materi belajar"
+            aria-label="Buka materi belajar"
           >
             <SMCPBookIcon size={17} />
           </Link>

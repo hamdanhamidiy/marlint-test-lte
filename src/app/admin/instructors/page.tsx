@@ -25,7 +25,7 @@ import {
   SlidersHorizontal,
 } from 'lucide-react';
 import { useAuth } from '@/lib/context/AuthContext';
-import { supabase } from '@/lib/supabase/client';
+import { supabase, authHeaders } from '@/lib/supabase/client';
 import { UserProfile } from '@/lib/supabase/types';
 import { formatDateIndo } from '@/lib/utils';
 
@@ -42,22 +42,6 @@ interface InstructorItem {
   about: string | null;
   created_at: string;
 }
-
-const DEFAULT_INSTRUCTORS: InstructorItem[] = [
-  {
-    id: 'b0000000-0000-0000-0000-000000000001',
-    full_name: 'Hamdan Guru (Instruktur)',
-    email: 'instruktur@marlinstest.com',
-    phone_number: null,
-    role: 'instructor',
-    status: 'active',
-    job_title: 'Lead Instructor & Assessor - Marlins Cruise English',
-    specialization: 'general',
-    certificate_number: 'IMO-6.09-ID-2026-001',
-    about: 'Penguji dan instruktur resmi Marlins Test Bahasa Inggris Perhotelan & Kapal Pesiar LTE Cruise.',
-    created_at: '2026-01-15T08:00:00.000Z',
-  },
-];
 
 export default function AdminInstructorsPage() {
   const { isSuperAdmin, profile } = useAuth();
@@ -80,7 +64,7 @@ export default function AdminInstructorsPage() {
   const [formJobTitle, setFormJobTitle] = useState('');
   const [formStatus, setFormStatus] = useState<'active' | 'inactive'>('active');
   const [formAbout, setFormAbout] = useState('');
-  const [formPassword, setFormPassword] = useState('password123');
+  const [formPassword, setFormPassword] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   const loadInstructors = async () => {
@@ -114,17 +98,12 @@ export default function AdminInstructorsPage() {
             });
           }
         });
-      } else {
-        // Fallback default instructors only if DB returned 0 rows
-        DEFAULT_INSTRUCTORS.forEach((def) => {
-          map.set(def.email.toLowerCase(), def);
-        });
       }
 
       setInstructors(Array.from(map.values()));
     } catch (err) {
       console.error('Error loading instructors:', err);
-      setInstructors(DEFAULT_INSTRUCTORS);
+      setInstructors([]);
     } finally {
       setLoading(false);
     }
@@ -149,11 +128,8 @@ export default function AdminInstructorsPage() {
     };
   }, []);
 
-  const saveToStorage = (updatedList: InstructorItem[]) => {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('marlins_instructors_list', JSON.stringify(updatedList));
-    }
-  };
+  // Daftar instruktur selalu dibaca ulang dari database; tidak ada salinan di browser.
+  const saveToStorage = (_updatedList: InstructorItem[]) => {};
 
   const handleOpenAddModal = () => {
     setModalMode('add');
@@ -166,7 +142,7 @@ export default function AdminInstructorsPage() {
     setFormJobTitle('Instruktur Bahasa Inggris Perhotelan & Kapal Pesiar');
     setFormStatus('active');
     setFormAbout('');
-    setFormPassword('password123');
+    setFormPassword('');
     setFormError(null);
     setIsModalOpen(true);
   };
@@ -207,43 +183,29 @@ export default function AdminInstructorsPage() {
         return;
       }
 
-      const newItem: InstructorItem = {
-        id: `inst-${Date.now()}`,
-        full_name: formName.trim(),
-        email: formEmail.trim().toLowerCase(),
-        phone_number: formPhone.trim() || null,
-        role: 'instructor',
-        status: formStatus,
-        job_title: formJobTitle.trim() || 'Instruktur Perhotelan & Kapal Pesiar',
-        specialization: formSpecialization,
-        certificate_number: formCertNumber.trim() || null,
-        about: formAbout.trim() || null,
-        created_at: new Date().toISOString(),
-      };
-
-      // 1. Sync to Supabase
-      try {
-        await supabase.from('users').insert([
-          {
-            id: newItem.id,
-            email: newItem.email,
-            full_name: newItem.full_name,
-            phone_number: newItem.phone_number,
-            role: 'instructor',
-            status: newItem.status,
-            job_title: newItem.job_title,
-            about: newItem.about,
-            created_at: newItem.created_at,
-            updated_at: new Date().toISOString(),
-          },
-        ]);
-      } catch (dbErr) {
-        console.warn('Supabase insert instructor note:', dbErr);
+      if (formPassword.length < 10) {
+        setFormError('Kata sandi awal minimal 10 karakter. Berikan kepada instruktur secara pribadi.');
+        return;
       }
-
-      const updated = [newItem, ...instructors];
-      setInstructors(updated);
-      saveToStorage(updated);
+      const response = await fetch('/api/admin/instructors', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await authHeaders()) },
+        body: JSON.stringify({
+          full_name: formName.trim(),
+          email: formEmail.trim().toLowerCase(),
+          password: formPassword,
+          phone_number: formPhone.trim() || null,
+          job_title: formJobTitle.trim() || null,
+          about: formAbout.trim() || null,
+          status: formStatus,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setFormError(payload.error || 'Gagal membuat akun instruktur.');
+        return;
+      }
+      await loadInstructors();
     } else if (modalMode === 'edit' && editingId) {
       // 1. Sync to Supabase
       try {
@@ -257,7 +219,7 @@ export default function AdminInstructorsPage() {
             about: formAbout.trim() || null,
             updated_at: new Date().toISOString(),
           })
-          .or(`id.eq.${editingId},email.eq.${formEmail.trim().toLowerCase()}`);
+          .eq('id', editingId);
       } catch (dbErr) {
         console.warn('Supabase update instructor note:', dbErr);
       }
@@ -295,7 +257,7 @@ export default function AdminInstructorsPage() {
       await supabase
         .from('users')
         .update({ status: nextStatus, updated_at: new Date().toISOString() })
-        .or(`id.eq.${inst.id},email.eq.${inst.email}`);
+        .eq('id', inst.id);
     } catch (dbErr) {
       console.warn('Supabase toggle instructor status note:', dbErr);
     }
@@ -313,7 +275,7 @@ export default function AdminInstructorsPage() {
     try {
       // 1. Delete from Supabase users table
       try {
-        await supabase.from('users').delete().or(`id.eq.${inst.id},email.eq.${inst.email}`);
+        await supabase.from('users').delete().eq('id', inst.id);
       } catch (dbErr) {
         console.warn('Supabase delete instructor note:', dbErr);
       }
@@ -669,6 +631,23 @@ export default function AdminInstructorsPage() {
                     className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium disabled:bg-slate-100 disabled:text-slate-400"
                   />
                 </div>
+
+                {modalMode === 'add' && (
+                  <div className="space-y-1">
+                    <label htmlFor="instructor-password" className="font-bold text-slate-800">Kata sandi awal</label>
+                    <input
+                      id="instructor-password"
+                      type="password"
+                      required
+                      minLength={10}
+                      autoComplete="new-password"
+                      placeholder="Minimal 10 karakter"
+                      value={formPassword}
+                      onChange={(e) => setFormPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 rounded-lg bg-slate-50 border border-slate-200 text-hull text-xs focus:bg-white focus:border-signal focus:ring-2 focus:ring-sky-100 outline-none font-medium"
+                    />
+                  </div>
+                )}
 
                 <div className="space-y-1">
                   <label className="font-bold text-slate-800">Nomor Telepon / WA</label>

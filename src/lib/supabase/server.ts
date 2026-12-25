@@ -1,19 +1,62 @@
-import { createClient } from '@supabase/supabase-js';
+import 'server-only';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://xekfarqemnyfguxtpeoj.supabase.co';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhla2ZhcnFlbW55Zmd1eHRwZW9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjcwMjc1NTMsImV4cCI6MjA4MjYwMzU1M30.tK8VZmwISXM4yMHq6is0CgfUhE7JkM3DqUKmwF7h7sQ';
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+import { SUPABASE_ANON_KEY, SUPABASE_URL, isStaffRole } from './config';
 
 /**
- * Server-side Supabase client with elevated administrative privileges
- * when SUPABASE_SERVICE_ROLE_KEY is configured in production environment.
+ * Klien dengan service role: melewati RLS. Hanya untuk route API setelah
+ * pengguna diperiksa. Tanpa SUPABASE_SERVICE_ROLE_KEY server menolak bekerja,
+ * tidak diam-diam turun ke anon key.
  */
-export function createServerAdminClient() {
-  const key = supabaseServiceKey || supabaseAnonKey;
-  return createClient(supabaseUrl, key, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
+export function createServerAdminClient(): SupabaseClient {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) {
+    throw new Error('SUPABASE_SERVICE_ROLE_KEY belum diatur di environment server.');
+  }
+  return createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
+async function cookieClient() {
+  const store = await cookies();
+  return createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    cookies: {
+      getAll: () => store.getAll(),
+      setAll: (list) => {
+        try {
+          list.forEach(({ name, value, options }) => store.set(name, value, options));
+        } catch {
+          // Dipanggil dari tempat yang tidak boleh menulis cookie; proxy yang memperbarui sesi.
+        }
+      },
     },
   });
+}
+
+/** Pengguna yang sedang masuk, dari header Bearer atau cookie sesi. Diverifikasi ke Supabase Auth. */
+export async function getRequestUser(request: Request): Promise<User | null> {
+  try {
+    const header = request.headers.get('authorization');
+    if (header?.toLowerCase().startsWith('bearer ')) {
+      const anon = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } });
+      const { data } = await anon.auth.getUser(header.slice(7).trim());
+      return data.user ?? null;
+    }
+    const client = await cookieClient();
+    const { data } = await client.auth.getUser();
+    return data.user ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getUserRole(admin: SupabaseClient, userId: string): Promise<string | null> {
+  const { data } = await admin.from('users').select('role, status').eq('id', userId).maybeSingle();
+  if (!data || data.status === 'banned' || data.role === 'deactivated') return null;
+  return data.role ?? 'student';
+}
+
+export async function isStaff(admin: SupabaseClient, userId: string) {
+  return isStaffRole(await getUserRole(admin, userId));
 }

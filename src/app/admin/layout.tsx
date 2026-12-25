@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/context/AuthContext';
 import AdminSidebar from '@/components/navbar/AdminSidebar';
 import { Menu } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
-import SignalFlag from '@/components/signal/SignalFlag';
+import { StatusMark } from '@/components/brand/Badges';
 
 export default function AdminLayout({
   children,
@@ -31,7 +31,7 @@ export default function AdminLayout({
   if (loading) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-fog text-hull" role="status">
-        <SignalFlag code="K" className="flag-sway h-14 w-auto" />
+        <StatusMark code="K" className="h-14 w-auto" />
         <p className="font-medium">Memuat portal…</p>
       </div>
     );

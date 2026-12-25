@@ -3,40 +3,39 @@
 import React from 'react';
 import Link from 'next/link';
 import Logo from '@/components/brand/Logo';
-import Hoist from '@/components/scene/Hoist';
-import { readAloud } from '@/lib/signals';
+import DepartmentArt from '@/components/illustrations/DepartmentArt';
+import type { Department } from '@/lib/packages';
 
 interface AuthShellProps {
-  /** Teks yang dikibarkan dengan bendera isyarat di sisi langit. */
-  flags: string;
+  /** Ilustrasi departemen di sisi kiri. Nilai lama berupa teks tetap diterima. */
+  flags?: string;
+  department?: Department | 'pare';
   title: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** Kerangka halaman masuk dan daftar: langit dengan bendera, lalu formulir. */
-export default function AuthShell({ flags, title, children }: AuthShellProps) {
+/** Kerangka halaman masuk dan daftar: panel indigo dengan ilustrasi, lalu formulir. */
+export default function AuthShell({ department = 'hospitality', title, children }: AuthShellProps) {
   return (
-    <div className="grid min-h-[100svh] bg-white lg:grid-cols-2">
+    <div className="grid min-h-[100svh] bg-white lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <aside
-        className="flex flex-col overflow-hidden px-[clamp(1.25rem,3.4vw,3.25rem)] pb-5 pt-5 lg:sticky lg:top-0 lg:h-screen lg:pb-10"
-        style={{
-          backgroundImage:
-            'linear-gradient(180deg, rgb(var(--sky-400)), rgb(var(--sky-300)) 30%, rgb(var(--sky-200)) 70%, rgb(var(--sky-100)))',
-        }}
+        className="relative flex flex-col overflow-hidden bg-hull px-[clamp(1.25rem,3.4vw,3.25rem)] pb-6 pt-5 text-white lg:sticky lg:top-0 lg:h-screen lg:pb-12"
+        data-tone="dark"
       >
-        <div className="flex items-center justify-between gap-4">
-          <Logo />
-          <Link href="/" className="link-quiet font-medium lg:hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full bg-signal-soft/25 blur-3xl" />
+        <div className="relative flex items-center justify-between gap-4">
+          <Logo variant="light" subtitleText="LTE Cruise Kampung Inggris" />
+          <Link href="/" className="link-quiet font-medium text-sky-100 lg:hidden">
             Beranda
           </Link>
         </div>
-        <Hoist text={flags} cols={4} className="mt-5 h-36 sm:h-52 lg:mt-8 lg:h-auto lg:flex-1" />
-        <div className="hidden pt-6 lg:block">
-          <p className="wide break-words text-[clamp(2.75rem,5.6vw,6.5rem)] font-bold leading-[0.92] tracking-[-0.04em]">
-            {title}
-          </p>
-          <p className="mt-5 max-w-[30rem] text-base" aria-live="polite">
-            Dibaca: {readAloud(flags)}
+        <div className="relative hidden flex-1 items-center py-10 lg:flex">
+          <DepartmentArt department={department} className="aspect-[8/5] w-full max-w-[34rem] rounded-3xl ring-1 ring-white/10" />
+        </div>
+        <div className="relative hidden lg:block">
+          <p className="wide break-words text-[clamp(2.6rem,4.4vw,4.75rem)] leading-[0.98]">{title}</p>
+          <p className="mt-5 max-w-[30rem] text-sky-200">
+            Simulasi Marlins Test untuk housekeeping, galley, restoran, bar, dan front office kapal pesiar.
           </p>
         </div>
       </aside>
@@ -47,9 +46,7 @@ export default function AuthShell({ flags, title, children }: AuthShellProps) {
             Kembali ke beranda
           </Link>
         </div>
-        <div className="mx-auto w-full max-w-[27rem] lg:my-auto lg:py-10">
-          {children}
-        </div>
+        <div className="mx-auto w-full max-w-[27rem] lg:my-auto lg:py-10">{children}</div>
       </main>
     </div>
   );
@@ -118,7 +115,7 @@ export function PasswordField({ id, label, hint, ...props }: FieldProps) {
 
 export function FormError({ children }: { children: React.ReactNode }) {
   return (
-    <div role="alert" className="border-l-4 border-fail bg-fail-wash px-4 py-3 font-medium text-fail">
+    <div role="alert" className="rounded-xl border-l-4 border-fail bg-fail-wash px-4 py-3 font-medium text-fail">
       {children}
     </div>
   );

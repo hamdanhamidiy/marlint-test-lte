@@ -8,10 +8,10 @@ import Logo from '@/components/brand/Logo';
 import { useSmoothScroll } from '@/components/motion/SmoothScroll';
 
 const NAV = [
-  { label: 'Bahasa di kapal', href: '/#kapal' },
+  { label: 'Departemen', href: '/#departemen' },
   { label: 'Coba soal', href: '/#coba' },
   { label: 'Paket', href: '/#paket' },
-  { label: 'Tanya jawab', href: '/#tanya' },
+  { label: 'Tentang', href: '/#tentang' },
   { label: 'Cek sertifikat', href: '/verify' },
 ];
 
@@ -97,7 +97,7 @@ export default function PublicNavbar() {
     <>
       <a
         href="#isi"
-        className="fixed left-4 top-3 z-[130] -translate-y-20 bg-hull px-4 py-3 font-semibold text-white focus-visible:translate-y-0"
+        className="fixed left-4 top-3 z-[130] -translate-y-20 rounded-full bg-hull px-5 py-3 font-semibold text-white focus-visible:translate-y-0"
       >
         Lewati ke isi halaman
       </a>
@@ -105,7 +105,7 @@ export default function PublicNavbar() {
       <header
         className={`fixed inset-x-0 top-0 z-[120] transition-[transform,background-color,border-color] duration-500 ease-hoist ${
           hidden && !open ? '-translate-y-full' : ''
-        } ${solid ? 'border-b border-line bg-white' : 'border-b border-transparent bg-transparent'}`}
+        } ${solid ? 'border-b border-line bg-white/90 backdrop-blur-md' : 'border-b border-transparent bg-transparent'}`}
       >
         <div className="page-x mx-auto flex h-[4.75rem] max-w-page items-center justify-between gap-6">
           <Logo variant={open ? 'light' : 'dark'} />
@@ -173,7 +173,7 @@ export default function PublicNavbar() {
         </div>
       </header>
 
-      {/* Menu ponsel: lembar biru lambung yang diturunkan dari atas. */}
+      {/* Menu ponsel: lembar indigo yang turun dari atas. */}
       <div
         id="menu-publik"
         ref={panelRef}
@@ -190,7 +190,7 @@ export default function PublicNavbar() {
                 <Link
                   href={item.href}
                   onClick={() => setOpen(false)}
-                  className={`semiwide block py-4 text-[1.75rem] font-semibold tracking-[-0.03em] transition-[opacity,transform] duration-500 ease-hoist ${
+                  className={`wide block py-4 text-[2rem] transition-[opacity,transform] duration-500 ease-hoist ${
                     open ? 'translate-y-0 opacity-100' : 'translate-y-5 opacity-0'
                   }`}
                   style={{ transitionDelay: open ? `${140 + i * 45}ms` : '0ms' }}
@@ -203,15 +203,15 @@ export default function PublicNavbar() {
         </nav>
         <div className="page-x flex flex-wrap gap-3 pt-10">
           {portal ? (
-            <Link href={portal.href} className="btn">
+            <Link href={portal.href} className="btn btn-white">
               {portal.label}
             </Link>
           ) : (
             <>
-              <Link href="/register" onClick={() => setOpen(false)} className="btn">
+              <Link href="/register" onClick={() => setOpen(false)} className="btn btn-white">
                 Daftar gratis
               </Link>
-              <Link href="/login" onClick={() => setOpen(false)} className="btn btn-white">
+              <Link href="/login" onClick={() => setOpen(false)} className="btn btn-ghost text-white [--btn-fg:#fff] [box-shadow:inset_0_0_0_1.5px_rgba(255,255,255,0.4)]">
                 Masuk
               </Link>
             </>
